@@ -13,7 +13,7 @@ Home ──► Heads-up (3 tips) ──► Recording (live questions by voice)
 - One big **Record** button, and a list of her recipes (photo + name).
 
 ### 2. Heads-up (before every recording; skippable after the first 3 recordings)
-Three short cards, each with a picture and spoken aloud in her language (Polly):
+Three short cards, each with a picture and spoken aloud in her language (see Languages below):
 1. **Place the phone** on the stand or against the wall, facing the stove and counter, so the pan and her hands are in view.
 2. **Keep it level and still.** A live level indicator turns green when the phone is steady and level. It is a guide only: Start always works, whatever the indicator shows.
 3. **Talk as you cook.** Say what you add and how much, in your own words. **If the phone asks something, just answer out loud, or do what it says** (e.g. "show the katori").
@@ -21,12 +21,13 @@ Three short cards, each with a picture and spoken aloud in her language (Polly):
 ### 3. Recording
 - Full-screen camera, one stop/pause button. Pause and resume adds a new part (`parts` in `POST /captures`).
 - **Framing nudges, by voice, at most once a minute:** "the pan is out of view", "the phone moved", "too dark".
-- **Live questions** (when unsure about what was just added):
+- **Live questions** (**P1**, owner C; when unsure about what was just added). The P0 path is follow-up questions only (section 5):
   1. On-device event detection (ADD/POUR, as in live mode) fires.
   2. Streaming Transcribe + the unit parser check the last ~5 s of her narration. If she gave a specific quantity, stay silent.
-  3. Otherwise ask by voice in her language: "ये आपने कितना डाला?" or, if Nova on keyframes can't identify it, "ये क्या था?". Optionally: "katori camera ko dikhaiye", which triggers a measurement.
-  4. She answers out loud. The answer is stored as a timestamped `author` answer linked to that ingredient moment, and the capture pipeline treats it as the most trusted evidence.
-- **Rules:** quantity and ingredient identity only; at most 1 question per ~60 s and 5 per recording; wait for a pause (not during fast stirring, tadka, or mid-sentence); unanswered questions are dropped here and come back after recording.
+  3. Otherwise ask by voice in her language: "ये आपने कितना डाला?" or, if Nova on keyframes can't identify it, "ये क्या था?". Optionally: "katori camera ko dikhaiye", which triggers a measurement. If ARCore depth can't run alongside the recording, the measurement falls back to the after-upload geometry pass (W7) at that timestamp.
+  4. She answers out loud. The answer is stored as a timestamped `author` answer linked to that ingredient moment (witness `w10_live_answers`), and the capture pipeline treats it as the most trusted evidence.
+  5. **Prompt cut-out.** The phone's question is also picked up by the recording's audio. The phone logs each prompt's start and end time (`capture.answer.prompt_t_ms` / `prompt_end_t_ms`), and the capture pipeline removes those windows from every transcript (W4–W6) before ASR fusion. Her answer right after the prompt is kept.
+- **Rules:** quantity and ingredient identity only; at most 1 question per ~60 s and 5 per recording; wait for a pause (not while YAMNet hears a loud sizzle, during fast hand motion, or while she is speaking); unanswered questions are dropped here and come back after recording.
 - **Offline:** recording still works; all questions move to after recording.
 - Recording is kept locally at full quality and uploaded in the background (resumable) when she stops.
 
@@ -48,6 +49,13 @@ Three short cards, each with a picture and spoken aloud in her language (Polly):
 - A speaker button reads it aloud. Optional "something's wrong" button: she says what's wrong, and it goes through the same answer → patch path as questions.
 - No ml or grams on her side; those are for the learner.
 
+## Languages
+
+Polly's Indian voices cover Hindi and Indian English, and streaming Transcribe may not cover every language the plan lists. Check both on Day 0 (new spike s9). For a language without a voice:
+- **Fixed prompts** (heads-up cards, the standard questions, end-of-recording prompts) use pre-recorded audio in that language, recorded once by the team.
+- **Anything else** falls back to Hinglish speech with the text shown in her language.
+- Without streaming Transcribe in her language, live questions are off and everything moves to follow-up questions.
+
 ## Hidden from mom
 
 | Item | Handled by |
@@ -58,10 +66,10 @@ Three short cards, each with a picture and spoken aloud in her language (Polly):
 | Units, ml, editing the graph | Never shown. Answers patch the graph automatically. |
 | Utensil calibration | Only appears inside a question ("show the katori"), for the bowls that matter. |
 
-## Contract changes needed
+## Contract changes (applied in this PR)
 
 - `POST /captures`: `languages[]` optional (default from profile); `dish_hint` and `servings` can arrive after recording (`PATCH /captures/{id}`).
-- New: `POST /captures/{id}/final_photo` (presigned upload) → stored as an asset; `recipe_graph.meta.final_photo` (asset ref).
-- New live message types for capture: `capture.question` (server → phone: text, text_native, audio_url, event t) and `capture.answer` (phone → server: question_id, transcript, audio chunk ref, t).
-- `open_questions`: cap at 3 for mom; skip any field already answered live.
+- New: `POST /captures/{id}/final_photo` (presigned upload) → stored as an asset; `recipe_graph.meta.final_photo` (asset ref). Defined in the schema and `docs/api-contract.md`.
+- New live messages for capture: `capture.start`, `capture.question` and `capture.answer` (with prompt start/end times for the cut-out). Defined in `schemas/live_protocol.schema.json`.
+- `open_questions`: cap at 3 for mom; skip any field already answered live. New fields `asked_during` and `options` (photos to tap).
 - Recipe Graph: ingredient `quantity.method: author` with `evidence.t` for live answers.

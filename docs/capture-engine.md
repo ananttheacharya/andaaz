@@ -47,6 +47,7 @@ Every witness writes `s3://<bucket>/captures/<capture_id>/witness/<name>.json`:
 | W4 | `witnesses/w4_saaras.py` | SageMaker Saaras v3, `codemix` mode, `with_timestamps=true` | Chunks of 30 s or less, with offsets added back. |
 | W5 | `witnesses/w5_deepgram.py` | SageMaker Deepgram Nova-3 | `language` is the cook's language, or `multi`. Keyterms come from the ingredient lexicon. Diarization is on. |
 | W6 | `witnesses/w6_transcribe.py` | Amazon Transcribe batch | hi-IN/ta-IN/te-IN use `IdentifyMultipleLanguages` + `LanguageOptions`; kn-IN/mr-IN use a single `LanguageCode` + custom vocabulary. |
+| W10 (P1) | `witnesses/w10_live_answers.py` | none (reads the capture-mode live session) | Mom's spoken answers during recording, as `author` evidence with timestamps, plus the prompt windows to cut out of W4–W6 before ASR fusion. See [mom-ux.md](mom-ux.md). |
 | W7 | `witnesses/w7_geometry.py` | SageMaker async: SAM 3 + DA3 + YAMNet | Runs at W1 `ingredient_add` and `technique` timestamps. Outputs container metrics, fill ml, piece sizes and Lab trajectories. |
 | W8 | `witnesses/w8_marengo.py` | Marengo 3.0, `StartAsyncInvoke` | `segmentation.fixed.durationSec=4`, `embeddingOption=[visual,audio,transcription]`. Vectors go into the moment index. |
 | W9 | `witnesses/w9_bda.py` | Bedrock Data Automation (P1) | Chapters, text in video, object boxes. |
@@ -66,7 +67,7 @@ Defined in `services/capture/src/andaaz_capture/segment_definitions.py`. The pag
 
 A Strands Agent on `us.openai.gpt-6.3-astra` with high reasoning effort, hosted on AgentCore Runtime (`/invocations`, async).
 
-1. **ASR fusion** (deterministic first, LLM for the rest):
+1. **ASR fusion** (deterministic first, LLM for the rest). First drop words inside W10's prompt windows, so the phone's own questions are never read as mom's speech:
    - Align the W4/W5/W6 word lists on time, using 0.3 s buckets plus string similarity.
    - Run a ROVER vote weighted by `confidence × witness_prior[lang]`. The priors come from the bake-off.
    - Words that disagree go to the LLM along with W1/W2 visual context.
@@ -98,10 +99,10 @@ A Strands Agent on `us.openai.gpt-6.3-astra` with high reasoning effort, hosted 
 - **Fresh context:** an independent agent. It never sees the orchestrator's reasoning, only the graph and the tools.
 - **Falsification:** for each claim it asks "what would I see if this were false?", then checks the relevant window with `inspect_clip` or `second_opinion`.
 - **Self-consistency:** the ingredients and quantities extraction runs twice (different temperature and frame subsets), and the results are diffed.
-- **Output:** a `fixes[]` list (applied) and `new_questions[]`. Questions are capped at 5 in total, prioritised by impact on the outcome.
+- **Output:** a `fixes[]` list (applied) and `new_questions[]`. Questions are capped at 3 in total, prioritised by impact on the outcome, and skip fields already answered in W10.
 
 ## Pass 4: Clarify (mom)
-- **Question format:** each question has `{question, question_native, t, asset (frame), clip (±4 s)}`. Mom answers by voice: Transcribe, then an Astra JSON-patch on the graph.
+- **Question format:** each question has `{question, question_native, t, asset (sharpest frame nearby), clip (±4 s), options? (photos to tap)}`. The app shows the frame large and speaks the question; tapping the frame plays the clip. Mom answers by voice: Transcribe, then an Astra JSON-patch on the graph.
 - **On success:** status becomes `verified_by_author`, a new `recipe_versions` row is written, and method becomes `author` for the patched fields.
 
 ## Outputs

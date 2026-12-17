@@ -22,7 +22,7 @@ Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, Dec 17–20 2026),
                         ├─ W7     SageMaker: SAM 3 + Depth Anything 3 → bowl sizes, fill volumes (ml)
                         ├─ W8     TwelveLabs Marengo 3.0 (Bedrock)   moment search index
                         └─► Orchestrator agent (Strands + GPT-6.3 Astra on Bedrock, AgentCore Runtime)
-                              → Verifier agent → ≤5 questions for mom → Recipe Graph (S3 + Aurora)
+                              → Verifier agent → ≤3 questions for mom → Recipe Graph (S3 + Aurora)
 
  Learner's phone ── ARCore + MediaPipe + YAMNet (on-device) ──WSS──► AgentCore "live-companion"
                     bowl metrology · events · reference compare (Nova 2 Lite) · reasoning (Astra) · Transcribe ⇄ Polly

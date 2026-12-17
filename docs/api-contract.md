@@ -11,8 +11,10 @@
 | `GET` | `/me` | — | user, families, `user_utensils` |
 | `POST` | `/families` | `{name}` | family |
 | `POST` | `/families/{id}/invite` | `{email|phone, role}` | invite |
-| `POST` | `/captures` | `{dish_hint?, languages[], servings?, parts: n}` | `{capture_id, upload: [{part, url}]}` (S3 multipart presigned) |
+| `POST` | `/captures` | `{dish_hint?, languages[]?, servings?, parts: n}` (`languages` defaults to the user's profile language) | `{capture_id, upload: [{part, url}]}` (S3 multipart presigned) |
 | `POST` | `/captures/{id}/start` | `{arcore_side_data?: bool}` | `{status: "processing"}` |
+| `PATCH` | `/captures/{id}` | `{dish_hint?, servings?}` (mom's spoken answers at the end of recording) | capture |
+| `POST` | `/captures/{id}/final_photo` | `{content_type}` | `{upload_url, asset_id}` (presigned PUT); becomes `meta.final_photo` |
 | `GET` | `/captures/{id}` | — | `{status, progress: {witness: state}, recipe_id?, cost_usd}` |
 | `GET` | `/recipes` | `?family_id&q&festival` | list (title, dish, author, status, thumb) |
 | `GET` | `/recipes/{id}` | `?version&servings&utensils=mine` | **Recipe Graph** (scaled; `quantity.display` adds "¾ of your blue katori") |
@@ -62,3 +64,7 @@ S→C step.update {step_id:"s4", state:"active", expected_s:600}
 …
 S→C session.summary {…}
 ```
+
+## Capture-mode live session (mom's side, P1)
+
+Same WebSocket endpoint as live mode. The phone sends `capture.start` instead of `session.start`, then streams events, keyframes and PCM audio as usual. The runtime may send `capture.question`; the phone plays it and replies with `capture.answer`, including the prompt's start and end times in recording time so the capture pipeline can cut the prompt out of the transcripts. Answers are written to `s3://<bucket>/captures/<capture_id>/witness/w10_live_answers.json`. See [mom-ux.md](mom-ux.md).

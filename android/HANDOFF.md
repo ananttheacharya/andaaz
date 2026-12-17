@@ -8,6 +8,12 @@ Written 2026-12-17 from a cloud Claude Code session that could not compile Andro
 2. **The app has never been compiled.** Fix compile errors first. Library versions in `gradle/libs.versions.toml` were picked from memory (AGP 8.11.1, Kotlin 2.2.0, Compose BOM 2025.07.00, CameraX 1.4.2, Media3 1.8.0, Coil 2.7.0); bump or adjust if they don't resolve.
 3. Run on a **real phone** (camera, mic, gravity sensor, speech). Try the full flow: Home → tips → record 30 s (a demo question is spoken at 25 s) → Done → dish name → servings → photo → Saved. Then open "Masala chai" → 2 follow-up questions → recipe card → Read aloud.
 
+## Build status (2026-12-17, Windows)
+
+- `:app:assembleDebug` builds. Versions moved to AGP 9.5.3 (built-in Kotlin, so no `kotlin-android` plugin and `kotlin { compilerOptions }` instead of `kotlinOptions`), Kotlin 2.4.21, Gradle 9.9.4, so Gradle runs on Android Studio's bundled JBR (Java 25). Library versions unchanged.
+- On Windows, if Gradle fails with "Unable to establish loopback connection", give Java a short temp dir: `set JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=D:\tmp` (any short existing path).
+- `local.properties` (not committed) needs `sdk.dir` pointing at the SDK.
+
 ## What the app is
 
 Mom's side only, per `docs/mom-ux.md` (in PR #1, branch `claude/mom-ux-spec`, not merged into this branch). Principle: mom only records and talks. No settings, no ml/grams, no progress or cost, big targets, every prompt spoken in her language. English + Hindi strings; follows the phone's language.

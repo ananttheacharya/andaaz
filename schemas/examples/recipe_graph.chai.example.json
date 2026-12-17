@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "r_example_masala_chai",
+    "title": "Mom's Masala Chai",
+    "title_native": "मम्मी की मसाला चाय",
+    "dish_ref": "masala_chai",
+    "cuisine": "indian",
+    "region": "north",
+    "festival_tags": ["winter"],
+    "author": { "display_name": "Mom", "relation": "mom" },
+    "languages": ["hi-IN", "en-IN"],
+    "servings_base": 2,
+    "total_time_s": 420,
+    "source": { "type": "recording", "capture_id": "c_example" },
+    "status": "verified_by_author",
+    "confidence": 0.88
+  },
+  "ingredients": [
+    {
+      "id": "water", "catalog_ref": "water", "name": "Water", "name_native": "पानी",
+      "said_as": "ek cup paani",
+      "quantity": { "value": 1, "unit": "cup", "ml": 240, "range": [200, 260], "range_unit": "ml", "confidence": 0.85, "method": "speech" },
+      "evidence": [{ "witness": "w4_saaras", "t": 8.2, "quote": "ek cup paani daalo", "confidence": 0.9 }]
+    },
+    {
+      "id": "milk", "catalog_ref": "milk", "name": "Milk", "name_native": "दूध",
+      "said_as": "utna hi doodh",
+      "quantity": { "value": 240, "unit": "ml", "ml": 240, "g": 247, "range": [200, 260], "range_unit": "ml", "confidence": 0.8, "method": "geometry" },
+      "evidence": [{ "witness": "w7_geometry", "t": 151.0, "confidence": 0.75 }, { "witness": "w1_pegasus_segments", "t": 150.0, "t_end": 156.0 }]
+    },
+    {
+      "id": "tea_leaves", "catalog_ref": "tea_leaves", "name": "Tea leaves (CTC)", "name_native": "चाय पत्ती",
+      "said_as": "do chammach chai patti",
+      "quantity": { "value": 2, "unit": "tsp", "ml": 10, "g": 4, "range": [3, 5], "range_unit": "g", "confidence": 0.82, "method": "speech" },
+      "evidence": [{ "witness": "w4_saaras", "t": 61.5, "quote": "do chammach chai patti" }]
+    },
+    {
+      "id": "sugar", "catalog_ref": "sugar", "name": "Sugar", "name_native": "चीनी",
+      "said_as": "dedh chammach cheeni",
+      "quantity": { "value": 1.5, "unit": "tsp", "ml": 7.5, "g": 6.4, "range": [5, 8], "range_unit": "g", "confidence": 0.9, "method": "author" },
+      "evidence": [{ "witness": "author", "quote": "dedh chammach, zyada nahi" }]
+    },
+    {
+      "id": "ginger", "catalog_ref": "ginger", "name": "Ginger, crushed", "name_native": "अदरक",
+      "said_as": "thoda sa adrak kootke",
+      "quantity": { "value": 1, "unit": "inch", "g": 6, "range": [4, 8], "range_unit": "g", "confidence": 0.7, "method": "vision" },
+      "prep": { "cut": "crushed", "size_mm": null, "notes": "crushed in mortar" },
+      "evidence": [{ "witness": "w1_pegasus_segments", "t": 35.0, "t_end": 44.0 }]
+    },
+    {
+      "id": "cardamom", "catalog_ref": "cardamom", "name": "Green cardamom", "name_native": "इलायची",
+      "said_as": "do elaichi",
+      "quantity": { "value": 2, "unit": "piece", "count": 2, "range": [2, 3], "range_unit": "count", "confidence": 0.9, "method": "speech" },
+      "prep": { "cut": "crushed", "size_mm": null, "notes": null }
+    }
+  ],
+  "equipment": [
+    { "id": "saucepan", "utensil_ref": "patila", "name": "Small saucepan (patila)", "capacity_ml": 1000, "diameter_cm": 14, "measured": true },
+    { "id": "strainer", "utensil_ref": "tea_strainer", "name": "Tea strainer", "measured": false }
+  ],
+  "intermediates": [
+    { "id": "spiced_water", "name": "Spiced boiling water", "produced_by": "s2" },
+    { "id": "tea_decoction", "name": "Tea decoction", "produced_by": "s3" }
+  ],
+  "steps": [
+    {
+      "id": "s1", "index": 0, "kind": "prep", "title": "Crush the spices",
+      "instruction": "Crush the ginger and cardamom coarsely.",
+      "instruction_native": "अदरक और इलायची को कूट लो।",
+      "t": { "start": 30, "end": 50 },
+      "inputs": [{ "ref": "ginger" }, { "ref": "cardamom" }],
+      "techniques": ["kootna"],
+      "checks": []
+    },
+    {
+      "id": "s2", "index": 1, "kind": "cook", "title": "Boil water with spices",
+      "instruction": "Boil the water, add the crushed ginger and cardamom, and let it bubble for a minute.",
+      "mom_quote": "Paani ko achhe se ubaal aane do, tab adrak daalna.",
+      "t": { "start": 50, "end": 110 },
+      "duration": { "expected_s": 90, "range_s": [60, 120] },
+      "heat": "high",
+      "equipment": ["saucepan"],
+      "inputs": [{ "ref": "water" }, { "ref": "ginger" }, { "ref": "cardamom" }],
+      "outputs": ["spiced_water"],
+      "techniques": ["ubaalna"],
+      "done_when": { "visual": ["rolling boil"], "audio": ["boiling"], "time_s": 90 },
+      "checks": [
+        { "id": "s2_water_portion", "kind": "portion", "target": { "ingredient": "water", "ml": 240 }, "tolerance": { "rel": 0.4 }, "severity": "nudge", "source": "mom: ek cup paani" }
+      ]
+    },
+    {
+      "id": "s3", "index": 2, "kind": "cook", "title": "Add tea leaves and sugar",
+      "instruction": "Add the tea leaves and sugar. Boil until the water turns deep brown.",
+      "mom_quote": "Patti daal ke rang aane do, gehra bhoora.",
+      "t": { "start": 110, "end": 150 },
+      "duration": { "expected_s": 60, "range_s": [45, 90] },
+      "heat": "medium",
+      "inputs": [{ "ref": "spiced_water" }, { "ref": "tea_leaves" }, { "ref": "sugar" }],
+      "outputs": ["tea_decoction"],
+      "done_when": { "visual": ["deep brown decoction"], "color_ref_lab": [32.0, 18.0, 30.0] },
+      "checks": [
+        { "id": "s3_sugar_portion", "kind": "portion", "target": { "ingredient": "sugar", "g": 6.4 }, "tolerance": { "rel": 0.2 }, "severity": "warn", "source": "mom: zyada cheeni nahi" },
+        { "id": "s3_color", "kind": "doneness", "target": { "color_ref_lab": [32.0, 18.0, 30.0] }, "tolerance": { "delta_e": 8 }, "severity": "nudge" }
+      ]
+    },
+    {
+      "id": "s4", "index": 3, "kind": "cook", "title": "Add milk and simmer",
+      "instruction": "Pour in the milk. Bring it to a boil twice, letting it rise and settle, then simmer for 2 minutes.",
+      "mom_quote": "Do baar ubaal aane do, tab chai banti hai.",
+      "t": { "start": 150, "end": 330 },
+      "duration": { "expected_s": 180, "range_s": [120, 240] },
+      "heat": "medium",
+      "inputs": [{ "ref": "tea_decoction" }, { "ref": "milk" }],
+      "done_when": { "visual": ["rich caramel colour", "rises twice"], "color_ref_lab": [62.0, 12.0, 28.0] },
+      "checks": [
+        { "id": "s4_milk_portion", "kind": "portion", "target": { "ingredient": "milk", "ml": 240 }, "tolerance": { "rel": 0.3 }, "severity": "nudge" },
+        { "id": "s4_color", "kind": "doneness", "target": { "color_ref_lab": [62.0, 12.0, 28.0] }, "tolerance": { "delta_e": 6 }, "severity": "nudge" },
+        { "id": "s4_timing", "kind": "timing", "target": { "expected_s": 180 }, "severity": "info" }
+      ],
+      "tips": ["Lower the flame when it rises so it doesn't boil over."]
+    },
+    {
+      "id": "s5", "index": 4, "kind": "serve", "title": "Strain and serve",
+      "instruction": "Strain into cups and serve hot.",
+      "t": { "start": 330, "end": 360 },
+      "equipment": ["strainer"],
+      "checks": []
+    }
+  ],
+  "edges": [
+    { "from": "s1", "to": "s2", "kind": "sequence" },
+    { "from": "s2", "to": "s3", "kind": "sequence" },
+    { "from": "s3", "to": "s4", "kind": "sequence" },
+    { "from": "s4", "to": "s5", "kind": "sequence" }
+  ],
+  "open_questions": [
+    { "id": "q1", "question": "At 0:35 you crushed ginger — about how big a piece was it?", "question_native": "0:35 पर अदरक का टुकड़ा कितना बड़ा था?", "field_path": "/ingredients/4/quantity", "t": 35.0, "priority": 2, "status": "answered", "answer": "ek inch" }
+  ],
+  "provenance": {
+    "pipeline_version": "0.1.0",
+    "witnesses": [
+      { "name": "w1_pegasus_segments", "model_id": "us.twelvelabs.pegasus-1-5-v1:0", "version": "1" },
+      { "name": "w4_saaras", "model_id": "sarvam-saaras-v3", "version": "1" },
+      { "name": "w7_geometry", "model_id": "sam3+da3", "version": "1" }
+    ],
+    "cost_usd": 1.42,
+    "created_at": "2026-12-18T10:00:00Z"
+  }
+}

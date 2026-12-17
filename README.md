@@ -10,7 +10,9 @@ You can then cook from it in two ways:
 
 Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, Dec 17–20 2026), for everyone cooking mom's winter food away from home: gajar ka halwa, ellu-bella, til-gul, sarson ka saag, plum cake.
 
-## How it works (one screen)
+> **This repo currently holds the plan and the tech stack.** Code lands workstream by workstream; see [docs/team-workstreams.md](docs/team-workstreams.md).
+
+## How it works
 
 ```
  Mom's video ──► S3 ──► Step Functions "Deep Capture"
@@ -26,42 +28,34 @@ Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, Dec 17–20 2026),
                     bowl metrology · events · reference compare (Nova 2 Lite) · reasoning (Astra) · Transcribe ⇄ Polly
 ```
 
-Full details are in [`docs/PLAN.md`](docs/PLAN.md). Start with [`docs/team-workstreams.md`](docs/team-workstreams.md).
+## Docs
 
-## Repo map
+| Doc | What's in it |
+|---|---|
+| [PLAN.md](docs/PLAN.md) | The full plan: scope, priorities, timeline, verification, risks |
+| [tech-stack.md](docs/tech-stack.md) | Every model, AWS service, library and tool, on one page |
+| [model-selection.md](docs/model-selection.md) | Why each video and speech model was chosen, with sources |
+| [architecture.md](docs/architecture.md) | System diagram and the capture, classic and live flows |
+| [capture-engine.md](docs/capture-engine.md) | Deep Capture passes, witnesses, orchestrator tools, verifier |
+| [perception-spec.md](docs/perception-spec.md) | On-device perception, metrology algorithms, evaluators, policy |
+| [data-model.md](docs/data-model.md) | Aurora schema overview (ERD) |
+| [api-contract.md](docs/api-contract.md) | REST endpoints and the live WebSocket protocol |
+| [eval.md](docs/eval.md) | Datasets, metrics, ablation plan |
+| [aws-setup.md](docs/aws-setup.md) | Account, model access, Marketplace, quotas, budgets |
+| [team-workstreams.md](docs/team-workstreams.md) | Owners, **Day-0 checklist**, day-by-day plan, conventions |
+
+## Contracts (reference specs)
 
 | Path | What |
 |---|---|
-| `docs/` | Plan, architecture, model selection, capture engine, perception spec, data model, API contract, eval, AWS setup, team workstreams |
-| `schemas/` | **Contracts.** JSON Schemas for the Recipe Graph, Kitchen State and the live WebSocket protocol, plus examples |
-| `db/` | Aurora PostgreSQL migrations and seed catalogs (andaaz units, ingredients, utensils, techniques, dishes) |
-| `services/common` | Config, Bedrock router with a cost ledger, andaaz quantity ontology |
-| `services/capture` | Deep Capture pipeline: preprocess and witnesses W1–W9 |
-| `services/agents/capture_orchestrator` | Orchestrator, verifier and clarify agents (Strands on AgentCore Runtime) |
-| `services/agents/live_companion` | Live-mode WebSocket runtime: state machine, evaluators, intervention policy |
-| `services/ml/metrology` | Shared geometry: rim-ellipse fit, plane-anchored sizing, volume models, colour/ΔE2000 |
-| `services/ml/geometry_container` | SageMaker inference container (SAM 3 + Depth Anything 3 + YAMNet) |
-| `spikes/` | **Day-0 go/no-go scripts**: Pegasus, Nova video, Astra, Marengo, Transcribe, Strands, AgentCore WS |
-| `infra/` | AWS CDK app (Cognito, S3, Aurora, API, Step Functions, Budgets) |
-| `android/` | Perception SDK + debug app (product UI comes later) |
-| `eval/` | Ground-truth labels, scorers, ablation runner |
-| `tools/cli.py` | `validate`, `ingest`, `replay`, `eval`, `endpoints up/down` |
-
-## Quickstart
-
-Prerequisites: Python is handled by `uv`; you also need ffmpeg, the AWS CLI and Node 20+ (for CDK).
-
-```bash
-make setup        # uv sync --all-packages (Python 3.12)
-make test         # metrology + quantities + schema tests
-make validate     # schemas, example graph, seed catalogs
-cp .env.example .env   # fill in after AWS setup (docs/aws-setup.md)
-```
+| `schemas/` | JSON Schemas for the Recipe Graph, Kitchen State and the live protocol, plus an example chai graph |
+| `db/migrations/0001_init.sql` | Draft Aurora PostgreSQL schema |
+| `db/seeds/` | Starter catalogs: andaaz units, ingredients with hi/kn/mr/ta/te synonyms, utensils, techniques, festive dishes |
 
 ## Hackathon hygiene
 
 - **Commit early and often.** Repo history must match the event dates.
-- **Never commit media or secrets.** Videos go to S3; keys go to Secrets Manager or `.env`.
-- **AWS must be visible in the demo video**: Bedrock, AgentCore, Step Functions, SageMaker, Transcribe, Cognito, Aurora.
-- **List AI coding tools in the writeup.** This repo was scaffolded with Claude Code.
+- **Never commit media or secrets.** Videos go to S3; keys go to Secrets Manager.
+- **AWS must be visible in the demo video.**
+- **List AI coding tools in the writeup.** The plan was drafted with Claude Code.
 - **Make the repo public before submitting.** Submit by about 10 PM IST on Dec 20, ahead of the midnight form close.

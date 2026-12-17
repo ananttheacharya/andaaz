@@ -44,6 +44,13 @@ def test_capture_to_recipe_to_answer(client, tmp_path):
     base = graph["meta"]["servings_base"]
     scaled = client.get(f"/recipes/{cid}", params={"servings": base * 2}).json()["graph"]
     assert scaled["meta"]["servings_base"] == base * 2
+    # Step text follows the scaled amounts, not mom's original ones.
+    for b, a in zip(graph["steps"], scaled["steps"], strict=True):
+        if any(i["amount_fraction"] > 0 for i in b.get("inputs") or []) and "Add " in b["instruction"]:
+            changed = [i for i in graph["ingredients"] if not i["quantity"].get("to_taste")
+                       and any(x["ref"] == i["id"] for x in b["inputs"])]
+            if changed:
+                assert a["instruction"] != b["instruction"], (b["instruction"], a["instruction"])
     assert client.get(f"/recipes/{cid}", params={"servings": 0}).status_code == 422
 
     open_qs = [q for q in graph.get("open_questions") or [] if q["status"] == "open"]

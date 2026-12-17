@@ -257,10 +257,27 @@ def recipe(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
     from andaaz_common.scaler import scale_recipe
 
     _catalog = _catalog or CatalogStore()
-    report = scale_recipe(RecipeGraph.model_validate(summary["graph"]), servings,
-                          ingredient_meta=_catalog.ingredient_meta_map())
-    summary["graph"] = report.graph.to_json_dict()
+    base = RecipeGraph.model_validate(summary["graph"])
+    report = scale_recipe(base, servings, ingredient_meta=_catalog.ingredient_meta_map())
+    summary["graph"] = _rescale_step_text(base, report.graph).to_json_dict()
     return summary
+
+
+def _rescale_step_text(base: Any, scaled: Any) -> Any:
+    """The scaler changes quantities but not the step text: swap each "<amount> <name>" for the scaled amount."""
+    from andaaz_orchestrator.orchestrator import input_amount, short_name
+
+    before = {i.id: i for i in base.ingredients}
+    after = {i.id: i for i in scaled.ingredients}
+    for step in scaled.steps:
+        for inp in step.inputs or []:
+            if inp.ref not in before or inp.ref not in after:
+                continue
+            name = short_name(after[inp.ref].name, inp.ref).lower()
+            old = f"{input_amount(before[inp.ref].quantity, inp.amount_fraction)} {name}"
+            new = f"{input_amount(after[inp.ref].quantity, inp.amount_fraction)} {name}"
+            step.instruction = step.instruction.replace(old, new, 1)
+    return scaled
 
 
 class Answers(BaseModel):

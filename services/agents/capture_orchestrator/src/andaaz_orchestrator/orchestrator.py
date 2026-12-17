@@ -268,7 +268,8 @@ def fmt_quantity(q: Quantity) -> str:
     if unit == "to_taste":
         return "to taste"
     if unit in ("piece", "kali", "") and (q.count or q.value):
-        return fmt_number(q.count or q.value)
+        n = q.count or q.value
+        return fmt_number(round(n) if n >= 2 else n)  # nobody adds 5.2 cardamom pods
     if unit in ("ml", "g"):
         return f"{fmt_number(q.value)} {unit}"
     label = _UNIT_LABELS.get(unit, unit)
@@ -280,6 +281,18 @@ def fmt_quantity(q: Quantity) -> str:
     elif q.ml and unit not in ("l",):
         text += f" (~{fmt_number(q.ml)} ml)"
     return text
+
+
+def input_amount(q: Quantity, fraction: float) -> str:
+    """The amount a step uses of an ingredient, as written in its instruction (``fmt_quantity`` of the share)."""
+    if fraction < 0.999 and (q.ml or q.g or q.count):
+        q = q.model_copy(update={
+            "value": None if q.value is None else q.value * fraction,
+            "ml": None if q.ml is None else q.ml * fraction,
+            "g": None if q.g is None else q.g * fraction,
+            "count": None if q.count is None else q.count * fraction,
+        })
+    return fmt_quantity(q)
 
 
 def short_name(name: str, ingredient_id: str | None = None) -> str:
@@ -840,17 +853,7 @@ class _DeterministicBuilder:
             ing = ingredients[self.ingredient_index[inp.ref]] if inp.ref in self.ingredient_index else None
             if ing is None:
                 continue
-            q = ing.quantity
-            if inp.amount_fraction < 0.999 and (q.ml or q.g or q.count):
-                part = q.model_copy(update={
-                    "value": None if q.value is None else q.value * inp.amount_fraction,
-                    "ml": None if q.ml is None else q.ml * inp.amount_fraction,
-                    "g": None if q.g is None else q.g * inp.amount_fraction,
-                    "count": None if q.count is None else q.count * inp.amount_fraction,
-                })
-                amount = fmt_quantity(part)
-            else:
-                amount = fmt_quantity(q)
+            amount = input_amount(ing.quantity, inp.amount_fraction)
             name = short_name(ing.name, ing.id).lower()
             cut = (ing.prep.cut or "").replace("_", " ") if ing.prep else ""
             if amount in ("to taste", "some"):

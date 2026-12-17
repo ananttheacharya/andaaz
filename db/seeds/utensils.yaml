@@ -1,19 +1,811 @@
-# Nominal sizes are starting priors. Measured user utensils override them (user_utensils).
-# shape: frustum | spherical_cap | cylinder | flat | other ; base_ratio = r_base / r_rim (frustum)
+# Andaaz kitchen utensils & visual scale anchors.
+# Nominal sizes are physical priors; calibrated user_utensils override them per household.
+# shape MUST be one of: frustum | spherical_cap | cylinder | flat | other
+# base_ratio = r_base / r_rim (for frustum geometry models).
+# All 16 original starter utensil IDs are preserved intact.
+
 utensils:
-  - {id: katori, name: Steel katori, shape: frustum, nominal_capacity_ml: 150, nominal_diameter_cm: 10, nominal_depth_cm: 4.5, base_ratio: 0.75, synonyms: {hi: [katori], kn: [batlu], mr: [vati], ta: [kinnam], te: [ginne]}}
-  - {id: bowl_large, name: Large mixing bowl, shape: frustum, nominal_capacity_ml: 1500, nominal_diameter_cm: 20, nominal_depth_cm: 8, base_ratio: 0.6, synonyms: {hi: [bada bowl, parat]}}
-  - {id: kadhai, name: Kadhai (wok), shape: spherical_cap, nominal_capacity_ml: 2500, nominal_diameter_cm: 26, nominal_depth_cm: 8, synonyms: {hi: [kadhai, kadahi], kn: [baandli], mr: [kadhai], ta: [vaanali], te: [baandli]}}
-  - {id: patila, name: Saucepan / patila, shape: cylinder, nominal_capacity_ml: 1000, nominal_diameter_cm: 14, nominal_depth_cm: 7, synonyms: {hi: [patila, bhagona], kn: [paatre], mr: [patele], ta: [paathiram], te: [ginne]}}
-  - {id: tawa, name: Tawa (griddle), shape: flat, nominal_diameter_cm: 26, synonyms: {hi: [tawa], kn: [kavali], mr: [tava], ta: [thosai kal], te: [penamu]}}
-  - {id: pressure_cooker_3l, name: Pressure cooker 3 L, shape: cylinder, nominal_capacity_ml: 3000, nominal_diameter_cm: 18, nominal_depth_cm: 12, synonyms: {hi: [cooker], kn: [cooker], ta: [cooker], te: [cooker]}}
-  - {id: pressure_cooker_5l, name: Pressure cooker 5 L, shape: cylinder, nominal_capacity_ml: 5000, nominal_diameter_cm: 22, nominal_depth_cm: 13.5}
-  - {id: glass_steel, name: Steel tumbler, shape: frustum, nominal_capacity_ml: 250, nominal_diameter_cm: 7.5, nominal_depth_cm: 9.5, base_ratio: 0.8}
-  - {id: measuring_cup, name: Measuring cup, shape: cylinder, nominal_capacity_ml: 240, nominal_diameter_cm: 8, nominal_depth_cm: 5}
-  - {id: spoon_tea, name: Teaspoon, shape: other, nominal_capacity_ml: 5}
-  - {id: spoon_dinner, name: Dinner spoon, shape: other, nominal_capacity_ml: 10}
-  - {id: spoon_table, name: Tablespoon, shape: other, nominal_capacity_ml: 15}
-  - {id: karchi, name: Ladle, shape: spherical_cap, nominal_capacity_ml: 45, nominal_diameter_cm: 7, nominal_depth_cm: 2.5}
-  - {id: tea_strainer, name: Tea strainer, shape: other}
-  - {id: grater, name: Grater (kaddukas), shape: other, synonyms: {hi: [kaddukas, grater], kn: [turi mane], mr: [kisni], ta: [thuruvi], te: [turumu peeta]}}
-  - {id: masala_dabba, name: Spice box, shape: other, notes: "Round steel box with 7 small katoris; each is about 7 cm across", synonyms: {hi: [masala dabba], kn: [sambara dabbi], ta: [anjarai petti]}}
+  # ── Bowls & katoris ─────────────────────────────────────────────────────────
+  - id: katori
+    name: Steel katori
+    shape: frustum
+    nominal_capacity_ml: 150
+    nominal_diameter_cm: 10.0
+    nominal_depth_cm: 4.5
+    base_ratio: 0.75
+    notes: Standard medium stainless-steel household katori.
+    synonyms:
+      en: [steel bowl, katori, medium katori]
+      hi: [katori, कटोरी]
+      kn: [batlu, ಬಟ್ಟಲು]
+      mr: [vati, वाटी]
+      ta: [kinnam, கிண்ணம்]
+      te: [ginne, గిన్నె]
+
+  - id: katori_small
+    name: Small steel katori
+    shape: frustum
+    nominal_capacity_ml: 100
+    nominal_diameter_cm: 8.5
+    nominal_depth_cm: 3.8
+    base_ratio: 0.75
+    notes: Small chutney, ghee, or tadka-prep steel bowl (~100 ml).
+    synonyms:
+      en: [small katori, chutney bowl, small steel bowl]
+      hi: [chhoti katori, छोटी कटोरी]
+      kn: [chikka batlu, ಚಿಕ್ಕ ಬಟ್ಟಲು]
+      mr: [lahan vati, लहान वाटी]
+      ta: [chinna kinnam, சின்ன கிண்ணம்]
+      te: [chinna ginne, చిన్న గిన్నె]
+
+  - id: katori_large
+    name: Large steel katori
+    shape: frustum
+    nominal_capacity_ml: 220
+    nominal_diameter_cm: 11.5
+    nominal_depth_cm: 5.0
+    base_ratio: 0.74
+    notes: Large soup, sambar, or dal serving steel katori (~220 ml).
+    synonyms:
+      en: [large katori, big katori, dal bowl]
+      hi: [badi katori, बड़ी कटोरी]
+      kn: [dodda batlu, ದೊಡ್ಡ ಬಟ್ಟಲು]
+      mr: [mothi vati, मोठी वाटी]
+      ta: [periya kinnam, பெரிய கிண்ணம்]
+      te: [pedda ginne, పెద్ద గిన్నె]
+
+  - id: mixing_bowl_small
+    name: Small mixing bowl
+    shape: frustum
+    nominal_capacity_ml: 500
+    nominal_diameter_cm: 14.0
+    nominal_depth_cm: 6.0
+    base_ratio: 0.65
+    notes: Small steel or glass prep bowl for whisking eggs, curd, or spice slurries.
+    synonyms:
+      en: [small mixing bowl, prep bowl]
+      hi: [chhota donga, chhota bowl, छोटा डोंगा]
+      mr: [lahan bhande, लहान भांडे]
+
+  - id: mixing_bowl_medium
+    name: Medium mixing bowl
+    shape: frustum
+    nominal_capacity_ml: 1000
+    nominal_diameter_cm: 18.0
+    nominal_depth_cm: 7.5
+    base_ratio: 0.62
+    notes: Medium steel or glass bowl for pakora/dosa batter, marination, or salads.
+    synonyms:
+      en: [medium mixing bowl, batter bowl, donga]
+      hi: [donga, mixing bowl, डोंगा]
+      kn: [kalasuva paatre, ಕಲಸುವ ಪಾತ್ರೆ]
+      ta: [kalakkum paathiram, கலக்கும் பாத்திரம்]
+
+  - id: bowl_large
+    name: Large mixing bowl
+    shape: frustum
+    nominal_capacity_ml: 1500
+    nominal_diameter_cm: 20.0
+    nominal_depth_cm: 8.0
+    base_ratio: 0.60
+    notes: Large deep steel mixing bowl for batters, doughs, and marination.
+    synonyms:
+      en: [large mixing bowl, large bowl]
+      hi: [bada bowl, bada donga, बड़ा बाउल, बड़ा डोंगा]
+      mr: [mothe bhande, मोठे भांडे]
+
+  - id: parat
+    name: Parat (kneading platter)
+    shape: frustum
+    nominal_capacity_ml: 3500
+    nominal_diameter_cm: 34.0
+    nominal_depth_cm: 5.5
+    base_ratio: 0.82
+    notes: Wide high-rimmed steel or brass platter for kneading roti/paratha dough and cooling halwa/burfi.
+    synonyms:
+      en: [kneading platter, dough tray, parat]
+      hi: [parat, paraat, परात]
+      mr: [parat, kathavat, परात, काथवट]
+      kn: [parata, ದೊಡ್ಡ ತಟ್ಟೆ]
+      pa: [parat, ਪਰਾਤ]
+      gu: [kathrot, કથરોટ]
+
+  # ── Cooking pots, pans, woks & griddles ─────────────────────────────────────
+  - id: kadhai
+    name: Kadhai (Indian wok)
+    shape: spherical_cap
+    nominal_capacity_ml: 2500
+    nominal_diameter_cm: 26.0
+    nominal_depth_cm: 8.0
+    notes: Deep two-handled rounded wok in iron, steel, brass, or tri-ply; workhorse for bhunna, sabzi, and deep-frying.
+    synonyms:
+      en: [kadhai, kadai, karahi, indian wok]
+      hi: [kadhai, kadahi, karahi, कड़ाही, कढ़ाई]
+      kn: [baandli, ಬಾಣಲೆ]
+      mr: [kadhai, कढई]
+      ta: [vaanali, kadai, வாணலி, கடாய்]
+      te: [baandli, kadai, బాణలి, మూకుడు]
+      bn: [korai, কড়াই]
+
+  - id: wok
+    name: Carbon-steel wok
+    shape: spherical_cap
+    nominal_capacity_ml: 3200
+    nominal_diameter_cm: 30.0
+    nominal_depth_cm: 9.0
+    notes: Thin high-heat wide wok for Indo-Chinese hakka noodles, fried rice, and stir-fries.
+    synonyms:
+      en: [wok, chinese wok, stir-fry wok]
+      hi: [chinese kadhai, wok, चाइनीज़ कड़ाही]
+
+  - id: tadka_pan
+    name: Tadka pan
+    shape: spherical_cap
+    nominal_capacity_ml: 180
+    nominal_diameter_cm: 10.5
+    nominal_depth_cm: 4.0
+    notes: Small long-handled iron/steel/hard-anodized cup pan for blooming whole spices in hot ghee or oil.
+    synonyms:
+      en: [tempering pan, tadka pan, spice pan]
+      hi: [tadka pan, chhaunk dani, तड़का पैन, छौंकदानी]
+      kn: [oggarane soutu, ಒಗ್ಗರಣೆ ಸೌಟು]
+      mr: [phodniche patele, फोडणीचे पातेले]
+      ta: [thalippu karandi, தாளிப்பு கரண்டி]
+      te: [popu garite, పోపు గరిటె]
+
+  - id: patila
+    name: Saucepan / patila
+    shape: cylinder
+    nominal_capacity_ml: 1000
+    nominal_diameter_cm: 14.0
+    nominal_depth_cm: 7.0
+    notes: Handleless straight-walled steel or brass vessel (bhagona / tapeli) for boiling milk, rice, dal, or chai.
+    synonyms:
+      en: [patila, bhagona, tapeli, milk pot]
+      hi: [patila, bhagona, पतीला, भगोना]
+      kn: [paatre, ಪಾತ್ರೆ]
+      mr: [patele, पातेले]
+      ta: [paathiram, பாத்திரம்]
+      te: [ginne, గిన్నె]
+      gu: [tapeli, તપેલી]
+      bn: [patil, পাতিল]
+
+  - id: saucepan_small
+    name: Small saucepan (chai pan)
+    shape: cylinder
+    nominal_capacity_ml: 1000
+    nominal_diameter_cm: 14.0
+    nominal_depth_cm: 7.5
+    notes: Long-handled 1 L chai / sauce pan with pouring lip.
+    synonyms:
+      en: [small saucepan, tea pan, chai pan, milk pan]
+      hi: [chai ka pan, frypan chai wala, चाय का पैन, सॉस पैन]
+      mr: [chahache patele, चहाचे पातेले]
+
+  - id: saucepan_large
+    name: Large saucepan
+    shape: cylinder
+    nominal_capacity_ml: 2200
+    nominal_diameter_cm: 18.0
+    nominal_depth_cm: 9.5
+    notes: 2.2 L lidded saucepan for boiling pasta, blanching spinach, or simmering curries.
+    synonyms:
+      en: [large saucepan, deep saucepan, stockpot small]
+      hi: [bada saucepan, bada bhagona, बड़ा भगोना]
+
+  - id: degchi
+    name: Degchi
+    shape: cylinder
+    nominal_capacity_ml: 3500
+    nominal_diameter_cm: 22.0
+    nominal_depth_cm: 11.0
+    notes: Heavy flat-bottomed pot with slightly constricted neck and flared rim for korma, pulao, and Bengali curries.
+    synonyms:
+      en: [degchi, dekchi, heavy pot]
+      hi: [degchi, deghchi, देगची]
+      bn: [dekchi, ডেকচি]
+      pa: [degchi, ਦੇਗਚੀ]
+
+  - id: handi
+    name: Handi (dum pot)
+    shape: spherical_cap
+    nominal_capacity_ml: 3000
+    nominal_diameter_cm: 22.0
+    nominal_depth_cm: 13.0
+    notes: Rounded clay, copper, brass, or steel pot with narrow mouth ideal for sealing with dough for dum biryani and dal.
+    synonyms:
+      en: [handi, biryani pot, clay pot]
+      hi: [handi, matka handi, हांडी]
+      kn: [madike, ಮಡಿಕೆ]
+      mr: [handi, हांडी]
+      ta: [man chatti, paanai, மண்சட்டி, பானை]
+      te: [kunda, handi, కుండ, హండీ]
+      bn: [hari, হাঁড়ি]
+
+  - id: uruli
+    name: Uruli
+    shape: spherical_cap
+    nominal_capacity_ml: 2800
+    nominal_diameter_cm: 28.0
+    nominal_depth_cm: 7.5
+    notes: Traditional wide shallow bell-metal/brass South Indian cooking vessel for payasam, avial, and roast dishes.
+    synonyms:
+      en: [uruli, urli]
+      ta: [uruli, உருளி]
+      kn: [uruli, ಉರುಳಿ]
+      ml: [uruli, ഉരുളി]
+
+  - id: frying_pan
+    name: Frying pan / skillet
+    shape: frustum
+    nominal_capacity_ml: 1400
+    nominal_diameter_cm: 24.0
+    nominal_depth_cm: 4.5
+    base_ratio: 0.80
+    notes: Sloped-side 24 cm skillet for sautéing, omelettes, shallow-frying tikkis, and pasta tossing.
+    synonyms:
+      en: [frying pan, fry pan, skillet, saute pan]
+      hi: [fry pan, फ्राई पैन]
+      ta: [fry pan, ஃப்ரை பேன்]
+
+  - id: cast_iron_skillet
+    name: Cast-iron skillet
+    shape: frustum
+    nominal_capacity_ml: 1600
+    nominal_diameter_cm: 25.0
+    nominal_depth_cm: 5.0
+    base_ratio: 0.84
+    notes: Heavy high-thermal-mass seasoned cast-iron skillet for searing, roasting, and crisp shallow-frying.
+    synonyms:
+      en: [cast iron skillet, cast iron pan, iron skillet]
+      hi: [lohe ka pan, bhari fry pan, लोहे का पैन]
+      ta: [irumbu chatti, இரும்பு வாணலி]
+
+  - id: tawa
+    name: Tawa (roti griddle)
+    shape: flat
+    nominal_diameter_cm: 26.0
+    nominal_depth_cm: 1.5
+    notes: Slightly concave 26 cm iron or hard-anodized griddle for phulka, chapati, paratha, and bhakri.
+    synonyms:
+      en: [tawa, tava, griddle, roti tawa]
+      hi: [tawa, tava, तवा]
+      kn: [kavali, hanchu, ಕಾವಲಿ, ಹಂಚು]
+      mr: [tava, तवा]
+      ta: [thosai kal, chappathi kal, சப்பாத்தி கல்]
+      te: [penamu, పెనం]
+
+  - id: dosa_tawa
+    name: Dosa tawa (flat griddle)
+    shape: flat
+    nominal_diameter_cm: 30.0
+    nominal_depth_cm: 1.0
+    notes: Wide 30 cm flat heavy cast-iron or non-stick griddle for crisp dosa, uttapam, chilla, and pav bhaji toast.
+    synonyms:
+      en: [dosa tawa, flat griddle, crepe pan]
+      hi: [dosa tawa, डोसा तवा]
+      kn: [dose kavali, ದೋಸೆ ಕಾವಲಿ]
+      ta: [thosai kal, தோசைக்கல்]
+      te: [dosa penam, దోశ పెనం]
+
+  - id: appam_pan
+    name: Appam pan (appachatti)
+    shape: spherical_cap
+    nominal_capacity_ml: 700
+    nominal_diameter_cm: 22.0
+    nominal_depth_cm: 5.5
+    notes: Curved bowl-shaped pan with two side handles for swirling lacy-edged soft-centered Kerala palappam.
+    synonyms:
+      en: [appam pan, appachatti, hoppers pan]
+      ta: [appa chatti, ஆப்பச்சட்டி]
+      ml: [appachatti, അപ്പച്ചട്ടി]
+      kn: [appa banale, ಅಪ್ಪ ಬಾಣಲೆ]
+
+  - id: paniyaram_pan
+    name: Paniyaram / appe pan
+    shape: other
+    nominal_capacity_ml: 350
+    nominal_diameter_cm: 22.0
+    nominal_depth_cm: 3.0
+    notes: Multi-cavity hemispherical mould griddle (typically 7, 9, or 12 cavities of ~25–35 ml each) for paniyaram, paddu, appe, and low-oil koftas.
+    synonyms:
+      en: [paniyaram pan, appe pan, paddu pan, aebleskiver pan]
+      hi: [appe pan, appam patra, अप्पे पैन]
+      mr: [appe patra, आप्पे पात्र]
+      kn: [paddu hanchu, guntapongalu pan, ಪಡ್ಡು ಹಂಚು]
+      ta: [kuzhi paniyara kal, குழிப்பணியாரக் கல்]
+      te: [gunta ponganalu penam, గుంట పొంగనాల పెనం]
+
+  # ── Pressure cookers & steamers ─────────────────────────────────────────────
+  - id: pressure_cooker_2l
+    name: Pressure cooker 2 L
+    shape: cylinder
+    nominal_capacity_ml: 2000
+    nominal_diameter_cm: 16.0
+    nominal_depth_cm: 10.5
+    notes: Compact 2 L stovetop pressure cooker for 1–2 servings of dal, khichdi, or baby potatoes.
+    synonyms:
+      en: [small pressure cooker, 2l cooker, 2 litre pressure cooker]
+      hi: [chhota cooker, छोटा कुकर]
+
+  - id: pressure_cooker_3l
+    name: Pressure cooker 3 L
+    shape: cylinder
+    nominal_capacity_ml: 3000
+    nominal_diameter_cm: 18.0
+    nominal_depth_cm: 12.0
+    notes: Standard 3 L Indian family pressure cooker for everyday dal, rice, rajma, and आलू boiling.
+    synonyms:
+      en: [3l pressure cooker, medium pressure cooker, pressure cooker]
+      hi: [cooker, pressure cooker, कुकर]
+      kn: [cooker, ಕುಕ್ಕರ್]
+      mr: [cooker, कुकर]
+      ta: [cooker, குக்கர்]
+      te: [cooker, కుక్కర్]
+
+  - id: pressure_cooker_5l
+    name: Pressure cooker 5 L
+    shape: cylinder
+    nominal_capacity_ml: 5000
+    nominal_diameter_cm: 22.0
+    nominal_depth_cm: 13.5
+    notes: Large 5 L pressure cooker for sambar, chole, mutton curry, biryani, or 3-tier separator inserts.
+    synonyms:
+      en: [5l pressure cooker, large pressure cooker]
+      hi: [bada cooker, 5 litre cooker, बड़ा कुकर]
+
+  - id: idli_stand
+    name: Idli stand & steamer
+    shape: other
+    nominal_capacity_ml: 720
+    nominal_diameter_cm: 20.0
+    nominal_depth_cm: 14.0
+    notes: Stacked 3- or 4-plate perforated mould rack (typically 12–16 idli depressions, ~45 ml & 7.5 cm each).
+    synonyms:
+      en: [idli stand, idli maker, idli plates, idli mould]
+      hi: [idli stand, idli sancha, इडली स्टैंड]
+      kn: [idli tatte, idli paatre, ಇಡ್ಲಿ ಪಾತ್ರೆ]
+      ta: [idli paanai, idli thattu, இட்லி பானை, இட்லி தட்டு]
+      te: [idli patra, idli rekulu, ఇడ్లీ పాత్ర]
+
+  - id: steamer
+    name: Multi-tier steamer
+    shape: cylinder
+    nominal_capacity_ml: 3500
+    nominal_diameter_cm: 24.0
+    nominal_depth_cm: 14.0
+    notes: Lidded steaming vessel for khaman dhokla, patra, ukdiche modak, idiyappam, and momos.
+    synonyms:
+      en: [steamer, dhokla steamer, momo steamer]
+      hi: [steamer, dhokla cooker, स्टीमर]
+      mr: [modak patra, वाफवण्याचे भांडे, मोदक पात्र]
+      gu: [dhokliyu, ઢોકળિયું]
+
+  # ── Cups, glasses, spice boxes & coffee brewers ─────────────────────────────
+  - id: glass_steel
+    name: Steel tumbler
+    shape: frustum
+    nominal_capacity_ml: 250
+    nominal_diameter_cm: 7.5
+    nominal_depth_cm: 9.5
+    base_ratio: 0.80
+    notes: Standard stainless-steel drinking tumbler (~250 ml), widely used to measure rice and water.
+    synonyms:
+      en: [steel glass, steel tumbler, water tumbler]
+      hi: [steel ka gilaas, गिलास]
+      kn: [steel lota, ಲೋಟ]
+      mr: [steelcha pela, पेला]
+      ta: [ever-silver tumbler, எவர்சில்வர் டம்ளர்]
+      te: [steel glasu, స్టీల్ గ్లాసు]
+
+  - id: chai_cup
+    name: Household chai cup
+    shape: frustum
+    nominal_capacity_ml: 150
+    nominal_diameter_cm: 7.2
+    nominal_depth_cm: 6.5
+    base_ratio: 0.72
+    notes: Ceramic or glass Indian tea cup (~150 ml).
+    synonyms:
+      en: [chai cup, tea cup, indian teacup]
+      hi: [chai ka cup, चाय का कप]
+      mr: [chahacha cup, चहाचा कप]
+      ta: [tea cup, டீ கப்]
+
+  - id: measuring_cup
+    name: Measuring cup
+    shape: cylinder
+    nominal_capacity_ml: 240
+    nominal_diameter_cm: 8.0
+    nominal_depth_cm: 5.0
+    notes: Standard 240 ml (1 US cup) graduated measuring cup.
+    synonyms:
+      en: [measuring cup, baking cup]
+      hi: [naap ka cup, नाप का कप]
+
+  - id: masala_dabba
+    name: Spice box (masala dabba)
+    shape: other
+    nominal_diameter_cm: 20.0
+    nominal_depth_cm: 7.0
+    notes: "Round stainless-steel spice box (~20 cm outer diameter) holding 7 inner katoris (~7 cm each); high-confidence visual scale anchor!"
+    synonyms:
+      en: [spice box, masala box, indian spice tin]
+      hi: [masala dabba, masaledani, मसाला डब्बा, मसालेदानी]
+      kn: [sambara dabbi, ಸಾಂಬಾರ ಡಬ್ಬಿ]
+      mr: [masalyacha dabba, मसाल्याचा डबा]
+      ta: [anjarai petti, அஞ்சறைப்பெட்டி]
+      te: [masala dabba, popu petti, పోపుల పెట్టె]
+      gu: [masaliyu, મસાલિયું]
+
+  - id: masala_dabba_katori
+    name: Masala dabba inner cup
+    shape: cylinder
+    nominal_capacity_ml: 60
+    nominal_diameter_cm: 7.0
+    nominal_depth_cm: 3.0
+    notes: One of the 7 small removable steel cups inside a masala dabba (~7.0 cm rim diameter, ~60 ml). Reliable metric scale anchor on kitchen counters!
+    synonyms:
+      en: [spice box cup, masala dabba bowl, spice tin insert]
+      hi: [masaledani ki katori, मसालेदानी की कटोरी]
+      ta: [anjarai petti kinnam, அஞ்சறைப்பெட்டி கிண்ணம்]
+
+  - id: coffee_filter
+    name: South Indian coffee filter
+    shape: cylinder
+    nominal_capacity_ml: 250
+    nominal_diameter_cm: 7.5
+    nominal_depth_cm: 14.0
+    notes: Two-chamber perforated brass or stainless-steel drip filter for decoction filter kaapi.
+    synonyms:
+      en: [south indian coffee filter, kaapi filter, decoction filter]
+      kn: [coffee filter, ಕಾಫಿ ಫಿಲ್ಟರ್]
+      ta: [kaapi filter, காபி பில்டர்]
+      te: [coffee filter, కాఫీ ఫిల్టర్]
+
+  # ── Stove burners (fixed-geometry scale anchors for W7 metrology!) ──────────
+  - id: gas_burner_small
+    name: Small LPG gas burner ring
+    shape: cylinder
+    nominal_diameter_cm: 6.5
+    nominal_depth_cm: 1.5
+    notes: Standard Indian stovetop simmer brass burner head (~6.5 cm outer diameter). Fixed-size visual scale anchor!
+    synonyms:
+      en: [small gas burner, simmer burner, small stove ring]
+      hi: [chhota gas burner, chhota chulha burner, छोटा गैस बर्नर]
+
+  - id: gas_burner_medium
+    name: Medium LPG gas burner ring
+    shape: cylinder
+    nominal_diameter_cm: 8.0
+    nominal_depth_cm: 1.5
+    notes: Standard Indian stovetop medium brass burner head (~8.0 cm outer diameter). Fixed-size visual scale anchor!
+    synonyms:
+      en: [medium gas burner, gas burner, stove burner]
+      hi: [gas burner, medium burner, गैस बर्नर]
+
+  - id: gas_burner_large
+    name: Large LPG gas burner ring
+    shape: cylinder
+    nominal_diameter_cm: 10.0
+    nominal_depth_cm: 1.8
+    notes: Standard Indian high-output jumbo brass burner head (~10.0 cm outer diameter). Fixed-size visual scale anchor!
+    synonyms:
+      en: [large gas burner, jumbo burner, big stove burner]
+      hi: [bada gas burner, बड़ा गैस बर्नर]
+
+  # ── Spoons, ladles, turners & tongs ─────────────────────────────────────────
+  - id: spoon_tea
+    name: Teaspoon
+    shape: other
+    nominal_capacity_ml: 5
+    nominal_diameter_cm: 3.0
+    nominal_depth_cm: 1.0
+    notes: Small 5 ml steel teaspoon.
+    synonyms:
+      en: [teaspoon, small steel spoon]
+      hi: [chhota chammach, छोटा चम्मच]
+
+  - id: spoon_dinner
+    name: Dinner spoon
+    shape: other
+    nominal_capacity_ml: 10
+    nominal_diameter_cm: 4.0
+    nominal_depth_cm: 1.2
+    notes: Standard Indian eating spoon (~10 ml).
+    synonyms:
+      en: [dinner spoon, eating spoon, dessert spoon]
+      hi: [khane ka chammach, चम्मच]
+
+  - id: spoon_table
+    name: Tablespoon
+    shape: other
+    nominal_capacity_ml: 15
+    nominal_diameter_cm: 4.5
+    nominal_depth_cm: 1.5
+    notes: Standard 15 ml tablespoon.
+    synonyms:
+      en: [tablespoon, measuring tablespoon]
+      hi: [bada chammach, बड़ा चम्मच]
+
+  - id: serving_spoon
+    name: Serving spoon
+    shape: other
+    nominal_capacity_ml: 30
+    nominal_diameter_cm: 6.0
+    nominal_depth_cm: 2.0
+    notes: Oval stainless-steel serving spoon (~30 ml).
+    synonyms:
+      en: [serving spoon, dabbu, rice spoon]
+      hi: [dabbu, parosne ka chammach, डब्बू]
+
+  - id: karchi
+    name: Ladle (karchi)
+    shape: spherical_cap
+    nominal_capacity_ml: 45
+    nominal_diameter_cm: 7.0
+    nominal_depth_cm: 2.5
+    notes: Rounded dal / curry ladle (~45 ml).
+    synonyms:
+      en: [ladle, soup ladle, karchi]
+      hi: [karchi, kalchul, करछी]
+      kn: [sautu, ಸೌಟು]
+      mr: [pali, पळी]
+      ta: [kuzhi karandi, குழிக்கரண்டி]
+      te: [garite, గరిటె]
+
+  - id: spatula
+    name: Flat spatula / turner (palta)
+    shape: flat
+    nominal_diameter_cm: 8.0
+    nominal_depth_cm: 28.0
+    notes: Flat metal/silicone/wooden turner for flipping dosa, paratha, chilla, and stirring sabzi.
+    synonyms:
+      en: [spatula, flat turner, dosa turner, palta]
+      hi: [palta, khurpi, karchul, पलटा]
+      kn: [chattuga, ಮಗುಚುವ ಕೈ, ಚಟ್ಟುಗ]
+      mr: [ulatahane, kalatha, उलथणे, कालथा]
+      ta: [thosai thiruppi, chattuga, தோசை திருப்பி]
+      te: [atla kada, అట్లకాడ]
+      bn: [khunti, খুন্তি]
+
+  - id: slotted_spoon
+    name: Slotted spoon
+    shape: other
+    nominal_capacity_ml: 35
+    nominal_diameter_cm: 9.0
+    nominal_depth_cm: 2.0
+    notes: Perforated spoon for draining whole spices, poached items, or gulab jamuns from syrup.
+    synonyms:
+      en: [slotted spoon, perforated spoon]
+      hi: [chhed wala chammach, छेद वाला चम्मच]
+
+  - id: skimmer_jhara
+    name: Perforated frying skimmer (jhara)
+    shape: spherical_cap
+    nominal_diameter_cm: 12.0
+    nominal_depth_cm: 2.5
+    notes: Round perforated ladle for deep-frying pooris, pakoras, samosas, and boondi.
+    synonyms:
+      en: [frying skimmer, spider strainer, jhara, perforated ladle]
+      hi: [jhara, pauni, jharna, झारा, पौनी]
+      mr: [jhara, झारा]
+      kn: [jalladi sautu, ಜಾಲರಿ ಸೌಟು]
+      ta: [jalli karandi, அரிப்பு கரண்டி, ஜல்லிக்கரண்டி]
+      te: [jalli garite, జల్లి గరిటె]
+      gu: [jaro, ઝારો]
+
+  - id: chimta
+    name: Chimta (roti tongs)
+    shape: other
+    nominal_diameter_cm: 3.0
+    nominal_depth_cm: 26.0
+    notes: Flat-tipped stainless-steel or iron tongs for flipping rotis and holding phulkas directly over open gas flame.
+    synonyms:
+      en: [tongs, roti tongs, chimta]
+      hi: [chimta, चिमटा]
+      mr: [chimta, pakkad, चिमटा]
+      kn: [chimuta, ಚಿಮುಟ]
+      ta: [idukki, இடுக்கி]
+      te: [chimata, పట్టకారు]
+
+  - id: whisk
+    name: Wire whisk
+    shape: other
+    nominal_diameter_cm: 6.5
+    nominal_depth_cm: 25.0
+    notes: Balloon wire whisk for beating curd, besan batter, eggs, and cream without lumps.
+    synonyms:
+      en: [whisk, balloon whisk, egg beater]
+      hi: [whisk, phentne wala, फेंटनी]
+
+  - id: mathani
+    name: Wooden churner (mathani / ravai)
+    shape: other
+    nominal_diameter_cm: 7.0
+    nominal_depth_cm: 32.0
+    notes: Star-headed wooden or steel hand churner rolled between palms for dal, sarson ka saag, lassi, and chaas.
+    synonyms:
+      en: [wooden churner, buttermilk churner, dal masher]
+      hi: [mathani, madhani, rai, मथनी, मधानी, रई]
+      mr: [ravi, रवी]
+      kn: [kadagolu, ಕಡಗೋಲು]
+      ta: [mathu, மத்து]
+      te: [kavvam, pappu gutti, కవ్వం, పప్పు గుత్తి]
+      pa: [madhani, ਮਧਾਣੀ]
+      gu: [jerani, valonu, ઝેરણી]
+
+  # ── Prep, grinding, rolling, straining & baking tools ───────────────────────
+  - id: chakla
+    name: Chakla (roti rolling board)
+    shape: flat
+    nominal_diameter_cm: 25.0
+    nominal_depth_cm: 2.5
+    notes: Circular marble, wood, or steel board (~24–26 cm diameter) for rolling chapatis and pooris; useful circular scale anchor!
+    synonyms:
+      en: [rolling board, pastry board, chakla]
+      hi: [chakla, चकला]
+      mr: [polpat, पोळपाट]
+      kn: [mane, ಚಪಾತಿ ಮಣೆ]
+      ta: [chappathi manai, சப்பாத்தி மணை]
+      te: [chapatila peeta, చపాతీ పీట]
+      gu: [patli, adni, પાટલી]
+
+  - id: belan
+    name: Belan (rolling pin)
+    shape: cylinder
+    nominal_diameter_cm: 3.5
+    nominal_depth_cm: 35.0
+    notes: Tapered wooden Indian rolling pin (~35 cm long).
+    synonyms:
+      en: [rolling pin, belan]
+      hi: [belan, बेलन]
+      mr: [latane, लाटणे]
+      kn: [lattanige, ಲಟ್ಟಣಿಗೆ]
+      ta: [chappathi kattai, kuzhavi, சப்பாத்தி கட்டை]
+      te: [appadala karra, అప్పడాల కర్ర]
+      gu: [velan, વેલણ]
+
+  - id: chopping_board
+    name: Chopping board
+    shape: flat
+    nominal_diameter_cm: 30.0
+    nominal_depth_cm: 2.0
+    notes: Flat wooden or plastic cutting surface used for SAM/watershed cut-size measurement.
+    synonyms:
+      en: [chopping board, cutting board]
+      hi: [chopping board, sabzi kaatne ka board, चॉपिंग बोर्ड]
+
+  - id: grater
+    name: Grater (kaddukas)
+    shape: other
+    nominal_diameter_cm: 10.0
+    nominal_depth_cm: 22.0
+    notes: Multi-sided box or flat stainless-steel grater (fine & coarse holes) for carrot halwa, radish paratha, cheese, and ginger.
+    synonyms:
+      en: [grater, box grater]
+      hi: [kaddukas, grater, कद्दूकस]
+      kn: [turi mane, ತುರಿಮಣೆ]
+      mr: [kisni, किसणी]
+      ta: [thuruvi, துருவி]
+      te: [turumu peeta, తురుము పీట]
+
+  - id: imam_dasta
+    name: Mortar and pestle (imam dasta / okhli)
+    shape: cylinder
+    nominal_capacity_ml: 250
+    nominal_diameter_cm: 9.5
+    nominal_depth_cm: 9.0
+    notes: Heavy iron, brass, stone, or steel mortar & pestle for crushing ginger, cardamom, garlic, and peppercorns for chai and curries.
+    synonyms:
+      en: [mortar and pestle, spice crusher, pounder]
+      hi: [imam dasta, hamamdasta, okhli moosal, kharal, इमामदस्ता, ओखली, खरल]
+      mr: [khalbatta, खलबत्ता]
+      kn: [kallu kutni, ಒರಳು ಕಲ್ಲು]
+      ta: [idi kal, உரல், இடிகல்]
+      te: [rolu rokali, చిన్న రోలు]
+      gu: [khandani, ખાંડણી]
+
+  - id: sil_batta
+    name: Flat grinding stone (sil batta)
+    shape: flat
+    nominal_diameter_cm: 35.0
+    nominal_depth_cm: 4.0
+    notes: Chiseled flat stone slab and cylindrical muller for coarse aromatic chutneys and wet masala pastes.
+    synonyms:
+      en: [grinding stone, flat stone grinder, sil batta]
+      hi: [sil batta, sil-batta, सिल बट्टा]
+      bn: [shil nora, শিল নোড়া]
+      mr: [pata varvanta, पाटा वरवंटा]
+      ta: [ammi kal, அம்மிக்கல்]
+      kn: [rubbu kallu, ಒರಳು ಕಲ್ಲು]
+      te: [rubbu rolu, రుబ్బు రోలు]
+
+  - id: blender_jar
+    name: Mixer-grinder jar (large wet jar)
+    shape: frustum
+    nominal_capacity_ml: 1000
+    nominal_diameter_cm: 11.5
+    nominal_depth_cm: 15.0
+    base_ratio: 0.78
+    notes: High-wattage Indian mixer-grinder stainless-steel wet jar (~1–1.5 L) for tomato puree, dosa/idli batter, and lassi.
+    synonyms:
+      en: [blender jar, mixer jar, mixie jar, wet grinder jar]
+      hi: [mixie jar, mixer ka bada jar, मिक्सी जार]
+      kn: [mixie jar, ಮಿಕ್ಸಿ ಜಾರ್]
+      ta: [mixie jar, மிக்ஸி ஜார்]
+      te: [mixie ginnelu, మిక్సీ జార్]
+
+  - id: chutney_jar
+    name: Mixer-grinder chutney jar (small)
+    shape: cylinder
+    nominal_capacity_ml: 400
+    nominal_diameter_cm: 8.5
+    nominal_depth_cm: 8.5
+    notes: Small 300–400 ml stainless-steel high-speed jar for coconut/mint chutney, ginger-garlic paste, and dry spice powders.
+    synonyms:
+      en: [chutney jar, spice grinder jar, small mixie jar]
+      hi: [chhota mixie jar, chutney jar, चटनी जार]
+      ta: [chutney jar, சட்னி ஜார்]
+
+  - id: tea_strainer
+    name: Tea strainer (chalni)
+    shape: other
+    nominal_diameter_cm: 7.0
+    nominal_depth_cm: 3.0
+    notes: Fine mesh handheld tea strainer for straining masala chai, ghee residue, or lemon seeds.
+    synonyms:
+      en: [tea strainer, fine mesh strainer]
+      hi: [chai chhalni, chhanni, चाय छलनी, छन्नी]
+      kn: [tea jalladi, ಟೀ ಜರಡಿ]
+      mr: [chahachi galni, चहाची गाळणी]
+      ta: [tea vadikatti, டீ வடிகட்டி]
+      te: [tea jalleda, టీ జల్లెడ]
+
+  - id: colander
+    name: Colander / strainer bowl
+    shape: spherical_cap
+    nominal_capacity_ml: 2000
+    nominal_diameter_cm: 22.0
+    nominal_depth_cm: 9.0
+    notes: Perforated stainless-steel bowl for rinsing poha, rice, dal, greens, and draining boiled pasta or vegetables.
+    synonyms:
+      en: [colander, strainer bowl, vegetable strainer]
+      hi: [badi chhalni, chhanna, बड़ी छलनी]
+      mr: [चाळण, रोवळी, chalan]
+      ta: [vadikatti, வடிகட்டி]
+
+  - id: sieve_atta
+    name: Flour sieve (atta chalni)
+    shape: cylinder
+    nominal_diameter_cm: 20.0
+    nominal_depth_cm: 5.0
+    notes: Round rimmed wire-mesh sieve for sifting atta, maida, besan, and powdered sugar.
+    synonyms:
+      en: [flour sieve, sifter, atta sieve]
+      hi: [aata chhalni, आटा छलनी]
+      mr: [pithachi chalan, पिठाची चाळण]
+      kn: [hittu jalladi, ಹಿಟ್ಟು ಜರಡಿ]
+      ta: [maavu சல்லடை, salladai, சல்லடை]
+      te: [pindi jalleda, పిండి జల్లెడ]
+
+  - id: baking_tin_round
+    name: Round cake / dhokla tin
+    shape: cylinder
+    nominal_capacity_ml: 1500
+    nominal_diameter_cm: 20.0
+    nominal_depth_cm: 5.5
+    notes: 8-inch (20 cm) flat-bottomed aluminium or steel round tin for sponge cakes, plum cake, and khaman dhokla.
+    synonyms:
+      en: [round cake tin, cake pan, dhokla plate, baking tin]
+      hi: [cake tin, dhokla thali, केक टिन]
+
+  - id: oven_tray
+    name: Baking sheet / oven tray
+    shape: flat
+    nominal_diameter_cm: 35.0
+    nominal_depth_cm: 2.5
+    notes: Rectangular metal sheet pan for roasting vegetables, baking biscuits/nankhatai, and broiling paneer tikka.
+    synonyms:
+      en: [oven tray, baking tray, baking sheet, sheet pan]
+      hi: [baking tray, oven ki tray, बेकिंग ट्रे]

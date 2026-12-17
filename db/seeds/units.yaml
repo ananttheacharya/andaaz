@@ -1,11 +1,186 @@
-# Andaaz unit ontology: how moms measure. Volumes in ml (lo / nominal / hi).
-# Starter values: household steel ware, measured by hand. REVIEW: native speakers should check the synonyms.
-# kind: volume | mass | count | length | event_count | time | vague
+# Andaaz unit ontology: how Indian and global home cooks measure.
+# Volumes in ml (ml_lo / ml_nominal / ml_hi); masses in g (g_nominal).
+# kind MUST be one of: volume | mass | count | length | event_count | time | vague
+# All 18 original starter unit codes are preserved intact.
+
 units:
-  - {code: ml, kind: volume, ml_lo: 1, ml_nominal: 1, ml_hi: 1, synonyms: {en: [ml, millilitre]}}
-  - {code: l, kind: volume, ml_lo: 1000, ml_nominal: 1000, ml_hi: 1000, synonyms: {en: [litre, liter], hi: [litre, लीटर]}}
-  - {code: g, kind: mass, g_nominal: 1, synonyms: {en: [g, gram, grams], hi: [gram, ग्राम]}}
-  - {code: kg, kind: mass, g_nominal: 1000, synonyms: {en: [kg, kilo], hi: [kilo, किलो]}}
+  # ── Metric & standard volume units ──────────────────────────────────────────
+  - code: ml
+    kind: volume
+    ml_lo: 1
+    ml_nominal: 1
+    ml_hi: 1
+    notes: Millilitre (metric standard).
+    synonyms:
+      en: [ml, millilitre, milliliter, milliliters, millilitres]
+      hi: [ml, मिली, मिलीलीटर]
+      kn: [ml, ಮಿಲಿ]
+      mr: [ml, मिली]
+      ta: [ml, மில்லி]
+      te: [ml, మిల్లీ]
+
+  - code: l
+    kind: volume
+    ml_lo: 1000
+    ml_nominal: 1000
+    ml_hi: 1000
+    notes: Litre (1000 ml).
+    synonyms:
+      en: [l, litre, liter, litres, liters]
+      hi: [litre, liter, लीटर]
+      kn: [litre, ಲೀಟರ್]
+      mr: [litre, लिटर]
+      ta: [litre, லிட்டர்]
+      te: [litre, లీటరు]
+
+  - code: fl_oz
+    kind: volume
+    ml_lo: 28.4
+    ml_nominal: 29.57
+    ml_hi: 30.0
+    notes: Fluid ounce (US 29.57 ml; Imperial 28.41 ml).
+    synonyms:
+      en: [fl oz, fluid ounce, fluid ounces, fl. oz.]
+
+  - code: pint
+    kind: volume
+    ml_lo: 470
+    ml_nominal: 473
+    ml_hi: 568
+    notes: Pint (US liquid pint 473 ml; UK imperial pint 568 ml).
+    synonyms:
+      en: [pint, pints, pt]
+
+  - code: quart
+    kind: volume
+    ml_lo: 940
+    ml_nominal: 946
+    ml_hi: 1136
+    notes: Quart (US 946 ml; UK 1136 ml).
+    synonyms:
+      en: [quart, quarts, qt]
+
+  # ── Metric, imperial & traditional Indian mass units ────────────────────────
+  - code: mg
+    kind: mass
+    g_nominal: 0.001
+    notes: Milligram (0.001 g), used for saffron or food-grade acids.
+    synonyms:
+      en: [mg, milligram, milligrams]
+      hi: [मिलीग्राम]
+
+  - code: g
+    kind: mass
+    g_nominal: 1
+    notes: Gram (metric standard).
+    synonyms:
+      en: [g, gm, gms, gram, grams]
+      hi: [gram, gm, ग्राम]
+      kn: [gram, ಗ್ರಾಂ]
+      mr: [gram, ग्रॅम]
+      ta: [gram, கிராம்]
+      te: [gram, గ్రాము]
+
+  - code: kg
+    kind: mass
+    g_nominal: 1000
+    notes: Kilogram (1000 g).
+    synonyms:
+      en: [kg, kgs, kilo, kilos, kilogram, kilograms]
+      hi: [kilo, kg, किलो, किलोग्राम]
+      kn: [kilo, ಕೆಜಿ, ಕಿಲೋ]
+      mr: [kilo, किलो]
+      ta: [kilo, கிலோ]
+      te: [kilo, కిలో]
+
+  - code: pao
+    kind: mass
+    g_nominal: 250
+    notes: Traditional Indian quarter-kilo (ek pao / pav kilo = 250 g), ubiquitous for vegetables, paneer, meat, and sweets.
+    synonyms:
+      en: [quarter kilo, 250g, pao]
+      hi: [pao, pav, ek pao, pao bhar, पाव, एक पाव, पाव भर]
+      kn: [kaalu kilo, ಕಾಲು ಕಿಲೋ]
+      mr: [pav, pavsher, पाव, पावशेर]
+      ta: [kaal kilo, கால் கிலோ]
+      te: [paavu kilo, పావు కిలో]
+      bn: [ek poa, এক পোয়া]
+      pa: [pao, ਪਾਓ]
+
+  - code: adh_pao
+    kind: mass
+    g_nominal: 125
+    notes: Half a pao (aadha pao = 125 g), common market & elder kitchen weight.
+    synonyms:
+      en: [half pao, eighth kilo, 125g]
+      hi: [adh pao, aadha pao, adh-pao, आध पाव, आधा पाव]
+      mr: [ardha pav, अर्धा पाव]
+      bn: [adh poa, আধ পোয়া]
+      ta: [arai kaal kilo, அரைக்கால் கிலோ]
+
+  - code: chhatank
+    kind: mass
+    g_nominal: 58.3
+    notes: Traditional 1/16 seer weight (~58.3 g, often rounded to ~50–60 g in heirloom North Indian recipes).
+    synonyms:
+      en: [chhatank, chattack]
+      hi: [chhatank, chatak, छटांक]
+      bn: [chhotak, ছটাক]
+      pa: [chhatank, ਛਟਾਂਕ]
+
+  - code: ser
+    kind: mass
+    g_nominal: 1000
+    notes: Traditional seer (~933 g historically, colloquially equated to 1000 g / 1 kg in modern Indian households).
+    synonyms:
+      en: [seer, ser]
+      hi: [ser, seer, सेर]
+      mr: [sher, शेर]
+      kn: [seru, ಸೇರು]
+      pa: [ser, ਸੇਰ]
+      bn: [ser, সের]
+
+  - code: tola
+    kind: mass
+    g_nominal: 11.66
+    notes: Traditional Indian mass measure (11.66 g, roughly 1 tbsp ghee or whole spices in classic mithai & Unani/Ayurvedic recipes).
+    synonyms:
+      en: [tola]
+      hi: [tola, तोला]
+      mr: [tola, तोळा]
+      gu: [tola, તોલા]
+      bn: [tola, তোলা]
+
+  - code: oz
+    kind: mass
+    g_nominal: 28.35
+    notes: Avoirdupois ounce (28.35 g).
+    synonyms:
+      en: [oz, ounce, ounces]
+
+  - code: lb
+    kind: mass
+    g_nominal: 453.6
+    notes: Pound (453.59 g).
+    synonyms:
+      en: [lb, lbs, pound, pounds]
+      hi: [pound, पाउंड]
+
+  # ── Spoons, ladles & spice-box scoops ───────────────────────────────────────
+  - code: masala_dabba_spoon
+    kind: volume
+    ml_lo: 1.5
+    ml_nominal: 2.0
+    ml_hi: 2.8
+    notes: Tiny steel or brass spoon kept inside an Indian masala dabba / anjarai petti (~2 ml, smaller than a standard 5 ml tsp!).
+    synonyms:
+      en: [spice box spoon, masala dabba spoon, tiny spice spoon, masala spoon]
+      hi: [masale dani ka chammach, masala dabba chammach, chhoti chamchi, मसालेदानी का चम्मच, छोटी चमची]
+      kn: [sambara dabbi chamacha, ಸಾಂಬಾರ ಡಬ್ಬಿ ಚಮಚ]
+      mr: [masalyacha chamcha, मसाल्याचा छोटा चमचा]
+      ta: [anjarai petti karandi, chinna sppon, அஞ்சறைப்பெட்டி கரண்டி]
+      te: [masala dabba chencha, మసాలా డబ్బా చెంచా]
+
   - code: tsp
     kind: volume
     ml_lo: 4
@@ -13,113 +188,610 @@ units:
     ml_hi: 6
     notes: Teaspoon or small steel chai spoon.
     synonyms:
-      en: [teaspoon, tsp, small spoon, chai spoon]
-      hi: [chhota chammach, chai ka chammach, छोटा चम्मच]
-      kn: [chikka chamacha, ಚಿಕ್ಕ ಚಮಚ]
-      mr: [chhota chamcha, लहान चमचा]
-      ta: [thekkarandi, தேக்கரண்டி]
-      te: [chinna chencha, చిన్న చెంచా]
+      en: [teaspoon, teaspoons, tsp, tsps, small spoon, chai spoon, tea spoon]
+      hi: [chhota chammach, chai ka chammach, chhoti chammach, छोटा चम्मच, चाय का चम्मच]
+      kn: [chikka chamacha, ಚಹಾ ಚಮಚ, ಚಿಕ್ಕ ಚಮಚ]
+      mr: [chhota chamcha, lahan chamcha, chahacha chamcha, लहान चमचा, चहाचा चमचा]
+      ta: [thekkarandi, chinna sppon, தேக்கரண்டி, சின்ன ஸ்பூன்]
+      te: [chinna chencha, tea spoon, చిన్న చెంచా, టీ స్పూన్]
+      bn: [cha chamoch, চা চামচ]
+      gu: [nani chamchi, નાની ચમચી]
+
   - code: chammach
     kind: volume
     ml_lo: 7
     ml_nominal: 10
     ml_hi: 15
-    notes: Generic household (dinner) spoon. Ambiguous between tsp and tbsp, so prefer a question when it matters.
+    notes: Generic household (dinner/eating) steel spoon. Ambiguous between tsp and tbsp, so prefer geometry or clarification when high-sensitivity.
     synonyms:
-      hi: [chammach, chamach, चम्मच]
-      kn: [chamacha, ಚಮಚ]
-      mr: [chamcha, चमचा]
-      ta: [spoon, karandi, கரண்டி]
-      te: [chencha, చెంచా]
+      en: [eating spoon, dinner spoon, dessert spoon, household spoon]
+      hi: [chammach, chamach, khane wala chammach, चम्मच, खाने का चम्मच]
+      kn: [chamacha, ootada chamacha, ಚಮಚ]
+      mr: [chamcha, khaycha chamcha, चमचा]
+      ta: [spoon, karandi, கரண்டி, ஸ்பூன்]
+      te: [chencha, spunu, చెంచా]
+      bn: [chamoch, চামচ]
+      gu: [chamchi, ચમચી]
+
   - code: tbsp
     kind: volume
     ml_lo: 12
     ml_nominal: 15
     ml_hi: 18
+    notes: Standard tablespoon (15 ml).
     synonyms:
-      en: [tablespoon, tbsp, big spoon]
-      hi: [bada chammach, बड़ा चम्मच]
+      en: [tablespoon, tablespoons, tbsp, tbsps, big spoon, tblsp]
+      hi: [bada chammach, badi chammach, बड़ा चम्मच]
       kn: [dodda chamacha, ದೊಡ್ಡ ಚಮಚ]
       mr: [motha chamcha, मोठा चमचा]
-      ta: [mesaikarandi, மேசைக்கரண்டி]
-      te: [pedda chencha, పెద్ద చెంచా]
+      ta: [mesaikarandi, periya spoon, மேசைக்கரண்டி, பெரிய ஸ்பூன்]
+      te: [pedda chencha, tablespoon, పెద్ద చెంచా, టేబుల్ స్పూన్]
+      bn: [bodo chamoch, টেবিল চামচ]
+      gu: [moti chamchi, મોટી ચમચી]
+
+  - code: pali
+    kind: volume
+    ml_lo: 12
+    ml_nominal: 15
+    ml_hi: 22
+    notes: Small hooked oil-jar ladle common in Maharashtrian & Konkani kitchens (telachi pali ≈ 1 tbsp oil).
+    synonyms:
+      en: [oil ladle, oil dipper]
+      mr: [telachi pali, chhoti pali, तेलाची पळी]
+      kn: [enne sautu, ಎಣ್ಣೆ ಸೌಟು]
+      hi: [tel ki pali, तेल की पली]
+
+  - code: dabbu
+    kind: volume
+    ml_lo: 24
+    ml_nominal: 30
+    ml_hi: 40
+    notes: Deep oval serving spoon / badi chamchi (~2 tbsp = 30 ml), often used to scoop ghee, curd, or besan.
+    synonyms:
+      en: [deep serving spoon, basting spoon, dabbu]
+      hi: [dabbu, dabu, badi chamchi, डब्बू]
+      pa: [dabbu, karchhi chhoti, ਡੱਬੂ]
+      mr: [wadhaycha chamcha, वाढायचा चमचा]
+      gu: [chamcho, ચમચો]
+
+  - code: serving_spoon
+    kind: volume
+    ml_lo: 25
+    ml_nominal: 30
+    ml_hi: 40
+    notes: Standard steel serving spoon (~30 ml).
+    synonyms:
+      en: [serving spoon, rice spoon, curry spoon, service spoon]
+      hi: [parosne wala chammach, serving spoon, परोसने का चम्मच]
+      kn: [badisuva chamacha, ಬಡಿಸುವ ಚಮಚ]
+      mr: [wadhnyacha chamcha, वाढण्याचा चमचा]
+      ta: [parimaarum karandi, பரிமாறும் கரண்டி]
+      te: [vaddinchu garite, వడ్డించే గరిటె]
+
   - code: karchi
     kind: volume
     ml_lo: 30
     ml_nominal: 45
     ml_hi: 60
-    notes: Ladle.
+    notes: Medium household ladle for dal, kadhi, or dosa batter (~45 ml).
     synonyms:
-      hi: [karchi, kalchul, करछी]
+      en: [ladle, medium ladle, soup ladle]
+      hi: [karchi, kalchul, chamcha, करछी, कलछुल]
       kn: [sautu, ಸೌಟು]
-      mr: [pali, पळी]
-      ta: [karandi, கரண்டி]
-      te: [garite, గరిటె]
+      mr: [pali, amtyachi pali, पळी]
+      ta: [kuzhi karandi, karandi, குழிக்கரண்டி, கரண்டி]
+      te: [garite, gunta garite, గరిటె, గుంట గరిటె]
+      bn: [hata, হাতা]
+      gu: [karchho, kadchhi, કડછી]
+
+  - code: karchi_large
+    kind: volume
+    ml_lo: 65
+    ml_nominal: 80
+    ml_hi: 100
+    notes: Large deep sambar / dal / dosa-batter ladle (~80 ml; one full pour = one medium dosa).
+    synonyms:
+      en: [large ladle, deep ladle, dosa ladle, sambar ladle]
+      hi: [badi karchi, bada chamcha, badi kalchul, बड़ी करछी, बड़ा चमचा]
+      kn: [dodda sautu, ದೋಸೆ ಸೌಟು, ದೊಡ್ಡ ಸೌಟು]
+      mr: [mothi pali, मोठी पळी]
+      ta: [periya kuzhi karandi, sambar karandi, பெரிய குழிக்கரண்டி, சாம்பார் கரண்டி]
+      te: [pedda garite, sambar garite, పెద్ద గరిటె]
+
+  # ── Bowls, cups, tumblers & vessels ─────────────────────────────────────────
+  - code: katori_small
+    kind: volume
+    ml_lo: 80
+    ml_nominal: 100
+    ml_hi: 125
+    notes: Small chutney / dessert / haldi-kumkum steel katori (~100 ml).
+    synonyms:
+      en: [small katori, small steel bowl, chutney bowl]
+      hi: [chhoti katori, छोटी कटोरी]
+      kn: [chikka batlu, ಚಿಕ್ಕ ಬಟ್ಟಲು]
+      mr: [lahan vati, chhoti vati, लहान वाटी, छोटी वाटी]
+      ta: [chinna kinnam, சின்ன கிண்ணம்]
+      te: [chinna ginne, చిన్న గిన్నె]
+
   - code: katori
     kind: volume
     ml_lo: 100
     ml_nominal: 150
     ml_hi: 200
-    notes: Small steel bowl. Calibrate per household!
+    notes: Standard medium household steel bowl (~150 ml). Primary Indian dry/liquid home measure; calibrate per household!
     synonyms:
+      en: [katori, steel bowl, medium bowl]
       hi: [katori, कटोरी]
       kn: [batlu, ಬಟ್ಟಲು]
       mr: [vati, वाटी]
       ta: [kinnam, கிண்ணம்]
-      te: [ginne, గిన్నె]
+      te: [ginne, katora, గిన్నె]
+      bn: [bati, বাটি]
+      gu: [vadki, katori, વાડકી]
+
+  - code: katori_large
+    kind: volume
+    ml_lo: 180
+    ml_nominal: 220
+    ml_hi: 260
+    notes: Large dal / curry / curd steel katori (~220 ml).
+    synonyms:
+      en: [large katori, big steel bowl, soup katori]
+      hi: [badi katori, बड़ी कटोरी]
+      kn: [dodda batlu, ದೊಡ್ಡ ಬಟ್ಟಲು]
+      mr: [mothi vati, मोठी वाटी]
+      ta: [periya kinnam, பெரிய கிண்ணம்]
+      te: [pedda ginne, పెద్ద గిన్నె]
+
+  - code: cutting_chai
+    kind: volume
+    ml_lo: 70
+    ml_nominal: 90
+    ml_hi: 110
+    notes: Ribbed Mumbai tapri cutting-chai glass (~90 ml).
+    synonyms:
+      en: [cutting glass, cutting chai glass]
+      hi: [cutting glass, कटिंग गिलास]
+      mr: [cutting glass, कटिंग ग्लास]
+
+  - code: chai_cup
+    kind: volume
+    ml_lo: 120
+    ml_nominal: 150
+    ml_hi: 180
+    notes: Indian household tea cup (~150 ml) — markedly smaller than a 240 ml US baking cup! Critical for chai, poha, and upma ratios.
+    synonyms:
+      en: [chai cup, tea cup, teacup, indian tea cup]
+      hi: [chai ka cup, chhota cup, चाय का कप]
+      kn: [tea cup, chaha cup, ಟೀ ಕಪ್]
+      mr: [chahacha cup, चहाचा कप]
+      ta: [tea cup, டீ கப்]
+      te: [tea cup, టీ కప్పు]
+      bn: [chayer cup, চায়ের কাপ]
+
+  - code: kulhad
+    kind: volume
+    ml_lo: 120
+    ml_nominal: 150
+    ml_hi: 200
+    notes: Traditional unglazed terracotta cup used for chai, lassi, rabri, and mishti doi (~150 ml).
+    synonyms:
+      en: [kulhad, clay cup, earthen cup]
+      hi: [kulhad, kullad, purva, कुल्हड़, पुरवा]
+      bn: [bhar, মাটির ভাঁড়]
+      pa: [kulhad, ਕੁੱਲ੍ਹੜ]
+
+  - code: glass_small
+    kind: volume
+    ml_lo: 120
+    ml_nominal: 150
+    ml_hi: 180
+    notes: Small steel tumbler (South Indian filter coffee / kids water glass, ~150 ml).
+    synonyms:
+      en: [small glass, small tumbler, coffee tumbler]
+      hi: [chhota gilaas, chhoti glassi, छोटा गिलास, गिलासी]
+      kn: [chikka lota, ಚಿಕ್ಕ ಲೋಟ]
+      mr: [lahan pela, fulpatra, लहान पेला, फुलपात्र]
+      ta: [chinna tumbler, coffee tumbler, சின்ன டம்ளர்]
+      te: [chinna glass, చిన్న గ్లాసు]
+
   - code: cup
     kind: volume
     ml_lo: 200
     ml_nominal: 240
     ml_hi: 250
-    synonyms: {en: [cup], hi: [cup, कप], kn: [cup, ಕಪ್], mr: [cup, कप], ta: [cup, கப்], te: [cup, కప్పు]}
+    notes: Standard measuring cup (240 ml US / 250 ml metric).
+    synonyms:
+      en: [cup, cups, measuring cup]
+      hi: [cup, naap ka cup, कप]
+      kn: [cup, ಕಪ್]
+      mr: [cup, कप]
+      ta: [cup, கப்]
+      te: [cup, కప్పు]
+
   - code: glass
     kind: volume
     ml_lo: 200
     ml_nominal: 250
     ml_hi: 300
-    notes: Steel tumbler.
+    notes: Standard Indian steel water tumbler (~250 ml).
     synonyms:
+      en: [glass, tumbler, steel glass, water glass]
       hi: [gilaas, glass, गिलास]
       kn: [lota, glass, ಲೋಟ]
       mr: [pela, glass, पेला]
-      ta: [tumbler, டம்ளர்]
-      te: [glass, గ్లాసు]
+      ta: [tumbler, glass, டம்ளர்]
+      te: [glass, glasu, గ్లాసు]
+
+  - code: lota
+    kind: volume
+    ml_lo: 320
+    ml_nominal: 400
+    ml_hi: 550
+    notes: Round-bellied steel/brass/copper water pot (~400 ml), frequently used to pour kneading or dal water.
+    synonyms:
+      en: [lota, small water pot]
+      hi: [lota, gadva, लोटा, गड़वा]
+      mr: [tambya, तांब्या]
+      kn: [chembu, ಚೆಂಬು]
+      ta: [sombu, chembu, சொம்பு, செம்பு]
+      te: [chembu, చెంబు]
+      gu: [loto, લોટો]
+
+  # ── Hand, finger, drop & pour measures ──────────────────────────────────────
+  - code: boond
+    kind: volume
+    ml_lo: 0.03
+    ml_nominal: 0.05
+    ml_hi: 0.08
+    notes: Single liquid drop (~0.05 ml), used for kewra, rose essence, vanilla, or food colour.
+    synonyms:
+      en: [drop, drops]
+      hi: [boond, bund, बूंद, बूँद]
+      kn: [hani, ಹನಿ]
+      mr: [themb, थेंब]
+      ta: [thuli, துளி]
+      te: [చుక్క, chukka]
+      bn: [fota, ফোঁটা]
+
+  - code: pinch
+    kind: volume
+    ml_lo: 0.15
+    ml_nominal: 0.3
+    ml_hi: 0.5
+    notes: Standard two-finger pinch (~0.3 ml).
+    synonyms:
+      en: [pinch, pinches, small pinch]
+
   - code: chutki
     kind: volume
     ml_lo: 0.15
     ml_nominal: 0.3
     ml_hi: 0.6
-    notes: Pinch.
+    notes: Indian thumb-and-forefinger pinch (~0.3 ml), classic for hing, haldi, kesar, or baking soda.
     synonyms:
-      hi: [chutki, चुटकी]
+      hi: [chutki, ek chutki, chutki bhar, चुटकी, चुटकी भर]
       kn: [chitike, ಚಿಟಿಕೆ]
-      mr: [chimoot, चिमूट]
+      mr: [chimoot, chimootbhar, चिमूट, चिमूटभर]
       ta: [chitikai, சிட்டிகை]
       te: [chitikedu, చిటికెడు]
+      bn: [ek chimti, এক চিমটি]
+      gu: [chapti, ચપટી]
+
+  - code: chutki_large
+    kind: volume
+    ml_lo: 0.4
+    ml_nominal: 0.6
+    ml_hi: 0.9
+    notes: Generous three-finger pinch (~0.6 ml, roughly 1/8 tsp).
+    synonyms:
+      en: [generous pinch, large pinch, three-finger pinch, 3-finger pinch]
+      hi: [badi chutki, teen ungli ki chutki, बड़ी चुटकी]
+      mr: [mothi chimoot, मोठी चिमूट]
+      ta: [periya chitikai, பெரிய சிட்டிகை]
+
+  - code: dash
+    kind: volume
+    ml_lo: 0.4
+    ml_nominal: 0.6
+    ml_hi: 1.0
+    notes: Quick dash or shake of liquid condiment or ground spice (~0.6 ml).
+    synonyms:
+      en: [dash, dashes, shake]
+
+  - code: dhakkan
+    kind: volume
+    ml_lo: 4.0
+    ml_nominal: 6.0
+    ml_hi: 8.0
+    notes: Bottle capful (~6 ml), universal Indian household measure for vinegar, soy sauce, rose water, and kewra.
+    synonyms:
+      en: [capful, bottle cap]
+      hi: [dhakkan, ek dhakkan, ढक्कन, एक ढक्कन]
+      mr: [topan, टोपण]
+      kn: [muchchala, ಮುಚ್ಚಳ]
+      ta: [moodi, ஒரு மூடி]
+      te: [mootha, మూత]
+
+  - code: dhaar
+    kind: volume
+    ml_lo: 6
+    ml_nominal: 10
+    ml_hi: 16
+    notes: Quick splash, swirl, or thin poured stream of oil, ghee, or water (~10 ml).
+    synonyms:
+      en: [splash, drizzle, swirl, trickle]
+      hi: [dhaar, chheenta, halki dhaar, धार, छींटा]
+      mr: [dhar, शिंतोडा, धार]
+      kn: [chumuku, ಸ್ವಲ್ಪ ಧಾರೆ]
+      ta: [thuli ootru, லேசாக ஊற்று]
+      te: [dhara, చిలకరించు]
+
+  - code: mutthi_small
+    kind: volume
+    ml_lo: 20
+    ml_nominal: 30
+    ml_hi: 40
+    notes: Small closed palmful (~30 ml), typical for cashews, raisins, kasuri methi, or whole spices.
+    synonyms:
+      en: [small handful, half handful, small palmful]
+      hi: [chhoti mutthi, aadhi mutthi, छोटी मुट्ठी, आधी मुट्ठी]
+      mr: [ardhi mooth, lahan mooth, अर्धी मूठ]
+      kn: [chikka hidi, ಚಿಕ್ಕ ಹಿಡಿ]
+      ta: [chinna kaipidi, சின்ன கைப்பிடி]
+      te: [chinna guppedu, చిన్న గుప్పెడు]
+
   - code: mutthi
     kind: volume
     ml_lo: 30
     ml_nominal: 50
     ml_hi: 80
-    notes: Fistful.
+    notes: Fistful (~50 ml; scaled by palm width in MediaPipe hand metrology).
     synonyms:
-      hi: [mutthi, मुट्ठी]
-      kn: [hidi, ಹಿಡಿ]
-      mr: [mooth, मूठ]
-      ta: [kai pidi, கைப்பிடி]
+      hi: [mutthi, mutthi bhar, ek mutthi, मुट्ठी, मुट्ठी भर]
+      kn: [hidi, ondu hidi, ಹಿಡಿ]
+      mr: [mooth, moothbhar, मूठ, मूठभर]
+      ta: [kai pidi, kaipidi, கைப்பிடி]
       te: [guppedu, గుప్పెడు]
-  - {code: piece, kind: count, synonyms: {en: [piece, pieces, pcs], hi: [tukda, dana, टुकड़ा], kn: [tunuku, ತುಣುಕು]}}
-  - {code: inch, kind: length, notes: "e.g. 1 inch ginger ≈ 5–8 g", synonyms: {en: [inch], hi: [inch, इंच]}}
-  - {code: seeti, kind: event_count, notes: Pressure-cooker whistle, synonyms: {hi: [seeti, सीटी], kn: [vishal, ವಿಸಿಲ್], mr: [shitti, शिट्टी], ta: [visil, விசில்], te: [vizil, విజిల్]}}
-  - {code: minute, kind: time, synonyms: {en: [minute, min], hi: [minute, मिनट]}}
+      bn: [ek mutho, এক মুঠো]
+      gu: [muthi, મુઠ્ઠી]
+
+  - code: handful
+    kind: volume
+    ml_lo: 35
+    ml_nominal: 55
+    ml_hi: 85
+    notes: Loose open handful (~55 ml), common for chopped coriander, mint, spinach, or grated veggies.
+    synonyms:
+      en: [handful, handfuls, palmful]
+
+  - code: anjali
+    kind: volume
+    ml_lo: 80
+    ml_nominal: 100
+    ml_hi: 135
+    notes: Double cupped hands joined together (~100 ml), traditional measure for poha, murmura, rice, or roasted chana.
+    synonyms:
+      en: [double handful, cupped hands, two cupped hands]
+      hi: [anjali, chullu, anjuli, दोनों हाथ की अंजलि, अंजलि, चुल्लू]
+      mr: [onjal, onjalbhar, ओंजळ, ओंजळभर]
+      kn: [bogase, ಬೊಗಸೆ]
+      ta: [iru kai niraiya, கை நிறைய]
+      te: [dosili, దోసిలి]
+      bn: [onjoli, অঞ্জলি]
+
+  # ── Count & anatomical culinary units ───────────────────────────────────────
+  - code: piece
+    kind: count
+    notes: Generic whole item or piece.
+    synonyms:
+      en: [piece, pieces, pc, pcs, whole, nos, number]
+      hi: [tukda, dana, nag, टुकड़ा, दाना, नग]
+      kn: [tunuku, onde, ತುಣುಕು]
+      mr: [tukda, nag, तुकडा, नग]
+      ta: [thundu, ondru, துண்டு]
+      te: [mukka, ముక్క]
+
+  - code: kali
+    kind: count
+    notes: Single clove of garlic or segment of citrus (~3–5 g for Indian garlic, ~5–7 g for large hybrid garlic).
+    synonyms:
+      en: [clove, cloves, garlic clove, segment]
+      hi: [kali, lahsun ki kali, kaliyan, कली, कलियाँ, लहसुन की कली]
+      kn: [esalu, bellulli esalu, ಎಸಳು]
+      mr: [pakali, paklya, lasun pakali, पाकळी, पाकळ्या]
+      ta: [pal, poondu pal, பல், பூண்டு பல்]
+      te: [rebba, vellulli rebba, రెబ్బ]
+      bn: [koa, রসুনের কোয়া]
+
+  - code: danthal
+    kind: count
+    notes: Single sprig or stem of curry leaves, coriander, mint, or thyme (1 curry leaf sprig ≈ 10–14 leaves).
+    synonyms:
+      en: [sprig, sprigs, stem, stalk]
+      hi: [danthal, dandi, tehni, डंठल, डंडी]
+      kn: [kaddi, esalu kaddi, ಕಡ್ಡಿ]
+      mr: [deth, kadhipattyachi kadi, देठ, काडी]
+      ta: [keetru, aarkku, கீற்று, ஈர்க்கு]
+      te: [remma, రెమ్మ]
+
+  - code: gaddi
+    kind: count
+    notes: Market bunch of leafy greens or fresh herbs (palak/methi bunch ≈ 200–250 g; coriander/mint bunch ≈ 80–100 g).
+    synonyms:
+      en: [bunch, bunches, bundle]
+      hi: [gaddi, guchha, juri, गड्डी, गुच्छा, जुड़ी]
+      kn: [kattu, ಸೊಪ್ಪಿನ ಕಟ್ಟು, ಕಟ್ಟು]
+      mr: [judi, pendhi, जुडी, पेंढी]
+      ta: [kattu, கட்டு]
+      te: [katta, కట్ట]
+      bn: [auti, আঁটি]
+
+  - code: patta
+    kind: count
+    notes: Single leaf (e.g. bay leaf, curry leaf, pandan leaf, betel leaf).
+    synonyms:
+      en: [leaf, leaves]
+      hi: [patta, patti, पत्ता, पत्ती]
+      kn: [ele, ಎಲೆ]
+      mr: [paan, पान]
+      ta: [ilai, இலை]
+      te: [aaku, ఆకు]
+
+  - code: phali
+    kind: count
+    notes: Single pod (e.g. cardamom pod, tamarind pod, drumstick, green chilli pod, vanilla pod).
+    synonyms:
+      en: [pod, pods]
+      hi: [phali, फली]
+      kn: [kayi, ಕಾಯಿ]
+      mr: [sheng, शेंग]
+      ta: [kaai, காய்]
+      te: [kaaya, కాయ]
+
+  - code: stick
+    kind: count
+    notes: Stick or bark piece (e.g. 1 cinnamon stick, 1 celery stalk, 1 butter stick).
+    synonyms:
+      en: [stick, sticks]
+      hi: [lakdi, dandi, लकड़ी, डंडी]
+      kn: [kaddi, ಚಕ್ಕೆ ತುಂಡು]
+      ta: [kuchi, thundu, குச்சி]
+
+  - code: strand
+    kind: count
+    notes: Single thread or strand (especially saffron / kesar strands).
+    synonyms:
+      en: [strand, strands, thread, threads]
+      hi: [dhaga, resha, patti, धागा, रेशा]
+      mr: [kadi, keshar kadi, काडी]
+      ta: [izhai, இழை]
+
+  - code: slice
+    kind: count
+    notes: Single slice (bread, cheese, ginger coin, tomato round, lemon wheel).
+    synonyms:
+      en: [slice, slices]
+      hi: [slice, katli, स्लाइस, कतली]
+      mr: [kaap, slice, काप, स्लाईस]
+      kn: [holu, ಹೋಳು]
+      ta: [thundu, ஸ்லைஸ்]
+      te: [ముక్క, slice, స్లైస్]
+
+  - code: packet
+    kind: count
+    notes: Retail sachet or packet (e.g. Eno 5 g sachet, Maggi cake, masala sachet, yeast packet).
+    synonyms:
+      en: [packet, packets, sachet, pouch, pack]
+      hi: [packet, pudiya, pouch, पैकेट, पुड़िया, पाउच]
+      kn: [packet, ಪ್ಯಾಕೆಟ್]
+      mr: [puda, packet, पुडा, पॅकेट]
+      ta: [packet, பாக்கெட்]
+      te: [packet, ప్యాకెట్]
+
+  - code: can
+    kind: count
+    notes: Standard tin/can (typically 400 ml for coconut milk, tomatoes, beans, or condensed milk).
+    synonyms:
+      en: [can, cans, tin, tins]
+      hi: [tin, dibba, can, टिन, डिब्बा]
+
+  # ── Length units ────────────────────────────────────────────────────────────
+  - code: mm
+    kind: length
+    notes: Millimetre (for dice/grate cut-size targets).
+    synonyms:
+      en: [mm, millimetre, millimeter, millimeters]
+      hi: [मिमी]
+
+  - code: cm
+    kind: length
+    notes: Centimetre (e.g. 2 cm ginger piece, pan diameter).
+    synonyms:
+      en: [cm, centimetre, centimeter, centimeters]
+      hi: [cm, सेमी, सेंटीमीटर]
+
+  - code: inch
+    kind: length
+    notes: "Inch (2.54 cm); e.g. 1 inch ginger ≈ 6–8 g, 1 inch cinnamon ≈ 1.5–2 g."
+    synonyms:
+      en: [inch, inches, in]
+      hi: [inch, इंच]
+      kn: [inchu, ಇಂಚು]
+      mr: [inch, इंच]
+      ta: [inch, இன்ச்]
+      te: [inchu, ఇంచు]
+
+  # ── Kitchen event counts ────────────────────────────────────────────────────
+  - code: seeti
+    kind: event_count
+    notes: Pressure-cooker whistle release event.
+    synonyms:
+      en: [whistle, whistles]
+      hi: [seeti, siti, सीटी]
+      kn: [vishal, visil, ವಿಸಿಲ್]
+      mr: [shitti, shittya, शिट्टी, शिट्ट्या]
+      ta: [visil, விசில்]
+      te: [vizil, విజిల్]
+      bn: [siti, সিটি]
+      gu: [siti, સીટી]
+
+  - code: ubaal
+    kind: event_count
+    notes: Rolling boil-up surge (e.g. 'chai mein do-teen ubaal aane do' or 'kadhi ko ek ubaal dilao').
+    synonyms:
+      en: [boil, boil-up, rise]
+      hi: [ubaal, ufan, उबाल, उफ़ान]
+      mr: [ukali, उकळी]
+      kn: [kudi, ಕುದಿ]
+      ta: [kothi, கொதி]
+      te: [pongu, పొంగు]
+      gu: [ubhro, ઉભરો]
+
+  # ── Time units ──────────────────────────────────────────────────────────────
+  - code: second
+    kind: time
+    notes: Second (duration).
+    synonyms:
+      en: [second, seconds, sec, secs]
+      hi: [second, सेकंड]
+      kn: [second, ಸೆಕೆಂಡ್]
+      mr: [sekand, सेकंद]
+      ta: [vinadi, second, வினாடி, செகண்ட்]
+      te: [sekanu, సెకను]
+
+  - code: minute
+    kind: time
+    notes: Minute (60 seconds).
+    synonyms:
+      en: [minute, minutes, min, mins]
+      hi: [minute, मिनट]
+      kn: [nimisha, ನಿಮಿಷ]
+      mr: [minit, मिनिट]
+      ta: [nimidam, நிமிடம்]
+      te: [nimisham, నిమిషం]
+
+  - code: hour
+    kind: time
+    notes: Hour (60 minutes), common for soaking, marinating, fermenting, and slow dum.
+    synonyms:
+      en: [hour, hours, hr, hrs]
+      hi: [ghanta, ghante, घंटा, घंटे]
+      kn: [gante, ಗಂಟೆ]
+      mr: [taas, तास]
+      ta: [mani neram, மணி நேரம்]
+      te: [ganta, గంట]
+
+  # ── Vague / perceptual units ────────────────────────────────────────────────
   - code: to_taste
     kind: vague
-    notes: Vague amounts. Always resolved from geometry or vision, or by asking mom.
+    notes: Vague perceptual quantity ("andaaz se" / "swaad anusaar"). Resolved via metrology, dish priors, or asking mom.
     synonyms:
-      en: [to taste, a little, some, as needed]
-      hi: [swaad anusaar, thoda sa, zara sa, andaaz se, jitna chahiye, स्वादानुसार, थोड़ा सा]
-      kn: [ruchige takkastu, swalpa, ರುಚಿಗೆ ತಕ್ಕಷ್ಟು, ಸ್ವಲ್ಪ]
-      mr: [chavinusar, thoda, चवीनुसार, थोडं]
-      ta: [thevaikku, konjam, தேவைக்கு, கொஞ்சம்]
-      te: [ruchiki saripada, konchem, రుచికి సరిపడా, కొంచెం]
+      en: [to taste, a little, some, as needed, as required, eyeball]
+      hi: [swaad anusaar, thoda sa, zara sa, andaaz se, jitna chahiye, hisaab se, स्वादानुसार, थोड़ा सा, अंदाज़ से]
+      kn: [ruchige takkastu, swalpa, andajige, ರುಚಿಗೆ ತಕ್ಕಷ್ಟು, ಸ್ವಲ್ಪ]
+      mr: [chavinusar, thoda, andajane, चवीनुसार, थोडं, अंदाजाने]
+      ta: [thevaikku, suvaikku erpa, konjam, தேவைக்கு, சுவைக்கேற்ப, கொஞ்சம்]
+      te: [ruchiki saripada, konchem, andajuga, రుచికి సరిపడా, కొంచెం]
+      bn: [swad moto, onuman moto, স্বাদমতো, সামান্য]
+      gu: [swad mujab, thodu, સ્વાદ મુજબ]

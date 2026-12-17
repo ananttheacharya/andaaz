@@ -1,41 +1,9390 @@
-# Starter ingredient catalog. density = approximate bulk density in g/ml, used for ml→g conversion.
-# sensitivity: high = small errors ruin the dish (salt, chilli, sugar in savoury dishes, hing);
-#              medium = spices, fats; low = bulk (vegetables, milk, water).
-# REVIEW: native speakers should check the synonyms. Extend with the orchestrator's catalog_lookup misses.
+# Andaaz ingredient ontology (Indian-first + global culinary knowledge base).
+# density_g_per_ml = approximate bulk density in g/ml (0.05..2.5) for ml -> g conversion.
+# form_densities = preparation-specific bulk densities (grated, chopped, paste, cooked, etc.).
+# sensitivity MUST be one of: high | medium | low
+# default_unit MUST reference a valid units.code in db/seeds/units.yaml.
+# All 36 original starter ingredient IDs are preserved intact.
+
 ingredients:
-  - {id: salt, canonical_name: Salt, category: seasoning, density_g_per_ml: 1.2, sensitivity: high, default_unit: tsp, synonyms: {hi: [namak, नमक], kn: [uppu, ಉಪ್ಪು], mr: [meeth, मीठ], ta: [uppu, உப்பு], te: [uppu, ఉప్పు]}}
-  - {id: sugar, canonical_name: Sugar, category: sweetener, density_g_per_ml: 0.85, sensitivity: high, default_unit: tsp, synonyms: {hi: [cheeni, shakkar, चीनी, शक्कर], kn: [sakkare, ಸಕ್ಕರೆ], mr: [sakhar, साखर], ta: [sarkkarai, சர்க்கரை], te: [panchadara, పంచదార]}}
-  - {id: jaggery, canonical_name: Jaggery, category: sweetener, density_g_per_ml: 0.75, sensitivity: high, default_unit: g, synonyms: {hi: [gud, गुड़], kn: [bella, ಬೆಲ್ಲ], mr: [gul, गूळ], ta: [vellam, வெல்லம்], te: [bellam, బెల్లం]}}
-  - {id: ghee, canonical_name: Ghee, category: fat, density_g_per_ml: 0.91, sensitivity: medium, default_unit: tbsp, synonyms: {hi: [ghee, ghi, घी], kn: [tuppa, ತುಪ್ಪ], mr: [tup, तूप], ta: [nei, நெய்], te: [neyyi, నెయ్యి]}}
-  - {id: oil, canonical_name: Cooking oil, category: fat, density_g_per_ml: 0.92, sensitivity: medium, default_unit: tbsp, synonyms: {hi: [tel, तेल], kn: [enne, ಎಣ್ಣೆ], mr: [tel, तेल], ta: [ennai, எண்ணெய்], te: [nune, నూనె]}}
-  - {id: milk, canonical_name: Milk, category: dairy, density_g_per_ml: 1.03, sensitivity: low, default_unit: ml, synonyms: {hi: [doodh, दूध], kn: [haalu, ಹಾಲು], mr: [dudh, दूध], ta: [paal, பால்], te: [paalu, పాలు]}}
-  - {id: khoya, canonical_name: Khoya (mawa), category: dairy, density_g_per_ml: 0.7, sensitivity: medium, default_unit: g, synonyms: {hi: [khoya, mawa, खोया, मावा], kn: [khova, ಖೋವಾ], mr: [khava, खवा], ta: [khoa, கோவா], te: [kova, కోవా]}}
-  - {id: water, canonical_name: Water, category: liquid, density_g_per_ml: 1.0, sensitivity: low, default_unit: ml, synonyms: {hi: [paani, पानी], kn: [neeru, ನೀರು], mr: [paani, पाणी], ta: [thanneer, தண்ணீர்], te: [neellu, నీళ్ళు]}}
-  - {id: tea_leaves, canonical_name: Tea leaves (CTC), category: beverage, density_g_per_ml: 0.4, sensitivity: medium, default_unit: tsp, synonyms: {hi: [chai patti, चाय पत्ती], kn: [tea pudi, ಟೀ ಪುಡಿ], mr: [chaha patti, चहा पत्ती], ta: [theyilai, தேயிலை], te: [tea podi, టీ పొడి]}}
-  - {id: carrot, canonical_name: Carrot, category: vegetable, density_g_per_ml: 0.45, sensitivity: low, default_unit: g, synonyms: {hi: [gajar, गाजर], kn: [gajjari, ಗಜ್ಜರಿ], mr: [gajar, गाजर], ta: [kaarat, கேரட்], te: [carrot, క్యారెట్]}}
-  - {id: onion, canonical_name: Onion, category: vegetable, density_g_per_ml: 0.5, sensitivity: low, default_unit: piece, synonyms: {hi: [pyaaz, kanda, प्याज़], kn: [eerulli, ಈರುಳ್ಳಿ], mr: [kanda, कांदा], ta: [vengayam, வெங்காயம்], te: [ullipaya, ఉల్లిపాయ]}}
-  - {id: tomato, canonical_name: Tomato, category: vegetable, density_g_per_ml: 0.6, sensitivity: low, default_unit: piece, synonyms: {hi: [tamatar, टमाटर], kn: [tomato, ಟೊಮೆಟೊ], mr: [tomato, टोमॅटो], ta: [thakkali, தக்காளி], te: [tomato, టమాటా]}}
-  - {id: green_chilli, canonical_name: Green chilli, category: vegetable, sensitivity: high, default_unit: piece, synonyms: {hi: [hari mirch, हरी मिर्च], kn: [hasi menasinakai, ಹಸಿ ಮೆಣಸಿನಕಾಯಿ], mr: [hirvi mirchi, हिरवी मिरची], ta: [pachai milagai, பச்சை மிளகாய்], te: [pachi mirapakaya, పచ్చి మిరపకాయ]}}
-  - {id: ginger, canonical_name: Ginger, category: aromatic, sensitivity: medium, default_unit: inch, synonyms: {hi: [adrak, अदरक], kn: [shunti, ಶುಂಠಿ], mr: [aale, आलं], ta: [inji, இஞ்சி], te: [allam, అల్లం]}}
-  - {id: garlic, canonical_name: Garlic, category: aromatic, sensitivity: medium, default_unit: piece, synonyms: {hi: [lahsun, लहसुन], kn: [bellulli, ಬೆಳ್ಳುಳ್ಳಿ], mr: [lasun, लसूण], ta: [poondu, பூண்டு], te: [velluli, వెల్లుల్లి]}}
-  - {id: turmeric, canonical_name: Turmeric powder, category: spice, density_g_per_ml: 0.55, sensitivity: medium, default_unit: tsp, synonyms: {hi: [haldi, हल्दी], kn: [arishina, ಅರಿಶಿನ], mr: [halad, हळद], ta: [manjal, மஞ்சள்], te: [pasupu, పసుపు]}}
-  - {id: red_chilli_powder, canonical_name: Red chilli powder, category: spice, density_g_per_ml: 0.45, sensitivity: high, default_unit: tsp, synonyms: {hi: [laal mirch, लाल मिर्च], kn: [khara pudi, ಖಾರದ ಪುಡಿ], mr: [lal tikhat, लाल तिखट], ta: [milagai thool, மிளகாய் தூள்], te: [kaaram, కారం]}}
-  - {id: garam_masala, canonical_name: Garam masala, category: spice, density_g_per_ml: 0.4, sensitivity: medium, default_unit: tsp, synonyms: {hi: [garam masala, गरम मसाला]}}
-  - {id: cumin, canonical_name: Cumin seeds, category: spice, density_g_per_ml: 0.4, sensitivity: medium, default_unit: tsp, synonyms: {hi: [jeera, जीरा], kn: [jeerige, ಜೀರಿಗೆ], mr: [jire, जिरे], ta: [seeragam, சீரகம்], te: [jeelakarra, జీలకర్ర]}}
-  - {id: mustard_seeds, canonical_name: Mustard seeds, category: spice, density_g_per_ml: 0.65, sensitivity: medium, default_unit: tsp, synonyms: {hi: [rai, sarson, राई], kn: [saasive, ಸಾಸಿವೆ], mr: [mohari, मोहरी], ta: [kadugu, கடுகு], te: [aavalu, ఆవాలు]}}
-  - {id: asafoetida, canonical_name: Asafoetida (hing), category: spice, density_g_per_ml: 0.6, sensitivity: high, default_unit: chutki, synonyms: {hi: [hing, हींग], kn: [ingu, ಇಂಗು], mr: [hing, हिंग], ta: [perungayam, பெருங்காயம்], te: [inguva, ఇంగువ]}}
-  - {id: cardamom, canonical_name: Green cardamom, category: spice, sensitivity: medium, default_unit: piece, synonyms: {hi: [elaichi, इलायची], kn: [elakki, ಏಲಕ್ಕಿ], mr: [velchi, वेलची], ta: [elakkai, ஏலக்காய்], te: [yalakulu, యాలకులు]}}
-  - {id: cloves, canonical_name: Cloves, category: spice, sensitivity: medium, default_unit: piece, synonyms: {hi: [laung, लौंग], kn: [lavanga, ಲವಂಗ], mr: [lavang, लवंग], ta: [kirambu, கிராம்பு], te: [lavangalu, లవంగాలు]}}
-  - {id: cinnamon, canonical_name: Cinnamon, category: spice, sensitivity: medium, default_unit: inch, synonyms: {hi: [dalchini, दालचीनी], kn: [chakke, ಚಕ್ಕೆ], mr: [dalchini, दालचिनी], ta: [pattai, பட்டை], te: [dalchina chekka, దాల్చిన చెక్క]}}
-  - {id: curry_leaves, canonical_name: Curry leaves, category: herb, sensitivity: low, default_unit: piece, synonyms: {hi: [kadi patta, कढ़ी पत्ता], kn: [karibevu, ಕರಿಬೇವು], mr: [kadhipatta, कढीपत्ता], ta: [karuveppilai, கறிவேப்பிலை], te: [karivepaku, కరివేపాకు]}}
-  - {id: coriander_leaves, canonical_name: Coriander leaves, category: herb, sensitivity: low, default_unit: g, synonyms: {hi: [dhaniya, हरा धनिया], kn: [kothambari soppu, ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು], mr: [kothimbir, कोथिंबीर], ta: [kothamalli, கொத்தமல்லி], te: [kothimeera, కొత్తిమీర]}}
-  - {id: cashew, canonical_name: Cashews, category: nut, density_g_per_ml: 0.55, sensitivity: low, default_unit: g, synonyms: {hi: [kaju, काजू], kn: [godambi, ಗೋಡಂಬಿ], mr: [kaju, काजू], ta: [mundhiri, முந்திரி], te: [jeedipappu, జీడిపప్పు]}}
-  - {id: raisins, canonical_name: Raisins, category: dried_fruit, density_g_per_ml: 0.65, sensitivity: low, default_unit: g, synonyms: {hi: [kishmish, किशमिश], kn: [ona drakshi, ಒಣ ದ್ರಾಕ್ಷಿ], mr: [manuka, मनुका], ta: [ular thiratchai, உலர் திராட்சை], te: [kismis, కిస్మిస్]}}
-  - {id: sesame, canonical_name: Sesame seeds, category: seed, density_g_per_ml: 0.6, sensitivity: low, default_unit: katori, synonyms: {hi: [til, तिल], kn: [ellu, ಎಳ್ಳು], mr: [teel, तीळ], ta: [ellu, எள்ளு], te: [nuvvulu, నువ్వులు]}}
-  - {id: peanuts, canonical_name: Peanuts, category: nut, density_g_per_ml: 0.6, sensitivity: low, default_unit: katori, synonyms: {hi: [moongphali, मूंगफली], kn: [kadalekai, ಕಡಲೆಕಾಯಿ], mr: [shengdana, शेंगदाणा], ta: [verkadalai, வேர்க்கடலை], te: [verusenagalu, వేరుశెనగలు]}}
-  - {id: dry_coconut, canonical_name: Dry coconut (copra), category: nut, density_g_per_ml: 0.35, sensitivity: low, default_unit: katori, synonyms: {hi: [nariyal, khopra, नारियल], kn: [kobbari, ಕೊಬ್ಬರಿ], mr: [khobra, खोबरं], ta: [kopparai, கொப்பரை], te: [endu kobbari, ఎండు కొబ్బరి]}}
-  - {id: rice, canonical_name: Rice, category: grain, density_g_per_ml: 0.85, sensitivity: low, default_unit: katori, synonyms: {hi: [chawal, चावल], kn: [akki, ಅಕ್ಕಿ], mr: [tandul, तांदूळ], ta: [arisi, அரிசி], te: [biyyam, బియ్యం]}}
-  - {id: wheat_flour, canonical_name: Whole-wheat flour (atta), category: grain, density_g_per_ml: 0.53, sensitivity: low, default_unit: katori, synonyms: {hi: [atta, आटा], kn: [godhi hittu, ಗೋಧಿ ಹಿಟ್ಟು], mr: [kanik, कणिक], ta: [godhumai maavu, கோதுமை மாவு], te: [godhuma pindi, గోధుమ పిండి]}}
-  - {id: besan, canonical_name: Gram flour (besan), category: grain, density_g_per_ml: 0.45, sensitivity: low, default_unit: katori, synonyms: {hi: [besan, बेसन], kn: [kadale hittu, ಕಡಲೆ ಹಿಟ್ಟು], mr: [besan, बेसन], ta: [kadalai maavu, கடலை மாவு], te: [senaga pindi, శెనగ పిండి]}}
-  - {id: moong_dal, canonical_name: Split moong dal, category: pulse, density_g_per_ml: 0.8, sensitivity: low, default_unit: katori, synonyms: {hi: [moong dal, मूंग दाल], kn: [hesaru bele, ಹೆಸರು ಬೇಳೆ], mr: [moong dal, मूग डाळ], ta: [paasi paruppu, பாசிப் பருப்பு], te: [pesara pappu, పెసర పప్పు]}}
-  - {id: mustard_greens, canonical_name: Mustard greens (sarson), category: vegetable, sensitivity: low, default_unit: g, synonyms: {hi: [sarson ka saag, सरसों का साग]}}
+  # ── Whole & ground spices, masalas, souring agents & leaveners ──────────────
+  - id: salt
+    canonical_name: Salt
+    category: seasoning
+    density_g_per_ml: 1.2
+    sensitivity: high
+    default_unit: tsp
+    scale_class: salt
+    form_densities:
+      fine: 1.2
+      coarse: 0.95
+      flaky: 0.6
+    typical_grain_mm: 0.35
+    synonyms:
+      en:
+      - salt
+      - table salt
+      - iodized salt
+      - cooking salt
+      hi:
+      - namak
+      - नमक
+      - loon
+      kn:
+      - uppu
+      - ಉಪ್ಪು
+      mr:
+      - meeth
+      - मीठ
+      ta:
+      - uppu
+      - உப்பு
+      te:
+      - uppu
+      - ఉప్పు
+      bn:
+      - nun
+      - lobon
+      - নুন
+      - লবণ
+      gu:
+      - mithu
+      - મીઠું
+      pa:
+      - loon
+      - namak
+      - ਲੂਣ
+      ml:
+      - uppu
+      - ഉപ്പ്
+  - id: black_salt
+    canonical_name: Black salt (kala namak)
+    category: seasoning
+    density_g_per_ml: 1.15
+    sensitivity: high
+    default_unit: tsp
+    scale_class: salt
+    typical_grain_mm: 0.25
+    synonyms:
+      en:
+      - black salt
+      - himalayan black salt
+      - kala namak
+      hi:
+      - kala namak
+      - sanchal
+      - काला नमक
+      - संचल
+      kn:
+      - kari uppu
+      - ಕರಿ ಉಪ್ಪು
+      mr:
+      - kale meeth
+      - sanchal
+      - काळे मीठ
+      - पादेमीठ
+      ta:
+      - karuppu uppu
+      - கருப்பு உப்பு
+      te:
+      - nalla uppu
+      - నల్ల ఉప్పు
+      bn:
+      - bit nun
+      - বিট নুন
+      gu:
+      - sanchal
+      - સંચળ
+  - id: rock_salt
+    canonical_name: Rock salt (sendha namak)
+    category: seasoning
+    density_g_per_ml: 1.18
+    sensitivity: high
+    default_unit: tsp
+    scale_class: salt
+    typical_grain_mm: 0.5
+    synonyms:
+      en:
+      - rock salt
+      - fasting salt
+      - sendha namak
+      - pink salt
+      hi:
+      - sendha namak
+      - lahori namak
+      - सेंधा नमक
+      - व्रत का नमक
+      kn:
+      - saindhava lavana
+      - ಕಲ್ಲುಪ್ಪು
+      - kalluppu
+      mr:
+      - sendhav meeth
+      - सैंधव मीठ
+      ta:
+      - kalluppu
+      - induppu
+      - கல்லுப்பு
+      - இந்துப்பு
+      te:
+      - రాళ్ళ ఉప్పు
+      - ralla uppu
+      - saindhava lavanam
+      gu:
+      - sindhalun
+      - સિંધાલૂણ
+  - id: cumin
+    canonical_name: Cumin seeds
+    category: spice
+    density_g_per_ml: 0.42
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 4.5
+    synonyms:
+      en:
+      - cumin
+      - cumin seeds
+      - whole cumin
+      hi:
+      - jeera
+      - zeera
+      - जीरा
+      - ज़ीरा
+      - safed jeera
+      kn:
+      - jeerige
+      - ಜೀರಿಗೆ
+      mr:
+      - jire
+      - जिरे
+      ta:
+      - seeragam
+      - jeeragam
+      - சீரகம்
+      te:
+      - jeelakarra
+      - జీలకర్ర
+      bn:
+      - jeere
+      - gota jeere
+      - জিরে
+      gu:
+      - jiru
+      - જીરું
+      ml:
+      - jeerakam
+      - ജീരകം
+  - id: cumin_powder
+    canonical_name: Roasted / ground cumin powder
+    category: spice
+    density_g_per_ml: 0.48
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.18
+    synonyms:
+      en:
+      - cumin powder
+      - ground cumin
+      - roasted cumin powder
+      hi:
+      - jeera powder
+      - bhuna jeera powder
+      - जीरा पाउडर
+      - भुना जीरा
+      kn:
+      - jeerige pudi
+      - ಜೀರಿಗೆ ಪುಡಿ
+      mr:
+      - jire pud
+      - bhajlelya jiryachi pud
+      - जिरे पूड
+      ta:
+      - seeraga thool
+      - சீரகத் தூள்
+      te:
+      - jeelakarra podi
+      - జీలకర్ర పొడి
+      bn:
+      - jeere guro
+      - bhaja jeere guro
+      - জিরে গুঁড়ো
+  - id: shahi_jeera
+    canonical_name: Shahi jeera (black cumin)
+    category: spice
+    density_g_per_ml: 0.44
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 4.0
+    synonyms:
+      en:
+      - shahi jeera
+      - imperial cumin
+      - black cumin seeds
+      - royal cumin
+      hi:
+      - shahi jeera
+      - shahjeera
+      - kala jeera
+      - शाही जीरा
+      kn:
+      - shahi jeerige
+      - ಶಾಹಿ ಜೀರಿಗೆ
+      mr:
+      - shahajire
+      - शहाजिरे
+      ta:
+      - shahi seeragam
+      - ஷாஹி சீரகம்
+      te:
+      - shahi jeelakarra
+      - షాహీ జీలకర్ర
+      bn:
+      - shahi jeere
+      - শাহী জিরে
+  - id: caraway_seeds
+    canonical_name: Caraway seeds
+    category: spice
+    density_g_per_ml: 0.45
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 4.2
+    synonyms:
+      en:
+      - caraway
+      - caraway seeds
+      - meridian fennel
+      hi:
+      - vilayati jeera
+      - siya jeera
+      - विलायती जीरा
+      ta:
+      - seemai seeragam
+      - சீமை சீரகம்
+  - id: coriander_seeds
+    canonical_name: Coriander seeds
+    category: spice
+    density_g_per_ml: 0.34
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 4.0
+    synonyms:
+      en:
+      - coriander seeds
+      - whole coriander
+      hi:
+      - sabut dhaniya
+      - sukha dhaniya
+      - साबुत धनिया
+      - सूखा धनिया
+      kn:
+      - kothambari beeja
+      - dhaniya beeja
+      - ಕೊತ್ತಂಬರಿ ಬೀಜ
+      mr:
+      - dhane
+      - धणे
+      ta:
+      - malli
+      - வரமல்லி
+      - தனியா
+      - kothamalli vidhai
+      te:
+      - dhaniyalu
+      - ధనియాలు
+      bn:
+      - gota dhone
+      - গোটা ধনে
+      gu:
+      - sukha dhana
+      - સૂકા ધાણા
+  - id: coriander_powder
+    canonical_name: Coriander powder
+    category: spice
+    density_g_per_ml: 0.45
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.2
+    synonyms:
+      en:
+      - coriander powder
+      - ground coriander
+      hi:
+      - dhaniya powder
+      - pisa dhaniya
+      - dhania powder
+      - धनिया पाउडर
+      kn:
+      - dhaniya pudi
+      - kothambari pudi
+      - ಧನಿಯಾ ಪುಡಿ
+      mr:
+      - dhane pud
+      - धणे पूड
+      ta:
+      - malli thool
+      - dhaniya thool
+      - மல்லித் தூள்
+      - தனியா தூள்
+      te:
+      - dhaniyala podi
+      - ధనియాల పొడి
+      bn:
+      - dhone guro
+      - ধনে গুঁড়ো
+      gu:
+      - dhana jiru powder
+      - ધાણા પાવડર
+  - id: turmeric
+    canonical_name: Turmeric powder
+    category: spice
+    density_g_per_ml: 0.55
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.12
+    synonyms:
+      en:
+      - turmeric
+      - turmeric powder
+      - ground turmeric
+      hi:
+      - haldi
+      - haldi powder
+      - हल्दी
+      kn:
+      - arishina
+      - arishina pudi
+      - ಅರಿಶಿನ
+      mr:
+      - halad
+      - हळद
+      ta:
+      - manjal
+      - manjal thool
+      - மஞ்சள்
+      - மஞ்சள் தூள்
+      te:
+      - pasupu
+      - పసుపు
+      bn:
+      - holud
+      - holud guro
+      - হলুদ
+      gu:
+      - haldar
+      - હળદર
+      ml:
+      - manjal podi
+      - മഞ്ഞൾപ്പൊടി
+  - id: red_chilli_powder
+    canonical_name: Red chilli powder
+    category: spice
+    density_g_per_ml: 0.45
+    sensitivity: high
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.22
+    synonyms:
+      en:
+      - red chilli powder
+      - chili powder
+      - cayenne
+      - hot chilli powder
+      hi:
+      - laal mirch
+      - lal mirch powder
+      - लाल मिर्च
+      - लाल मिर्च पाउडर
+      kn:
+      - khara pudi
+      - menasinakai pudi
+      - ಖಾರದ ಪುಡಿ
+      mr:
+      - lal tikhat
+      - mirchi pud
+      - लाल तिखट
+      ta:
+      - milagai thool
+      - மிளகாய் தூள்
+      - தனி மிளகாய் தூள்
+      te:
+      - kaaram
+      - mirapa podi
+      - కారం
+      bn:
+      - lonka guro
+      - lal morich guro
+      - লঙ্কা গুঁড়ো
+      gu:
+      - lal marchu
+      - લાલ મરચું
+      ml:
+      - mulaku podi
+      - മുളകുപൊടി
+  - id: kashmiri_red_chilli
+    canonical_name: Kashmiri red chilli powder
+    category: spice
+    density_g_per_ml: 0.44
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.22
+    synonyms:
+      en:
+      - kashmiri chilli powder
+      - kashmiri red chilli
+      - degi mirch
+      hi:
+      - kashmiri laal mirch
+      - degi mirch
+      - deghi mirch
+      - कश्मीरी लाल मिर्च
+      - देगी मिर्च
+      kn:
+      - byadagi menasinakai pudi
+      - kashmiri khara pudi
+      - ಬ್ಯಾಡಗಿ ಮೆಣಸಿನ ಪುಡಿ
+      mr:
+      - kashmiri mirchi pud
+      - bedgi tikhat
+      - काश्मिरी मिरची पूड
+      ta:
+      - kashmiri milagai thool
+      - காஷ்மீரி மிளகாய் தூள்
+      te:
+      - kashmiri kaaram
+      - కాశ్మీరీ కారం
+    notes: High ASTA colour, mild heat (~1500–2500 SHU).
+  - id: dry_red_chilli
+    canonical_name: Whole dried red chilli
+    category: spice
+    density_g_per_ml: 0.22
+    sensitivity: high
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 1.2
+    synonyms:
+      en:
+      - dried red chilli
+      - whole red chilli
+      - dry red chillies
+      hi:
+      - sabut laal mirch
+      - sookhi laal mirch
+      - साबुत लाल मिर्च
+      - सूखी लाल मिर्च
+      kn:
+      - ona menasinakai
+      - ಒಣ ಮೆಣಸಿನಕಾಯಿ
+      mr:
+      - sukhi lal mirchi
+      - सुक्या लाल मिरच्या
+      ta:
+      - vara milagai
+      - kanja milagai
+      - வரமிளகாய்
+      - காய்ந்த மிளகாய்
+      te:
+      - endu mirapakaya
+      - ఎండు మిరపకాయ
+      bn:
+      - shukno lonka
+      - শুকনো লঙ্কা
+  - id: black_pepper
+    canonical_name: Whole black peppercorns
+    category: spice
+    density_g_per_ml: 0.56
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_piece_g: 0.05
+    typical_grain_mm: 4.5
+    synonyms:
+      en:
+      - black pepper
+      - black peppercorns
+      - peppercorns
+      hi:
+      - kali mirch
+      - sabut kali mirch
+      - काली मिर्च
+      kn:
+      - karimenasu
+      - menasu
+      - ಕರಿಮೆಣಸು
+      mr:
+      - kali miri
+      - मिरी
+      - काळी मिरी
+      ta:
+      - milagu
+      - karuppu milagu
+      - மிளகு
+      te:
+      - miriyalu
+      - మిరియాలు
+      bn:
+      - golmorich
+      - গোলমরিচ
+      ml:
+      - kurumulaku
+      - കുരുമുളക്
+  - id: black_pepper_powder
+    canonical_name: Black pepper powder
+    category: spice
+    density_g_per_ml: 0.5
+    sensitivity: high
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.3
+    synonyms:
+      en:
+      - black pepper powder
+      - ground black pepper
+      - crushed black pepper
+      hi:
+      - kali mirch powder
+      - kuti kali mirch
+      - काली मिर्च पाउडर
+      kn:
+      - menasina pudi
+      - ಮೆಣಸಿನ ಪುಡಿ
+      mr:
+      - miri pud
+      - मिरी पूड
+      ta:
+      - milagu thool
+      - மிளகுத் தூள்
+      te:
+      - miriyala podi
+      - మిరియాల పొడి
+      bn:
+      - golmorich guro
+      - গোলমরিচ গুঁড়ো
+  - id: white_pepper
+    canonical_name: White pepper powder
+    category: spice
+    density_g_per_ml: 0.54
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.2
+    synonyms:
+      en:
+      - white pepper
+      - white pepper powder
+      hi:
+      - safed mirch
+      - dakhni mirch
+      - सफ़ेद मिर्च
+      - दखनी मिर्च
+      mr:
+      - pandhari miri
+      - पांढरी मिरी
+      ta:
+      - vellai milagu
+      - வெள்ளை மிளகு
+  - id: mustard_seeds
+    canonical_name: Mustard seeds (black/brown rai)
+    category: spice
+    density_g_per_ml: 0.65
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 1.8
+    synonyms:
+      en:
+      - mustard seeds
+      - brown mustard seeds
+      - black mustard seeds
+      hi:
+      - rai
+      - sarson
+      - राई
+      - सरसों के दाने
+      kn:
+      - saasive
+      - ಸಾಸಿವೆ
+      mr:
+      - mohari
+      - मोहरी
+      ta:
+      - kadugu
+      - கடுகு
+      te:
+      - aavalu
+      - ఆవాలు
+      bn:
+      - shorshe
+      - kalo shorshe
+      - সর্ষে
+      gu:
+      - rai
+      - રાઈ
+      ml:
+      - kaduku
+      - കടുക്
+  - id: yellow_mustard
+    canonical_name: Yellow mustard seeds
+    category: spice
+    density_g_per_ml: 0.68
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 2.1
+    synonyms:
+      en:
+      - yellow mustard seeds
+      - white mustard seeds
+      hi:
+      - peeli sarson
+      - पीली सरसों
+      bn:
+      - shada shorshe
+      - সাদা সর্ষে
+      gu:
+      - rai na kuria
+      - પીળી સરસવ
+  - id: fenugreek_seeds
+    canonical_name: Fenugreek seeds (methi dana)
+    category: spice
+    density_g_per_ml: 0.68
+    sensitivity: high
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 3.0
+    synonyms:
+      en:
+      - fenugreek seeds
+      - methi seeds
+      hi:
+      - methi dana
+      - मेथी दाना
+      kn:
+      - menthya
+      - ಮೆಂತ್ಯ
+      mr:
+      - methya
+      - methi dane
+      - मेथी दाणे
+      ta:
+      - vendhayam
+      - வெந்தயம்
+      te:
+      - menthulu
+      - మెంతులు
+      bn:
+      - methi
+      - মেথি
+      ml:
+      - uluva
+      - ഉലുവ
+  - id: kasuri_methi
+    canonical_name: Dried fenugreek leaves (kasuri methi)
+    category: spice
+    density_g_per_ml: 0.14
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: herb
+    synonyms:
+      en:
+      - kasuri methi
+      - dried fenugreek leaves
+      - kasoori methi
+      hi:
+      - kasuri methi
+      - kasoori methi
+      - कसूरी मेथी
+      kn:
+      - kasuri methi
+      - ಕಸೂರಿ ಮೇಥಿ
+      mr:
+      - kasuri methi
+      - कसुरी मेथी
+      ta:
+      - kasuri methi
+      - ulardha vendhaya keerai
+      - கசூரி மேத்தி
+      te:
+      - kasuri methi
+      - కసూరి మేతి
+  - id: fennel_seeds
+    canonical_name: Fennel seeds (saunf)
+    category: spice
+    density_g_per_ml: 0.44
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 5.5
+    synonyms:
+      en:
+      - fennel seeds
+      - fennel
+      - aniseed
+      hi:
+      - saunf
+      - moti saunf
+      - सौंफ
+      kn:
+      - badisopu
+      - sompu
+      - ಬಡಿಸೋಪು
+      - ಸೋಂಪು
+      mr:
+      - badishep
+      - बडीशेप
+      ta:
+      - sombu
+      - perunjeeragam
+      - சோம்பு
+      - பெருஞ்சீரகம்
+      te:
+      - sompu
+      - సోంపు
+      bn:
+      - mouri
+      - মৌরি
+      gu:
+      - variyali
+      - વરિયાળી
+  - id: ajwain
+    canonical_name: Carom seeds (ajwain)
+    category: spice
+    density_g_per_ml: 0.46
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 1.5
+    synonyms:
+      en:
+      - carom seeds
+      - ajwain
+      - bishop's weed
+      - thymol seeds
+      hi:
+      - ajwain
+      - अजवाइन
+      kn:
+      - oma
+      - ajwana
+      - ಓಮ
+      mr:
+      - ova
+      - ओवा
+      ta:
+      - omam
+      - ஓமம்
+      te:
+      - vaamu
+      - వాము
+      bn:
+      - joan
+      - জোয়ান
+      gu:
+      - ajmo
+      - અજમો
+  - id: kalonji
+    canonical_name: Nigella seeds (kalonji)
+    category: spice
+    density_g_per_ml: 0.55
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 2.5
+    synonyms:
+      en:
+      - nigella seeds
+      - kalonji
+      - onion seeds
+      hi:
+      - kalonji
+      - mangrail
+      - कलौंजी
+      - मंगरैल
+      kn:
+      - kari jeerige
+      - ಕರಿ ಜೀರಿಗೆ
+      mr:
+      - kalonji
+      - कलोंजी
+      ta:
+      - karunjeeragam
+      - கருஞ்சீரகம்
+      te:
+      - nalla jeelakarra
+      - నల్ల జీలకర్ర
+      bn:
+      - kalo jeere
+      - কালোজিরে
+  - id: poppy_seeds
+    canonical_name: White poppy seeds (khus khus)
+    category: spice
+    density_g_per_ml: 0.58
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 0.9
+    synonyms:
+      en:
+      - poppy seeds
+      - white poppy seeds
+      hi:
+      - khus khus
+      - khas khas
+      - खसखस
+      kn:
+      - gasagase
+      - ಗಸಗಸೆ
+      mr:
+      - khaskhas
+      - खसखस
+      ta:
+      - kasakasa
+      - கசகசா
+      te:
+      - gasagasalu
+      - గసగసాలు
+      bn:
+      - posto
+      - পোস্ত
+  - id: asafoetida
+    canonical_name: Asafoetida (hing)
+    category: spice
+    density_g_per_ml: 0.6
+    sensitivity: high
+    default_unit: chutki
+    scale_class: spice
+    typical_grain_mm: 0.2
+    synonyms:
+      en:
+      - asafoetida
+      - asafetida
+      - hing
+      - compounded hing
+      hi:
+      - hing
+      - heeng
+      - हींग
+      kn:
+      - ingu
+      - ಇಂಗು
+      mr:
+      - hing
+      - हिंग
+      ta:
+      - perungayam
+      - பெருங்காயம்
+      te:
+      - inguva
+      - ఇంగువ
+      bn:
+      - hing
+      - হিং
+      gu:
+      - hing
+      - હિંગ
+      ml:
+      - kayam
+      - കായം
+  - id: cardamom
+    canonical_name: Green cardamom
+    category: spice
+    density_g_per_ml: 0.38
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 0.25
+    typical_grain_mm: 8.0
+    synonyms:
+      en:
+      - green cardamom
+      - cardamom pods
+      - cardamom
+      hi:
+      - elaichi
+      - hari elaichi
+      - chhoti elaichi
+      - इलायची
+      - हरी इलायची
+      kn:
+      - elakki
+      - ಏಲಕ್ಕಿ
+      mr:
+      - velchi
+      - veldoda
+      - वेलची
+      ta:
+      - elakkai
+      - ஏலக்காய்
+      te:
+      - yalakulu
+      - elakulu
+      - యాలకులు
+      bn:
+      - elach
+      - chhoto elach
+      - এলাচ
+      gu:
+      - elchi
+      - એલચી
+      ml:
+      - elakka
+      - ഏലയ്ക്ക
+  - id: cardamom_powder
+    canonical_name: Cardamom powder
+    category: spice
+    density_g_per_ml: 0.45
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.18
+    synonyms:
+      en:
+      - cardamom powder
+      - ground cardamom
+      hi:
+      - elaichi powder
+      - pisi elaichi
+      - इलायची पाउडर
+      kn:
+      - elakki pudi
+      - ಏಲಕ್ಕಿ ಪುಡಿ
+      mr:
+      - velchi pud
+      - वेलची पूड
+      ta:
+      - elakkai thool
+      - ஏலக்காய் தூள்
+      te:
+      - yalakula podi
+      - యాలకుల పొడి
+  - id: black_cardamom
+    canonical_name: Black cardamom (badi elaichi)
+    category: spice
+    density_g_per_ml: 0.35
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 0.95
+    synonyms:
+      en:
+      - black cardamom
+      - brown cardamom
+      - greater cardamom
+      hi:
+      - badi elaichi
+      - kali elaichi
+      - moti elaichi
+      - बड़ी इलायची
+      - काली इलायची
+      kn:
+      - dodda elakki
+      - ಕಪ್ಪು ಏಲಕ್ಕಿ
+      mr:
+      - मसाला वेलची
+      - masala velchi
+      - mothi velchi
+      ta:
+      - karuppu elakkai
+      - periya elakkai
+      - கருப்பு ஏலக்காய்
+      te:
+      - nalla yalakulu
+      - pedda yalakulu
+      - నల్ల యాలకులు
+      bn:
+      - boro elach
+      - বড় এলাচ
+  - id: cloves
+    canonical_name: Cloves
+    category: spice
+    density_g_per_ml: 0.44
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 0.1
+    synonyms:
+      en:
+      - cloves
+      - whole cloves
+      - clove
+      hi:
+      - laung
+      - लौंग
+      kn:
+      - lavanga
+      - ಲವಂಗ
+      mr:
+      - lavang
+      - लवंग
+      ta:
+      - kirambu
+      - lavangam
+      - கிராம்பு
+      te:
+      - lavangalu
+      - లవంగాలు
+      bn:
+      - lobongo
+      - লবঙ্গ
+      gu:
+      - laving
+      - લવિંગ
+      ml:
+      - grampu
+      - ഗ്രാമ്പൂ
+  - id: cinnamon
+    canonical_name: Cinnamon
+    category: spice
+    density_g_per_ml: 0.45
+    sensitivity: medium
+    default_unit: inch
+    scale_class: spice
+    typical_piece_g: 1.8
+    synonyms:
+      en:
+      - cinnamon
+      - cinnamon stick
+      - cassia bark
+      hi:
+      - dalchini
+      - दालचीनी
+      kn:
+      - chakke
+      - ಚಕ್ಕೆ
+      mr:
+      - dalchini
+      - दालचिनी
+      ta:
+      - pattai
+      - பட்டை
+      - லவங்கப்பட்டை
+      te:
+      - dalchina chekka
+      - దాల్చిన చెక్క
+      bn:
+      - daruchini
+      - দারুচিনি
+      gu:
+      - taj
+      - તજ
+      ml:
+      - karugappatta
+      - കറുകപ്പട്ട
+  - id: bay_leaf
+    canonical_name: Indian bay leaf (tej patta)
+    category: spice
+    density_g_per_ml: 0.12
+    sensitivity: low
+    default_unit: patta
+    scale_class: spice
+    typical_piece_g: 0.4
+    synonyms:
+      en:
+      - bay leaf
+      - indian bay leaf
+      - tej patta
+      - malabar leaf
+      hi:
+      - tej patta
+      - तेज पत्ता
+      kn:
+      - palav ele
+      - biryani ele
+      - ಪಲಾವ್ ಎಲೆ
+      mr:
+      - tamalpatra
+      - तमालपत्र
+      ta:
+      - biryani ilai
+      - பிரிஞ்சி இலை
+      te:
+      - biryani aaku
+      - బిర్యానీ ఆకు
+      bn:
+      - tejpata
+      - তেজপাতা
+  - id: star_anise
+    canonical_name: Star anise
+    category: spice
+    density_g_per_ml: 0.32
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 0.7
+    synonyms:
+      en:
+      - star anise
+      - chakra phool
+      hi:
+      - chakri phool
+      - chakra phool
+      - badiyan
+      - चक्र फूल
+      - बादियान
+      kn:
+      - ಚಕ್ರ ಮೊಗ್ಗು
+      - chakra moggu
+      mr:
+      - दगडफूल नाही चक्रफूल
+      - chakri phool
+      - चक्रफूल
+      ta:
+      - annasi poo
+      - அன்னாசிப்பூ
+      te:
+      - anasa puvvu
+      - అనాస పువ్వు
+  - id: nutmeg
+    canonical_name: Nutmeg (jaiphal)
+    category: spice
+    density_g_per_ml: 0.52
+    sensitivity: high
+    default_unit: chutki
+    scale_class: spice
+    typical_piece_g: 4.5
+    synonyms:
+      en:
+      - nutmeg
+      - grated nutmeg
+      hi:
+      - jaiphal
+      - जायफल
+      kn:
+      - jayikayi
+      - ಜಾಯಿಕಾಯಿ
+      mr:
+      - jayphal
+      - जायफळ
+      ta:
+      - jathikkai
+      - ஜாதிக்காய்
+      te:
+      - jajikaya
+      - జాజికాయ
+      bn:
+      - jayfol
+      - জায়ফল
+  - id: mace
+    canonical_name: Mace (javitri)
+    category: spice
+    density_g_per_ml: 0.28
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 0.4
+    synonyms:
+      en:
+      - mace
+      - mace blades
+      - javitri
+      hi:
+      - javitri
+      - जावित्री
+      kn:
+      - jayipatri
+      - ಜಾಯಿಪತ್ರಿ
+      mr:
+      - jaypatri
+      - जायपत्री
+      ta:
+      - jathipathiri
+      - ஜாதிபத்திரி
+      te:
+      - japatri
+      - జాపత్రి
+      bn:
+      - jayitri
+      - জয়িত্রী
+  - id: saffron
+    canonical_name: Saffron strands (kesar)
+    category: spice
+    density_g_per_ml: 0.15
+    sensitivity: medium
+    default_unit: strand
+    scale_class: spice
+    typical_piece_g: 0.003
+    synonyms:
+      en:
+      - saffron
+      - saffron strands
+      - saffron threads
+      hi:
+      - kesar
+      - zafran
+      - केसर
+      - ज़ाफ़रान
+      kn:
+      - kesari
+      - ಕುಂಕುಮ ಕೇಸರಿ
+      mr:
+      - keshar
+      - केशर
+      ta:
+      - kungumapoo
+      - குங்குமப்பூ
+      te:
+      - kunkuma puvvu
+      - కుంకుమ పువ్వు
+      bn:
+      - keshor
+      - jafran
+      - কেশর
+  - id: stone_flower
+    canonical_name: Black stone flower (dagad phool / kalpasi)
+    category: spice
+    density_g_per_ml: 0.1
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 0.3
+    synonyms:
+      en:
+      - black stone flower
+      - stone flower
+      - kalpasi
+      - dagad phool
+      hi:
+      - pathar ke phool
+      - chhadila
+      - पत्थर के फूल
+      kn:
+      - kallu hoovu
+      - ಕಲ್ಲು ಹೂವು
+      mr:
+      - dagad phool
+      - दगडफूल
+      ta:
+      - kalpasi
+      - கல்பாசி
+      te:
+      - rati puvvu
+      - రాతి పువ్వు
+  - id: garam_masala
+    canonical_name: Garam masala
+    category: spice
+    density_g_per_ml: 0.44
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.18
+    synonyms:
+      en:
+      - garam masala
+      - allspice indian blend
+      hi:
+      - garam masala
+      - गरम मसाला
+      kn:
+      - garam masala
+      - ಗರಂ ಮಸಾಲ
+      mr:
+      - garam masala
+      - गरम मसाला
+      ta:
+      - garam masala
+      - கரம் மசாலா
+      te:
+      - garam masala
+      - గరం మసాలా
+      bn:
+      - gorom moshla
+      - গরম মশলা
+  - id: chaat_masala
+    canonical_name: Chaat masala
+    category: spice
+    density_g_per_ml: 0.58
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.18
+    synonyms:
+      en:
+      - chaat masala
+      - chat masala
+      hi:
+      - chaat masala
+      - चाट मसाला
+      mr:
+      - chaat masala
+      - चाट मसाला
+      ta:
+      - chaat masala
+      - சாட் மசாலா
+  - id: amchur
+    canonical_name: Dry mango powder (amchur)
+    category: spice
+    density_g_per_ml: 0.52
+    sensitivity: high
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.16
+    synonyms:
+      en:
+      - amchur
+      - amchoor
+      - dry mango powder
+      - mango powder
+      hi:
+      - amchur
+      - amchoor
+      - खटाई
+      - अमचूर
+      kn:
+      - amchur pudi
+      - ಮಾವಿನಕಾಯಿ ಪುಡಿ
+      mr:
+      - amchur
+      - आंबचूर
+      ta:
+      - mangai thool
+      - மாங்காய் தூள்
+      te:
+      - amchur podi
+      - మామిడి పొడి
+  - id: dried_mango
+    canonical_name: Sun-dried raw mango slices (amchur khatai)
+    category: spice
+    density_g_per_ml: 0.42
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 3.5
+    synonyms:
+      en:
+      - dried mango slices
+      - sun-dried raw mango
+      - khatai slices
+      hi:
+      - sabut khatai
+      - amchur ki phank
+      - साबुत खटाई
+      - सूखी अमिया
+      pa:
+      - ambchoor phadi
+      - ਅੰਬਚੂਰ
+  - id: anardana
+    canonical_name: Dried pomegranate seeds / powder (anardana)
+    category: spice
+    density_g_per_ml: 0.55
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 3.2
+    synonyms:
+      en:
+      - anardana
+      - dried pomegranate seeds
+      - anardana powder
+      hi:
+      - anardana
+      - अनारदाना
+      pa:
+      - anardana
+      - ਅਨਾਰਦਾਣਾ
+      mr:
+      - डाळिंब दाणे पावडर
+      - anardana
+  - id: dry_ginger_powder
+    canonical_name: Dry ginger powder (sonth)
+    category: spice
+    density_g_per_ml: 0.46
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.15
+    synonyms:
+      en:
+      - dry ginger powder
+      - ground ginger
+      - sonth
+      - saunth
+      hi:
+      - sonth
+      - saunth
+      - सोंठ
+      kn:
+      - ona shunti pudi
+      - ಒಣ ಶುಂಠಿ ಪುಡಿ
+      mr:
+      - sunth
+      - sunth pud
+      - सुंठ
+      - सुंठ पूड
+      ta:
+      - sukku
+      - sukku thool
+      - சுக்கு
+      - சுக்குத் தூள்
+      te:
+      - sonthi
+      - sonthi podi
+      - శొంఠి
+      gu:
+      - soonth
+      - સૂંઠ
+  - id: sambar_powder
+    canonical_name: Sambar powder
+    category: spice
+    density_g_per_ml: 0.48
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: spice
+    typical_grain_mm: 0.2
+    synonyms:
+      en:
+      - sambar powder
+      - sambhar masala
+      - huli pudi
+      hi:
+      - sambar masala
+      - सांभर मसाला
+      kn:
+      - huli pudi
+      - sambar pudi
+      - ಹುಳಿ ಪುಡಿ
+      - ಸಾಂಬಾರ್ ಪುಡಿ
+      ta:
+      - sambar thool
+      - sambar podi
+      - சாம்பார் பொடி
+      - சாம்பார் தூள்
+      te:
+      - sambar podi
+      - సాంబార్ పొడి
+      ml:
+      - sambar podi
+      - സാമ്പാർ പൊടി
+  - id: rasam_powder
+    canonical_name: Rasam powder
+    category: spice
+    density_g_per_ml: 0.47
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.22
+    synonyms:
+      en:
+      - rasam powder
+      - saaru pudi
+      hi:
+      - rasam masala
+      - रसम मसाला
+      kn:
+      - saarina pudi
+      - rasam pudi
+      - ಸಾರಿನ ಪುಡಿ
+      ta:
+      - rasam podi
+      - rasa podi
+      - ரசப்பொடி
+      te:
+      - charu podi
+      - rasam podi
+      - చారు పొడి
+  - id: pav_bhaji_masala
+    canonical_name: Pav bhaji masala
+    category: spice
+    density_g_per_ml: 0.48
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: spice
+    typical_grain_mm: 0.18
+    synonyms:
+      en:
+      - pav bhaji masala
+      hi:
+      - pav bhaji masala
+      - पाव भाजी मसाला
+      mr:
+      - pav bhaji masala
+      - पावभाजी मसाला
+  - id: chole_masala
+    canonical_name: Chole / chana masala powder
+    category: spice
+    density_g_per_ml: 0.48
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: spice
+    typical_grain_mm: 0.18
+    synonyms:
+      en:
+      - chole masala
+      - chana masala powder
+      hi:
+      - chole masala
+      - chana masala
+      - छोले मसाला
+      - चना मसाला
+      pa:
+      - chole masala
+      - ਛੋਲੇ ਮਸਾਲਾ
+  - id: biryani_masala
+    canonical_name: Biryani masala
+    category: spice
+    density_g_per_ml: 0.46
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: spice
+    typical_grain_mm: 0.2
+    synonyms:
+      en:
+      - biryani masala
+      - biryani spice mix
+      hi:
+      - biryani masala
+      - बिरयानी मसाला
+      ta:
+      - biryani masala
+      - பிரியாணி மசாலா
+      te:
+      - biryani masala
+      - బిర్యానీ మసాలా
+  - id: kitchen_king
+    canonical_name: Kitchen king masala
+    category: spice
+    density_g_per_ml: 0.46
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.18
+    synonyms:
+      en:
+      - kitchen king
+      - kitchen king masala
+      - sabzi masala
+      hi:
+      - kitchen king masala
+      - sabzi masala
+      - किचन किंग मसाला
+      - सब्ज़ी मसाला
+  - id: tandoori_masala
+    canonical_name: Tandoori masala
+    category: spice
+    density_g_per_ml: 0.47
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: spice
+    typical_grain_mm: 0.18
+    synonyms:
+      en:
+      - tandoori masala
+      - tikka masala spice
+      hi:
+      - tandoori masala
+      - तंदूरी मसाला
+  - id: goda_masala
+    canonical_name: Goda masala (Maharashtrian kala masala)
+    category: spice
+    density_g_per_ml: 0.46
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.2
+    synonyms:
+      en:
+      - goda masala
+      - maharashtrian goda masala
+      - kala masala
+      mr:
+      - goda masala
+      - kala masala
+      - गोडा मसाला
+      - काळा मसाला
+      hi:
+      - goda masala
+      - गोडा मसाला
+  - id: panch_phoron
+    canonical_name: Panch phoron (Bengali five-spice whole blend)
+    category: spice
+    density_g_per_ml: 0.56
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 2.5
+    synonyms:
+      en:
+      - panch phoron
+      - bengali five spice
+      bn:
+      - panch phoron
+      - পাঁচ ফোড়ন
+      hi:
+      - panch phoran
+      - पचफोरन
+    notes: Equal parts fenugreek, nigella, cumin, black mustard/radhuni, and fennel seeds.
+  - id: curry_powder
+    canonical_name: Madras curry powder
+    category: spice
+    density_g_per_ml: 0.46
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 0.18
+    synonyms:
+      en:
+      - curry powder
+      - madras curry powder
+      hi:
+      - curry powder
+      - करी पाउडर
+      ta:
+      - curry masala thool
+      - கறி மசாலா தூள்
+  - id: kokum
+    canonical_name: Dried kokum rinds
+    category: spice
+    density_g_per_ml: 0.45
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 1.8
+    synonyms:
+      en:
+      - kokum
+      - kokum petals
+      - garcinia indica
+      mr:
+      - kokum
+      - amsul
+      - कोकम
+      - आमसूल
+      kn:
+      - murugalu
+      - punarpuli
+      - ಪುನರ್ಪುಳಿ
+      gu:
+      - kokam
+      - કોકમ
+      hi:
+      - kokum
+      - कोकम
+  - id: tamarind
+    canonical_name: Seedless tamarind pulp block
+    category: spice
+    density_g_per_ml: 0.85
+    sensitivity: high
+    default_unit: g
+    scale_class: spice
+    typical_piece_g: 15.0
+    synonyms:
+      en:
+      - tamarind
+      - tamarind block
+      - raw tamarind
+      hi:
+      - imli
+      - इमली
+      kn:
+      - hunasehannu
+      - ಹುಣಸೆಹಣ್ಣು
+      mr:
+      - chinch
+      - चिंच
+      ta:
+      - puli
+      - புளி
+      te:
+      - chintapandu
+      - చింతపండు
+      bn:
+      - tentul
+      - তেঁতুল
+      gu:
+      - amli
+      - આમલી
+      ml:
+      - puli
+      - വാളൻപുളി
+  - id: tamarind_paste
+    canonical_name: Tamarind concentrate / paste
+    category: condiment
+    density_g_per_ml: 1.15
+    sensitivity: high
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - tamarind paste
+      - tamarind concentrate
+      - tamarind pulp
+      hi:
+      - imli ka paste
+      - imli ka gooda
+      - इमली का पेस्ट
+      ta:
+      - puli karaichal
+      - புளி விழுது
+      te:
+      - chintapandu gujju
+      - చింతపండు గుజ్జు
+  - id: sumac
+    canonical_name: Sumac powder
+    category: spice
+    density_g_per_ml: 0.5
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - sumac
+      - ground sumac
+  - id: paprika
+    canonical_name: Sweet / smoked paprika
+    category: spice
+    density_g_per_ml: 0.45
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - paprika
+      - sweet paprika
+      - smoked paprika
+  - id: oregano
+    canonical_name: Dried oregano
+    category: spice
+    density_g_per_ml: 0.2
+    sensitivity: low
+    default_unit: tsp
+    scale_class: herb
+    synonyms:
+      en:
+      - oregano
+      - dried oregano
+      - pizza seasoning
+      hi:
+      - oregano
+      - ओरेगैनो
+  - id: chilli_flakes
+    canonical_name: Red chilli flakes
+    category: spice
+    density_g_per_ml: 0.34
+    sensitivity: high
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 2.0
+    synonyms:
+      en:
+      - chilli flakes
+      - chili flakes
+      - crushed red pepper
+      hi:
+      - chilli flakes
+      - kuti laal mirch
+      - कुटी लाल मिर्च
+  - id: baking_soda
+    canonical_name: Baking soda (sodium bicarbonate)
+    category: leavening
+    density_g_per_ml: 0.92
+    sensitivity: high
+    default_unit: chutki
+    scale_class: leavening
+    synonyms:
+      en:
+      - baking soda
+      - bicarbonate of soda
+      - sodium bicarbonate
+      hi:
+      - meetha soda
+      - khane ka soda
+      - मीठा सोडा
+      - खाने का सोडा
+      kn:
+      - adige soda
+      - ಅಡುಗೆ ಸೋಡಾ
+      mr:
+      - khaycha soda
+      - खायचा सोडा
+      ta:
+      - samayal soda
+      - சமையல் சோடா
+      te:
+      - vanta soda
+      - వంట సోడా
+      gu:
+      - khavano soda
+      - ખાવાનો સોડા
+  - id: baking_powder
+    canonical_name: Baking powder
+    category: leavening
+    density_g_per_ml: 0.9
+    sensitivity: high
+    default_unit: tsp
+    scale_class: leavening
+    synonyms:
+      en:
+      - baking powder
+      hi:
+      - baking powder
+      - बेकिंग पाउडर
+  - id: eno
+    canonical_name: Eno fruit salt (unflavoured)
+    category: leavening
+    density_g_per_ml: 0.88
+    sensitivity: high
+    default_unit: tsp
+    scale_class: leavening
+    synonyms:
+      en:
+      - eno
+      - fruit salt
+      - eno fruit salt
+      hi:
+      - eno
+      - ईनो
+      gu:
+      - eno
+      - ઈનો
+      mr:
+      - eno
+      - इनो
+  - id: yeast
+    canonical_name: Active dry / instant yeast
+    category: leavening
+    density_g_per_ml: 0.65
+    sensitivity: high
+    default_unit: tsp
+    scale_class: leavening
+    typical_grain_mm: 0.8
+    synonyms:
+      en:
+      - yeast
+      - instant yeast
+      - active dry yeast
+      hi:
+      - khameer
+      - yeast
+      - ख़मीर
+      - यीस्ट
+  - id: citric_acid
+    canonical_name: Citric acid crystals (nimbu sat)
+    category: leavening
+    density_g_per_ml: 1.1
+    sensitivity: high
+    default_unit: chutki
+    scale_class: leavening
+    typical_grain_mm: 0.6
+    synonyms:
+      en:
+      - citric acid
+      - lemon salt
+      - sour salt
+      hi:
+      - nimbu sat
+      - tatri
+      - नींबू सत
+      - टाटरी
+      gu:
+      - nimbu na phool
+      - લીંબુના ફૂલ
+      mr:
+      - limbu satva
+      - लिंबू सत्त्व
+  - id: cream_of_tartar
+    canonical_name: Cream of tartar
+    category: leavening
+    density_g_per_ml: 0.78
+    sensitivity: high
+    default_unit: tsp
+    scale_class: leavening
+    synonyms:
+      en:
+      - cream of tartar
+      - potassium bitartrate
+
+  # ── Dals, pulses, legumes & plant proteins ──────────────────────────────────
+  - id: toor_dal
+    canonical_name: Split pigeon peas (toor / arhar dal)
+    category: pulse
+    density_g_per_ml: 0.82
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      dry: 0.82
+      soaked: 0.76
+      cooked: 0.98
+    typical_grain_mm: 5.0
+    synonyms:
+      en:
+      - toor dal
+      - tuvar dal
+      - arhar dal
+      - split pigeon peas
+      hi:
+      - arhar dal
+      - toor dal
+      - tuvar dal
+      - अरहर दाल
+      - तूर दाल
+      kn:
+      - togari bele
+      - ತೊಗರಿ ಬೇಳೆ
+      mr:
+      - tur dal
+      - तूर डाळ
+      ta:
+      - thuvaram paruppu
+      - துவரம் பருப்பு
+      te:
+      - kandi pappu
+      - కంది పప్పు
+      bn:
+      - arhar dal
+      - অড়হর ডাল
+      gu:
+      - tuver dal
+      - તુવેર દાળ
+      ml:
+      - thuvara parippu
+      - തുവരപ്പരിപ്പ്
+  - id: moong_dal
+    canonical_name: Split yellow moong dal
+    category: pulse
+    density_g_per_ml: 0.8
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      dry: 0.8
+      soaked: 0.74
+      paste: 1.02
+    typical_grain_mm: 3.5
+    synonyms:
+      en:
+      - moong dal
+      - yellow moong dal
+      - split mung beans
+      - mung dal
+      hi:
+      - moong dal
+      - dhuli moong
+      - मूंग दाल
+      - धुली मूंग
+      kn:
+      - hesaru bele
+      - ಹೆಸರು ಬೇಳೆ
+      mr:
+      - moong dal
+      - mugachi dal
+      - मूग डाळ
+      ta:
+      - paasi paruppu
+      - payatham paruppu
+      - பாசிப் பருப்பு
+      - பயத்தம் பருப்பு
+      te:
+      - pesara pappu
+      - పెసర పప్పు
+      bn:
+      - moog dal
+      - sona moog dal
+      - মুগ ডাল
+      gu:
+      - mag ni dal
+      - મગની દાળ
+      ml:
+      - cherupayar parippu
+      - ചെറുപയർ പരിപ്പ്
+  - id: whole_moong
+    canonical_name: Whole green gram (sabut moong)
+    category: pulse
+    density_g_per_ml: 0.82
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 4.2
+    synonyms:
+      en:
+      - whole green gram
+      - whole moong
+      - mung beans
+      - green gram
+      hi:
+      - sabut moong
+      - hari moong
+      - साबुत मूंग
+      - हरी मूंग
+      kn:
+      - hesaru kaalu
+      - ಹೆಸರು ಕಾಳು
+      mr:
+      - hirve moong
+      - हिरवे मूग
+      ta:
+      - pachai payaru
+      - பச்சைப் பயறு
+      te:
+      - pesalu
+      - పెసలు
+      gu:
+      - mag
+      - આખા મગ
+  - id: urad_dal
+    canonical_name: Split skinned white urad dal
+    category: pulse
+    density_g_per_ml: 0.82
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 4.2
+    synonyms:
+      en:
+      - urad dal
+      - white lentils
+      - split black gram
+      - dhuli urad
+      hi:
+      - dhuli urad dal
+      - safed urad
+      - उड़द दाल
+      - धुली उड़द
+      kn:
+      - uddina bele
+      - ಉದ್ದಿನ ಬೇಳೆ
+      mr:
+      - udid dal
+      - उडीद डाळ
+      ta:
+      - ulutham paruppu
+      - உளுத்தம் பருப்பு
+      te:
+      - minapa pappu
+      - మినప పప్పు
+      bn:
+      - biulir dal
+      - kalai dal
+      - বিউলির ডাল
+      gu:
+      - adad ni dal
+      - અડદની દાળ
+      ml:
+      - uzhunnu parippu
+      - ഉഴുന്ന് പരിപ്പ്
+  - id: urad_dal_whole
+    canonical_name: Whole black gram (sabut kali urad)
+    category: pulse
+    density_g_per_ml: 0.8
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 4.6
+    synonyms:
+      en:
+      - whole black gram
+      - whole urad
+      - black lentils
+      - maa ki dal
+      hi:
+      - sabut urad
+      - kali urad
+      - maa ki dal
+      - साबुत उड़द
+      - काली उड़द
+      pa:
+      - mah di dal
+      - ਮਾਂਹ ਦੀ ਦਾਲ
+      kn:
+      - idi uddu
+      - ಕಪ್ಪು ಉದ್ದು
+      mr:
+      - akha udid
+      - अख्खा उडीद
+      ta:
+      - karuppu ulundhu
+      - muzhuthu ulundhu
+      - கருப்பு உளுந்து
+      - முழு உளுந்து
+      te:
+      - minumulu
+      - మినుములు
+  - id: chana_dal
+    canonical_name: Split Bengal gram (chana dal)
+    category: pulse
+    density_g_per_ml: 0.78
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 6.0
+    synonyms:
+      en:
+      - chana dal
+      - split chickpeas
+      - bengal gram dal
+      hi:
+      - chana dal
+      - चने की दाल
+      - चना दाल
+      kn:
+      - kadale bele
+      - ಕಡಲೆ ಬೇಳೆ
+      mr:
+      - harbhara dal
+      - chana dal
+      - हरभरा डाळ
+      - चणा डाळ
+      ta:
+      - kadalai paruppu
+      - கடலைப் பருப்பு
+      te:
+      - senaga pappu
+      - శెనగ పప్పు
+      bn:
+      - chholar dal
+      - ছোলার ডাল
+      gu:
+      - chana ni dal
+      - ચણાની દાળ
+  - id: masoor_dal
+    canonical_name: Red lentils (split pink masoor dal)
+    category: pulse
+    density_g_per_ml: 0.82
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 4.0
+    synonyms:
+      en:
+      - red lentils
+      - masoor dal
+      - pink lentils
+      hi:
+      - masoor dal
+      - laal masoor
+      - मसूर दाल
+      - मलका मसूर
+      kn:
+      - masoor bele
+      - ಮಸೂರ್ ಬೇಳೆ
+      mr:
+      - masoor dal
+      - मसूर डाळ
+      ta:
+      - mysore paruppu
+      - masoor paruppu
+      - மைசூர் பருப்பு
+      te:
+      - errakandi pappu
+      - masoor pappu
+      - ఎర్ర కందిపప్పు
+      bn:
+      - moshur dal
+      - মসুর ডাল
+  - id: masoor_whole
+    canonical_name: Whole brown lentils (sabut masoor)
+    category: pulse
+    density_g_per_ml: 0.8
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 4.5
+    synonyms:
+      en:
+      - brown lentils
+      - whole masoor
+      - sabut masoor
+      hi:
+      - sabut masoor
+      - kali masoor
+      - साबुत मसूर
+      - खड़ी मसूर
+      mr:
+      - akha masoor
+      - अख्खा मसूर
+      pa:
+      - sabut masar
+      - ਸਾਬਤ ਮਸਰ
+  - id: rajma
+    canonical_name: Red kidney beans (rajma)
+    category: pulse
+    density_g_per_ml: 0.76
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 11.0
+    synonyms:
+      en:
+      - kidney beans
+      - red kidney beans
+      - chitra rajma
+      - jammu rajma
+      hi:
+      - rajma
+      - राजमा
+      kn:
+      - rajma
+      - ರಾಜ್ಮಾ
+      mr:
+      - rajma
+      - shravan ghevda
+      - राजमा
+      ta:
+      - rajma
+      - ராஜ்மா
+      te:
+      - rajma
+      - రాజ్మా
+      pa:
+      - rajma
+      - ਰਾਜਮਾਂਹ
+  - id: kabuli_chana
+    canonical_name: White chickpeas (kabuli chana)
+    category: pulse
+    density_g_per_ml: 0.76
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 9.0
+    synonyms:
+      en:
+      - chickpeas
+      - garbanzo beans
+      - white chickpeas
+      - kabuli chana
+      hi:
+      - kabuli chana
+      - safed chana
+      - chole
+      - काबुली चना
+      - छोले
+      kn:
+      - kabuli kadale
+      - ಕಾಬೂಲ್ ಕಡಲೆ
+      mr:
+      - kabuli chane
+      - काबुली चणे
+      ta:
+      - vellai kondakadalai
+      - வெள்ளை கொண்டைக்கடலை
+      te:
+      - kabuli senagalu
+      - కాబూలీ శెనగలు
+      pa:
+      - chole
+      - chitte chane
+      - ਚਿੱਟੇ ਛੋਲੇ
+  - id: kala_chana
+    canonical_name: Brown / black chickpeas (kala chana)
+    category: pulse
+    density_g_per_ml: 0.78
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 7.0
+    synonyms:
+      en:
+      - black chickpeas
+      - desi chickpeas
+      - brown chickpeas
+      - bengal gram whole
+      hi:
+      - kala chana
+      - desi chana
+      - काला चना
+      - देसी चना
+      kn:
+      - kadale kaalu
+      - ಕಡಲೆ ಕಾಳು
+      mr:
+      - harbhara
+      - रात्री भिजवलेले चणे
+      - हरभरा
+      ta:
+      - karuppu kondakadalai
+      - கருப்பு கொண்டைக்கடலை
+      te:
+      - nalla senagalu
+      - కొమ్ము శెనగలు
+      bn:
+      - chhola
+      - ছোলা
+      ml:
+      - kadala
+      - കടല
+  - id: lobia
+    canonical_name: Black-eyed peas (lobia / chawli)
+    category: pulse
+    density_g_per_ml: 0.76
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 8.0
+    synonyms:
+      en:
+      - black-eyed peas
+      - cowpeas
+      - lobia
+      hi:
+      - lobia
+      - rongi
+      - लोबिया
+      - रौंगी
+      kn:
+      - alasande kaalu
+      - ಅಲಸಂದೆ ಕಾಳು
+      mr:
+      - chawli
+      - चवळी
+      ta:
+      - karamani
+      - thattai payaru
+      - காராமணி
+      - தட்டைப்பயறு
+      te:
+      - bobbarlu
+      - అలసందలు
+      - బొబ్బర్లు
+      ml:
+      - vanpayar
+      - വൻപയർ
+  - id: moth_beans
+    canonical_name: Moth beans / matki
+    category: pulse
+    density_g_per_ml: 0.8
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 4.0
+    synonyms:
+      en:
+      - moth beans
+      - matki
+      - dew beans
+      hi:
+      - moth
+      - matki
+      - मोठ
+      mr:
+      - matki
+      - मटकी
+      gu:
+      - math
+      - મઠ
+      kn:
+      - madike kaalu
+      - ಮಡಿಕೆ ಕಾಳು
+  - id: horse_gram
+    canonical_name: Horse gram (kulthi / kollu)
+    category: pulse
+    density_g_per_ml: 0.82
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 5.0
+    synonyms:
+      en:
+      - horse gram
+      - kulthi
+      - kollu
+      hi:
+      - kulthi
+      - gahat
+      - कुलथी
+      - गहत
+      kn:
+      - huruli kaalu
+      - ಹುರುಳಿ ಕಾಳು
+      mr:
+      - kulith
+      - hulge
+      - कुळीथ
+      - हुलगे
+      ta:
+      - kollu
+      - கொள்ளு
+      te:
+      - ulavalu
+      - ఉలవలు
+      ml:
+      - muthira
+      - മുതിര
+  - id: green_peas
+    canonical_name: Green peas (matar)
+    category: vegetable
+    density_g_per_ml: 0.62
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 7.5
+    synonyms:
+      en:
+      - green peas
+      - fresh peas
+      - frozen peas
+      hi:
+      - matar
+      - hari matar
+      - मटर
+      - हरी मटर
+      kn:
+      - hasiru batani
+      - ಹಸಿರು ಬಟಾಣಿ
+      mr:
+      - matar
+      - vatana
+      - मटार
+      - हिरवा वाटाणा
+      ta:
+      - pachai pattani
+      - பச்சைப் பட்டாணி
+      te:
+      - pachi batani
+      - పచ్చి బఠానీ
+      bn:
+      - motorshuti
+      - মটরশুঁটি
+  - id: dried_peas
+    canonical_name: Dried white / green vatana peas
+    category: pulse
+    density_g_per_ml: 0.78
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 7.0
+    synonyms:
+      en:
+      - dried white peas
+      - dried peas
+      - safed vatana
+      - matra
+      hi:
+      - safed matar
+      - matra
+      - सफ़ेद मटर
+      - मटरा
+      mr:
+      - pandhra vatana
+      - पांढरा वाटाणा
+      kn:
+      - ona batani
+      - ಒಣ ಬಟಾಣಿ
+      ta:
+      - vellai pattani
+      - வெள்ளை பட்டாணி
+      bn:
+      - ghugni motor
+      - মটর
+  - id: roasted_chana_dal
+    canonical_name: Roasted split gram (dalia / pottukadalai)
+    category: pulse
+    density_g_per_ml: 0.58
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 5.5
+    synonyms:
+      en:
+      - roasted chana dal
+      - roasted gram
+      - chutney dal
+      - fried gram
+      hi:
+      - bhuna chana dal
+      - daliya chana
+      - भुना चना दाल
+      kn:
+      - hurigadale
+      - putani
+      - ಹುರಿಗಡಲೆ
+      - ಪುಟಾಣಿ
+      mr:
+      - futanyachi dal
+      - dalia
+      - फुटाण्याची डाळ
+      - डाळवं
+      ta:
+      - pottukadalai
+      - பொட்டுக்கடலை
+      te:
+      - putnala pappu
+      - పుట్నాల పప్పు
+      gu:
+      - daliya
+      - દાળિયા
+  - id: sattu
+    canonical_name: Roasted gram flour (sattu)
+    category: grain
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.12
+    synonyms:
+      en:
+      - sattu
+      - roasted bengal gram flour
+      hi:
+      - sattu
+      - सत्तू
+      bn:
+      - chhatu
+      - ছাতু
+  - id: soy_chunks
+    canonical_name: Soya chunks (meal maker)
+    category: protein
+    density_g_per_ml: 0.28
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_piece_g: 2.5
+    synonyms:
+      en:
+      - soy chunks
+      - soya chunks
+      - meal maker
+      - nutrela
+      - tvp chunks
+      hi:
+      - soya chunks
+      - soyabean badi
+      - nutrela
+      - सोया बड़ी
+      - सोया चंक्स
+      kn:
+      - soya chunks
+      - ಮೀಲ್ ಮೇಕರ್
+      ta:
+      - meal maker
+      - soya urundai
+      - மீல் மேக்கர்
+      te:
+      - meal maker
+      - మీల్ మేకర్
+  - id: soya_granules
+    canonical_name: Soya granules (veg keema)
+    category: protein
+    density_g_per_ml: 0.36
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 3.0
+    synonyms:
+      en:
+      - soya granules
+      - soy granules
+      - tvp granules
+      hi:
+      - soya choora
+      - soya granules
+      - सोया चूरा
+  - id: tofu
+    canonical_name: Firm tofu
+    category: protein
+    density_g_per_ml: 0.72
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - tofu
+      - soy paneer
+      - bean curd
+      hi:
+      - tofu
+      - soya paneer
+      - टोफू
+  - id: sprouts
+    canonical_name: Mixed sprouted pulses (moong / matki sprouts)
+    category: pulse
+    density_g_per_ml: 0.48
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    synonyms:
+      en:
+      - sprouts
+      - mung bean sprouts
+      - mixed sprouts
+      hi:
+      - ankurit moong
+      - sprouts
+      - अंकुरित मूंग
+      mr:
+      - mod aleli matki
+      - मोड आलेले कडधान्य
+      kn:
+      - molake kaalu
+      - ಮೊಳಕೆ ಕಾಳು
+      ta:
+      - mulai kattiya payaru
+      - முளைகட்டிய பயறு
+
+  # ── Grains, rice varieties, flours, millets, breads & noodles ───────────────
+  - id: rice
+    canonical_name: Rice
+    category: grain
+    density_g_per_ml: 0.85
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      whole: 0.85
+      soaked: 0.78
+      cooked: 0.72
+    typical_grain_mm: 5.5
+    synonyms:
+      en:
+      - rice
+      - raw rice
+      - white rice
+      hi:
+      - chawal
+      - चावल
+      kn:
+      - akki
+      - ಅಕ್ಕಿ
+      mr:
+      - tandul
+      - तांदूळ
+      ta:
+      - arisi
+      - பச்சரிசி
+      - அரிசி
+      te:
+      - biyyam
+      - బియ్యం
+      bn:
+      - chal
+      - চাল
+      gu:
+      - chokha
+      - ચોખા
+      ml:
+      - ari
+      - അരി
+  - id: basmati_rice
+    canonical_name: Aged basmati rice
+    category: grain
+    density_g_per_ml: 0.82
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      whole: 0.82
+      soaked: 0.76
+      cooked: 0.68
+    typical_grain_mm: 7.2
+    synonyms:
+      en:
+      - basmati rice
+      - long grain basmati
+      - sella basmati
+      hi:
+      - basmati chawal
+      - बासमती चावल
+      mr:
+      - basmati tandul
+      - बासमती तांदूळ
+      ta:
+      - basmati arisi
+      - பாஸ்மதி அரிசி
+      te:
+      - basmati biyyam
+      - బాస్మతి బియ్యం
+  - id: sona_masoori
+    canonical_name: Sona Masoori medium-grain rice
+    category: grain
+    density_g_per_ml: 0.85
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 5.0
+    synonyms:
+      en:
+      - sona masoori
+      - sona masuri
+      - ponni rice
+      kn:
+      - sona masoori akki
+      - ಸೋನಾ ಮಸೂರಿ ಅಕ್ಕಿ
+      ta:
+      - ponni arisi
+      - sona masoori
+      - பொன்னி அரிசி
+      te:
+      - sona masoori biyyam
+      - సోనా మసూరి బియ్యం
+  - id: gobindobhog_rice
+    canonical_name: Gobindobhog / Ambemohar short aromatic rice
+    category: grain
+    density_g_per_ml: 0.86
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 4.0
+    synonyms:
+      en:
+      - gobindobhog rice
+      - ambemohar rice
+      - jeerakasala
+      - seeraga samba
+      bn:
+      - gobindobhog chal
+      - গোবিন্দভোগ চাল
+      mr:
+      - ambemohar tandul
+      - आंबेमोहोर तांदूळ
+      ta:
+      - seeraga samba
+      - சீரக சம்பா
+      ml:
+      - jeerakasala
+      - kaima
+      - ജീരകശാല
+  - id: brown_rice
+    canonical_name: Brown rice
+    category: grain
+    density_g_per_ml: 0.8
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 6.2
+    synonyms:
+      en:
+      - brown rice
+      - unpolished rice
+      hi:
+      - brown rice
+      - bhoora chawal
+      - ब्राउन राइस
+  - id: idli_rice
+    canonical_name: Parboiled idli rice (ukda / pulungal arisi)
+    category: grain
+    density_g_per_ml: 0.86
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 4.8
+    synonyms:
+      en:
+      - idli rice
+      - parboiled rice
+      - boiled rice
+      hi:
+      - idli chawal
+      - usna chawal
+      - इडली चावल
+      - उसना चावल
+      kn:
+      - idli akki
+      - kusubalakki
+      - ಇಡ್ಲಿ ಅಕ್ಕಿ
+      mr:
+      - ukda tandul
+      - उकडा तांदूळ
+      ta:
+      - idli arisi
+      - pulungal arisi
+      - இட்லி அரிசி
+      - புழுங்கல் அரிசி
+      te:
+      - idli biyyam
+      - ఇడ్లీ బియ్యం
+  - id: poha
+    canonical_name: Flattened rice (poha / aval)
+    category: grain
+    density_g_per_ml: 0.38
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      dry: 0.38
+      rinsed_soaked: 0.56
+    typical_grain_mm: 6.0
+    synonyms:
+      en:
+      - poha
+      - flattened rice
+      - beaten rice
+      - pressed rice
+      hi:
+      - poha
+      - chura
+      - chivda
+      - पोहा
+      - चूड़ा
+      kn:
+      - avalakki
+      - ಅವಲಕ್ಕಿ
+      mr:
+      - pohe
+      - पोहे
+      ta:
+      - aval
+      - அவல்
+      te:
+      - atukulu
+      - అటుకులు
+      bn:
+      - chire
+      - চিঁড়ে
+      gu:
+      - paua
+      - પૌંઆ
+      ml:
+      - avil
+      - അവിൽ
+  - id: thick_poha
+    canonical_name: Thick flattened rice (jada poha)
+    category: grain
+    density_g_per_ml: 0.42
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 6.2
+    synonyms:
+      en:
+      - thick poha
+      - medium-thick beaten rice
+      - kanda poha flakes
+      hi:
+      - mota poha
+      - मोटा पोहा
+      mr:
+      - jade pohe
+      - जाडे पोहे
+      kn:
+      - gatti avalakki
+      - ಗಟ್ಟಿ ಅವಲಕ್ಕಿ
+      ta:
+      - ketti aval
+      - கெட்டி அவல்
+  - id: thin_poha
+    canonical_name: Paper-thin flattened rice (patla / nylon poha)
+    category: grain
+    density_g_per_ml: 0.28
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 6.5
+    synonyms:
+      en:
+      - thin poha
+      - paper poha
+      - nylon poha
+      hi:
+      - patla poha
+      - पतला पोहा
+      mr:
+      - patal pohe
+      - पातळ पोहे
+      kn:
+      - peppar avalakki
+      - teylu avalakki
+      - ಪೇಪರ್ ಅವಲಕ್ಕಿ
+      ta:
+      - lesana aval
+      - லேசான அவல்
+  - id: puffed_rice
+    canonical_name: Puffed rice (murmura / muri)
+    category: grain
+    density_g_per_ml: 0.14
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 7.5
+    synonyms:
+      en:
+      - puffed rice
+      - murmura
+      - muri
+      hi:
+      - murmura
+      - lai
+      - मुरमुरा
+      - लाई
+      kn:
+      - mandakki
+      - puri
+      - kadalepuri
+      - ಮಂಡಕ್ಕಿ
+      - ಪುರಿ
+      mr:
+      - kurmure
+      - murmure
+      - कुरमुरे
+      - मुरमुरे
+      ta:
+      - pori
+      - பொரி
+      te:
+      - maramaralu
+      - borugulu
+      - మరమరాలు
+      - బొరుగులు
+      bn:
+      - muri
+      - মুড়ি
+      gu:
+      - mamra
+      - મમરા
+  - id: rava_fine
+    canonical_name: Fine semolina (barik sooji / chiroti rava)
+    category: grain
+    density_g_per_ml: 0.72
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      whole: 0.72
+      roasted: 0.7
+    typical_grain_mm: 0.25
+    synonyms:
+      en:
+      - fine semolina
+      - fine rava
+      - chiroti rava
+      - barik sooji
+      hi:
+      - barik sooji
+      - suji
+      - सूजी
+      - बारीक सूजी
+      kn:
+      - chiroti rave
+      - sanna rave
+      - ಚಿರೋಟಿ ರವೆ
+      mr:
+      - barik rava
+      - बारीक रवा
+      ta:
+      - ravai
+      - சிறு ரவை
+      - ரவை
+      te:
+      - bombay rava
+      - upma rava
+      - బొంబాయి రవ్వ
+  - id: rava_coarse
+    canonical_name: Coarse semolina (moti sooji / upma rava / bansi rava)
+    category: grain
+    density_g_per_ml: 0.68
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      whole: 0.68
+      roasted: 0.66
+    typical_grain_mm: 0.85
+    synonyms:
+      en:
+      - coarse semolina
+      - upma rava
+      - bansi rava
+      - sooji
+      hi:
+      - moti sooji
+      - rava
+      - मोटी सूजी
+      - रवा
+      kn:
+      - bansi rave
+      - upma rave
+      - ಬನ್ಸಿ ರವೆ
+      - ರವೆ
+      mr:
+      - jada rava
+      - जाडा रवा
+      ta:
+      - godhumai ravai
+      - periya ravai
+      - ரவை
+      te:
+      - godhuma rava
+      - రవ్వ
+  - id: roasted_rava
+    canonical_name: Pre-roasted semolina (roasted rava)
+    category: grain
+    density_g_per_ml: 0.68
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.6
+    synonyms:
+      en:
+      - roasted rava
+      - roasted semolina
+      - double roasted rava
+      hi:
+      - bhuni sooji
+      - भुनी सूजी
+      kn:
+      - hurida rave
+      - ಹುರಿದ ರವೆ
+      ta:
+      - varutha ravai
+      - வறுத்த ரவை
+  - id: daliya
+    canonical_name: Broken / cracked wheat (daliya / lapsi)
+    category: grain
+    density_g_per_ml: 0.68
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 2.0
+    synonyms:
+      en:
+      - broken wheat
+      - cracked wheat
+      - bulgur
+      - daliya
+      hi:
+      - daliya
+      - dalia
+      - दलिया
+      kn:
+      - godhi rave
+      - ಗೋಧಿ ರವೆ
+      mr:
+      - lapsi
+      - daliya
+      - लापशी
+      ta:
+      - samba godhumai ravai
+      - சம்பா கோதுமை ரவை
+      te:
+      - godhuma rava
+      - గోధుమ రవ్వ
+      gu:
+      - fada
+      - lapsi
+      - ફાડા
+  - id: wheat_flour
+    canonical_name: Whole-wheat flour (atta)
+    category: grain
+    density_g_per_ml: 0.53
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      sifted: 0.46
+      spooned: 0.53
+      packed: 0.64
+    typical_grain_mm: 0.08
+    synonyms:
+      en:
+      - whole wheat flour
+      - chapati flour
+      - atta
+      - wheat flour
+      hi:
+      - atta
+      - gehun ka aata
+      - आटा
+      - गेहूं का आटा
+      kn:
+      - godhi hittu
+      - ಗೋಧಿ ಹಿಟ್ಟು
+      mr:
+      - kanik
+      - gavhache peeth
+      - कणिक
+      - गव्हाचे पीठ
+      ta:
+      - godhumai maavu
+      - கோதுமை மாவு
+      te:
+      - godhuma pindi
+      - గోధుమ పిండి
+      bn:
+      - ata
+      - আটা
+      gu:
+      - ghau no lot
+      - ઘઉંનો લોટ
+  - id: maida
+    canonical_name: All-purpose refined flour (maida)
+    category: grain
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      sifted: 0.45
+      spooned: 0.52
+      packed: 0.62
+    typical_grain_mm: 0.06
+    synonyms:
+      en:
+      - all-purpose flour
+      - plain flour
+      - refined wheat flour
+      - maida
+      hi:
+      - maida
+      - मैदा
+      kn:
+      - maida hittu
+      - ಮೈದಾ ಹಿಟ್ಟು
+      mr:
+      - maida
+      - मैदा
+      ta:
+      - maida maavu
+      - மைதா மாவு
+      te:
+      - maida pindi
+      - మైదా పిండి
+      bn:
+      - moyda
+      - ময়দা
+  - id: besan
+    canonical_name: Gram flour (besan)
+    category: grain
+    density_g_per_ml: 0.45
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      sifted: 0.38
+      spooned: 0.45
+      packed: 0.56
+    typical_grain_mm: 0.12
+    synonyms:
+      en:
+      - gram flour
+      - chickpea flour
+      - besan
+      hi:
+      - besan
+      - बेसन
+      kn:
+      - kadale hittu
+      - ಕಡಲೆ ಹಿಟ್ಟು
+      mr:
+      - besan
+      - harbhara peeth
+      - बेसन
+      - डाळीचे पीठ
+      ta:
+      - kadalai maavu
+      - கடலை மாவு
+      te:
+      - senaga pindi
+      - శెనగ పిండి
+      bn:
+      - beshon
+      - বেসন
+      gu:
+      - besan
+      - chana no lot
+      - ચણાનો લોટ
+  - id: rice_flour
+    canonical_name: Rice flour
+    category: grain
+    density_g_per_ml: 0.55
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.1
+    synonyms:
+      en:
+      - rice flour
+      hi:
+      - chawal ka aata
+      - चावल का आटा
+      kn:
+      - akki hittu
+      - ಅಕ್ಕಿ ಹಿಟ್ಟು
+      mr:
+      - tandlache peeth
+      - तांदळाचे पीठ
+      ta:
+      - arisi maavu
+      - அரிசி மாவு
+      te:
+      - biyyam pindi
+      - వరి పిండి
+      - బియ్యం పిండి
+      bn:
+      - chaler guro
+      - চালের গুঁড়ো
+      ml:
+      - aripodi
+      - അരിപ്പൊടി
+  - id: ragi_flour
+    canonical_name: Finger millet flour (ragi / nachni)
+    category: grain
+    density_g_per_ml: 0.54
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.1
+    synonyms:
+      en:
+      - finger millet flour
+      - ragi flour
+      - nachni flour
+      hi:
+      - ragi ka aata
+      - mandua aata
+      - रागी का आटा
+      - मंडुआ
+      kn:
+      - ragi hittu
+      - ರಾಗಿ ಹಿಟ್ಟು
+      mr:
+      - nachniche peeth
+      - नाचणीचे पीठ
+      ta:
+      - kezhvaragu maavu
+      - ragi maavu
+      - கேழ்வரகு மாவு
+      - ராகி மாவு
+      te:
+      - ragi pindi
+      - chodi pindi
+      - రాగి పిండి
+  - id: jowar_flour
+    canonical_name: Sorghum flour (jowar)
+    category: grain
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.11
+    synonyms:
+      en:
+      - sorghum flour
+      - jowar flour
+      - white millet flour
+      hi:
+      - jowar ka aata
+      - ज्वार का आटा
+      kn:
+      - jolada hittu
+      - ಜೋಳದ ಹಿಟ್ಟು
+      mr:
+      - jwariche peeth
+      - ज्वारीचे पीठ
+      ta:
+      - cholam maavu
+      - சோள மாவு
+      te:
+      - jonna pindi
+      - జొన్న పిండి
+      gu:
+      - juvar no lot
+      - જુવારનો લોટ
+  - id: bajra_flour
+    canonical_name: Pearl millet flour (bajra)
+    category: grain
+    density_g_per_ml: 0.54
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.12
+    synonyms:
+      en:
+      - pearl millet flour
+      - bajra flour
+      hi:
+      - bajre ka aata
+      - बाजरे का आटा
+      kn:
+      - sajje hittu
+      - ಸಜ್ಜೆ ಹಿಟ್ಟು
+      mr:
+      - bajriche peeth
+      - बाजरीचे पीठ
+      ta:
+      - kambu maavu
+      - கம்பு மாவு
+      te:
+      - sajja pindi
+      - సజ్జ పిండి
+      gu:
+      - bajri no lot
+      - બાજરીનો લોટ
+  - id: makki_atta
+    canonical_name: Yellow maize / cornmeal flour (makki ka atta)
+    category: grain
+    density_g_per_ml: 0.56
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.16
+    synonyms:
+      en:
+      - maize flour
+      - makki ka atta
+      - indian cornmeal
+      hi:
+      - makki ka aata
+      - makai ka aata
+      - मक्की का आटा
+      pa:
+      - makki da atta
+      - ਮੱਕੀ ਦਾ ਆਟਾ
+      gu:
+      - makai no lot
+      - મકાઈનો લોટ
+      mr:
+      - makyache peeth
+      - मक्याचे पीठ
+  - id: cornflour
+    canonical_name: Cornstarch (cornflour)
+    category: grain
+    density_g_per_ml: 0.54
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 0.05
+    synonyms:
+      en:
+      - cornflour
+      - cornstarch
+      - corn starch
+      hi:
+      - cornflour
+      - ararot
+      - कॉर्नफ्लोर
+  - id: kuttu_atta
+    canonical_name: Buckwheat flour (kuttu ka atta)
+    category: grain
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.11
+    synonyms:
+      en:
+      - buckwheat flour
+      - kuttu flour
+      - fasting buckwheat
+      hi:
+      - kuttu ka aata
+      - कुट्टू का आटा
+      mr:
+      - kuttu peeth
+      - कुट्टूचे पीठ
+  - id: singhara_atta
+    canonical_name: Water-chestnut flour (singhare ka atta)
+    category: grain
+    density_g_per_ml: 0.54
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.1
+    synonyms:
+      en:
+      - water chestnut flour
+      - singhara flour
+      hi:
+      - singhare ka aata
+      - सिंघाड़े का आटा
+      mr:
+      - shingadyache peeth
+      - शिंगाड्याचे पीठ
+      gu:
+      - shingoda no lot
+      - શિંગોડાનો લોટ
+  - id: sabudana
+    canonical_name: Tapioca / sago pearls (sabudana)
+    category: grain
+    density_g_per_ml: 0.68
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      dry: 0.68
+      soaked: 0.58
+    typical_grain_mm: 4.0
+    synonyms:
+      en:
+      - sago pearls
+      - tapioca pearls
+      - sabudana
+      hi:
+      - sabudana
+      - साबूदाना
+      kn:
+      - sabbakki
+      - ಸಬ್ಬಕ್ಕಿ
+      mr:
+      - sabudana
+      - साबुदाणा
+      ta:
+      - javvarisi
+      - ஜவ்வரிசி
+      te:
+      - saggubiyyam
+      - సగ్గుబియ్యం
+      gu:
+      - sabudana
+      - સાબુદાણા
+  - id: oats
+    canonical_name: Rolled / quick oats
+    category: grain
+    density_g_per_ml: 0.36
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 5.0
+    synonyms:
+      en:
+      - oats
+      - rolled oats
+      - quick oats
+      hi:
+      - oats
+      - jai
+      - ओट्स
+  - id: quinoa
+    canonical_name: Quinoa
+    category: grain
+    density_g_per_ml: 0.72
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 1.8
+    synonyms:
+      en:
+      - quinoa
+      - white quinoa
+      hi:
+      - quinoa
+      - किनोआ
+  - id: vermicelli
+    canonical_name: Roasted wheat / rice vermicelli (seviyan)
+    category: grain
+    density_g_per_ml: 0.42
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    synonyms:
+      en:
+      - vermicelli
+      - seviyan
+      - semiya
+      - roasted vermicelli
+      hi:
+      - seviyan
+      - sevai
+      - सेवइयाँ
+      - सेवई
+      kn:
+      - shavige
+      - ಶಾವಿಗೆ
+      mr:
+      - shevaya
+      - शेवया
+      ta:
+      - semiya
+      - சேமியா
+      te:
+      - semiya
+      - సేమియా
+      bn:
+      - shemai
+      - সেমাই
+  - id: pasta
+    canonical_name: Dried pasta (penne / fusilli / macaroni)
+    category: grain
+    density_g_per_ml: 0.44
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - pasta
+      - penne
+      - fusilli
+      - macaroni
+      - rigatoni
+      hi:
+      - pasta
+      - macaroni
+      - पास्ता
+      - मैकरोनी
+  - id: spaghetti
+    canonical_name: Spaghetti
+    category: grain
+    density_g_per_ml: 0.5
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - spaghetti
+      - linguine
+      - fettuccine
+      hi:
+      - spaghetti
+      - स्पैगेटी
+  - id: noodles
+    canonical_name: Hakka / wheat noodles
+    category: grain
+    density_g_per_ml: 0.38
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - noodles
+      - hakka noodles
+      - chowmein noodles
+      - egg noodles
+      hi:
+      - hakka noodles
+      - chowmein
+      - नूडल्स
+      - चाउमीन
+  - id: maggi_noodles
+    canonical_name: Instant masala noodles cake (Maggi)
+    category: grain
+    density_g_per_ml: 0.35
+    sensitivity: low
+    default_unit: packet
+    scale_class: linear
+    typical_piece_g: 70.0
+    synonyms:
+      en:
+      - instant noodles
+      - maggi
+      - maggi noodles
+      - ramen cake
+      hi:
+      - maggi
+      - मैगी
+  - id: bread
+    canonical_name: Sliced bread (white / brown)
+    category: grain
+    density_g_per_ml: 0.24
+    sensitivity: low
+    default_unit: slice
+    scale_class: linear
+    typical_piece_g: 28.0
+    synonyms:
+      en:
+      - bread
+      - bread slices
+      - white bread
+      - sandwich bread
+      - brown bread
+      hi:
+      - bread
+      - double roti
+      - ब्रेड
+      - डबल रोटी
+      mr:
+      - bread
+      - पाव स्लाईस
+      - ब्रेड
+      ta:
+      - bread
+      - ரொட்டி
+  - id: pav
+    canonical_name: Indian soft dinner roll (ladi pav)
+    category: grain
+    density_g_per_ml: 0.22
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 45.0
+    synonyms:
+      en:
+      - pav
+      - ladi pav
+      - dinner roll
+      - bun
+      hi:
+      - pav
+      - पाव
+      mr:
+      - ladi pav
+      - pav
+      - लादी पाव
+      - पाव
+      gu:
+      - pav
+      - પાવ
+  - id: breadcrumbs
+    canonical_name: Breadcrumbs (plain / panko)
+    category: grain
+    density_g_per_ml: 0.42
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 1.2
+    synonyms:
+      en:
+      - breadcrumbs
+      - bread crumbs
+      - panko
+      hi:
+      - bread ka choora
+      - breadcrumbs
+      - ब्रेड क्रम्ब्स
+  - id: papad
+    canonical_name: Urad / moong papad (papadum)
+    category: grain
+    density_g_per_ml: 0.5
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 12.0
+    synonyms:
+      en:
+      - papad
+      - papadum
+      - poppadom
+      - appalam
+      hi:
+      - papad
+      - पापड़
+      kn:
+      - happala
+      - ಹಪ್ಪಳ
+      mr:
+      - papad
+      - पापड
+      ta:
+      - appalam
+      - அப்பளம்
+      te:
+      - appadam
+      - అప్పడం
+      ml:
+      - pappadam
+      - പപ്പടം
+  - id: sev
+    canonical_name: Crisp gram-flour noodles (barik / nylon sev)
+    category: grain
+    density_g_per_ml: 0.25
+    sensitivity: low
+    default_unit: mutthi
+    scale_class: linear
+    synonyms:
+      en:
+      - sev
+      - nylon sev
+      - bhujia sev
+      hi:
+      - sev
+      - barik sev
+      - सेव
+      - बारीक सेव
+      mr:
+      - shev
+      - barik shev
+      - शेव
+      gu:
+      - sev
+      - ઝીણી સેવ
+
+  # ── Vegetables, gourds, tubers, greens & fresh aromatics ────────────────────
+  - id: onion
+    canonical_name: Onion
+    category: vegetable
+    density_g_per_ml: 0.5
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    form_densities:
+      chopped: 0.5
+      finely_chopped: 0.62
+      sliced: 0.42
+      paste: 0.98
+    typical_piece_g: 110.0
+    synonyms:
+      en:
+      - onion
+      - red onion
+      - onions
+      hi:
+      - pyaaz
+      - pyaz
+      - kanda
+      - प्याज़
+      - प्याज
+      kn:
+      - eerulli
+      - irulli
+      - ಈರುಳ್ಳಿ
+      mr:
+      - kanda
+      - कांदा
+      ta:
+      - vengayam
+      - periya vengayam
+      - வெங்காயம்
+      - பெரிய வெங்காயம்
+      te:
+      - ullipaya
+      - ఉల్లిపాయ
+      bn:
+      - peyaj
+      - পেঁয়াজ
+      gu:
+      - dungri
+      - kanda
+      - ડુંગળી
+      ml:
+      - savola
+      - ulli
+      - സവാള
+  - id: shallot
+    canonical_name: Small sambar onions / shallots (chinna vengayam)
+    category: vegetable
+    density_g_per_ml: 0.56
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 12.0
+    synonyms:
+      en:
+      - shallots
+      - sambar onions
+      - pearl onions
+      - madras onions
+      hi:
+      - chhota pyaaz
+      - sambar pyaaz
+      - छोटा प्याज़
+      kn:
+      - sambar eerulli
+      - ಸಾಂಬಾರ್ ಈರುಳ್ಳಿ
+      ta:
+      - chinna vengayam
+      - sambar vengayam
+      - சின்ன வெங்காயம்
+      - சாம்பார் வெங்காயம்
+      te:
+      - chinna ullipaya
+      - sambar ulli
+      - చిన్న ఉల్లిపాయ
+      ml:
+      - cheriya ulli
+      - kunjulli
+      - ചെറിയ ഉള്ളി
+  - id: spring_onion
+    canonical_name: Spring onion / scallions (hara pyaaz)
+    category: vegetable
+    density_g_per_ml: 0.3
+    sensitivity: low
+    default_unit: gaddi
+    scale_class: linear
+    typical_piece_g: 20.0
+    synonyms:
+      en:
+      - spring onion
+      - scallions
+      - green onions
+      hi:
+      - hara pyaaz
+      - पत्ते वाला प्याज़
+      - हरा प्याज़
+      mr:
+      - kandyachi paat
+      - कांद्याची पात
+      kn:
+      - eerulli soppu
+      - ಈರುಳ್ಳಿ ಸೊಪ್ಪು
+      ta:
+      - vengaya thaal
+      - வெங்காயத் தாள்
+      te:
+      - ullikada
+      - ఉల్లికాడ
+      bn:
+      - peyajkoli
+      - পেঁয়াজকলি
+  - id: tomato
+    canonical_name: Tomato
+    category: vegetable
+    density_g_per_ml: 0.6
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    form_densities:
+      chopped: 0.6
+      puree: 1.02
+      sliced: 0.54
+    typical_piece_g: 90.0
+    synonyms:
+      en:
+      - tomato
+      - tomatoes
+      - desi tomato
+      hi:
+      - tamatar
+      - टमाटर
+      kn:
+      - tomato
+      - ಟೊಮೆಟೊ
+      mr:
+      - tomato
+      - टोमॅटो
+      ta:
+      - thakkali
+      - தக்காளி
+      te:
+      - tomato
+      - tamata
+      - టమాటా
+      bn:
+      - tometo
+      - টমেটো
+      gu:
+      - tameta
+      - ટામેટાં
+      ml:
+      - thakkali
+      - തക്കാളി
+  - id: cherry_tomato
+    canonical_name: Cherry tomatoes
+    category: vegetable
+    density_g_per_ml: 0.62
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 15.0
+    synonyms:
+      en:
+      - cherry tomato
+      - cherry tomatoes
+      hi:
+      - cherry tamatar
+      - चेरी टमाटर
+  - id: potato
+    canonical_name: Potato
+    category: vegetable
+    density_g_per_ml: 0.64
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    form_densities:
+      cubed: 0.64
+      mashed: 0.92
+      grated: 0.52
+    typical_piece_g: 130.0
+    synonyms:
+      en:
+      - potato
+      - potatoes
+      hi:
+      - aloo
+      - aaloo
+      - आलू
+      kn:
+      - aalugadde
+      - ಆಲೂಗಡ್ಡೆ
+      mr:
+      - batata
+      - बटाटा
+      ta:
+      - urulaikizhangu
+      - உருளைக்கிழங்கு
+      te:
+      - bangaladumpa
+      - aalugadda
+      - బంగాళాదుంప
+      - ఆలూగడ్డ
+      bn:
+      - alu
+      - আলু
+      gu:
+      - batata
+      - bataka
+      - બટાકા
+      ml:
+      - urulakizhangu
+      - ഉരുളക്കിഴങ്ങ്
+  - id: baby_potato
+    canonical_name: Baby potatoes (chhote dum aloo)
+    category: vegetable
+    density_g_per_ml: 0.68
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 28.0
+    synonyms:
+      en:
+      - baby potatoes
+      - new potatoes
+      - small potatoes
+      hi:
+      - chhote aloo
+      - dum aloo
+      - छोटे आलू
+      bn:
+      - notun chhoto alu
+      - ছোট আলু
+  - id: sweet_potato
+    canonical_name: Sweet potato (shakarkandi)
+    category: vegetable
+    density_g_per_ml: 0.64
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 140.0
+    synonyms:
+      en:
+      - sweet potato
+      - shakarkandi
+      hi:
+      - shakarkandi
+      - shakarkand
+      - शकरकंदी
+      - शकरकंद
+      kn:
+      - genasu
+      - ಸಿಹಿ ಗೆಣಸು
+      mr:
+      - ratale
+      - रताळे
+      ta:
+      - sakkaravalli kizhangu
+      - சர்க்கரைவள்ளிக் கிழங்கு
+      te:
+      - chilagada dumpa
+      - చిలగడదుంప
+      bn:
+      - ranga alu
+      - mishti alu
+      - রাঙা আলু
+  - id: carrot
+    canonical_name: Carrot
+    category: vegetable
+    density_g_per_ml: 0.45
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    form_densities:
+      grated: 0.45
+      chopped: 0.55
+      whole: 0.65
+    typical_piece_g: 80.0
+    synonyms:
+      en:
+      - carrot
+      - carrots
+      hi:
+      - gajar
+      - गाजर
+      kn:
+      - gajjari
+      - carrot
+      - ಗಜ್ಜರಿ
+      - ಕ್ಯಾರೆಟ್
+      mr:
+      - gajar
+      - गाजर
+      ta:
+      - kaarat
+      - carrot
+      - கேரட்
+      te:
+      - carrot
+      - క్యారెట్
+      bn:
+      - gajor
+      - গাজর
+      gu:
+      - gajar
+      - ગાજર
+  - id: red_carrot
+    canonical_name: Winter Delhi red carrot (laal halwa gajar)
+    category: vegetable
+    density_g_per_ml: 0.46
+    sensitivity: low
+    default_unit: kg
+    scale_class: linear
+    form_densities:
+      grated: 0.46
+      chopped: 0.56
+    typical_piece_g: 95.0
+    synonyms:
+      en:
+      - delhi red carrot
+      - winter red carrot
+      - halwa carrot
+      hi:
+      - laal gajar
+      - desi gajar
+      - halwe wali gajar
+      - लाल गाजर
+      - देसी गाजर
+      pa:
+      - lal gajar
+      - ਲਾਲ ਗਾਜਰ
+  - id: cauliflower
+    canonical_name: Cauliflower (gobhi)
+    category: vegetable
+    density_g_per_ml: 0.42
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    form_densities:
+      florets: 0.42
+      grated: 0.48
+    typical_piece_g: 550.0
+    synonyms:
+      en:
+      - cauliflower
+      - cauliflower florets
+      hi:
+      - phool gobhi
+      - gobhi
+      - gobi
+      - फूल गोभी
+      - गोभी
+      kn:
+      - hookosu
+      - ಹೂಕೋಸು
+      mr:
+      - phulwar
+      - flower
+      - फ्लॉवर
+      - फुलकोबी
+      ta:
+      - cauliflower
+      - காலிஃபிளவர்
+      te:
+      - cauliflower
+      - gobi puvvu
+      - క్యాలీఫ్లవర్
+      bn:
+      - phulkopi
+      - ফুলকপি
+  - id: cabbage
+    canonical_name: Cabbage (patta gobhi)
+    category: vegetable
+    density_g_per_ml: 0.36
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 600.0
+    synonyms:
+      en:
+      - cabbage
+      - shredded cabbage
+      hi:
+      - patta gobhi
+      - band gobhi
+      - पत्ता गोभी
+      - बंद गोभी
+      kn:
+      - elekosu
+      - ಎಲೆಕೋಸು
+      mr:
+      - kobi
+      - कोबी
+      ta:
+      - muttaikose
+      - முட்டைக்கோஸ்
+      te:
+      - cabbage
+      - kobi
+      - క్యాబేజీ
+      bn:
+      - badhakopi
+      - বাঁধাকপি
+      gu:
+      - kobi
+      - કોબીજ
+  - id: broccoli
+    canonical_name: Broccoli
+    category: vegetable
+    density_g_per_ml: 0.4
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 320.0
+    synonyms:
+      en:
+      - broccoli
+      - broccoli florets
+      hi:
+      - broccoli
+      - hari gobhi
+      - ब्रोकली
+  - id: spinach
+    canonical_name: Spinach (palak)
+    category: vegetable
+    density_g_per_ml: 0.16
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    form_densities:
+      raw_leaves: 0.16
+      chopped: 0.22
+      blanched_puree: 1.0
+    synonyms:
+      en:
+      - spinach
+      - palak
+      - baby spinach
+      hi:
+      - palak
+      - पालक
+      kn:
+      - palak soppu
+      - ಪಾಲಕ್ ಸೊಪ್ಪು
+      mr:
+      - palak
+      - पालक
+      ta:
+      - palak keerai
+      - pasalai keerai
+      - பாலக் கீரை
+      - பசலைக் கீரை
+      te:
+      - palakura
+      - పాలకూర
+      bn:
+      - palong shak
+      - পালং শাক
+  - id: mustard_greens
+    canonical_name: Mustard greens (sarson)
+    category: vegetable
+    density_g_per_ml: 0.22
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - mustard greens
+      - sarson leaves
+      hi:
+      - sarson ka saag
+      - sarson ke patte
+      - सरसों का साग
+      - सरसों के पत्ते
+      pa:
+      - sarson da saag
+      - ਸਰ੍ਹੋਂ ਦਾ ਸਾਗ
+      bn:
+      - shorshe shak
+      - সর্ষে শাক
+  - id: fenugreek_leaves
+    canonical_name: Fresh fenugreek leaves (hari methi)
+    category: vegetable
+    density_g_per_ml: 0.18
+    sensitivity: low
+    default_unit: gaddi
+    scale_class: linear
+    synonyms:
+      en:
+      - fresh fenugreek leaves
+      - methi leaves
+      - fenugreek greens
+      hi:
+      - hari methi
+      - methi saag
+      - हरी मेथी
+      - मेथी के पत्ते
+      kn:
+      - menthya soppu
+      - ಮೆಂತ್ಯ ಸೊಪ್ಪು
+      mr:
+      - methichi bhaji
+      - मेथीची भाजी
+      ta:
+      - vendhaya keerai
+      - வெந்தயக் கீரை
+      te:
+      - menthikura
+      - మెంతికూర
+      gu:
+      - methi ni bhaji
+      - મેથીની ભાજી
+  - id: bathua
+    canonical_name: Chenopodium / pigweed winter greens (bathua)
+    category: vegetable
+    density_g_per_ml: 0.2
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - bathua
+      - chenopodium
+      - lamb's quarters
+      hi:
+      - bathua
+      - बथुआ
+      pa:
+      - bathu
+      - ਬਾਥੂ
+      bn:
+      - betho shak
+      - বেথো শাক
+  - id: amaranth
+    canonical_name: Amaranth greens (chaulai / mulai keerai)
+    category: vegetable
+    density_g_per_ml: 0.18
+    sensitivity: low
+    default_unit: gaddi
+    scale_class: linear
+    synonyms:
+      en:
+      - amaranth leaves
+      - red amaranth
+      - green amaranth
+      hi:
+      - chaulai
+      - laal saag
+      - चौलाई
+      - लाल साग
+      kn:
+      - dantina soppu
+      - harive soppu
+      - ದಂಟಿನ ಸೊಪ್ಪು
+      - ಹರಿವೆ ಸೊಪ್ಪು
+      mr:
+      - mathachi bhaji
+      - माठाची भाजी
+      ta:
+      - mulai keerai
+      - arai keerai
+      - முளைக்கீரை
+      - அரைக்கீரை
+      te:
+      - thotakura
+      - తోటకూర
+      bn:
+      - lal shak
+      - note shak
+      - লাল শাক
+  - id: gongura
+    canonical_name: Sorrel leaves (gongura / ambadi / pulicha keerai)
+    category: vegetable
+    density_g_per_ml: 0.2
+    sensitivity: medium
+    default_unit: gaddi
+    scale_class: linear
+    synonyms:
+      en:
+      - sorrel leaves
+      - gongura
+      - roselle leaves
+      te:
+      - gongura
+      - గోంగూర
+      ta:
+      - pulicha keerai
+      - புளிச்ச கீரை
+      mr:
+      - ambadi
+      - अंबाडी
+      kn:
+      - pundi soppu
+      - ಪುಂಡಿ ಸೊಪ್ಪು
+  - id: dill
+    canonical_name: Fresh dill greens (suva / shepu)
+    category: vegetable
+    density_g_per_ml: 0.16
+    sensitivity: medium
+    default_unit: gaddi
+    scale_class: herb
+    synonyms:
+      en:
+      - dill
+      - fresh dill greens
+      - suva bhaji
+      hi:
+      - soya saag
+      - suva
+      - सोया साग
+      - सुवा
+      kn:
+      - sabsige soppu
+      - ಸಬ್ಬಸಿಗೆ ಸೊಪ್ಪು
+      mr:
+      - shepu
+      - शेपू
+      gu:
+      - suva ni bhaji
+      - સુવાની ભાજી
+  - id: bottle_gourd
+    canonical_name: Bottle gourd (lauki / dudhi)
+    category: vegetable
+    density_g_per_ml: 0.54
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    form_densities:
+      grated: 0.52
+      cubed: 0.56
+    synonyms:
+      en:
+      - bottle gourd
+      - calabash
+      - opo squash
+      - lauki
+      hi:
+      - lauki
+      - ghiya
+      - dudhi
+      - लौकी
+      - घीया
+      kn:
+      - sorekayi
+      - ಸೋರೆಕಾಯಿ
+      mr:
+      - dudhi bhopla
+      - दुधी भोपळा
+      ta:
+      - sorakkai
+      - சுரைக்காய்
+      te:
+      - sorakaya
+      - anapakaya
+      - సొరకాయ
+      - ఆనపకాయ
+      bn:
+      - lau
+      - লাউ
+      gu:
+      - dudhi
+      - દૂધી
+  - id: ridge_gourd
+    canonical_name: Ridge gourd (turai / heerekayi / peerkangai)
+    category: vegetable
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - ridge gourd
+      - luffa
+      hi:
+      - turai
+      - tori
+      - तोरई
+      - तुरई
+      kn:
+      - heerekayi
+      - ಹೀರೆಕಾಯಿ
+      mr:
+      - dodka
+      - शिराळे
+      - दोडका
+      ta:
+      - peerkangai
+      - பீர்க்கங்காய்
+      te:
+      - beerakaya
+      - బీరకాయ
+      bn:
+      - jhinge
+      - ঝিঙে
+      gu:
+      - turiya
+      - તુરિયા
+  - id: bitter_gourd
+    canonical_name: Bitter gourd (karela)
+    category: vegetable
+    density_g_per_ml: 0.5
+    sensitivity: medium
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 75.0
+    synonyms:
+      en:
+      - bitter gourd
+      - bitter melon
+      - karela
+      hi:
+      - karela
+      - करेला
+      kn:
+      - hagalakayi
+      - ಹಾಗಲಕಾಯಿ
+      mr:
+      - karle
+      - कारले
+      ta:
+      - pavakkai
+      - பாகற்காய்
+      te:
+      - kakarakaya
+      - కాకరకాయ
+      bn:
+      - korola
+      - uchhe
+      - করলা
+      - উচ্ছে
+  - id: snake_gourd
+    canonical_name: Snake gourd (chichinda / pudalangai)
+    category: vegetable
+    density_g_per_ml: 0.5
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - snake gourd
+      hi:
+      - chichinda
+      - चिचिंडा
+      kn:
+      - padavalakayi
+      - ಪಡವಲಕಾಯಿ
+      mr:
+      - padwal
+      - पडवळ
+      ta:
+      - pudalangai
+      - புடலங்காய்
+      te:
+      - potlakaya
+      - పొట్లకాయ
+  - id: ash_gourd
+    canonical_name: Ash gourd / winter melon (petha / poosanikai)
+    category: vegetable
+    density_g_per_ml: 0.58
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - ash gourd
+      - wax gourd
+      - winter melon
+      - white pumpkin
+      hi:
+      - petha
+      - safed kaddu
+      - पेठा
+      - सफ़ेद कद्दू
+      kn:
+      - boodu kumbalakayi
+      - ಬೂದು ಕುಂಬಳಕಾಯಿ
+      mr:
+      - kohala
+      - कोहळा
+      ta:
+      - vellai poosanikai
+      - வெள்ளைப் பூசணிக்காய்
+      te:
+      - boodida gummadikaya
+      - బూడిద గుమ్మడికాయ
+      bn:
+      - chalkumro
+      - চালকুমড়ো
+      ml:
+      - kumbalanga
+      - കുമ്പളങ്ങ
+  - id: ivy_gourd
+    canonical_name: Ivy gourd (kundru / tendli / kovakkai)
+    category: vegetable
+    density_g_per_ml: 0.55
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 14.0
+    synonyms:
+      en:
+      - ivy gourd
+      - tindora
+      - tendli
+      hi:
+      - kundru
+      - tindora
+      - कुंदरू
+      kn:
+      - tondekayi
+      - ತೊಂಡೆಕಾಯಿ
+      mr:
+      - tondli
+      - तोंडली
+      ta:
+      - kovakkai
+      - கோவைக்காய்
+      te:
+      - dondakaya
+      - దొండకాయ
+      gu:
+      - tindora
+      - giloda
+      - ટીંડોળા
+  - id: pointed_gourd
+    canonical_name: Pointed gourd (parwal / potol)
+    category: vegetable
+    density_g_per_ml: 0.54
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 35.0
+    synonyms:
+      en:
+      - pointed gourd
+      - parwal
+      hi:
+      - parwal
+      - परवल
+      bn:
+      - potol
+      - পটল
+      gu:
+      - parwar
+      - પરવળ
+  - id: pumpkin
+    canonical_name: Yellow / red pumpkin (kaddu / bhopla)
+    category: vegetable
+    density_g_per_ml: 0.58
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - pumpkin
+      - butternut squash
+      - red pumpkin
+      hi:
+      - kaddu
+      - sitaphal sabzi
+      - कद्दू
+      - काशीफल
+      kn:
+      - sihi kumbalakayi
+      - ಸಿಹಿ ಕುಂಬಳಕಾಯಿ
+      mr:
+      - lal bhopla
+      - लाल भोपळा
+      ta:
+      - parangikai
+      - manjal poosanikai
+      - பரங்கிக்காய்
+      te:
+      - gummadikaya
+      - గుమ్మడికాయ
+      bn:
+      - kumro
+      - mishti kumro
+      - মিষ্টি কুমড়ো
+      ml:
+      - mathanga
+      - മത്തങ്ങ
+  - id: okra
+    canonical_name: Okra / ladyfinger (bhindi)
+    category: vegetable
+    density_g_per_ml: 0.48
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 12.0
+    synonyms:
+      en:
+      - okra
+      - ladyfinger
+      - ladies finger
+      - bhindi
+      hi:
+      - bhindi
+      - भिंडी
+      kn:
+      - bendekayi
+      - ಬೆಂಡೆಕಾಯಿ
+      mr:
+      - bhendi
+      - भेंडी
+      ta:
+      - vendaikkai
+      - வெண்டைக்காய்
+      te:
+      - bendakaya
+      - బెండకాయ
+      bn:
+      - dherosh
+      - ঢেঁড়স
+      gu:
+      - bhinda
+      - ભીંડા
+      ml:
+      - vendakka
+      - വെണ്ടയ്ക്ക
+  - id: brinjal
+    canonical_name: Brinjal / eggplant (baingan)
+    category: vegetable
+    density_g_per_ml: 0.48
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 85.0
+    synonyms:
+      en:
+      - eggplant
+      - aubergine
+      - brinjal
+      hi:
+      - baingan
+      - bharta baingan
+      - बैंगन
+      kn:
+      - badanekayi
+      - ಬದನೆಕಾಯಿ
+      mr:
+      - vangi
+      - vange
+      - वांगी
+      - वांगे
+      ta:
+      - kathirikai
+      - கத்திரிக்காய்
+      te:
+      - vankaya
+      - వంకాయ
+      bn:
+      - begun
+      - বেগুন
+      gu:
+      - ringan
+      - રીંગણ
+  - id: capsicum
+    canonical_name: Green bell pepper (shimla mirch)
+    category: vegetable
+    density_g_per_ml: 0.46
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 110.0
+    synonyms:
+      en:
+      - capsicum
+      - green bell pepper
+      - bell pepper
+      hi:
+      - shimla mirch
+      - शिमला मिर्च
+      kn:
+      - dappa menasinakai
+      - ದಪ್ಪ ಮೆಣಸಿನಕಾಯಿ
+      mr:
+      - dhobli mirchi
+      - ढोबळी मिरची
+      ta:
+      - kudamilagai
+      - குடைமிளகாய்
+      te:
+      - capsicum
+      - బెంగళూరు మిరపకాయ
+      bn:
+      - capsicum
+      - ক্যাপসিকাম
+  - id: red_bell_pepper
+    canonical_name: Red / yellow bell pepper
+    category: vegetable
+    density_g_per_ml: 0.48
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 130.0
+    synonyms:
+      en:
+      - red bell pepper
+      - red capsicum
+      - yellow bell pepper
+      hi:
+      - laal shimla mirch
+      - लाल शिमला मिर्च
+  - id: drumstick
+    canonical_name: Drumstick pods (moringa / sahjan / murungakkai)
+    category: vegetable
+    density_g_per_ml: 0.48
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 60.0
+    synonyms:
+      en:
+      - drumstick
+      - moringa pods
+      hi:
+      - sahjan
+      - ' sahjan ki phali'
+      - सहजन की फली
+      kn:
+      - ugginakayi
+      - nuggekayi
+      - ನುಗ್ಗೆಕಾಯಿ
+      mr:
+      - shevgyachi sheng
+      - शेवग्याची शेंग
+      ta:
+      - murungakkai
+      - முருங்கைக்காய்
+      te:
+      - munakkaya
+      - మునక్కాయ
+      bn:
+      - shojne data
+      - সজনে ডাঁটা
+      gu:
+      - saragvo
+      - સરગવો
+      ml:
+      - muringakka
+      - മുരിങ്ങയ്ക്ക
+  - id: french_beans
+    canonical_name: French green beans (farasbi)
+    category: vegetable
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - french beans
+      - green beans
+      - string beans
+      - haricots verts
+      hi:
+      - beans
+      - french beans
+      - बीन्स
+      - फ़्रेंच बीन्स
+      kn:
+      - hurali kayi
+      - ಹುರಳಿಕಾಯಿ
+      mr:
+      - farasbi
+      - फरसबी
+      ta:
+      - beans
+      - பீன்ஸ்
+      te:
+      - beans
+      - బీన్స్
+      gu:
+      - fansi
+      - ફણસી
+  - id: cluster_beans
+    canonical_name: Cluster beans (gawar / kothavarangai)
+    category: vegetable
+    density_g_per_ml: 0.5
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - cluster beans
+      - guar beans
+      hi:
+      - gawar phali
+      - ग्वार फली
+      kn:
+      - gorikayi
+      - ಚವಳಿಕಾಯಿ
+      - ಗೋರಿಕಾಯಿ
+      mr:
+      - gawar
+      - गवार
+      ta:
+      - kothavarangai
+      - கொத்தவரங்காய்
+      te:
+      - goruchikkudu
+      - గోరుచిక్కుడు
+      gu:
+      - guvar
+      - ગુવાર
+  - id: broad_beans
+    canonical_name: Indian broad / hyacinth flat beans (sem / papdi / avarakkai)
+    category: vegetable
+    density_g_per_ml: 0.5
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - broad beans
+      - flat beans
+      - hyacinth beans
+      - valor papdi
+      hi:
+      - sem ki phali
+      - सेम की फली
+      kn:
+      - avarekayi
+      - ಅವರೆಕಾಯಿ
+      mr:
+      - gevda
+      - वाल पापडी
+      - घेवडा
+      ta:
+      - avarakkai
+      - அவரைக்காய்
+      te:
+      - chikkudukaya
+      - చిక్కుడుకాయ
+      gu:
+      - surti papdi
+      - valor
+      - સુરતી પાપડી
+      bn:
+      - sheem
+      - শিম
+  - id: radish
+    canonical_name: White daikon radish (mooli)
+    category: vegetable
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    form_densities:
+      grated: 0.52
+      sliced: 0.58
+    typical_piece_g: 160.0
+    synonyms:
+      en:
+      - radish
+      - white radish
+      - daikon
+      - mooli
+      hi:
+      - mooli
+      - मूली
+      kn:
+      - moolangi
+      - ಮೂಲಂಗಿ
+      mr:
+      - mula
+      - मुळा
+      ta:
+      - mullangi
+      - முள்ளங்கி
+      te:
+      - mullangi
+      - ముల్లంగి
+      bn:
+      - mulo
+      - মূলো
+  - id: beetroot
+    canonical_name: Beetroot (chukandar)
+    category: vegetable
+    density_g_per_ml: 0.58
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 120.0
+    synonyms:
+      en:
+      - beetroot
+      - beet
+      hi:
+      - chukandar
+      - चुकंदर
+      kn:
+      - beetroot
+      - ಬೀಟ್ರೂಟ್
+      mr:
+      - beet
+      - बीट
+      ta:
+      - beetroot
+      - பீட்ரூட்
+      te:
+      - beetroot
+      - బీట్‌రూట్
+  - id: turnip
+    canonical_name: Turnip (shalgam)
+    category: vegetable
+    density_g_per_ml: 0.56
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 110.0
+    synonyms:
+      en:
+      - turnip
+      - turnips
+      hi:
+      - shalgam
+      - शलजम
+      - शलगम
+      pa:
+      - shalgam
+      - ਸ਼ਲਗਮ
+  - id: cucumber
+    canonical_name: Cucumber (kheera)
+    category: vegetable
+    density_g_per_ml: 0.58
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 150.0
+    synonyms:
+      en:
+      - cucumber
+      - english cucumber
+      hi:
+      - kheera
+      - kakdi
+      - खीरा
+      - ककड़ी
+      kn:
+      - southekayi
+      - ಸೌತೆಕಾಯಿ
+      mr:
+      - kakdi
+      - काकडी
+      ta:
+      - vellarikkai
+      - வெள்ளரிக்காய்
+      te:
+      - dosakaya
+      - keera
+      - కీరదోస
+      bn:
+      - shosha
+      - শসা
+  - id: zucchini
+    canonical_name: Zucchini / courgette
+    category: vegetable
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 180.0
+    synonyms:
+      en:
+      - zucchini
+      - courgette
+      hi:
+      - zucchini
+      - ज़ुकीनी
+  - id: mushroom
+    canonical_name: Button mushrooms (khumb)
+    category: vegetable
+    density_g_per_ml: 0.36
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 18.0
+    synonyms:
+      en:
+      - mushroom
+      - mushrooms
+      - button mushrooms
+      hi:
+      - mushroom
+      - khumb
+      - मशरूम
+      - खुम्ब
+      ta:
+      - kaalan
+      - காளான்
+      kn:
+      - anabe
+      - ಅಣಬೆ
+      mr:
+      - alambe
+      - mushroom
+      - आळिंबी
+  - id: corn
+    canonical_name: Sweet corn kernels (bhutta / makai)
+    category: vegetable
+    density_g_per_ml: 0.64
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 8.5
+    synonyms:
+      en:
+      - sweet corn
+      - corn kernels
+      - corn
+      hi:
+      - makai ke dane
+      - sweet corn
+      - bhutta
+      - मक्का के दाने
+      - भुट्टा
+      mr:
+      - makyache dane
+      - मक्याचे दाणे
+      kn:
+      - mekkejola
+      - ಮೆಕ್ಕೆಜೋಳ
+      ta:
+      - makkacholam
+      - மக்காச்சோளம்
+  - id: baby_corn
+    canonical_name: Baby corn
+    category: vegetable
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 15.0
+    synonyms:
+      en:
+      - baby corn
+      hi:
+      - baby corn
+      - बेबी कॉर्न
+  - id: raw_banana
+    canonical_name: Raw green plantain / banana (kachcha kela)
+    category: vegetable
+    density_g_per_ml: 0.6
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 120.0
+    synonyms:
+      en:
+      - raw banana
+      - green plantain
+      - cooking banana
+      hi:
+      - kachcha kela
+      - कच्चा केला
+      kn:
+      - balekai
+      - ಬಾಳೆಕಾಯಿ
+      mr:
+      - kachchi keli
+      - कच्ची केळी
+      ta:
+      - vazhakkai
+      - வாழைக்காய்
+      te:
+      - aratikaya
+      - అరటికాయ
+      bn:
+      - kanchkola
+      - কাঁচকলা
+      ml:
+      - vazhakka
+      - വാഴയ്ക്ക
+  - id: raw_papaya
+    canonical_name: Raw green papaya
+    category: vegetable
+    density_g_per_ml: 0.56
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - raw papaya
+      - green papaya
+      hi:
+      - kachcha papita
+      - कच्चा पपीता
+      bn:
+      - kancha pepe
+      - কাঁচা পেঁপে
+  - id: raw_mango
+    canonical_name: Raw green mango (kairi / ambi)
+    category: vegetable
+    density_g_per_ml: 0.58
+    sensitivity: medium
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 140.0
+    synonyms:
+      en:
+      - raw mango
+      - green mango
+      - unripe mango
+      hi:
+      - kachcha aam
+      - kairi
+      - ambi
+      - कच्चा आम
+      - कैरी
+      - अमिया
+      kn:
+      - mavinakayi
+      - ಮಾವಿನಕಾಯಿ
+      mr:
+      - kairi
+      - कैरी
+      ta:
+      - mangai
+      - மாங்காய்
+      te:
+      - mamidikaya
+      - మామిడికాయ
+      bn:
+      - kancha aam
+      - কাঁচা আম
+      gu:
+      - kachchi keri
+      - કાચી કેરી
+  - id: jackfruit
+    canonical_name: Raw tender jackfruit (kathal)
+    category: vegetable
+    density_g_per_ml: 0.55
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - raw jackfruit
+      - young jackfruit
+      - kathal
+      hi:
+      - kathal
+      - कटहल
+      kn:
+      - halasina kayi
+      - ಹಲಸಿನ ಕಾಯಿ
+      mr:
+      - fanas
+      - फणस
+      ta:
+      - palakkai
+      - பலாக்காய்
+      te:
+      - panasakaya
+      - పనసకాయ
+      bn:
+      - echor
+      - এঁচোড়
+      ml:
+      - idichakka
+      - ഇടിച്ചക്ക
+  - id: yam
+    canonical_name: Elephant foot yam (suran / jimikand / chenai)
+    category: vegetable
+    density_g_per_ml: 0.66
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - elephant foot yam
+      - yam
+      - jimikand
+      - suran
+      hi:
+      - jimikand
+      - suran
+      - ol
+      - जिमीकंद
+      - सूरन
+      kn:
+      - suvarna gadde
+      - ಸುವರ್ಣ ಗಡ್ಡೆ
+      mr:
+      - suran
+      - सुरण
+      ta:
+      - senai kizhangu
+      - சேனைக்கிழங்கு
+      te:
+      - kanda gadda
+      - కంద గడ్డ
+      bn:
+      - ol
+      - ওল
+      ml:
+      - chena
+      - ചേന
+  - id: colocasia
+    canonical_name: Taro root / colocasia (arbi)
+    category: vegetable
+    density_g_per_ml: 0.65
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 35.0
+    synonyms:
+      en:
+      - taro root
+      - colocasia
+      - eddoe
+      - arbi
+      hi:
+      - arbi
+      - ghuiyan
+      - अरबी
+      - घुइयाँ
+      kn:
+      - kesuvina gadde
+      - ಕೆಸುವಿನ ಗಡ್ಡೆ
+      mr:
+      - alkudi
+      - अळकुडी
+      ta:
+      - seppankizhangu
+      - சேப்பங்கிழங்கு
+      te:
+      - chamagadda
+      - చామగడ్డ
+      bn:
+      - mukhi kochu
+      - গাঠি কচু
+  - id: lotus_stem
+    canonical_name: Lotus stem / root (kamal kakdi / nadru)
+    category: vegetable
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - lotus stem
+      - lotus root
+      - nadru
+      hi:
+      - kamal kakdi
+      - nadru
+      - bhein
+      - कमल ककड़ी
+      - नदरू
+  - id: celery
+    canonical_name: Celery stalks
+    category: vegetable
+    density_g_per_ml: 0.45
+    sensitivity: low
+    default_unit: stick
+    scale_class: herb
+    typical_piece_g: 35.0
+    synonyms:
+      en:
+      - celery
+      - celery stalk
+      hi:
+      - celery
+      - सेलेरी
+  - id: lettuce
+    canonical_name: Crisp lettuce leaves
+    category: vegetable
+    density_g_per_ml: 0.16
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - lettuce
+      - iceberg lettuce
+      - romaine lettuce
+  - id: avocado
+    canonical_name: Ripe avocado
+    category: vegetable
+    density_g_per_ml: 0.65
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 160.0
+    synonyms:
+      en:
+      - avocado
+      - ripe avocado
+  - id: lemon
+    canonical_name: Indian yellow lemon (nimbu)
+    category: vegetable
+    density_g_per_ml: 0.64
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 40.0
+    synonyms:
+      en:
+      - lemon
+      - indian lemon
+      - nimbu
+      hi:
+      - nimbu
+      - neembu
+      - नींबू
+      kn:
+      - nimbehannu
+      - ನಿಂಬೆಹಣ್ಣು
+      mr:
+      - limbu
+      - लिंबू
+      ta:
+      - elumichai
+      - எலுமிச்சை
+      te:
+      - nimmakaya
+      - నిమ్మకాయ
+      bn:
+      - lebu
+      - পাতিলেবু
+      gu:
+      - limbu
+      - લીંબુ
+      ml:
+      - naranga
+      - ചെറുനാരങ്ങ
+  - id: lime
+    canonical_name: Green lime
+    category: vegetable
+    density_g_per_ml: 0.64
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 42.0
+    synonyms:
+      en:
+      - lime
+      - green lime
+      - gondhoraj lime
+      bn:
+      - gondhoraj lebu
+      - kagzi lebu
+      - গন্ধরাজ লেবু
+  - id: amla
+    canonical_name: Indian gooseberry (amla)
+    category: vegetable
+    density_g_per_ml: 0.66
+    sensitivity: medium
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 30.0
+    synonyms:
+      en:
+      - indian gooseberry
+      - amla
+      hi:
+      - amla
+      - aanwla
+      - आंवला
+      kn:
+      - nellikayi
+      - ನೆಲ್ಲಿಕಾಯಿ
+      mr:
+      - awala
+      - आवळा
+      ta:
+      - nellikai
+      - நெல்லிக்காய்
+      te:
+      - usirikaya
+      - ఉసిరికాయ
+      bn:
+      - amloki
+      - আমলকী
+  - id: green_chilli
+    canonical_name: Green chilli
+    category: vegetable
+    density_g_per_ml: 0.48
+    sensitivity: high
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 4.5
+    synonyms:
+      en:
+      - green chilli
+      - green chili
+      - green chillies
+      hi:
+      - hari mirch
+      - हरी मिर्च
+      kn:
+      - hasi menasinakai
+      - ಹಸಿ ಮೆಣಸಿನಕಾಯಿ
+      mr:
+      - hirvi mirchi
+      - हिरवी मिरची
+      ta:
+      - pachai milagai
+      - பச்சை மிளகாய்
+      te:
+      - pachi mirapakaya
+      - pachimirchi
+      - పచ్చి మిరపకాయ
+      bn:
+      - kancha lonka
+      - কাঁচা লঙ্কা
+      gu:
+      - lila marcha
+      - લીલા મરચાં
+      ml:
+      - pacha mulaku
+      - പച്ചമുളക്
+  - id: thai_chilli
+    canonical_name: Bird's-eye / Thai chilli (kanthari)
+    category: vegetable
+    density_g_per_ml: 0.5
+    sensitivity: high
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 2.0
+    synonyms:
+      en:
+      - bird's eye chilli
+      - thai chilli
+      - kanthari chilli
+      ml:
+      - kanthari mulaku
+      - കാന്താരി മുളക്
+      kn:
+      - jeerige menasu
+      - ಜೀರಿಗೆ ಮೆಣಸು
+  - id: ginger
+    canonical_name: Ginger
+    category: aromatic
+    density_g_per_ml: 0.58
+    sensitivity: medium
+    default_unit: inch
+    scale_class: spice
+    form_densities:
+      grated: 0.58
+      chopped: 0.55
+      paste: 1.0
+    typical_piece_g: 7.0
+    synonyms:
+      en:
+      - ginger
+      - fresh ginger
+      - ginger root
+      hi:
+      - adrak
+      - अदरक
+      kn:
+      - shunti
+      - hasi shunti
+      - ಶುಂಠಿ
+      mr:
+      - aale
+      - आलं
+      - आले
+      ta:
+      - inji
+      - இஞ்சி
+      te:
+      - allam
+      - అల్లం
+      bn:
+      - ada
+      - আদা
+      gu:
+      - adu
+      - આદુ
+      ml:
+      - inji
+      - ഇഞ്ചി
+  - id: mango_ginger
+    canonical_name: Mango ginger (ambe halad / manga inji)
+    category: aromatic
+    density_g_per_ml: 0.58
+    sensitivity: medium
+    default_unit: inch
+    scale_class: spice
+    typical_piece_g: 8.0
+    synonyms:
+      en:
+      - mango ginger
+      - curcuma amada
+      hi:
+      - ama haldi
+      - अमा हल्दी
+      mr:
+      - ambe halad
+      - आंबेहळद
+      ta:
+      - manga inji
+      - மாங்கா இஞ்சி
+      kn:
+      - mavu shunti
+      - ಮಾವು ಶುಂಠಿ
+      bn:
+      - am ada
+      - আম আদা
+  - id: garlic
+    canonical_name: Garlic
+    category: aromatic
+    density_g_per_ml: 0.62
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    form_densities:
+      chopped: 0.58
+      whole_cloves: 0.62
+      paste: 1.01
+    typical_piece_g: 4.0
+    synonyms:
+      en:
+      - garlic
+      - garlic cloves
+      hi:
+      - lahsun
+      - lehsun
+      - लहसुन
+      kn:
+      - bellulli
+      - ಬೆಳ್ಳುಳ್ಳಿ
+      mr:
+      - lasun
+      - लसूण
+      ta:
+      - poondu
+      - பூண்டு
+      te:
+      - velluli
+      - vellulli
+      - వెల్లుల్లి
+      bn:
+      - roshun
+      - রসুন
+      gu:
+      - lasan
+      - લસણ
+      ml:
+      - veluthulli
+      - വെളുത്തുള്ളി
+
+  # ── Dairy, cheese, cooking fats & regional oils ─────────────────────────────
+  - id: milk
+    canonical_name: Milk
+    category: dairy
+    density_g_per_ml: 1.03
+    sensitivity: low
+    default_unit: ml
+    scale_class: linear
+    synonyms:
+      en:
+      - milk
+      - cow milk
+      - toned milk
+      hi:
+      - doodh
+      - दूध
+      kn:
+      - haalu
+      - ಹಾಲು
+      mr:
+      - dudh
+      - दूध
+      ta:
+      - paal
+      - பால்
+      te:
+      - paalu
+      - పాలు
+      bn:
+      - dudh
+      - দুধ
+      gu:
+      - dudh
+      - દૂધ
+      ml:
+      - paal
+      - പാൽ
+  - id: full_cream_milk
+    canonical_name: Full-cream / buffalo whole milk (6% fat)
+    category: dairy
+    density_g_per_ml: 1.03
+    sensitivity: low
+    default_unit: ml
+    scale_class: linear
+    synonyms:
+      en:
+      - full cream milk
+      - whole milk
+      - buffalo milk
+      - full fat milk
+      hi:
+      - full cream doodh
+      - bhains ka doodh
+      - gaadha doodh
+      - फुल क्रीम दूध
+      mr:
+      - म्हशीचे दूध
+      - full cream dudh
+  - id: skim_milk
+    canonical_name: Skimmed / low-fat milk
+    category: dairy
+    density_g_per_ml: 1.03
+    sensitivity: low
+    default_unit: ml
+    scale_class: linear
+    synonyms:
+      en:
+      - skim milk
+      - skimmed milk
+      - low fat milk
+      hi:
+      - toned doodh
+      - skim milk
+      - स्किम मिल्क
+  - id: condensed_milk
+    canonical_name: Sweetened condensed milk (Milkmaid)
+    category: dairy
+    density_g_per_ml: 1.28
+    sensitivity: medium
+    default_unit: ml
+    scale_class: linear
+    synonyms:
+      en:
+      - condensed milk
+      - sweetened condensed milk
+      - milkmaid
+      hi:
+      - milkmaid
+      - condensed milk
+      - मिल्कमेड
+      - कंडेंस्ड मिल्क
+  - id: evaporated_milk
+    canonical_name: Unsweetened evaporated milk
+    category: dairy
+    density_g_per_ml: 1.07
+    sensitivity: low
+    default_unit: ml
+    scale_class: linear
+    synonyms:
+      en:
+      - evaporated milk
+      - unsweetened condensed milk
+  - id: milk_powder
+    canonical_name: Whole / skimmed milk powder
+    category: dairy
+    density_g_per_ml: 0.54
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    synonyms:
+      en:
+      - milk powder
+      - dairy whitener
+      - skimmed milk powder
+      hi:
+      - milk powder
+      - सूखा दूध
+      - मिल्क पाउडर
+  - id: cream
+    canonical_name: Fresh dairy cream (25% low-fat / Amul fresh cream)
+    category: dairy
+    density_g_per_ml: 0.99
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - fresh cream
+      - cooking cream
+      - heavy cream
+      - cream
+      hi:
+      - fresh cream
+      - क्रीम
+      - फ़्रेश क्रीम
+  - id: malai
+    canonical_name: House-skimmed milk clotted cream (ghar ki malai)
+    category: dairy
+    density_g_per_ml: 0.96
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - malai
+      - milk skin cream
+      - clotted milk cream
+      hi:
+      - malai
+      - doodh ki malai
+      - मलाई
+      - घर की मलाई
+      mr:
+      - say
+      - दुधावरची साय
+      kn:
+      - kenne
+      - ಕೆನೆ
+      ta:
+      - paal aadai
+      - பாலாடை
+      te:
+      - meegada
+      - మీగడ
+      bn:
+      - shor
+      - দুধের সর
+  - id: curd
+    canonical_name: Curd / plain yogurt (dahi)
+    category: dairy
+    density_g_per_ml: 1.04
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    synonyms:
+      en:
+      - curd
+      - yogurt
+      - yoghurt
+      - plain yogurt
+      - dahi
+      hi:
+      - dahi
+      - दही
+      kn:
+      - mosaru
+      - ಮೊಸರು
+      mr:
+      - dahi
+      - दही
+      ta:
+      - thayir
+      - தயிர்
+      te:
+      - perugu
+      - పెరుగు
+      bn:
+      - tok doi
+      - doi
+      - টক দই
+      - দই
+      gu:
+      - dahi
+      - દહીં
+      ml:
+      - thayiru
+      - തൈര്
+  - id: hung_curd
+    canonical_name: Strained hung curd / chakka
+    category: dairy
+    density_g_per_ml: 1.05
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    synonyms:
+      en:
+      - hung curd
+      - strained yogurt
+      - greek yogurt
+      - chakka
+      hi:
+      - hung curd
+      - bandha dahi
+      - हंग कर्ड
+      - बंधा दही
+      mr:
+      - chakka
+      - चक्का
+      gu:
+      - masko
+      - chakka
+      - મસ્કો
+  - id: buttermilk
+    canonical_name: Spiced / plain buttermilk (chaas / mor)
+    category: dairy
+    density_g_per_ml: 1.01
+    sensitivity: low
+    default_unit: glass
+    scale_class: linear
+    synonyms:
+      en:
+      - buttermilk
+      - chaas
+      - mattha
+      hi:
+      - chaas
+      - chhach
+      - mattha
+      - छाछ
+      - मट्ठा
+      kn:
+      - majjige
+      - ಮಜ್ಜಿಗೆ
+      mr:
+      - taak
+      - ताक
+      ta:
+      - mor
+      - moru
+      - மோர்
+      te:
+      - majjiga
+      - మజ్జిగ
+      gu:
+      - chaas
+      - છાશ
+      ml:
+      - moru
+      - മോര്
+  - id: paneer
+    canonical_name: Paneer (Indian cottage cheese)
+    category: dairy
+    density_g_per_ml: 0.65
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    form_densities:
+      cubed: 0.65
+      crumbled: 0.48
+      grated: 0.42
+    synonyms:
+      en:
+      - paneer
+      - indian cottage cheese
+      hi:
+      - paneer
+      - पनीर
+      kn:
+      - paneer
+      - ಪನೀರ್
+      mr:
+      - paneer
+      - पनीर
+      ta:
+      - paneer
+      - பன்னீர்
+      te:
+      - paneer
+      - పనీర్
+      bn:
+      - ponir
+      - chhana
+      - পনির
+  - id: chenna
+    canonical_name: Fresh unpressed acid-set milk curds (chenna)
+    category: dairy
+    density_g_per_ml: 0.62
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - chenna
+      - chhena
+      - fresh milk curds
+      hi:
+      - chenna
+      - chhena
+      - छेना
+      bn:
+      - chhana
+      - ছানা
+  - id: khoya
+    canonical_name: Khoya (mawa)
+    category: dairy
+    density_g_per_ml: 0.7
+    sensitivity: medium
+    default_unit: g
+    scale_class: linear
+    form_densities:
+      crumbled: 0.62
+      grated: 0.55
+      packed: 0.85
+    synonyms:
+      en:
+      - khoya
+      - mawa
+      - dried milk solids
+      - khoa
+      hi:
+      - khoya
+      - mawa
+      - खोया
+      - मावा
+      kn:
+      - khova
+      - ಖೋವಾ
+      mr:
+      - khava
+      - खवा
+      ta:
+      - khoa
+      - kova
+      - கோவா
+      te:
+      - kova
+      - కోవా
+      bn:
+      - kheer
+      - khoya kheer
+      - খোয়া ক্ষীর
+      gu:
+      - mavo
+      - માવો
+  - id: butter
+    canonical_name: Unsalted / white butter (makhan)
+    category: fat
+    density_g_per_ml: 0.91
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - butter
+      - unsalted butter
+      - white butter
+      hi:
+      - makhan
+      - safed makhan
+      - butter
+      - मक्खन
+      kn:
+      - benne
+      - ಬೆಣ್ಣೆ
+      mr:
+      - loni
+      - लोणी
+      ta:
+      - vennai
+      - வெண்ணெய்
+      te:
+      - venna
+      - వెన్న
+      pa:
+      - chitta makhan
+      - ਮੱਖਣ
+  - id: salted_butter
+    canonical_name: Salted table butter (Amul butter)
+    category: fat
+    density_g_per_ml: 0.91
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - salted butter
+      - amul butter
+      - table butter
+      hi:
+      - amul butter
+      - namkeen makhan
+      - अमूल बटर
+      mr:
+      - बटर
+      - amul butter
+  - id: cheese
+    canonical_name: Processed cheese block / cubes
+    category: dairy
+    density_g_per_ml: 0.5
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    form_densities:
+      grated: 0.42
+      cubed: 0.62
+    typical_piece_g: 25.0
+    synonyms:
+      en:
+      - cheese
+      - processed cheese
+      - amul cheese
+      - grated cheese
+      hi:
+      - cheese
+      - चीज़
+  - id: mozzarella
+    canonical_name: Mozzarella cheese
+    category: dairy
+    density_g_per_ml: 0.46
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - mozzarella
+      - shredded mozzarella
+      - pizza cheese
+  - id: cheddar
+    canonical_name: Cheddar cheese
+    category: dairy
+    density_g_per_ml: 0.45
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - cheddar
+      - sharp cheddar
+      - grated cheddar
+  - id: parmesan
+    canonical_name: Parmesan cheese (Parmigiano-Reggiano)
+    category: dairy
+    density_g_per_ml: 0.42
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: salt
+    synonyms:
+      en:
+      - parmesan
+      - parmigiano
+      - grated parmesan
+  - id: ghee
+    canonical_name: Ghee
+    category: fat
+    density_g_per_ml: 0.91
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    form_densities:
+      liquid: 0.91
+      semi_solid: 0.93
+    synonyms:
+      en:
+      - ghee
+      - clarified butter
+      - desi ghee
+      hi:
+      - ghee
+      - ghi
+      - desi ghee
+      - घी
+      - देसी घी
+      kn:
+      - tuppa
+      - ತುಪ್ಪ
+      mr:
+      - tup
+      - sajuk tup
+      - तूप
+      - साजूक तूप
+      ta:
+      - nei
+      - நெய்
+      te:
+      - neyyi
+      - నెయ్యి
+      bn:
+      - ghee
+      - ঘি
+      gu:
+      - ghee
+      - ઘી
+      ml:
+      - neyyu
+      - നെയ്യ്
+  - id: oil
+    canonical_name: Cooking oil
+    category: fat
+    density_g_per_ml: 0.92
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - oil
+      - cooking oil
+      - vegetable oil
+      - refined oil
+      hi:
+      - tel
+      - तेल
+      - रिफाइंड तेल
+      kn:
+      - enne
+      - ಎಣ್ಣೆ
+      mr:
+      - tel
+      - तेल
+      ta:
+      - ennai
+      - எண்ணெய்
+      te:
+      - nune
+      - నూనె
+      bn:
+      - tel
+      - তেল
+      gu:
+      - tel
+      - તેલ
+      ml:
+      - enna
+      - എണ്ണ
+  - id: mustard_oil
+    canonical_name: Kachi ghani mustard oil (sarson ka tel)
+    category: fat
+    density_g_per_ml: 0.92
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - mustard oil
+      - pungent mustard oil
+      hi:
+      - sarson ka tel
+      - kadwa tel
+      - सरसों का तेल
+      - कड़वा तेल
+      bn:
+      - shorsher tel
+      - সর্ষের তেল
+      pa:
+      - saron da tel
+      - ਸਰ੍ਹੋਂ ਦਾ ਤੇਲ
+  - id: coconut_oil
+    canonical_name: Cold-pressed coconut oil
+    category: fat
+    density_g_per_ml: 0.92
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - coconut oil
+      - virgin coconut oil
+      hi:
+      - nariyal ka tel
+      - नारियल का तेल
+      kn:
+      - kobbari enne
+      - thengina enne
+      - ತೆಂಗಿನ ಎಣ್ಣೆ
+      ta:
+      - thengai ennai
+      - தேங்காய் எண்ணெய்
+      ml:
+      - velichenna
+      - വെളിച്ചെണ്ണ
+  - id: groundnut_oil
+    canonical_name: Peanut / groundnut oil
+    category: fat
+    density_g_per_ml: 0.91
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - groundnut oil
+      - peanut oil
+      hi:
+      - moongphali ka tel
+      - मूंगफली का तेल
+      mr:
+      - shengdana tel
+      - शेंगदाणा तेल
+      gu:
+      - singtel
+      - સીંગતેલ
+      kn:
+      - kadalekai enne
+      - ಕಡಲೆಕಾಯಿ ಎಣ್ಣೆ
+      ta:
+      - kadalai ennai
+      - கடலை எண்ணெய்
+  - id: sesame_oil
+    canonical_name: Gingelly / Indian sesame oil (nalla ennai)
+    category: fat
+    density_g_per_ml: 0.92
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - sesame oil
+      - gingelly oil
+      - til oil
+      hi:
+      - til ka tel
+      - तिल का तेल
+      kn:
+      - ellu enne
+      - ಎಳ್ಳೆಣ್ಣೆ
+      mr:
+      - tilache tel
+      - तिळाचे तेल
+      ta:
+      - nallennai
+      - நல்லெண்ணெய்
+      te:
+      - nuvvula nune
+      - నువ్వుల నూనె
+      ml:
+      - ellenna
+      - നല്ലെണ്ണ
+  - id: sunflower_oil
+    canonical_name: Sunflower oil
+    category: fat
+    density_g_per_ml: 0.92
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - sunflower oil
+      hi:
+      - surajmukhi ka tel
+      - sunflower oil
+      - सूरजमुखी का तेल
+  - id: olive_oil
+    canonical_name: Olive oil / extra-virgin olive oil
+    category: fat
+    density_g_per_ml: 0.91
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - olive oil
+      - extra virgin olive oil
+      - evoo
+      hi:
+      - zaitoon ka tel
+      - olive oil
+      - ज़ैतून का तेल
+  - id: vanaspati
+    canonical_name: Hydrogenated vegetable shortening (vanaspati / Dalda)
+    category: fat
+    density_g_per_ml: 0.91
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - vanaspati
+      - vegetable shortening
+      - dalda
+      hi:
+      - vanaspati ghee
+      - dalda
+      - वनस्पति घी
+      - डालडा
+
+  # ── Eggs, poultry, meats & seafood ──────────────────────────────────────────
+  - id: egg
+    canonical_name: Hen egg (whole)
+    category: protein
+    density_g_per_ml: 1.03
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 55.0
+    synonyms:
+      en:
+      - egg
+      - eggs
+      - whole egg
+      hi:
+      - anda
+      - ande
+      - अंडा
+      - अंडे
+      kn:
+      - motte
+      - ಮೊಟ್ಟೆ
+      mr:
+      - ande
+      - अंडे
+      - अंडी
+      ta:
+      - muttai
+      - முட்டை
+      te:
+      - guddu
+      - kodi guddu
+      - కోడి గుడ్డు
+      bn:
+      - dim
+      - ডিম
+      ml:
+      - mutta
+      - മുട്ട
+  - id: chicken
+    canonical_name: Chicken curry-cut (bone-in)
+    category: protein
+    density_g_per_ml: 0.78
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - chicken
+      - curry cut chicken
+      - bone-in chicken
+      hi:
+      - chicken
+      - murgh
+      - murga
+      - चिकन
+      - मुर्ग़
+      kn:
+      - koli mamsa
+      - chicken
+      - ಕೋಳಿ ಮಾಂಸ
+      mr:
+      - kombdi
+      - chicken
+      - चिकन
+      - कोंबडी
+      ta:
+      - kozhi kari
+      - chicken
+      - கோழிக்கறி
+      te:
+      - kodi mamsam
+      - chicken
+      - చికెన్
+      - కోడి మాంసం
+      bn:
+      - murgir mangsho
+      - মুরগির মাংস
+  - id: chicken_breast
+    canonical_name: Boneless chicken breast
+    category: protein
+    density_g_per_ml: 0.82
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 180.0
+    synonyms:
+      en:
+      - chicken breast
+      - boneless chicken breast
+      hi:
+      - boneless chicken breast
+      - बोनलेस चिकन ब्रेस्ट
+  - id: chicken_thigh
+    canonical_name: Boneless chicken thigh (tikka cut)
+    category: protein
+    density_g_per_ml: 0.82
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 110.0
+    synonyms:
+      en:
+      - chicken thigh
+      - boneless chicken thigh
+      - chicken tikka pieces
+      hi:
+      - chicken thigh
+      - boneless chicken
+      - चिकन थाई
+  - id: mutton
+    canonical_name: Goat meat curry-cut (Indian mutton)
+    category: protein
+    density_g_per_ml: 0.84
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - mutton
+      - goat meat
+      - bone-in mutton
+      hi:
+      - mutton
+      - gosht
+      - bakre ka gosht
+      - मटन
+      - गोश्त
+      kn:
+      - mutton
+      - ಕುರಿ ಮಾಂಸ
+      mr:
+      - mutton
+      - मटण
+      ta:
+      - mutton
+      - aattu kari
+      - ஆட்டுக்கறி
+      te:
+      - mutton
+      - veta mamsam
+      - మటన్
+      - వేట మాంసం
+      bn:
+      - khashir mangsho
+      - খাসির মাংস
+  - id: lamb
+    canonical_name: Lamb shoulder / leg cuts
+    category: protein
+    density_g_per_ml: 0.84
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - lamb
+      - diced lamb
+      hi:
+      - lamb
+      - गोश्त
+  - id: keema
+    canonical_name: Minced mutton / goat meat (keema)
+    category: protein
+    density_g_per_ml: 0.88
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - keema
+      - mutton mince
+      - minced goat
+      - ground lamb
+      hi:
+      - keema
+      - qeema
+      - क़ीमा
+      - मटन कीमा
+      mr:
+      - kheema
+      - खिमा
+  - id: keema_chicken
+    canonical_name: Minced chicken (chicken keema)
+    category: protein
+    density_g_per_ml: 0.86
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - chicken mince
+      - ground chicken
+      - chicken keema
+      hi:
+      - chicken keema
+      - चिकन कीमा
+  - id: fish
+    canonical_name: Fish steaks / fillets
+    category: protein
+    density_g_per_ml: 0.8
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - fish
+      - fish pieces
+      - fish fillets
+      hi:
+      - machhli
+      - machhi
+      - मछली
+      kn:
+      - meenu
+      - ಮೀನು
+      mr:
+      - masa
+      - मासे
+      ta:
+      - meen
+      - மீன்
+      te:
+      - chepa
+      - చేప
+      bn:
+      - machh
+      - মাছ
+      ml:
+      - meen
+      - മീൻ
+  - id: rohu
+    canonical_name: Rohu freshwater carp steaks (rui machh)
+    category: protein
+    density_g_per_ml: 0.8
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 75.0
+    synonyms:
+      en:
+      - rohu
+      - rohu fish
+      - carp steaks
+      hi:
+      - rohu machhli
+      - रोहू मछली
+      bn:
+      - rui machh
+      - রুই মাছ
+  - id: pomfret
+    canonical_name: Silver / white pomfret (paplet)
+    category: protein
+    density_g_per_ml: 0.78
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 220.0
+    synonyms:
+      en:
+      - pomfret
+      - white pomfret
+      - silver pomfret
+      mr:
+      - paplet
+      - सरंगा
+      - पापलेट
+      hi:
+      - pomfret
+      - पॉम्फ्रेट
+      ta:
+      - vavval meen
+      - வவ்வால் மீன்
+      bn:
+      - pomfret
+      - পমফ্রেট
+  - id: surmai_kingfish
+    canonical_name: Kingfish / seer fish steaks (surmai / vanjaram)
+    category: protein
+    density_g_per_ml: 0.82
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 90.0
+    synonyms:
+      en:
+      - seer fish
+      - kingfish
+      - surmai
+      - vanjaram
+      - neymeen
+      mr:
+      - surmai
+      - सुरमई
+      kn:
+      - anjal
+      - ಅಂಜಲ್
+      ta:
+      - vanjaram
+      - வஞ்சிரம்
+      te:
+      - vanjaram
+      - వంజరం
+      ml:
+      - neymeen
+      - നെയ്മീൻ
+  - id: prawns
+    canonical_name: Cleaned prawns / shrimp (jhinga / kolambi)
+    category: protein
+    density_g_per_ml: 0.72
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 14.0
+    synonyms:
+      en:
+      - prawns
+      - shrimp
+      - cleaned prawns
+      hi:
+      - jhinga
+      - झींगा
+      kn:
+      - sigadi
+      - ಸಿಗಡಿ
+      mr:
+      - kolambi
+      - कोळंबी
+      ta:
+      - eraal
+      - இறால்
+      te:
+      - royyalu
+      - రొయ్యలు
+      bn:
+      - chingri
+      - চিংড়ি
+      ml:
+      - chemmeen
+      - ചെമ്മീൻ
+  - id: pork
+    canonical_name: Pork shoulder / belly cubes
+    category: protein
+    density_g_per_ml: 0.84
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - pork
+      - pork cubes
+      - pork belly
+      kn:
+      - handi mamsa
+      - ಹಂದಿ ಮಾಂಸ
+  - id: bacon
+    canonical_name: Smoked streaky bacon
+    category: protein
+    density_g_per_ml: 0.75
+    sensitivity: medium
+    default_unit: slice
+    scale_class: salt
+    typical_piece_g: 25.0
+    synonyms:
+      en:
+      - bacon
+      - streaky bacon
+      - bacon strips
+
+  # ── Sweeteners, nuts, seeds, dried fruits, coconut, baking & beverages ──────
+  - id: sugar
+    canonical_name: Sugar
+    category: sweetener
+    density_g_per_ml: 0.85
+    sensitivity: high
+    default_unit: tsp
+    scale_class: linear
+    form_densities:
+      granulated: 0.85
+      powder: 0.56
+      castor: 0.8
+    typical_grain_mm: 0.6
+    synonyms:
+      en:
+      - sugar
+      - white sugar
+      - granulated sugar
+      hi:
+      - cheeni
+      - shakkar
+      - चीनी
+      - शक्कर
+      kn:
+      - sakkare
+      - ಸಕ್ಕರೆ
+      mr:
+      - sakhar
+      - साखर
+      ta:
+      - sarkkarai
+      - cheeni
+      - சர்க்கரை
+      - சீனி
+      te:
+      - panchadara
+      - chekkara
+      - పంచదార
+      - చక్కెర
+      bn:
+      - chini
+      - চিনি
+      gu:
+      - khand
+      - ખાંડ
+      ml:
+      - panchasara
+      - പഞ്ചസാര
+  - id: powdered_sugar
+    canonical_name: Powdered / icing sugar (bura / pisi cheeni)
+    category: sweetener
+    density_g_per_ml: 0.56
+    sensitivity: high
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.06
+    synonyms:
+      en:
+      - powdered sugar
+      - icing sugar
+      - confectioners sugar
+      - bura
+      - tagar
+      hi:
+      - pisi cheeni
+      - boora
+      - tagar
+      - पिसी चीनी
+      - बूरा
+      - तगार
+      mr:
+      - pithi sakhar
+      - पिठीसाखर
+      gu:
+      - buru khand
+      - બૂરું ખાંડ
+  - id: brown_sugar
+    canonical_name: Brown / demerara sugar
+    category: sweetener
+    density_g_per_ml: 0.78
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 0.55
+    synonyms:
+      en:
+      - brown sugar
+      - dark brown sugar
+      - demerara sugar
+      - khandsari
+      hi:
+      - bhoori cheeni
+      - khandsari
+      - खांड
+      - ब्राउन शुगर
+  - id: jaggery
+    canonical_name: Jaggery
+    category: sweetener
+    density_g_per_ml: 0.75
+    sensitivity: high
+    default_unit: g
+    scale_class: linear
+    form_densities:
+      grated: 0.75
+      chopped: 0.82
+      powder: 0.7
+    synonyms:
+      en:
+      - jaggery
+      - cane jaggery
+      - gur
+      hi:
+      - gud
+      - gur
+      - गुड़
+      kn:
+      - bella
+      - ಬೆಲ್ಲ
+      mr:
+      - gul
+      - गूळ
+      ta:
+      - vellam
+      - mandai vellam
+      - வெல்லம்
+      te:
+      - bellam
+      - బెల్లం
+      bn:
+      - gur
+      - akher gur
+      - গুড়
+      gu:
+      - gol
+      - ગોળ
+      ml:
+      - sharkara
+      - ശർക്കര
+  - id: palm_jaggery
+    canonical_name: Date-palm / palmyra jaggery (karupatti / nolen gur)
+    category: sweetener
+    density_g_per_ml: 0.8
+    sensitivity: high
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - palm jaggery
+      - date palm jaggery
+      - karupatti
+      - nolen gur
+      bn:
+      - nolen gur
+      - patali gur
+      - khejurer gur
+      - নলেন গুড়
+      - পাটালি গুড়
+      ta:
+      - karupatti
+      - panai vellam
+      - கருப்பட்டி
+      - பனை வெல்லம்
+      kn:
+      - ole bella
+      - ತಾಳೆ ಬೆಲ್ಲ
+      ml:
+      - karippatti
+      - കരിപ്പെട്ടി
+  - id: misri
+    canonical_name: Rock sugar crystals (mishri / kalkandu)
+    category: sweetener
+    density_g_per_ml: 0.9
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: linear
+    typical_grain_mm: 3.5
+    synonyms:
+      en:
+      - rock sugar
+      - rock candy
+      - mishri
+      - sugar crystals
+      hi:
+      - misri
+      - mishri
+      - dhaga misri
+      - मिश्री
+      kn:
+      - kallusakkare
+      - ಕಲ್ಲುಸಕ್ಕರೆ
+      mr:
+      - khadi sakhar
+      - खडीसाखर
+      ta:
+      - kalkandu
+      - கற்கண்டு
+      te:
+      - patika bellam
+      - పటిక బెల్లం
+      bn:
+      - mishri
+      - মিশ্রি
+  - id: honey
+    canonical_name: Honey (shahad)
+    category: sweetener
+    density_g_per_ml: 1.42
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - honey
+      - raw honey
+      hi:
+      - shahad
+      - madhu
+      - शहद
+      kn:
+      - jenutuppa
+      - ಜೇನುತುಪ್ಪ
+      mr:
+      - madh
+      - मध
+      ta:
+      - then
+      - தேன்
+      te:
+      - tene
+      - తేనె
+      bn:
+      - modhu
+      - মধু
+  - id: maple_syrup
+    canonical_name: Maple syrup
+    category: sweetener
+    density_g_per_ml: 1.33
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - maple syrup
+  - id: corn_syrup
+    canonical_name: Liquid glucose / corn syrup
+    category: sweetener
+    density_g_per_ml: 1.38
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - corn syrup
+      - liquid glucose
+  - id: dates
+    canonical_name: Soft seedless dates (khajoor)
+    category: dried_fruit
+    density_g_per_ml: 0.72
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 9.0
+    synonyms:
+      en:
+      - dates
+      - medjool dates
+      - seedless dates
+      - khajoor
+      hi:
+      - khajoor
+      - pind khajoor
+      - खजूर
+      kn:
+      - kharjura
+      - ಖರ್ಜೂರ
+      mr:
+      - khajoor
+      - खजूर
+      ta:
+      - perichampazham
+      - பேரீச்சம்பழம்
+      te:
+      - kharjuram
+      - ఖర్జూరం
+  - id: cashew
+    canonical_name: Cashews
+    category: nut
+    density_g_per_ml: 0.55
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 1.6
+    synonyms:
+      en:
+      - cashews
+      - cashew nuts
+      - broken cashews
+      hi:
+      - kaju
+      - काजू
+      kn:
+      - godambi
+      - ಗೋಡಂಬಿ
+      mr:
+      - kaju
+      - काजू
+      ta:
+      - mundhiri
+      - mundhiri paruppu
+      - முந்திரி
+      - முந்திரிப் பருப்பு
+      te:
+      - jeedipappu
+      - జీడిపప్పు
+      bn:
+      - kaju badam
+      - কাজু বাদাম
+      ml:
+      - ണ്ടിപ്പരിപ്പ്
+      - kashuvandi
+      - കശുവണ്ടി
+  - id: almond
+    canonical_name: Almonds (badam)
+    category: nut
+    density_g_per_ml: 0.6
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 1.2
+    synonyms:
+      en:
+      - almonds
+      - almond
+      - slivered almonds
+      hi:
+      - badam
+      - बादाम
+      kn:
+      - badami
+      - ಬಾದಾಮಿ
+      mr:
+      - badam
+      - बदाम
+      ta:
+      - badam
+      - பாதாம்
+      te:
+      - badam pappu
+      - బాదం పప్పు
+      bn:
+      - kath badam
+      - কাঠবাদাম
+  - id: pistachio
+    canonical_name: Pistachios (pista)
+    category: nut
+    density_g_per_ml: 0.56
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 0.7
+    synonyms:
+      en:
+      - pistachios
+      - pistachio
+      - pista
+      hi:
+      - pista
+      - पिस्ता
+      kn:
+      - pista
+      - ಪಿಸ್ತಾ
+      mr:
+      - pista
+      - पिस्ता
+      ta:
+      - pista
+      - பிஸ்தா
+      te:
+      - pista
+      - పిస్తా
+  - id: walnut
+    canonical_name: Walnuts (akhrot)
+    category: nut
+    density_g_per_ml: 0.46
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 2.5
+    synonyms:
+      en:
+      - walnuts
+      - walnut halves
+      hi:
+      - akhrot
+      - अखरोट
+      mr:
+      - akrod
+      - अक्रोड
+      ta:
+      - akrottu
+      - அக்ரூட்
+  - id: peanuts
+    canonical_name: Peanuts
+    category: nut
+    density_g_per_ml: 0.6
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 9.0
+    synonyms:
+      en:
+      - peanuts
+      - raw peanuts
+      - groundnuts
+      hi:
+      - moongphali
+      - मूंगफली
+      - सींगदाना
+      kn:
+      - kadalekai
+      - shenga
+      - ಕಡಲೆಕಾಯಿ
+      - ಶೇಂಗಾ
+      mr:
+      - shengdana
+      - शेंगदाणा
+      - शेंगदाणे
+      ta:
+      - verkadalai
+      - வேர்க்கடலை
+      - நிலக்கடலை
+      te:
+      - verusenagalu
+      - palli
+      - వేరుశెనగలు
+      - పల్లీలు
+      bn:
+      - chinebadam
+      - চিনেবাদাম
+      gu:
+      - singdana
+      - સીંગદાણા
+  - id: chironji
+    canonical_name: Charoli / chironji seeds
+    category: nut
+    density_g_per_ml: 0.62
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 4.2
+    synonyms:
+      en:
+      - chironji
+      - charoli
+      - cudappah almond
+      hi:
+      - chironji
+      - चिरौंजी
+      mr:
+      - charoli
+      - चारोळी
+      gu:
+      - charoli
+      - ચારોળી
+  - id: fox_nuts
+    canonical_name: Fox nuts / lotus seeds (makhana)
+    category: nut
+    density_g_per_ml: 0.14
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_piece_g: 0.45
+    synonyms:
+      en:
+      - fox nuts
+      - makhana
+      - phool makhana
+      - gorgon nuts
+      hi:
+      - makhana
+      - phool makhana
+      - मखाना
+      - फूल मखाना
+      mr:
+      - makhana
+      - मखाणा
+  - id: melon_seeds
+    canonical_name: Watermelon / muskmelon kernels (magaz)
+    category: seed
+    density_g_per_ml: 0.56
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 6.0
+    synonyms:
+      en:
+      - melon seeds
+      - magaz
+      - charmagaz
+      hi:
+      - magaz
+      - kharbooje ke beej
+      - मगज़
+      - खरबूजे के बीज
+      bn:
+      - chalmagaj
+      - চারমগজ
+  - id: flax_seeds
+    canonical_name: Flax seeds (alsi / javas)
+    category: seed
+    density_g_per_ml: 0.62
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 4.5
+    synonyms:
+      en:
+      - flax seeds
+      - linseed
+      hi:
+      - alsi
+      - tisi
+      - अलसी
+      - तीसी
+      mr:
+      - javas
+      - जवस
+      kn:
+      - agase beeja
+      - ಅಗಸೆ ಬೀಜ
+  - id: chia_seeds
+    canonical_name: Chia seeds
+    category: seed
+    density_g_per_ml: 0.66
+    sensitivity: low
+    default_unit: tsp
+    scale_class: linear
+    typical_grain_mm: 2.0
+    synonyms:
+      en:
+      - chia seeds
+      - chia
+      hi:
+      - chia seeds
+      - चिया सीड्स
+  - id: sunflower_seeds
+    canonical_name: Sunflower seeds
+    category: seed
+    density_g_per_ml: 0.54
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 7.0
+    synonyms:
+      en:
+      - sunflower seeds
+      hi:
+      - surajmukhi ke beej
+      - सूरजमुखी के बीज
+  - id: pumpkin_seeds
+    canonical_name: Pepitas / pumpkin seeds
+    category: seed
+    density_g_per_ml: 0.55
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 9.0
+    synonyms:
+      en:
+      - pumpkin seeds
+      - pepitas
+      hi:
+      - kaddu ke beej
+      - कद्दू के बीज
+  - id: sesame
+    canonical_name: Sesame seeds
+    category: seed
+    density_g_per_ml: 0.6
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 2.5
+    synonyms:
+      en:
+      - sesame seeds
+      - white sesame
+      - hulled sesame
+      hi:
+      - til
+      - safed til
+      - तिल
+      - सफ़ेद तिल
+      kn:
+      - ellu
+      - bili ellu
+      - ಎಳ್ಳು
+      mr:
+      - teel
+      - pandhare teel
+      - तीळ
+      ta:
+      - ellu
+      - vellai ellu
+      - எள்ளு
+      te:
+      - nuvvulu
+      - నువ్వులు
+      bn:
+      - til
+      - তিল
+      gu:
+      - tal
+      - તલ
+  - id: black_sesame
+    canonical_name: Black sesame seeds (kala til)
+    category: seed
+    density_g_per_ml: 0.6
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 2.5
+    synonyms:
+      en:
+      - black sesame
+      - black sesame seeds
+      hi:
+      - kala til
+      - काला तिल
+      kn:
+      - kari ellu
+      - ಕರಿ ಎಳ್ಳು
+      ta:
+      - karuppu ellu
+      - கருப்பு எள்ளு
+      ml:
+      - karutha ellu
+      - കറുത്ത എള്ള്
+  - id: raisins
+    canonical_name: Raisins
+    category: dried_fruit
+    density_g_per_ml: 0.65
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 0.5
+    synonyms:
+      en:
+      - raisins
+      - golden raisins
+      - sultanas
+      hi:
+      - kishmish
+      - किशमिश
+      kn:
+      - ona drakshi
+      - ಒಣ ದ್ರಾಕ್ಷಿ
+      mr:
+      - manuka
+      - bedane
+      - मनुका
+      - बेदाणे
+      ta:
+      - ular thiratchai
+      - kismis
+      - உலர் திராட்சை
+      - கிஸ்மிஸ்
+      te:
+      - kismis
+      - endu draksha
+      - కిస్మిస్
+      - ఎండు ద్రాక్ష
+      bn:
+      - kishmish
+      - কিশমিশ
+  - id: dried_figs
+    canonical_name: Dried figs (anjeer)
+    category: dried_fruit
+    density_g_per_ml: 0.68
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 12.0
+    synonyms:
+      en:
+      - dried figs
+      - anjeer
+      - figs
+      hi:
+      - anjeer
+      - अंजीर
+      mr:
+      - anjeer
+      - अंजीर
+      kn:
+      - anjeera
+      - ಅಂಜೂರ
+  - id: dried_apricot
+    canonical_name: Dried apricots (khubani)
+    category: dried_fruit
+    density_g_per_ml: 0.66
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 8.0
+    synonyms:
+      en:
+      - dried apricots
+      - khubani
+      - apricots
+      hi:
+      - khubani
+      - jardalu
+      - ख़ुबानी
+      - जरदालू
+  - id: tutti_frutti
+    canonical_name: Candied papaya cubes (tutti frutti)
+    category: dried_fruit
+    density_g_per_ml: 0.72
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 5.0
+    synonyms:
+      en:
+      - tutti frutti
+      - candied papaya
+      hi:
+      - tutti frutti
+      - टूटी फ्रूटी
+  - id: dry_coconut
+    canonical_name: Dry coconut (copra)
+    category: nut
+    density_g_per_ml: 0.35
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    synonyms:
+      en:
+      - dry coconut
+      - copra
+      - grated dry coconut
+      hi:
+      - sukha nariyal
+      - khopra
+      - gola
+      - सूखा नारियल
+      - खोपरा
+      - गोला
+      kn:
+      - ona kobbari
+      - kobbari
+      - ಕೊಬ್ಬರಿ
+      - ಒಣ ಕೊಬ್ಬರಿ
+      mr:
+      - sukhe khobra
+      - khobre
+      - सुके खोबरे
+      - खोबरं
+      ta:
+      - kopparai thengai
+      - கொப்பரைத் தேங்காய்
+      te:
+      - endu kobbari
+      - ఎండు కొబ్బరి
+  - id: fresh_coconut
+    canonical_name: Grated fresh coconut
+    category: nut
+    density_g_per_ml: 0.42
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    form_densities:
+      grated: 0.42
+      pieces: 0.56
+    synonyms:
+      en:
+      - fresh coconut
+      - grated coconut
+      - scraped coconut
+      hi:
+      - taza nariyal
+      - kacha nariyal
+      - nariyal
+      - ताज़ा नारियल
+      - नारियल
+      kn:
+      - hasi thenginakayi
+      - thengina turi
+      - ತೆಂಗಿನ ತುರಿ
+      mr:
+      - ole khobre
+      - ओले खोबरे
+      - नारळाचा चव
+      ta:
+      - thengai thuruval
+      - thengai
+      - தேங்காய் துருவல்
+      - தேங்காய்
+      te:
+      - pachi kobbari
+      - పచ్చి కొబ్బరి
+      bn:
+      - narkel kora
+      - নারকেল কোরা
+      ml:
+      - thenga
+      - നാളികേരം
+      - തേങ്ങ
+  - id: desiccated_coconut
+    canonical_name: Desiccated coconut powder
+    category: nut
+    density_g_per_ml: 0.36
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 1.2
+    synonyms:
+      en:
+      - desiccated coconut
+      - coconut powder
+      hi:
+      - nariyal ka burada
+      - नारियल का बुरादा
+      mr:
+      - डेसिकेटेड खोबरे
+      - खोबऱ्याचा कीस
+  - id: coconut_milk
+    canonical_name: Coconut milk
+    category: liquid
+    density_g_per_ml: 1.01
+    sensitivity: low
+    default_unit: ml
+    scale_class: linear
+    synonyms:
+      en:
+      - coconut milk
+      - thick coconut milk
+      - thin coconut milk
+      hi:
+      - nariyal ka doodh
+      - नारियल का दूध
+      kn:
+      - thengina haalu
+      - ತೆಂಗಿನ ಹಾಲು
+      mr:
+      - naralache dudh
+      - नारळाचे दूध
+      ta:
+      - thengai paal
+      - தேங்காய்ப் பால்
+      te:
+      - kobbari paalu
+      - కొబ్బరి పాలు
+      bn:
+      - narkeler dudh
+      - নারকেলের দুধ
+      ml:
+      - thenga paal
+      - തേങ്ങാപ്പാൽ
+  - id: coconut_cream
+    canonical_name: Thick coconut cream
+    category: dairy
+    density_g_per_ml: 1.02
+    sensitivity: low
+    default_unit: ml
+    scale_class: linear
+    synonyms:
+      en:
+      - coconut cream
+      hi:
+      - coconut cream
+      - नारियल क्रीम
+  - id: gond
+    canonical_name: Edible acacia gum crystals (gond / dink)
+    category: nut
+    density_g_per_ml: 0.68
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_grain_mm: 5.0
+    synonyms:
+      en:
+      - edible gum
+      - gond
+      - acacia gum
+      - tragacanth gum
+      hi:
+      - gond
+      - गोंद
+      mr:
+      - dink
+      - डिंक
+      gu:
+      - gundar
+      - ગુંદર
+      pa:
+      - gond
+      - ਗੋਂਦ
+  - id: edible_camphor
+    canonical_name: Edible camphor (pachai karpooram)
+    category: spice
+    density_g_per_ml: 0.95
+    sensitivity: high
+    default_unit: chutki
+    scale_class: spice
+    synonyms:
+      en:
+      - edible camphor
+      - pachai karpooram
+      ta:
+      - pachai karpooram
+      - பச்சை கற்பூரம்
+      kn:
+      - pachcha karpoora
+      - ಪಚ್ಚ ಕರ್ಪೂರ
+      te:
+      - pacha karpooram
+      - పచ్చ కర్పూరం
+  - id: rose_water
+    canonical_name: Culinary rose water (gulab jal)
+    category: aromatic
+    density_g_per_ml: 1.0
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - rose water
+      - gulab jal
+      hi:
+      - gulab jal
+      - गुलाब जल
+      bn:
+      - golap jol
+      - গোলাপ জল
+      ta:
+      - panneer
+      - பன்னீர்
+  - id: kewra_water
+    canonical_name: Screwpine / pandan flower water (kewra jal)
+    category: aromatic
+    density_g_per_ml: 1.0
+    sensitivity: high
+    default_unit: boond
+    scale_class: spice
+    synonyms:
+      en:
+      - kewra water
+      - pandanus flower water
+      - kewda
+      hi:
+      - kewra jal
+      - kewda
+      - केवड़ा जल
+      bn:
+      - keora jol
+      - কেওড়া জল
+  - id: vanilla_extract
+    canonical_name: Pure vanilla extract / essence
+    category: aromatic
+    density_g_per_ml: 0.95
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - vanilla extract
+      - vanilla essence
+      hi:
+      - vanilla essence
+      - वनीला एसेंस
+  - id: cocoa_powder
+    canonical_name: Unsweetened cocoa powder
+    category: beverage
+    density_g_per_ml: 0.44
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 0.06
+    synonyms:
+      en:
+      - cocoa powder
+      - unsweetened cocoa
+      - dutch cocoa
+      hi:
+      - cocoa powder
+      - कोको पाउडर
+  - id: dark_chocolate
+    canonical_name: Dark / compound chocolate
+    category: sweetener
+    density_g_per_ml: 0.65
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - dark chocolate
+      - chocolate chips
+      - chopped chocolate
+      hi:
+      - dark chocolate
+      - डार्क चॉकलेट
+  - id: custard_powder
+    canonical_name: Vanilla custard powder
+    category: grain
+    density_g_per_ml: 0.55
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - custard powder
+      hi:
+      - custard powder
+      - कस्टर्ड पाउडर
+  - id: coffee_powder
+    canonical_name: South Indian filter / instant coffee powder
+    category: beverage
+    density_g_per_ml: 0.38
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: linear
+    typical_grain_mm: 0.35
+    synonyms:
+      en:
+      - coffee powder
+      - filter coffee powder
+      - instant coffee
+      - ground coffee
+      hi:
+      - coffee
+      - coffee powder
+      - कॉफ़ी
+      kn:
+      - coffee pudi
+      - ಕಾಫಿ ಪುಡಿ
+      ta:
+      - kaapi thool
+      - filter kaapi podi
+      - காபி தூள்
+      te:
+      - coffee podi
+      - కాఫీ పొడి
+  - id: tea_leaves
+    canonical_name: Tea leaves (CTC)
+    category: beverage
+    density_g_per_ml: 0.4
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: linear
+    typical_grain_mm: 1.5
+    synonyms:
+      en:
+      - tea leaves
+      - ctc tea
+      - black tea powder
+      - assam tea
+      hi:
+      - chai patti
+      - chai ki patti
+      - चाय पत्ती
+      - चाय की पत्ती
+      kn:
+      - tea pudi
+      - chaha pudi
+      - ಟೀ ಪುಡಿ
+      mr:
+      - chaha patti
+      - chaha pavdar
+      - चहा पत्ती
+      - चहा पावडर
+      ta:
+      - theyilai
+      - tea thool
+      - தேயிலை
+      - டீ தூள்
+      te:
+      - tea podi
+      - టీ పొడి
+      bn:
+      - cha pata
+      - চা পাতা
+      gu:
+      - cha ni bhuki
+      - ચાની ભૂકી
+  - id: green_tea
+    canonical_name: Whole-leaf green tea / Kashmiri kahwa leaves
+    category: beverage
+    density_g_per_ml: 0.25
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: linear
+    synonyms:
+      en:
+      - green tea
+      - green tea leaves
+      - kahwa tea
+      hi:
+      - green tea
+      - kahwa patti
+      - ग्रीन टी
+
+  # ── Fresh herbs, condiments, chutneys, sauces, liquids & fruits ─────────────
+  - id: coriander_leaves
+    canonical_name: Coriander leaves
+    category: herb
+    density_g_per_ml: 0.18
+    sensitivity: low
+    default_unit: g
+    scale_class: herb
+    synonyms:
+      en:
+      - coriander leaves
+      - cilantro
+      - fresh coriander
+      hi:
+      - dhaniya
+      - dhania
+      - hara dhaniya
+      - dhania patti
+      - हरा धनिया
+      - धनिया पत्ती
+      kn:
+      - kothambari soppu
+      - ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು
+      mr:
+      - kothimbir
+      - कोथिंबीर
+      ta:
+      - kothamalli
+      - malli thazhai
+      - கொத்தமல்லி
+      - மல்லித்தழை
+      te:
+      - kothimeera
+      - కొత్తిమీర
+      bn:
+      - dhonepata
+      - ধনেপাতা
+      gu:
+      - kothmir
+      - ધાણાભાજી
+      - કોથમીર
+      ml:
+      - malliyila
+      - മല്ലിയില
+  - id: mint_leaves
+    canonical_name: Fresh mint leaves (pudina)
+    category: herb
+    density_g_per_ml: 0.16
+    sensitivity: low
+    default_unit: mutthi
+    scale_class: herb
+    synonyms:
+      en:
+      - mint
+      - mint leaves
+      - fresh mint
+      hi:
+      - pudina
+      - हरा पुदीना
+      - पुदीना
+      kn:
+      - pudina soppu
+      - ಪುದೀನ ಸೊಪ್ಪು
+      mr:
+      - pudina
+      - पुदिना
+      ta:
+      - pudina
+      - புதினா
+      te:
+      - pudina
+      - పుదీనా
+      bn:
+      - pudina pata
+      - পুদিনা পাতা
+  - id: curry_leaves
+    canonical_name: Curry leaves
+    category: herb
+    density_g_per_ml: 0.15
+    sensitivity: low
+    default_unit: piece
+    scale_class: herb
+    typical_piece_g: 0.12
+    synonyms:
+      en:
+      - curry leaves
+      - sweet neem leaves
+      hi:
+      - kadi patta
+      - kari patta
+      - meetha neem
+      - कढ़ी पत्ता
+      - करी पत्ता
+      - मीठा नीम
+      kn:
+      - karibevu
+      - ಕರಿಬೇವು
+      mr:
+      - kadhipatta
+      - कढीपत्ता
+      ta:
+      - karuveppilai
+      - கறிவேப்பிலை
+      te:
+      - karivepaku
+      - కరివేపాకు
+      bn:
+      - narashingha pata
+      - karipata
+      - কারিপাতা
+      gu:
+      - mitho limdo
+      - મીઠો લીમડો
+      ml:
+      - kariveppila
+      - കറിവേപ്പില
+  - id: tulsi
+    canonical_name: Holy basil leaves (tulsi)
+    category: herb
+    density_g_per_ml: 0.15
+    sensitivity: low
+    default_unit: patta
+    scale_class: herb
+    typical_piece_g: 0.15
+    synonyms:
+      en:
+      - holy basil
+      - tulsi leaves
+      hi:
+      - tulsi
+      - तुलसी
+      ta:
+      - thulasi
+      - துளசி
+  - id: basil
+    canonical_name: Sweet / Thai basil leaves
+    category: herb
+    density_g_per_ml: 0.16
+    sensitivity: low
+    default_unit: patta
+    scale_class: herb
+    synonyms:
+      en:
+      - basil
+      - sweet basil
+      - fresh basil
+      - thai basil
+  - id: parsley
+    canonical_name: Fresh flat-leaf / curly parsley
+    category: herb
+    density_g_per_ml: 0.17
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: herb
+    synonyms:
+      en:
+      - parsley
+      - fresh parsley
+  - id: thyme
+    canonical_name: Fresh / dried thyme
+    category: herb
+    density_g_per_ml: 0.22
+    sensitivity: low
+    default_unit: tsp
+    scale_class: herb
+    synonyms:
+      en:
+      - thyme
+      - fresh thyme
+  - id: rosemary
+    canonical_name: Fresh / dried rosemary
+    category: herb
+    density_g_per_ml: 0.24
+    sensitivity: medium
+    default_unit: danthal
+    scale_class: herb
+    synonyms:
+      en:
+      - rosemary
+      - fresh rosemary
+  - id: dill_leaves
+    canonical_name: Chopped dill herb fronds
+    category: herb
+    density_g_per_ml: 0.16
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: herb
+    synonyms:
+      en:
+      - dill leaves
+      - dill weed
+      - fresh dill
+      hi:
+      - soya patti
+      - सोया पत्ती
+      mr:
+      - shepuchi pane
+      - शेपू
+  - id: ginger_garlic_paste
+    canonical_name: Ginger-garlic paste
+    category: aromatic
+    density_g_per_ml: 1.02
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: spice
+    synonyms:
+      en:
+      - ginger garlic paste
+      - ginger-garlic paste
+      - gg paste
+      hi:
+      - adrak lahsun ka paste
+      - अदरक लहसुन पेस्ट
+      mr:
+      - aale lasun paste
+      - आलं लसूण पेस्ट
+      ta:
+      - inji poondu vizhudhu
+      - இஞ்சி பூண்டு விழுது
+      te:
+      - allam vellulli paste
+      - అల్లం వెల్లుల్లి పేస్ట్
+      kn:
+      - shunti bellulli paste
+      - ಶುಂಠಿ ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್
+  - id: tomato_puree
+    canonical_name: Packaged / concentrated tomato purée
+    category: condiment
+    density_g_per_ml: 1.05
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - tomato puree
+      - tomato purée
+      - passata
+      hi:
+      - tamatar ki puree
+      - tomato puree
+      - टमाटर प्यूरी
+  - id: tomato_ketchup
+    canonical_name: Tomato ketchup
+    category: condiment
+    density_g_per_ml: 1.14
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - tomato ketchup
+      - ketchup
+      - tomato sauce
+      hi:
+      - tomato sauce
+      - ketchup
+      - टमाटर सॉस
+      - केचप
+  - id: soy_sauce
+    canonical_name: Light / dark soy sauce
+    category: condiment
+    density_g_per_ml: 1.16
+    sensitivity: high
+    default_unit: tsp
+    scale_class: salt
+    synonyms:
+      en:
+      - soy sauce
+      - soya sauce
+      - dark soy sauce
+      - light soy sauce
+      hi:
+      - soya sauce
+      - सोया सॉस
+  - id: vinegar
+    canonical_name: White / apple-cider / rice vinegar
+    category: condiment
+    density_g_per_ml: 1.01
+    sensitivity: high
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - vinegar
+      - white vinegar
+      - synthetic vinegar
+      - apple cider vinegar
+      hi:
+      - sirka
+      - safed sirka
+      - सिरका
+      ta:
+      - kaadi
+      - vinegar
+      - வினிகர்
+  - id: red_chilli_sauce
+    canonical_name: Red chilli sauce
+    category: condiment
+    density_g_per_ml: 1.08
+    sensitivity: high
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - red chilli sauce
+      - sriracha
+      - hot chilli sauce
+      hi:
+      - red chilli sauce
+      - रेड चिली सॉस
+  - id: green_chilli_sauce
+    canonical_name: Green chilli sauce
+    category: condiment
+    density_g_per_ml: 1.06
+    sensitivity: high
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - green chilli sauce
+      hi:
+      - green chilli sauce
+      - ग्रीन चिली सॉस
+  - id: schezwan_sauce
+    canonical_name: Indo-Chinese Schezwan chutney / sauce
+    category: condiment
+    density_g_per_ml: 1.06
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: spice
+    synonyms:
+      en:
+      - schezwan sauce
+      - schezwan chutney
+      - sichuan sauce
+      hi:
+      - schezwan chutney
+      - शेज़वान चटनी
+  - id: mustard_paste
+    canonical_name: Prepared mustard / Bengali kasundi
+    category: condiment
+    density_g_per_ml: 1.05
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - mustard paste
+      - dijon mustard
+      - kasundi
+      - english mustard
+      bn:
+      - kasundi
+      - shorshe bata
+      - কাসুন্দি
+      - সর্ষে বাটা
+  - id: mayonnaise
+    canonical_name: Mayonnaise
+    category: condiment
+    density_g_per_ml: 0.94
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: fat
+    synonyms:
+      en:
+      - mayonnaise
+      - mayo
+      hi:
+      - mayonnaise
+      - मेयोनीज़
+  - id: peanut_butter
+    canonical_name: Peanut butter
+    category: condiment
+    density_g_per_ml: 1.08
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - peanut butter
+      hi:
+      - peanut butter
+      - पीनट बटर
+  - id: sesame_paste
+    canonical_name: Tahini / toasted sesame paste
+    category: condiment
+    density_g_per_ml: 1.06
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - tahini
+      - sesame paste
+  - id: worcestershire
+    canonical_name: Worcestershire sauce
+    category: condiment
+    density_g_per_ml: 1.12
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: salt
+    synonyms:
+      en:
+      - worcestershire sauce
+      - worcestershire
+  - id: oyster_sauce
+    canonical_name: Oyster sauce
+    category: condiment
+    density_g_per_ml: 1.2
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: salt
+    synonyms:
+      en:
+      - oyster sauce
+  - id: pickle
+    canonical_name: Indian oil-cured mixed pickle (achar)
+    category: condiment
+    density_g_per_ml: 1.05
+    sensitivity: high
+    default_unit: tsp
+    scale_class: salt
+    synonyms:
+      en:
+      - indian pickle
+      - mixed pickle
+      - achar
+      hi:
+      - achar
+      - achaar
+      - अचार
+      kn:
+      - uppinakayi
+      - ಉಪ್ಪಿನಕಾಯಿ
+      mr:
+      - lonche
+      - लोणचे
+      ta:
+      - oorugai
+      - ஊறுகாய்
+      te:
+      - pachadi
+      - avakaya
+      - ఊరగాయ
+      bn:
+      - achar
+      - আচার
+  - id: mango_pickle
+    canonical_name: Spiced raw-mango pickle (aam ka achar / avakaya)
+    category: condiment
+    density_g_per_ml: 1.06
+    sensitivity: high
+    default_unit: tsp
+    scale_class: salt
+    synonyms:
+      en:
+      - mango pickle
+      - avakaya
+      - aam ka achar
+      hi:
+      - aam ka achar
+      - आम का अचार
+      mr:
+      - कैरीचे लोणचे
+      - kairiche lonche
+      ta:
+      - mangai oorugai
+      - மாங்காய் ஊறுகாய்
+      te:
+      - avakaya
+      - ఆవకాయ
+  - id: chutney_mint
+    canonical_name: Green coriander-mint chaat chutney
+    category: condiment
+    density_g_per_ml: 1.02
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: spice
+    synonyms:
+      en:
+      - mint chutney
+      - green chutney
+      - hari chutney
+      - coriander mint chutney
+      hi:
+      - hari chutney
+      - pudine ki chutney
+      - हरी चटनी
+      mr:
+      - hirvi chatni
+      - हिरवी चटणी
+  - id: chutney_tamarind
+    canonical_name: Sweet tamarind-jaggery-date chutney (saunth chutney)
+    category: condiment
+    density_g_per_ml: 1.16
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - tamarind chutney
+      - sweet chutney
+      - meethi chutney
+      - saunth chutney
+      hi:
+      - imli ki meethi chutney
+      - saunth
+      - इमली की मीठी चटनी
+      - सोंठ की चटनी
+      mr:
+      - chinchechi chatni
+      - चिंचेची गोड चटणी
+  - id: stock_veg
+    canonical_name: Vegetable stock / broth
+    category: liquid
+    density_g_per_ml: 1.0
+    sensitivity: low
+    default_unit: ml
+    scale_class: liquid
+    synonyms:
+      en:
+      - vegetable stock
+      - veg stock
+      - vegetable broth
+  - id: stock_chicken
+    canonical_name: Chicken stock / bone broth
+    category: liquid
+    density_g_per_ml: 1.01
+    sensitivity: low
+    default_unit: ml
+    scale_class: liquid
+    synonyms:
+      en:
+      - chicken stock
+      - chicken broth
+      - yakhni
+      hi:
+      - yakhni
+      - chicken stock
+      - यख़नी
+  - id: water
+    canonical_name: Water
+    category: liquid
+    density_g_per_ml: 1.0
+    sensitivity: low
+    default_unit: ml
+    scale_class: liquid
+    synonyms:
+      en:
+      - water
+      - warm water
+      - hot water
+      - lukewarm water
+      hi:
+      - paani
+      - pani
+      - पानी
+      - गुनगुना पानी
+      kn:
+      - neeru
+      - ನೀರು
+      mr:
+      - paani
+      - पाणी
+      ta:
+      - thanneer
+      - thanni
+      - தண்ணீர்
+      te:
+      - neellu
+      - నీళ్ళు
+      bn:
+      - jol
+      - জল
+      gu:
+      - pani
+      - પાણી
+      ml:
+      - vellam
+      - വെള്ളം
+  - id: sparkling_water
+    canonical_name: Sparkling water
+    category: liquid
+    density_g_per_ml: 1.0
+    sensitivity: low
+    default_unit: ml
+    scale_class: liquid
+    synonyms:
+      en:
+      - sparkling water
+      - carbonated water
+  - id: soda_water
+    canonical_name: Club soda (khara soda)
+    category: liquid
+    density_g_per_ml: 1.0
+    sensitivity: low
+    default_unit: ml
+    scale_class: liquid
+    synonyms:
+      en:
+      - club soda
+      - soda water
+      hi:
+      - soda
+      - khara soda
+      - सोडा
+  - id: ice
+    canonical_name: Ice cubes / crushed ice
+    category: liquid
+    density_g_per_ml: 0.92
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 20.0
+    synonyms:
+      en:
+      - ice
+      - ice cubes
+      - crushed ice
+      hi:
+      - baraf
+      - बर्फ़
+  - id: lemon_juice
+    canonical_name: Freshly squeezed lemon juice
+    category: liquid
+    density_g_per_ml: 1.03
+    sensitivity: high
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - lemon juice
+      - lime juice
+      - fresh lemon juice
+      hi:
+      - nimbu ka ras
+      - नींबू का रस
+      mr:
+      - limbacha ras
+      - लिंबाचा रस
+      kn:
+      - nimbe rasa
+      - ನಿಂಬೆ ರಸ
+      ta:
+      - elumichai saaru
+      - எலுமிச்சை சாறு
+      te:
+      - nimma rasam
+      - నిమ్మ రసం
+  - id: orange_juice
+    canonical_name: Fresh orange juice
+    category: liquid
+    density_g_per_ml: 1.04
+    sensitivity: low
+    default_unit: ml
+    scale_class: linear
+    synonyms:
+      en:
+      - orange juice
+      hi:
+      - santare ka ras
+      - संतरे का रस
+  - id: orange_zest
+    canonical_name: Grated orange zest / candied peel
+    category: aromatic
+    density_g_per_ml: 0.45
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    synonyms:
+      en:
+      - orange zest
+      - grated orange rind
+  - id: pineapple
+    canonical_name: Fresh pineapple chunks (ananas)
+    category: fruit
+    density_g_per_ml: 0.62
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - pineapple
+      - pineapple chunks
+      hi:
+      - ananas
+      - अनानास
+      kn:
+      - ananas
+      - ಅನಾನಸ್
+      ta:
+      - annasi pazham
+      - அன்னாசிப் பழம்
+  - id: apple
+    canonical_name: Apple
+    category: fruit
+    density_g_per_ml: 0.56
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 160.0
+    synonyms:
+      en:
+      - apple
+      - apples
+      hi:
+      - seb
+      - सेब
+      kn:
+      - sebu
+      - ಸೇಬು
+      mr:
+      - safarchand
+      - सफरचंद
+      ta:
+      - apple
+      - ஆப்பிள்
+  - id: banana
+    canonical_name: Ripe banana
+    category: fruit
+    density_g_per_ml: 0.68
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 115.0
+    synonyms:
+      en:
+      - banana
+      - ripe banana
+      - mashed banana
+      hi:
+      - kela
+      - paka kela
+      - केला
+      kn:
+      - balehannu
+      - ಬಾಳೆಹಣ್ಣು
+      mr:
+      - kele
+      - केळं
+      ta:
+      - vazhaipazham
+      - வாழைப்பழம்
+      te:
+      - aratipandu
+      - అరటిపండు
+      bn:
+      - paka kola
+      - কলা
+      ml:
+      - pazham
+      - nenthrapazham
+      - നേന്ത്രപ്പഴം
+  - id: mango
+    canonical_name: Ripe sweet mango / pulp (aam)
+    category: fruit
+    density_g_per_ml: 0.72
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 220.0
+    synonyms:
+      en:
+      - mango
+      - ripe mango
+      - alphonso mango
+      - mango pulp
+      hi:
+      - aam
+      - paka aam
+      - aamras
+      - आम
+      kn:
+      - mavinahannu
+      - ಮಾವಿನಹಣ್ಣು
+      mr:
+      - amba
+      - hapus amba
+      - आंबा
+      - हापूस
+      ta:
+      - maampazham
+      - மாம்பழம்
+      te:
+      - mamidipandu
+      - మామిడిపండు
+      bn:
+      - paka aam
+      - আম
+  - id: pomegranate
+    canonical_name: Pomegranate arils (anar ke dane)
+    category: fruit
+    density_g_per_ml: 0.65
+    sensitivity: low
+    default_unit: mutthi
+    scale_class: linear
+    typical_grain_mm: 6.5
+    synonyms:
+      en:
+      - pomegranate
+      - pomegranate seeds
+      - pomegranate arils
+      hi:
+      - anar
+      - anar ke dane
+      - अनार
+      - अनार के दाने
+      kn:
+      - dalimbe
+      - ದಾಳಿಂಬೆ
+      mr:
+      - dalimb
+      - डाळिंब
+      ta:
+      - madhulai
+      - மாதுளை
+      te:
+      - danimma
+      - దానిమ్మ
+  - id: grapes
+    canonical_name: Fresh seedless grapes
+    category: fruit
+    density_g_per_ml: 0.66
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 5.0
+    synonyms:
+      en:
+      - grapes
+      - green grapes
+      - black grapes
+      hi:
+      - angoor
+      - अंगूर
+      mr:
+      - drakshe
+      - द्राक्षे
+      kn:
+      - drakshi
+      - ದ್ರಾಕ್ಷಿ
+      ta:
+      - thiratchai
+      - திராட்சை
+  - id: strawberry
+    canonical_name: Fresh strawberries
+    category: fruit
+    density_g_per_ml: 0.58
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 16.0
+    synonyms:
+      en:
+      - strawberry
+      - strawberries
+      hi:
+      - strawberry
+      - स्ट्रॉबेरी
+
+  # ── Regional Indian specialty pantry items (coastal, Northeast, Himalayan, Bengali, Marathi, South) ────
+  - id: byadagi_chilli
+    canonical_name: Whole Byadagi wrinkled red chilli
+    category: spice
+    density_g_per_ml: 0.2
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 1.4
+    synonyms:
+      en:
+      - byadagi chilli
+      - bedgi mirchi
+      - byadgi red chilli
+      kn:
+      - byadagi menasinakai
+      - ಬ್ಯಾಡಗಿ ಮೆಣಸಿನಕಾಯಿ
+      mr:
+      - bedgi mirchi
+      - बेडगी मिरची
+  - id: guntur_chilli
+    canonical_name: Whole hot Guntur / Sankeshwari red chilli
+    category: spice
+    density_g_per_ml: 0.24
+    sensitivity: high
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 1.2
+    synonyms:
+      en:
+      - guntur chilli
+      - hot red chilli
+      - sankeshwari chilli
+      te:
+      - guntur mirapakaya
+      - గుంటూరు మిరపకాయ
+      mr:
+      - sankeshwari mirchi
+      - संकेश्वरी मिरची
+  - id: malvani_masala
+    canonical_name: Malvani coastal spice blend
+    category: spice
+    density_g_per_ml: 0.47
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: spice
+    synonyms:
+      en:
+      - malvani masala
+      mr:
+      - malvani masala
+      - मालवणी मसाला
+  - id: kanda_lasun_masala
+    canonical_name: Kolhapuri kanda-lasun masala
+    category: spice
+    density_g_per_ml: 0.5
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: spice
+    synonyms:
+      en:
+      - kanda lasun masala
+      - kolhapuri masala
+      mr:
+      - kanda lasun masala
+      - कांदा लसूण मसाला
+      - कोल्हापुरी तिखट
+  - id: meat_masala
+    canonical_name: Meat / mutton masala blend
+    category: spice
+    density_g_per_ml: 0.47
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: spice
+    synonyms:
+      en:
+      - meat masala
+      - mutton masala
+      hi:
+      - meat masala
+      - मीट मसाला
+  - id: sambhar_onion_paste
+    canonical_name: Roasted coconut-onion-spice vatan paste
+    category: aromatic
+    density_g_per_ml: 1.0
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - kanda khobra vatan
+      - roasted coconut onion paste
+      mr:
+      - kanda khobryache vatan
+      - कांदा खोबऱ्याचे वाटण
+  - id: kudampuli
+    canonical_name: Malabar smoked gamboge (kudampuli / fish tamarind)
+    category: spice
+    density_g_per_ml: 0.52
+    sensitivity: high
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 4.0
+    synonyms:
+      en:
+      - malabar tamarind
+      - kudampuli
+      - gamboge
+      ml:
+      - kudampuli
+      - കുടംപുളി
+      ta:
+      - kodampuli
+      - குடம்புளி
+  - id: radhuni
+    canonical_name: Wild celery seed (Bengali radhuni)
+    category: spice
+    density_g_per_ml: 0.46
+    sensitivity: medium
+    default_unit: tsp
+    scale_class: spice
+    typical_grain_mm: 1.6
+    synonyms:
+      en:
+      - radhuni
+      - wild celery seeds
+      bn:
+      - radhuni
+      - রাঁধুনি
+  - id: pipali_long_pepper
+    canonical_name: Indian long pepper (pippali)
+    category: spice
+    density_g_per_ml: 0.52
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 0.4
+    synonyms:
+      en:
+      - long pepper
+      - indian long pepper
+      - pippali
+      hi:
+      - pippali
+      - pipli
+      - पिप्पली
+      - पीपली
+      ta:
+      - thippili
+      - திப்பிலி
+      mr:
+      - pimpli
+      - पिंपळी
+  - id: kapok_buds
+    canonical_name: Marathi moggu (kapok buds for pulao & bisi bele bath)
+    category: spice
+    density_g_per_ml: 0.36
+    sensitivity: medium
+    default_unit: piece
+    scale_class: spice
+    typical_piece_g: 0.35
+    synonyms:
+      en:
+      - kapok buds
+      - marathi moggu
+      kn:
+      - marathi moggu
+      - ಮರಾಠಿ ಮೊಗ್ಗು
+      ta:
+      - marathi mokku
+      - மராட்டி மொக்கு
+  - id: fennel_powder
+    canonical_name: Kashmiri ground fennel powder (saunf powder)
+    category: spice
+    density_g_per_ml: 0.46
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: spice
+    typical_grain_mm: 0.18
+    synonyms:
+      en:
+      - fennel powder
+      - ground fennel
+      - kashmiri saunf powder
+      hi:
+      - saunf powder
+      - badiyan powder
+      - सौंफ पाउडर
+  - id: dried_rose_petals
+    canonical_name: Dried culinary rose petals / gulkand
+    category: aromatic
+    density_g_per_ml: 0.14
+    sensitivity: low
+    default_unit: tsp
+    scale_class: herb
+    synonyms:
+      en:
+      - dried rose petals
+      - edible rose petals
+      hi:
+      - gulab ki pankhudi
+      - सूखी गुलाब की पंखुड़ियाँ
+  - id: gulkand
+    canonical_name: Sun-cooked rose petal preserve (gulkand)
+    category: sweetener
+    density_g_per_ml: 1.25
+    sensitivity: low
+    default_unit: tbsp
+    scale_class: linear
+    synonyms:
+      en:
+      - gulkand
+      - rose petal jam
+      hi:
+      - gulkand
+      - गुलकंद
+      mr:
+      - gulkand
+      - गुलकंद
+  - id: basil_seeds_sabja
+    canonical_name: Sweet basil seeds (sabja / tukmaria)
+    category: seed
+    density_g_per_ml: 0.65
+    sensitivity: low
+    default_unit: tsp
+    scale_class: linear
+    typical_grain_mm: 2.0
+    synonyms:
+      en:
+      - basil seeds
+      - sabja seeds
+      - tukmaria
+      - falooda seeds
+      hi:
+      - sabja
+      - tukmaria
+      - सब्ज़ा के बीज
+      - तुकमरिया
+      mr:
+      - sabja
+      - सब्जा
+  - id: matta_rice
+    canonical_name: Kerala Palakkad red parboiled matta rice
+    category: grain
+    density_g_per_ml: 0.85
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 5.8
+    synonyms:
+      en:
+      - kerala matta rice
+      - palakkadan matta
+      - rosematta rice
+      ml:
+      - matta ari
+      - കുത്തരി
+      - മട്ട അരി
+      ta:
+      - matta arisi
+      - மட்ட அரிசி
+  - id: idli_rava
+    canonical_name: Coarse rice grits for idli (idli rava / akki tari)
+    category: grain
+    density_g_per_ml: 0.74
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.7
+    synonyms:
+      en:
+      - idli rava
+      - rice rava
+      - cream of rice
+      kn:
+      - akki tari
+      - idli rave
+      - ಅಕ್ಕಿ ತರಿ
+      te:
+      - idli rava
+      - ఇడ్లీ రవ్వ
+      ta:
+      - idli ravai
+      - arisi ravai
+      - இட்லி ரவை
+  - id: rajgira_flour
+    canonical_name: Amaranth seed flour (rajgira atta)
+    category: grain
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 0.1
+    synonyms:
+      en:
+      - amaranth flour
+      - rajgira flour
+      hi:
+      - rajgira ka aata
+      - chaulai ka aata
+      - राजगिरा आटा
+      mr:
+      - rajgira peeth
+      - राजगिरा पीठ
+      gu:
+      - rajgara no lot
+      - રાજગરાનો લોટ
+  - id: sama_barnyard_millet
+    canonical_name: Barnyard millet (samak ke chawal / bhagar)
+    category: grain
+    density_g_per_ml: 0.78
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 2.2
+    synonyms:
+      en:
+      - barnyard millet
+      - sama rice
+      - samak chawal
+      - varai
+      - bhagar
+      hi:
+      - samak ke chawal
+      - sama
+      - मोरधन
+      - सामक के चावल
+      mr:
+      - bhagar
+      - varai
+      - भगर
+      - वरई
+      gu:
+      - moraiyo
+      - samo
+      - મોરૈયો
+      ta:
+      - kuthiraivali
+      - குதிரைவாலி
+  - id: foxtail_millet
+    canonical_name: Foxtail millet (kangni / thinai / navane)
+    category: grain
+    density_g_per_ml: 0.78
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 2.1
+    synonyms:
+      en:
+      - foxtail millet
+      - navane
+      - thinai
+      hi:
+      - kangni
+      - कंगनी
+      kn:
+      - navane
+      - ನವಣೆ
+      ta:
+      - thinai
+      - தினை
+      te:
+      - korralu
+      - కొర్రలు
+  - id: arrowroot_powder
+    canonical_name: Arrowroot starch (ararot)
+    category: grain
+    density_g_per_ml: 0.54
+    sensitivity: medium
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 0.06
+    synonyms:
+      en:
+      - arrowroot powder
+      - arrowroot starch
+      hi:
+      - ararot
+      - अरारोट
+      mr:
+      - ararot
+      - आरारूट
+  - id: val_dal
+    canonical_name: Field hyacinth beans (surti val / dalimbi)
+    category: pulse
+    density_g_per_ml: 0.78
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 8.5
+    synonyms:
+      en:
+      - field beans
+      - val
+      - dalimbi
+      - lima field beans
+      mr:
+      - val
+      - dalimbi
+      - वाल
+      - डाळिंबी
+      gu:
+      - val
+      - વાલ
+      kn:
+      - hitikida avarekalu
+      - ಅವರೆಕಾಳು
+  - id: colocasia_leaves
+    canonical_name: Colocasia / taro leaves (arbi ke patte / alu paan)
+    category: vegetable
+    density_g_per_ml: 0.16
+    sensitivity: low
+    default_unit: patta
+    scale_class: linear
+    typical_piece_g: 25.0
+    synonyms:
+      en:
+      - colocasia leaves
+      - taro leaves
+      - patra leaves
+      hi:
+      - arbi ke patte
+      - अरबी के पत्ते
+      mr:
+      - aluche paan
+      - अळूची पाने
+      gu:
+      - patra na paan
+      - પાત્રાના પાન
+      kn:
+      - kesuvina ele
+      - ಕೆಸುವಿನ ಎಲೆ
+  - id: banana_flower
+    canonical_name: Banana blossom (mocha / vazhaipoo)
+    category: vegetable
+    density_g_per_ml: 0.45
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 400.0
+    synonyms:
+      en:
+      - banana flower
+      - banana blossom
+      bn:
+      - mocha
+      - মোচা
+      ta:
+      - vazhaipoo
+      - வாழைப்பூ
+      kn:
+      - bale hoovu
+      - ಬಾಳೆ ಹೂವು
+      ml:
+      - vazhakoombu
+      - വാഴക്കൂമ്പ്
+  - id: banana_stem
+    canonical_name: Tender banana stem core (vazhaithandu / thor)
+    category: vegetable
+    density_g_per_ml: 0.54
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - banana stem
+      - plantain stem
+      bn:
+      - thor
+      - থোড়
+      ta:
+      - vazhaithandu
+      - வாழைத்தண்டு
+      kn:
+      - bale dindu
+      - ಬಾಳೆ ದಿಂಡು
+  - id: apple_gourd_tinda
+    canonical_name: Indian round gourd (tinda / dhemse)
+    category: vegetable
+    density_g_per_ml: 0.56
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 60.0
+    synonyms:
+      en:
+      - apple gourd
+      - indian round gourd
+      - tinda
+      hi:
+      - tinda
+      - टिंडा
+      pa:
+      - tinde
+      - ਟਿੰਡੇ
+      mr:
+      - dhemse
+      - ढेमसे
+  - id: sponge_gourd
+    canonical_name: Smooth sponge gourd (gilki / nenua)
+    category: vegetable
+    density_g_per_ml: 0.52
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    synonyms:
+      en:
+      - sponge gourd
+      - smooth luffa
+      - gilki
+      hi:
+      - gilki
+      - nenua
+      - गिल्की
+      - नेनुआ
+      mr:
+      - ghosale
+      - घोसाळे
+      bn:
+      - dhundul
+      - ধুন্দুল
+  - id: chayote_chow_chow
+    canonical_name: Chayote squash (chow chow / seeme badanekayi)
+    category: vegetable
+    density_g_per_ml: 0.58
+    sensitivity: low
+    default_unit: piece
+    scale_class: linear
+    typical_piece_g: 200.0
+    synonyms:
+      en:
+      - chayote
+      - chow chow
+      - mirliton
+      kn:
+      - seeme badanekayi
+      - ಸೀಮೆ ಬದನೆಕಾಯಿ
+      ta:
+      - chow chow
+      - சௌசௌ
+      hi:
+      - iskush
+      - चायोटे
+  - id: kohlrabi
+    canonical_name: Kohlrabi / knol khol (ganth gobhi / monj)
+    category: vegetable
+    density_g_per_ml: 0.58
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 130.0
+    synonyms:
+      en:
+      - kohlrabi
+      - knol khol
+      - german turnip
+      hi:
+      - ganth gobhi
+      - kadam
+      - गांठ गोभी
+      - मोंज
+      kn:
+      - navilukosu
+      - ನವಿಲುಕೋಸು
+      mr:
+      - navalkol
+      - नवलकोल
+      bn:
+      - olkopi
+      - ওলকপি
+  - id: fresh_turmeric
+    canonical_name: Fresh raw turmeric rhizome (kachchi haldi)
+    category: aromatic
+    density_g_per_ml: 0.6
+    sensitivity: medium
+    default_unit: inch
+    scale_class: spice
+    typical_piece_g: 8.0
+    synonyms:
+      en:
+      - fresh turmeric
+      - raw turmeric root
+      hi:
+      - kachchi haldi
+      - कच्ची हल्दी
+      gu:
+      - kachi haldar
+      - લીલી હળદર
+      mr:
+      - oli halad
+      - ओली हळद
+  - id: lemongrass
+    canonical_name: Fresh lemongrass stalks (gavti chaha)
+    category: herb
+    density_g_per_ml: 0.25
+    sensitivity: low
+    default_unit: stick
+    scale_class: herb
+    typical_piece_g: 6.0
+    synonyms:
+      en:
+      - lemongrass
+      - citronella grass
+      hi:
+      - lemongrass
+      - हरी चाय पत्ती
+      mr:
+      - gavti chaha
+      - गवती चहा
+  - id: pandan_leaf
+    canonical_name: Pandan / annapurna leaf (rampe)
+    category: herb
+    density_g_per_ml: 0.16
+    sensitivity: low
+    default_unit: patta
+    scale_class: herb
+    typical_piece_g: 2.0
+    synonyms:
+      en:
+      - pandan leaf
+      - screwpine leaf
+      - rampe
+      bn:
+      - annapurna pata
+      - পোলাও পাতা
+      mr:
+      - आंबेमोहोर पान
+      - पांडन पान
+  - id: chutney_garlic_dry
+    canonical_name: Dry roasted peanut-garlic-chilli chutney powder (lasun chatni)
+    category: condiment
+    density_g_per_ml: 0.48
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: spice
+    synonyms:
+      en:
+      - dry garlic chutney
+      - vada pav chutney
+      - shengdana chutney
+      mr:
+      - lasun khobra chatni
+      - shengdana chatni
+      - लसूण चटणी
+      - शेंगदाणा चटणी
+      kn:
+      - shenga chutney pudi
+      - ಶೇಂಗಾ ಚಟ್ನಿ ಪುಡಿ
+  - id: gunpowder_podi
+    canonical_name: South Indian spiced lentil idli milagai podi
+    category: condiment
+    density_g_per_ml: 0.52
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: spice
+    typical_grain_mm: 0.35
+    synonyms:
+      en:
+      - idli podi
+      - milagai podi
+      - gunpowder spice
+      - chutney pudi
+      ta:
+      - idli milagai podi
+      - இட்லி மிளகாய் பொடி
+      kn:
+      - chutney pudi
+      - ಚಟ್ನಿ ಪುಡಿ
+      te:
+      - kandi podi
+      - idli karam podi
+      - కంది పొడి
+      - ఇడ్లీ కారం పొడి
+  - id: boondi
+    canonical_name: Crisp fried gram-flour droplets (khara / plain boondi)
+    category: grain
+    density_g_per_ml: 0.28
+    sensitivity: low
+    default_unit: katori
+    scale_class: linear
+    typical_grain_mm: 4.5
+    synonyms:
+      en:
+      - boondi
+      - raita boondi
+      - kara boondi
+      hi:
+      - boondi
+      - raita boondi
+      - बूंदी
+      ta:
+      - kara boondi
+      - கார பூந்தி
+  - id: hilsa
+    canonical_name: Hilsa / ilish river shad steaks
+    category: protein
+    density_g_per_ml: 0.82
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 85.0
+    synonyms:
+      en:
+      - hilsa
+      - hilsa fish
+      - ilish
+      bn:
+      - ilish machh
+      - ইলিশ মাছ
+      hi:
+      - hilsa machhli
+      - हिल्सा
+  - id: dried_prawns
+    canonical_name: Sun-dried small shrimp (sukhua / sode / javla)
+    category: protein
+    density_g_per_ml: 0.34
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: salt
+    synonyms:
+      en:
+      - dried prawns
+      - dried shrimp
+      mr:
+      - sode
+      - javla
+      - सुकट
+      - सोडे
+      - जवळा
+      bn:
+      - chingri shutki
+      - চিংড়ি শুঁটকি
+      ta:
+      - karuvadu
+      - eraal karuvadu
+      - கருவாடு
+  - id: jaggery_powder
+    canonical_name: Organic unrefined cane jaggery powder (shakkar)
+    category: sweetener
+    density_g_per_ml: 0.7
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: linear
+    typical_grain_mm: 0.45
+    synonyms:
+      en:
+      - jaggery powder
+      - powdered jaggery
+      - natu sakkarai
+      hi:
+      - shakkar
+      - gud ka powder
+      - देसी शक्कर
+      - गुड़ पाउडर
+      ta:
+      - nattu sakkarai
+      - நாட்டுச் சர்க்கரை
+      kn:
+      - bellada pudi
+      - ಬೆಲ್ಲದ ಪುಡಿ
+  - id: black_raisins
+    canonical_name: Seeded / seedless black raisins (munakka / kali kishmish)
+    category: dried_fruit
+    density_g_per_ml: 0.66
+    sensitivity: low
+    default_unit: g
+    scale_class: linear
+    typical_piece_g: 0.8
+    synonyms:
+      en:
+      - black raisins
+      - munakka
+      hi:
+      - munakka
+      - kali kishmish
+      - मुनक्का
+      - काली किशमिश
+      mr:
+      - काळ्या मनुका
+      - kalya manuka
+  - id: gochujang
+    canonical_name: Korean fermented red chilli paste (gochujang)
+    category: condiment
+    density_g_per_ml: 1.18
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: spice
+    synonyms:
+      en:
+      - gochujang
+      - korean chili paste
+  - id: miso_paste
+    canonical_name: Fermented soybean miso paste
+    category: condiment
+    density_g_per_ml: 1.15
+    sensitivity: high
+    default_unit: tbsp
+    scale_class: salt
+    synonyms:
+      en:
+      - miso
+      - miso paste
+      - white miso
+  - id: coconut_water
+    canonical_name: Tender coconut water (nariyal paani)
+    category: liquid
+    density_g_per_ml: 1.01
+    sensitivity: low
+    default_unit: ml
+    scale_class: liquid
+    synonyms:
+      en:
+      - tender coconut water
+      - coconut water
+      hi:
+      - nariyal paani
+      - नारियल पानी
+      kn:
+      - elaneeru
+      - ಎಳನೀರು
+      ta:
+      - ilaneer
+      - இளநீர்
+      bn:
+      - daber jol
+      - ডাবের জল

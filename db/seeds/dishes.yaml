@@ -1,28 +1,10342 @@
-# Dish priors help resolve vague quantities ("andaaz se"). typical_ratios are per 1 kg of the main ingredient
-# (or per 2 servings for drinks). Starter values. Refine from verified family recipes.
+# Andaaz dish ontology & Bayesian culinary ratio priors (Indian-first + global).
+# typical_ratios provide [lo, hi] quantity ranges anchored to a clear culinary basis
+# using canonical ingredient IDs (<ingredient_id>_g | <ingredient_id>_ml | <ingredient_id>_count).
+# All 15 original starter dish IDs are preserved intact.
+
 dishes:
+  # ── Starter & festive Indian classics (all 15 original starter IDs preserved) ────
   - id: gajar_ka_halwa
     name: Gajar ka halwa
     region: north
-    festival_tags: [winter, lohri, diwali]
-    typical_ratios: {basis: "1 kg carrot", milk_ml: [750, 1000], sugar_g: [150, 250], ghee_g: [40, 80], khoya_g: [0, 200], cardamom_count: [4, 6]}
-    synonyms: {hi: [gajar ka halwa, gajrela, गाजर का हलवा]}
+    cuisine: north_indian
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - winter
+    - lohri
+    - diwali
+    typical_ratios:
+      basis: 1 kg carrot
+      carrot_g:
+      - 950
+      - 1050
+      milk_ml:
+      - 750
+      - 1000
+      sugar_g:
+      - 150
+      - 250
+      ghee_g:
+      - 40
+      - 80
+      khoya_g:
+      - 0
+      - 200
+      cardamom_count:
+      - 4
+      - 6
+      cashew_g:
+      - 15
+      - 35
+      raisins_g:
+      - 10
+      - 25
+    synonyms:
+      en:
+      - carrot halwa
+      - gajar halwa
+      hi:
+      - gajar ka halwa
+      - gajrela
+      - गाजर का हलवा
+      - गजरेला
+      pa:
+      - gajrela
+      - ਗਜਰੇਲਾ
+      mr:
+      - gajracha halwa
+      - गाजराचा हलवा
+      kn:
+      - carrot halwa
+      - ಕ್ಯಾರೆಟ್ ಹಲ್ವಾ
+      ta:
+      - carrot halwa
+      - கேரட் அல்வா
   - id: masala_chai
     name: Masala chai
     region: pan_india
-    festival_tags: [winter]
-    typical_ratios: {basis: "2 cups", water_ml: [200, 260], milk_ml: [150, 260], tea_leaves_g: [3, 6], sugar_g: [4, 12], ginger_g: [3, 8]}
-    synonyms: {hi: [chai, masala chai, चाय], kn: [tea, ಟೀ], ta: [tea, டீ], te: [tea, టీ]}
-  - {id: sarson_ka_saag, name: Sarson ka saag, region: punjab, festival_tags: [winter, lohri], synonyms: {hi: [sarson da saag, सरसों का साग]}}
-  - {id: makki_ki_roti, name: Makki ki roti, region: punjab, festival_tags: [winter, lohri]}
-  - {id: pinni, name: Pinni, region: punjab, festival_tags: [winter, lohri]}
-  - {id: gajak, name: Gajak / rewdi, region: north, festival_tags: [winter, lohri]}
-  - {id: til_gul, name: Til-gul ladoo, region: maharashtra, festival_tags: [makar_sankranti, winter], synonyms: {mr: [tilgul, तिळगूळ]}}
-  - {id: ellu_bella, name: Ellu bella, region: karnataka, festival_tags: [makar_sankranti], synonyms: {kn: [ellu bella, ಎಳ್ಳು ಬೆಲ್ಲ]}}
-  - {id: sakkarai_pongal, name: Sakkarai pongal, region: tamil_nadu, festival_tags: [pongal, makar_sankranti], synonyms: {ta: [sakkarai pongal, சர்க்கரை பொங்கல்]}}
-  - {id: ven_pongal, name: Ven pongal, region: tamil_nadu, festival_tags: [pongal]}
-  - {id: undhiyu, name: Undhiyu, region: gujarat, festival_tags: [uttarayan, winter]}
-  - {id: gond_ke_ladoo, name: Gond ke ladoo, region: north, festival_tags: [winter]}
-  - {id: methi_thepla, name: Methi thepla, region: gujarat, festival_tags: [winter]}
-  - {id: plum_cake, name: Christmas plum cake, region: kerala_goa, festival_tags: [christmas]}
-  - {id: kulkuls, name: Kulkuls, region: goa, festival_tags: [christmas]}
+    cuisine: indian
+    category: beverage
+    servings_base: 2
+    festival_tags:
+    - winter
+    typical_ratios:
+      basis: 2 cups
+      water_ml:
+      - 200
+      - 260
+      milk_ml:
+      - 150
+      - 260
+      tea_leaves_g:
+      - 3
+      - 6
+      sugar_g:
+      - 4
+      - 12
+      ginger_g:
+      - 3
+      - 8
+      cardamom_count:
+      - 1
+      - 3
+    synonyms:
+      en:
+      - masala tea
+      - indian spiced tea
+      - chai
+      hi:
+      - chai
+      - masala chai
+      - adrak wali chai
+      - चाय
+      - मसाला चाय
+      kn:
+      - tea
+      - masala chaha
+      - ಟೀ
+      - ಚಹಾ
+      mr:
+      - masala chaha
+      - chaha
+      - मसाला चहा
+      - चहा
+      ta:
+      - tea
+      - masala tea
+      - டீ
+      - மசாலா டீ
+      te:
+      - tea
+      - masala tea
+      - టీ
+      gu:
+      - masala cha
+      - મસાલા ચા
+  - id: sarson_ka_saag
+    name: Sarson ka saag
+    region: punjab
+    cuisine: punjabi
+    category: sabzi
+    servings_base: 4
+    festival_tags:
+    - winter
+    - lohri
+    typical_ratios:
+      basis: 500 g mustard greens
+      mustard_greens_g:
+      - 450
+      - 550
+      spinach_g:
+      - 200
+      - 250
+      bathua_g:
+      - 100
+      - 150
+      makki_atta_g:
+      - 25
+      - 45
+      ghee_g:
+      - 35
+      - 70
+      ginger_g:
+      - 15
+      - 25
+      garlic_g:
+      - 12
+      - 20
+      green_chilli_count:
+      - 2
+      - 5
+      salt_g:
+      - 6
+      - 10
+    synonyms:
+      en:
+      - mustard greens curry
+      - punjabi sarson saag
+      hi:
+      - sarson da saag
+      - sarson ka saag
+      - सरसों का साग
+      pa:
+      - saron da saag
+      - ਸਰ੍ਹੋਂ ਦਾ ਸਾਗ
+  - id: makki_ki_roti
+    name: Makki ki roti
+    region: punjab
+    cuisine: punjabi
+    category: bread
+    servings_base: 4
+    festival_tags:
+    - winter
+    - lohri
+    typical_ratios:
+      basis: 250 g makki atta (4 rotis)
+      makki_atta_g:
+      - 240
+      - 260
+      water_ml:
+      - 160
+      - 210
+      ghee_g:
+      - 20
+      - 40
+      ajwain_g:
+      - 1
+      - 2
+      salt_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - maize flatbread
+      - cornmeal roti
+      hi:
+      - makki ki roti
+      - makai ki roti
+      - मक्की की रोटी
+      pa:
+      - makki di roti
+      - ਮੱਕੀ ਦੀ ਰੋਟੀ
+  - id: pinni
+    name: Pinni
+    region: punjab
+    cuisine: punjabi
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - winter
+    - lohri
+    typical_ratios:
+      basis: 500 g wheat flour
+      wheat_flour_g:
+      - 480
+      - 520
+      ghee_g:
+      - 350
+      - 450
+      powdered_sugar_g:
+      - 300
+      - 400
+      khoya_g:
+      - 150
+      - 250
+      gond_g:
+      - 40
+      - 70
+      almond_g:
+      - 50
+      - 80
+      cardamom_powder_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - atta pinni
+      - punjabi urad atta pinni
+      hi:
+      - atte ki pinni
+      - pinni
+      - पिन्नी
+      - आटे की पिन्नी
+      pa:
+      - pinni
+      - ਪਿੰਨੀ
+  - id: gajak
+    name: Gajak / rewdi
+    region: north
+    cuisine: north_indian
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - winter
+    - lohri
+    - makar_sankranti
+    typical_ratios:
+      basis: 250 g sesame seeds
+      sesame_g:
+      - 240
+      - 260
+      jaggery_g:
+      - 220
+      - 270
+      ghee_g:
+      - 15
+      - 30
+      cardamom_powder_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - sesame jaggery brittle
+      - til gajak
+      - rewdi
+      hi:
+      - gajak
+      - til gajak
+      - rewdi
+      - गजक
+      - रेवड़ी
+  - id: til_gul
+    name: Til-gul ladoo
+    region: maharashtra
+    cuisine: maharashtrian
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - makar_sankranti
+    - winter
+    typical_ratios:
+      basis: 250 g sesame seeds
+      sesame_g:
+      - 240
+      - 260
+      jaggery_g:
+      - 220
+      - 260
+      peanuts_g:
+      - 50
+      - 80
+      ghee_g:
+      - 10
+      - 20
+      cardamom_powder_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - sesame jaggery ladoo
+      - tilgul ladoo
+      mr:
+      - tilgul
+      - tilache ladu
+      - तिळगूळ
+      - तिळाचे लाडू
+      hi:
+      - til gud ke ladoo
+      - तिल गुड़ के लड्डू
+  - id: ellu_bella
+    name: Ellu bella
+    region: karnataka
+    cuisine: karnataka
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - makar_sankranti
+    typical_ratios:
+      basis: 100 g dry mix
+      sesame_g:
+      - 90
+      - 110
+      jaggery_g:
+      - 90
+      - 110
+      dry_coconut_g:
+      - 80
+      - 100
+      peanuts_g:
+      - 80
+      - 100
+      roasted_chana_dal_g:
+      - 70
+      - 90
+    synonyms:
+      en:
+      - sankranti trail mix
+      - ellu bella
+      kn:
+      - ellu bella
+      - ಎಳ್ಳು ಬೆಲ್ಲ
+  - id: sakkarai_pongal
+    name: Sakkarai pongal
+    region: tamil_nadu
+    cuisine: tamil
+    category: mithai
+    servings_base: 4
+    festival_tags:
+    - pongal
+    - makar_sankranti
+    typical_ratios:
+      basis: 200 g raw rice
+      rice_g:
+      - 190
+      - 210
+      moong_dal_g:
+      - 50
+      - 75
+      jaggery_g:
+      - 250
+      - 350
+      ghee_g:
+      - 50
+      - 90
+      water_ml:
+      - 600
+      - 750
+      cashew_g:
+      - 15
+      - 30
+      raisins_g:
+      - 10
+      - 20
+      cardamom_count:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - sweet jaggery pongal
+      - chakkara pongali
+      ta:
+      - sakkarai pongal
+      - சர்க்கரை பொங்கல்
+      te:
+      - chakkara pongali
+      - చక్కెర పొంగలి
+      kn:
+      - sihi huggi
+      - ಸಿಹಿ ಹುಗ್ಗಿ
+  - id: ven_pongal
+    name: Ven pongal
+    region: tamil_nadu
+    cuisine: tamil
+    category: breakfast
+    servings_base: 4
+    festival_tags:
+    - pongal
+    typical_ratios:
+      basis: 200 g raw rice
+      rice_g:
+      - 190
+      - 210
+      moong_dal_g:
+      - 90
+      - 120
+      water_ml:
+      - 800
+      - 1000
+      ghee_g:
+      - 40
+      - 70
+      black_pepper_g:
+      - 4
+      - 8
+      cumin_g:
+      - 3
+      - 6
+      ginger_g:
+      - 8
+      - 15
+      cashew_g:
+      - 15
+      - 25
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - ven pongal
+      - khara pongal
+      - ghee pepper pongal
+      ta:
+      - ven pongal
+      - kara pongal
+      - வெண் பொங்கல்
+      kn:
+      - khara pongal
+      - huggi
+      - ಖಾರ ಪೊಂಗಲ್
+      - ಹುಗ್ಗಿ
+      te:
+      - katte pongali
+      - కట్టె పొంగలి
+  - id: undhiyu
+    name: Undhiyu
+    region: gujarat
+    cuisine: gujarati
+    category: sabzi
+    servings_base: 6
+    festival_tags:
+    - uttarayan
+    - winter
+    typical_ratios:
+      basis: 1 kg mixed winter vegetables
+      broad_beans_g:
+      - 200
+      - 300
+      yam_g:
+      - 120
+      - 180
+      sweet_potato_g:
+      - 120
+      - 180
+      baby_potato_g:
+      - 120
+      - 180
+      brinjal_g:
+      - 120
+      - 180
+      raw_banana_count:
+      - 1
+      - 2
+      fenugreek_leaves_g:
+      - 80
+      - 120
+      besan_g:
+      - 60
+      - 90
+      fresh_coconut_g:
+      - 60
+      - 100
+      groundnut_oil_ml:
+      - 70
+      - 110
+    synonyms:
+      en:
+      - surti undhiyu
+      - gujarati winter mixed vegetable
+      gu:
+      - undhiyu
+      - ઊંધિયું
+      hi:
+      - undhiyu
+      - उंधियू
+  - id: gond_ke_ladoo
+    name: Gond ke ladoo
+    region: north
+    cuisine: north_indian
+    category: mithai
+    servings_base: 10
+    festival_tags:
+    - winter
+    typical_ratios:
+      basis: 500 g wheat flour
+      wheat_flour_g:
+      - 480
+      - 520
+      ghee_g:
+      - 350
+      - 450
+      gond_g:
+      - 80
+      - 120
+      powdered_sugar_g:
+      - 300
+      - 400
+      almond_g:
+      - 60
+      - 100
+      cashew_g:
+      - 50
+      - 80
+      melon_seeds_g:
+      - 30
+      - 50
+    synonyms:
+      en:
+      - edible gum winter ladoo
+      - dinkache ladoo
+      hi:
+      - gond ke ladoo
+      - गोंद के लड्डू
+      mr:
+      - dinkache ladu
+      - डिंकाचे लाडू
+      gu:
+      - gundar pak
+      - ગુંદરના લાડુ
+  - id: methi_thepla
+    name: Methi thepla
+    region: gujarat
+    cuisine: gujarati
+    category: bread
+    servings_base: 4
+    festival_tags:
+    - winter
+    typical_ratios:
+      basis: 250 g wheat flour (8 theplas)
+      wheat_flour_g:
+      - 240
+      - 260
+      besan_g:
+      - 25
+      - 40
+      fenugreek_leaves_g:
+      - 80
+      - 120
+      curd_g:
+      - 50
+      - 80
+      oil_ml:
+      - 30
+      - 50
+      turmeric_g:
+      - 2
+      - 3
+      red_chilli_powder_g:
+      - 3
+      - 6
+      sesame_g:
+      - 6
+      - 12
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - fenugreek flatbread
+      - gujarati methi thepla
+      gu:
+      - methi na thepla
+      - મેથીના થેપલા
+      hi:
+      - methi thepla
+      - मेथी थेपला
+      mr:
+      - methi thepla
+      - मेथी थेपला
+  - id: plum_cake
+    name: Christmas plum cake
+    region: kerala_goa
+    cuisine: kerala
+    category: baking
+    servings_base: 8
+    festival_tags:
+    - christmas
+    - winter
+    typical_ratios:
+      basis: 250 g maida
+      maida_g:
+      - 240
+      - 260
+      butter_g:
+      - 180
+      - 220
+      brown_sugar_g:
+      - 180
+      - 230
+      egg_count:
+      - 3
+      - 4
+      raisins_g:
+      - 100
+      - 150
+      dates_g:
+      - 60
+      - 100
+      cashew_g:
+      - 40
+      - 70
+      tutti_frutti_g:
+      - 40
+      - 70
+      orange_juice_ml:
+      - 80
+      - 130
+      cinnamon_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - kerala plum cake
+      - christmas fruit cake
+      - allahabad plum cake
+      ml:
+      - plum cake
+      - പ്ലം കേക്ക്
+  - id: kulkuls
+    name: Kulkuls
+    region: goa
+    cuisine: goan
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - christmas
+    typical_ratios:
+      basis: 250 g maida
+      maida_g:
+      - 240
+      - 260
+      rava_fine_g:
+      - 30
+      - 50
+      coconut_milk_ml:
+      - 80
+      - 120
+      powdered_sugar_g:
+      - 60
+      - 90
+      butter_g:
+      - 30
+      - 45
+      oil_ml:
+      - 250
+      - 400
+    synonyms:
+      en:
+      - goan kulkuls
+      - kidyo
+      - coconut dough curls
+      mr:
+      - kulkuls
+      - कुलकुल
+
+  # ── Dals, kadhis, sambars, rasams & lentil mains ────────────────────────────
+  - id: dal_tadka
+    name: Dal tadka (yellow toor-moong dal)
+    region: north
+    cuisine: north_indian
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g toor dal
+      toor_dal_g:
+      - 180
+      - 220
+      water_ml:
+      - 650
+      - 850
+      ghee_g:
+      - 25
+      - 45
+      onion_g:
+      - 70
+      - 110
+      tomato_g:
+      - 80
+      - 120
+      garlic_g:
+      - 8
+      - 15
+      cumin_g:
+      - 3
+      - 5
+      turmeric_g:
+      - 2
+      - 3
+      red_chilli_powder_g:
+      - 2
+      - 5
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - yellow dal tadka
+      - dhaba dal fry
+      - arhar dal tadka
+      hi:
+      - dal tadka
+      - peeli dal
+      - arhar ki dal
+      - दाल तड़का
+      - अरहर की दाल
+      mr:
+      - varan phodni
+      - फोडणीचे वरण
+  - id: dal_fry
+    name: Dhaba dal fry
+    region: north
+    cuisine: punjabi
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g toor + chana + moong dal
+      toor_dal_g:
+      - 130
+      - 160
+      chana_dal_g:
+      - 40
+      - 60
+      water_ml:
+      - 650
+      - 850
+      ghee_g:
+      - 25
+      - 45
+      onion_g:
+      - 90
+      - 130
+      tomato_g:
+      - 90
+      - 130
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - dal fry
+      hi:
+      - dal fry
+      - दाल फ्राई
+  - id: dal_makhani
+    name: Dal makhani
+    region: punjab
+    cuisine: punjabi
+    category: dal
+    servings_base: 4
+    festival_tags:
+    - winter
+    - diwali
+    typical_ratios:
+      basis: 200 g whole black urad
+      urad_dal_whole_g:
+      - 180
+      - 210
+      rajma_g:
+      - 35
+      - 55
+      water_ml:
+      - 900
+      - 1200
+      butter_g:
+      - 50
+      - 90
+      cream_ml:
+      - 50
+      - 90
+      tomato_puree_ml:
+      - 150
+      - 220
+      ginger_garlic_paste_g:
+      - 15
+      - 25
+      kashmiri_red_chilli_g:
+      - 4
+      - 8
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - dal makhani
+      - creamy black lentils
+      hi:
+      - dal makhani
+      - maa ki dal
+      - दाल मखनी
+      pa:
+      - dal makhani
+      - ਦਾਲ ਮੱਖਣੀ
+  - id: rajma_masala
+    name: Punjabi rajma masala
+    region: punjab
+    cuisine: punjabi
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g dry rajma
+      rajma_g:
+      - 240
+      - 260
+      water_ml:
+      - 800
+      - 1000
+      onion_g:
+      - 150
+      - 220
+      tomato_g:
+      - 200
+      - 280
+      oil_ml:
+      - 30
+      - 50
+      ginger_garlic_paste_g:
+      - 15
+      - 25
+      coriander_powder_g:
+      - 6
+      - 10
+      garam_masala_g:
+      - 3
+      - 5
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - rajma curry
+      - kidney bean curry
+      - rajma chawal
+      hi:
+      - rajma
+      - rajma masala
+      - राजमा मसाला
+      - राजमा
+      pa:
+      - rajma
+      - ਰਾਜਮਾਂਹ
+  - id: punjabi_chole
+    name: Amritsari / Punjabi chole masala
+    region: punjab
+    cuisine: punjabi
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g kabuli chana
+      kabuli_chana_g:
+      - 240
+      - 260
+      water_ml:
+      - 800
+      - 1000
+      onion_g:
+      - 160
+      - 220
+      tomato_g:
+      - 180
+      - 250
+      oil_ml:
+      - 35
+      - 55
+      chole_masala_g:
+      - 10
+      - 18
+      anardana_g:
+      - 4
+      - 8
+      tea_leaves_g:
+      - 3
+      - 5
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - chana masala
+      - punjabi chole
+      - amritsari pindi chole
+      hi:
+      - chole
+      - chana masala
+      - pindi chole
+      - छोले मसाला
+      - पिंडी छोले
+      pa:
+      - chole
+      - ਛੋਲੇ
+  - id: kala_chana_curry
+    name: Kala chana tari / sukha kala chana
+    region: north
+    cuisine: north_indian
+    category: dal
+    servings_base: 4
+    festival_tags:
+    - navratri
+    typical_ratios:
+      basis: 250 g kala chana
+      kala_chana_g:
+      - 240
+      - 260
+      water_ml:
+      - 600
+      - 850
+      ghee_g:
+      - 25
+      - 40
+      coriander_powder_g:
+      - 8
+      - 12
+      amchur_g:
+      - 4
+      - 7
+      cumin_g:
+      - 3
+      - 5
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - black chickpea curry
+      - ashtami sukha kala chana
+      hi:
+      - kale chane
+      - ashtami chana
+      - काले चने
+  - id: punjabi_kadhi_pakora
+    name: Punjabi kadhi pakora
+    region: punjab
+    cuisine: punjabi
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g sour curd
+      curd_g:
+      - 380
+      - 450
+      besan_g:
+      - 130
+      - 180
+      water_ml:
+      - 900
+      - 1200
+      onion_g:
+      - 120
+      - 180
+      oil_ml:
+      - 150
+      - 250
+      fenugreek_seeds_g:
+      - 2
+      - 4
+      turmeric_g:
+      - 3
+      - 5
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - punjabi kadhi with onion fritters
+      - kadhi pakoda
+      hi:
+      - kadhi pakora
+      - कढ़ी पकौड़ा
+      pa:
+      - kadhi pakora
+      - ਕੜ੍ਹੀ ਪਕੌੜਾ
+  - id: gujarati_kadhi
+    name: Gujarati sweet-tangy white kadhi
+    region: gujarat
+    cuisine: gujarati
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g curd
+      curd_g:
+      - 380
+      - 420
+      besan_g:
+      - 25
+      - 40
+      water_ml:
+      - 500
+      - 650
+      jaggery_g:
+      - 15
+      - 30
+      ghee_g:
+      - 15
+      - 25
+      mustard_seeds_g:
+      - 2
+      - 4
+      curry_leaves_count:
+      - 8
+      - 12
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - gujarati kadhi
+      gu:
+      - gujarati kadhi
+      - ગુજરાતી કઢી
+      hi:
+      - gujarati kadhi
+      - गुजराती कढ़ी
+  - id: gujarati_dal
+    name: Gujarati khatti-meethi tuver dal
+    region: gujarat
+    cuisine: gujarati
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g toor dal
+      toor_dal_g:
+      - 140
+      - 160
+      water_ml:
+      - 650
+      - 800
+      jaggery_g:
+      - 20
+      - 35
+      kokum_count:
+      - 3
+      - 5
+      tomato_g:
+      - 70
+      - 100
+      peanuts_g:
+      - 15
+      - 25
+      ghee_g:
+      - 15
+      - 25
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - gujarati toor dal
+      - sweet sour gujarati dal
+      gu:
+      - gujarati dal
+      - ગુજરાતી દાળ
+  - id: dal_dhokli
+    name: Gujarati / Rajasthani dal dhokli
+    region: gujarat
+    cuisine: gujarati
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g toor dal + 150 g wheat flour
+      toor_dal_g:
+      - 140
+      - 160
+      wheat_flour_g:
+      - 140
+      - 160
+      water_ml:
+      - 900
+      - 1100
+      jaggery_g:
+      - 20
+      - 35
+      ghee_g:
+      - 25
+      - 40
+      peanuts_g:
+      - 20
+      - 35
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - dal dhokli
+      - varan phal
+      - chakolya
+      gu:
+      - dal dhokli
+      - દાળ ઢોકળી
+      mr:
+      - varan phal
+      - chakolya
+      - वरणफळ
+      - चकोल्या
+  - id: panchmel_dal
+    name: Rajasthani panchmel / pancharatna dal
+    region: rajasthan
+    cuisine: rajasthani
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g mixed 5 dals
+      toor_dal_g:
+      - 38
+      - 45
+      chana_dal_g:
+      - 38
+      - 45
+      moong_dal_g:
+      - 38
+      - 45
+      masoor_dal_g:
+      - 38
+      - 45
+      urad_dal_g:
+      - 38
+      - 45
+      water_ml:
+      - 700
+      - 900
+      ghee_g:
+      - 30
+      - 50
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - panchmel dal
+      - rajasthani five lentil dal
+      hi:
+      - panchmel dal
+      - पंचमेल दाल
+  - id: cholar_dal
+    name: Bengali cholar dal with coconut & raisins
+    region: bengal
+    cuisine: bengali
+    category: dal
+    servings_base: 4
+    festival_tags:
+    - durga_puja
+    typical_ratios:
+      basis: 200 g chana dal
+      chana_dal_g:
+      - 190
+      - 210
+      water_ml:
+      - 600
+      - 750
+      ghee_g:
+      - 25
+      - 40
+      fresh_coconut_g:
+      - 30
+      - 50
+      raisins_g:
+      - 10
+      - 20
+      sugar_g:
+      - 8
+      - 15
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - bengali cholar dal
+      - bengal gram dal with coconut
+      bn:
+      - chholar dal
+      - ছোলার ডাল
+  - id: dalma
+    name: Odia temple-style dalma
+    region: odisha
+    cuisine: odia
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g toor dal + 300 g vegetables
+      toor_dal_g:
+      - 140
+      - 160
+      pumpkin_g:
+      - 100
+      - 150
+      raw_banana_count:
+      - 1
+      - 1
+      potato_g:
+      - 80
+      - 120
+      fresh_coconut_g:
+      - 35
+      - 60
+      ghee_g:
+      - 15
+      - 30
+      panch_phoron_g:
+      - 3
+      - 5
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - odia dalma
+      - lentils with vegetables and coconut
+      hi:
+      - dalma
+      - डालमा
+  - id: sambar
+    name: South Indian arachuvitta / tiffin sambar
+    region: tamil_nadu
+    cuisine: tamil
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g toor dal
+      toor_dal_g:
+      - 140
+      - 160
+      water_ml:
+      - 800
+      - 1000
+      tamarind_g:
+      - 15
+      - 25
+      sambar_powder_g:
+      - 15
+      - 25
+      shallot_g:
+      - 80
+      - 120
+      tomato_g:
+      - 80
+      - 120
+      drumstick_count:
+      - 1
+      - 2
+      oil_ml:
+      - 15
+      - 25
+      mustard_seeds_g:
+      - 3
+      - 5
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - sambar
+      - drumstick sambar
+      - south indian sambar
+      ta:
+      - sambar
+      - murungakkai sambar
+      - சாம்பார்
+      kn:
+      - sambar
+      - huli
+      - ಸಾಂಬಾರ್
+      - ಹುಳಿ
+      te:
+      - sambar
+      - సాంబార్
+      ml:
+      - sambar
+      - സാമ്പാർ
+      hi:
+      - sambhar
+      - सांभर
+  - id: tomato_rasam
+    name: South Indian pepper-tomato rasam
+    region: tamil_nadu
+    cuisine: tamil
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 4 servings rasam
+      tomato_g:
+      - 150
+      - 220
+      tamarind_g:
+      - 12
+      - 20
+      water_ml:
+      - 650
+      - 800
+      rasam_powder_g:
+      - 8
+      - 14
+      black_pepper_g:
+      - 3
+      - 6
+      cumin_g:
+      - 3
+      - 6
+      garlic_g:
+      - 8
+      - 14
+      ghee_g:
+      - 10
+      - 18
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - rasam
+      - tomato pepper rasam
+      - milagu rasam
+      ta:
+      - thakkali rasam
+      - milagu rasam
+      - ரசம்
+      - தக்காளி ரசம்
+      kn:
+      - ' ತಿಳಿಸಾರು'
+      - saaru
+      - rasam
+      - ರಸಂ
+      - ಸಾರು
+      te:
+      - charu
+      - tamata rasam
+      - చారు
+      - రసం
+      ml:
+      - rasam
+      - രസം
+  - id: pappu_spinach
+    name: Andhra palakura pappu (spinach dal)
+    region: andhra_telangana
+    cuisine: andhra
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 180 g toor dal + 250 g spinach
+      toor_dal_g:
+      - 170
+      - 190
+      spinach_g:
+      - 220
+      - 280
+      water_ml:
+      - 550
+      - 700
+      tamarind_g:
+      - 8
+      - 15
+      ghee_g:
+      - 20
+      - 35
+      garlic_g:
+      - 10
+      - 16
+      green_chilli_count:
+      - 3
+      - 5
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - palakura pappu
+      - dal palak
+      - andhra spinach dal
+      te:
+      - palakura pappu
+      - పాలకూర పప్పు
+      hi:
+      - dal palak
+      - दाल पालक
+      ta:
+      - keerai kootu
+      - கீரைப் பருப்பு
+  - id: amti
+    name: Maharashtrian goda masala toor amti
+    region: maharashtra
+    cuisine: maharashtrian
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g toor dal
+      toor_dal_g:
+      - 140
+      - 160
+      water_ml:
+      - 650
+      - 800
+      goda_masala_g:
+      - 8
+      - 12
+      jaggery_g:
+      - 15
+      - 25
+      kokum_count:
+      - 3
+      - 5
+      fresh_coconut_g:
+      - 20
+      - 35
+      oil_ml:
+      - 15
+      - 25
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - maharashtrian amti
+      - chinchechi gulachi amti
+      mr:
+      - amti
+      - आमटी
+      - चिंचेची गुळाची आमटी
+  - id: pithla
+    name: Maharashtrian besan pithla / zunka
+    region: maharashtra
+    cuisine: maharashtrian
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 120 g besan
+      besan_g:
+      - 110
+      - 130
+      water_ml:
+      - 450
+      - 600
+      onion_g:
+      - 100
+      - 150
+      oil_ml:
+      - 30
+      - 45
+      garlic_g:
+      - 10
+      - 16
+      green_chilli_count:
+      - 3
+      - 6
+      turmeric_g:
+      - 2
+      - 3
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - pithla
+      - zunka
+      - gram flour curry
+      mr:
+      - pithla
+      - zunka
+      - पिठलं
+      - झुणका
+  - id: mor_kuzhambu
+    name: Tamil / Kerala seasoned buttermilk curry (mor kuzhambu / pulissery)
+    region: tamil_nadu
+    cuisine: tamil
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g curd + 250 g ash gourd
+      curd_g:
+      - 380
+      - 420
+      ash_gourd_g:
+      - 220
+      - 280
+      fresh_coconut_g:
+      - 60
+      - 90
+      cumin_g:
+      - 3
+      - 5
+      green_chilli_count:
+      - 3
+      - 5
+      coconut_oil_ml:
+      - 15
+      - 25
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - mor kuzhambu
+      - pulissery
+      - majjige huli
+      ta:
+      - mor kuzhambu
+      - மோர் குழம்பு
+      ml:
+      - pulissery
+      - പുളിശ്ശേരി
+      kn:
+      - majjige huli
+      - ಮಜ್ಜಿಗೆ ಹುಳಿ
+
+  # ── Paneer, vegetable sabzis, kormas & regional vegetarian curries ──────────
+  - id: palak_paneer
+    name: Palak paneer
+    region: north
+    cuisine: punjabi
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g spinach + 250 g paneer
+      spinach_g:
+      - 380
+      - 450
+      paneer_g:
+      - 220
+      - 280
+      onion_g:
+      - 80
+      - 120
+      tomato_g:
+      - 70
+      - 110
+      ghee_g:
+      - 25
+      - 45
+      cream_ml:
+      - 30
+      - 60
+      garlic_g:
+      - 10
+      - 16
+      ginger_g:
+      - 8
+      - 14
+      garam_masala_g:
+      - 2
+      - 4
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - palak paneer
+      - spinach cottage cheese
+      hi:
+      - palak paneer
+      - पालक पनीर
+      ta:
+      - palak paneer
+      - பாலக் பன்னீர்
+  - id: paneer_butter_masala
+    name: Paneer butter masala / paneer makhani
+    region: north
+    cuisine: mughlai
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g paneer
+      paneer_g:
+      - 240
+      - 280
+      tomato_g:
+      - 350
+      - 450
+      onion_g:
+      - 80
+      - 120
+      cashew_g:
+      - 25
+      - 40
+      butter_g:
+      - 40
+      - 65
+      cream_ml:
+      - 40
+      - 70
+      kashmiri_red_chilli_g:
+      - 4
+      - 7
+      kasuri_methi_g:
+      - 2
+      - 4
+      sugar_g:
+      - 4
+      - 8
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - paneer butter masala
+      - paneer makhani
+      hi:
+      - paneer butter masala
+      - paneer makhani
+      - पनीर बटर मसाला
+      - पनीर मखनी
+  - id: kadai_paneer
+    name: Kadai paneer
+    region: north
+    cuisine: punjabi
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g paneer
+      paneer_g:
+      - 240
+      - 270
+      capsicum_g:
+      - 100
+      - 150
+      onion_g:
+      - 140
+      - 200
+      tomato_g:
+      - 200
+      - 260
+      coriander_seeds_g:
+      - 6
+      - 10
+      dry_red_chilli_count:
+      - 3
+      - 5
+      oil_ml:
+      - 30
+      - 45
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - kadai paneer
+      - karahi paneer
+      hi:
+      - kadhai paneer
+      - कड़ाही पनीर
+  - id: matar_paneer
+    name: Homestyle matar paneer
+    region: north
+    cuisine: north_indian
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g paneer + 150 g green peas
+      paneer_g:
+      - 190
+      - 230
+      green_peas_g:
+      - 130
+      - 170
+      onion_g:
+      - 110
+      - 150
+      tomato_g:
+      - 160
+      - 220
+      oil_ml:
+      - 25
+      - 40
+      coriander_powder_g:
+      - 6
+      - 9
+      garam_masala_g:
+      - 2
+      - 4
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - matar paneer
+      - mutter paneer
+      - peas and paneer curry
+      hi:
+      - matar paneer
+      - मटर पनीर
+  - id: shahi_paneer
+    name: Mughlai shahi paneer
+    region: north
+    cuisine: mughlai
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g paneer
+      paneer_g:
+      - 240
+      - 270
+      curd_g:
+      - 80
+      - 120
+      cashew_g:
+      - 35
+      - 55
+      onion_g:
+      - 100
+      - 140
+      cream_ml:
+      - 50
+      - 80
+      ghee_g:
+      - 30
+      - 50
+      cardamom_count:
+      - 3
+      - 5
+      saffron_count:
+      - 8
+      - 15
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - shahi paneer
+      hi:
+      - shahi paneer
+      - शाही पनीर
+  - id: paneer_bhurji
+    name: Paneer bhurji
+    region: north
+    cuisine: punjabi
+    category: sabzi
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g crumbled paneer
+      paneer_g:
+      - 240
+      - 260
+      onion_g:
+      - 100
+      - 140
+      tomato_g:
+      - 100
+      - 140
+      butter_g:
+      - 20
+      - 35
+      green_chilli_count:
+      - 2
+      - 3
+      turmeric_g:
+      - 1.5
+      - 2.5
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - scrambled paneer
+      - paneer bhurji
+      hi:
+      - paneer bhurji
+      - पनीर भुर्जी
+  - id: malai_kofta
+    name: Malai kofta
+    region: north
+    cuisine: mughlai
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g paneer + 200 g boiled potato
+      paneer_g:
+      - 180
+      - 220
+      potato_g:
+      - 180
+      - 220
+      cornflour_g:
+      - 20
+      - 35
+      tomato_g:
+      - 250
+      - 320
+      cashew_g:
+      - 35
+      - 55
+      cream_ml:
+      - 50
+      - 80
+      oil_ml:
+      - 200
+      - 350
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - malai kofta
+      hi:
+      - malai kofta
+      - मलाई कोफ़्ता
+  - id: paneer_tikka
+    name: Tandoori paneer tikka
+    region: punjab
+    cuisine: punjabi
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 300 g paneer cubes
+      paneer_g:
+      - 280
+      - 320
+      hung_curd_g:
+      - 100
+      - 140
+      besan_g:
+      - 12
+      - 20
+      capsicum_g:
+      - 80
+      - 120
+      onion_g:
+      - 80
+      - 120
+      mustard_oil_ml:
+      - 20
+      - 35
+      tandoori_masala_g:
+      - 8
+      - 14
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - paneer tikka
+      hi:
+      - paneer tikka
+      - पनीर टिक्का
+  - id: aloo_gobi
+    name: Dry Punjabi aloo gobi
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g cauliflower + 250 g potato
+      cauliflower_g:
+      - 380
+      - 450
+      potato_g:
+      - 220
+      - 280
+      oil_ml:
+      - 30
+      - 45
+      ginger_g:
+      - 10
+      - 16
+      cumin_g:
+      - 3
+      - 5
+      turmeric_g:
+      - 2
+      - 4
+      coriander_powder_g:
+      - 6
+      - 10
+      amchur_g:
+      - 3
+      - 5
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - aloo gobi
+      - potato cauliflower stir fry
+      hi:
+      - aloo gobhi
+      - आलू गोभी
+  - id: jeera_aloo
+    name: Chatpata jeera aloo
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g boiled potatoes
+      potato_g:
+      - 480
+      - 520
+      ghee_g:
+      - 20
+      - 35
+      cumin_g:
+      - 6
+      - 10
+      green_chilli_count:
+      - 2
+      - 3
+      amchur_g:
+      - 3
+      - 6
+      turmeric_g:
+      - 1.5
+      - 2.5
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - cumin potatoes
+      - jeera aloo
+      hi:
+      - jeera aloo
+      - जीरा आलू
+  - id: aloo_matar
+    name: Tariwale aloo matar
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 300 g potato + 150 g green peas
+      potato_g:
+      - 280
+      - 320
+      green_peas_g:
+      - 140
+      - 170
+      tomato_g:
+      - 150
+      - 200
+      onion_g:
+      - 90
+      - 120
+      oil_ml:
+      - 25
+      - 35
+      water_ml:
+      - 250
+      - 350
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - aloo matar
+      - potato green peas curry
+      hi:
+      - aloo matar
+      - आलू मटर
+  - id: aloo_methi
+    name: Winter aloo methi
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags:
+    - winter
+    typical_ratios:
+      basis: 350 g potato + 250 g methi leaves
+      potato_g:
+      - 330
+      - 370
+      fenugreek_leaves_g:
+      - 220
+      - 280
+      mustard_oil_ml:
+      - 25
+      - 40
+      garlic_g:
+      - 8
+      - 14
+      dry_red_chilli_count:
+      - 2
+      - 3
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - aloo methi
+      - potato fenugreek greens
+      hi:
+      - aloo methi
+      - आलू मेथी
+  - id: baingan_bharta
+    name: Smoky roasted baingan ka bharta
+    region: punjab
+    cuisine: punjabi
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g large bharta brinjal
+      brinjal_g:
+      - 480
+      - 550
+      onion_g:
+      - 120
+      - 160
+      tomato_g:
+      - 130
+      - 180
+      mustard_oil_ml:
+      - 30
+      - 45
+      garlic_g:
+      - 12
+      - 20
+      green_peas_g:
+      - 0
+      - 60
+      green_chilli_count:
+      - 2
+      - 4
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - baingan bharta
+      - fire-roasted mashed eggplant
+      hi:
+      - baingan ka bharta
+      - बैंगन का भरता
+      mr:
+      - vangyache bharit
+      - वांग्याचे भरीत
+  - id: bhindi_masala
+    name: Crisp bhindi masala / bhindi do pyaza
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g okra
+      okra_g:
+      - 480
+      - 520
+      onion_g:
+      - 110
+      - 180
+      oil_ml:
+      - 30
+      - 45
+      ajwain_g:
+      - 1.5
+      - 3
+      coriander_powder_g:
+      - 6
+      - 10
+      amchur_g:
+      - 4
+      - 7
+      turmeric_g:
+      - 2
+      - 3
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - bhindi masala
+      - okra stir fry
+      hi:
+      - bhindi masala
+      - bhindi ki sabzi
+      - भिंडी मसाला
+      mr:
+      - bhendichi bhaji
+      - भेंडीची भाजी
+  - id: kashmiri_dum_aloo
+    name: Kashmiri dum aloo
+    region: kashmir
+    cuisine: kashmiri
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g baby potatoes
+      baby_potato_g:
+      - 480
+      - 520
+      curd_g:
+      - 200
+      - 260
+      mustard_oil_ml:
+      - 120
+      - 200
+      kashmiri_red_chilli_g:
+      - 10
+      - 16
+      fennel_powder_g:
+      - 8
+      - 14
+      dry_ginger_powder_g:
+      - 4
+      - 7
+      asafoetida_g:
+      - 0.3
+      - 0.6
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - kashmiri dum aloo
+      hi:
+      - kashmiri dum aloo
+      - कश्मीरी दम आलू
+  - id: gatte_ki_sabzi
+    name: Rajasthani besan gatte ki sabzi
+    region: rajasthan
+    cuisine: rajasthani
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g besan
+      besan_g:
+      - 190
+      - 210
+      curd_g:
+      - 220
+      - 280
+      ghee_g:
+      - 35
+      - 55
+      ajwain_g:
+      - 2
+      - 3
+      coriander_seeds_g:
+      - 4
+      - 6
+      kashmiri_red_chilli_g:
+      - 4
+      - 7
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - gatte ki sabzi
+      - gram flour dumplings in yogurt curry
+      hi:
+      - gatte ki sabzi
+      - गट्टे की सब्ज़ी
+  - id: bharli_vangi
+    name: Maharashtrian stuffed brinjal (bharli vangi)
+    region: maharashtra
+    cuisine: maharashtrian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 350 g baby brinjals
+      brinjal_g:
+      - 330
+      - 380
+      peanuts_g:
+      - 60
+      - 90
+      dry_coconut_g:
+      - 30
+      - 50
+      sesame_g:
+      - 15
+      - 25
+      goda_masala_g:
+      - 8
+      - 12
+      jaggery_g:
+      - 10
+      - 20
+      oil_ml:
+      - 35
+      - 55
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - stuffed baby eggplant
+      - bharli vangi
+      - ennai kathirikai
+      mr:
+      - bharli vangi
+      - भरली वांगी
+      kn:
+      - badanekayi ennegayi
+      - ಬದನೆಕಾಯಿ ಎಣ್ಣೆಗಾಯಿ
+      ta:
+      - ennai kathirikai
+      - எண்ணெய் கத்திரிக்காய்
+      te:
+      - gutti vankaya kura
+      - గుత్తి వంకాయ కూర
+  - id: avial
+    name: Kerala mixed vegetables in coconut-curd (avial)
+    region: kerala
+    cuisine: kerala
+    category: sabzi
+    servings_base: 5
+    festival_tags:
+    - onam
+    - vishu
+    typical_ratios:
+      basis: 600 g mixed sadya vegetables
+      yam_g:
+      - 100
+      - 140
+      raw_banana_count:
+      - 1
+      - 2
+      drumstick_count:
+      - 1
+      - 2
+      carrot_g:
+      - 80
+      - 120
+      ash_gourd_g:
+      - 100
+      - 150
+      fresh_coconut_g:
+      - 120
+      - 160
+      curd_g:
+      - 80
+      - 120
+      coconut_oil_ml:
+      - 20
+      - 35
+      cumin_g:
+      - 3
+      - 5
+      green_chilli_count:
+      - 3
+      - 5
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - avial
+      - aviyal
+      ml:
+      - avial
+      - അവിയൽ
+      ta:
+      - avial
+      - அவியல்
+  - id: cabbage_thoran
+    name: Kerala cabbage / beans coconut thoran (poriyal / palya)
+    region: kerala
+    cuisine: kerala
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g finely shredded cabbage
+      cabbage_g:
+      - 380
+      - 420
+      fresh_coconut_g:
+      - 60
+      - 90
+      coconut_oil_ml:
+      - 15
+      - 25
+      mustard_seeds_g:
+      - 3
+      - 5
+      green_chilli_count:
+      - 2
+      - 4
+      turmeric_g:
+      - 1.5
+      - 2.5
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - cabbage thoran
+      - cabbage poriyal
+      - kosambari stir fry
+      ml:
+      - muttaikose thoran
+      - തോരൻ
+      ta:
+      - muttaikose poriyal
+      - முட்டைக்கோஸ் பொரியல்
+      kn:
+      - elekosu palya
+      - ಎಲೆಕೋಸು ಪಲ್ಯ
+  - id: aloo_posto
+    name: Bengali aloo posto (potatoes in poppy-seed paste)
+    region: bengal
+    cuisine: bengali
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g cubed potatoes
+      potato_g:
+      - 380
+      - 420
+      poppy_seeds_g:
+      - 45
+      - 65
+      mustard_oil_ml:
+      - 30
+      - 45
+      kalonji_g:
+      - 1.5
+      - 3
+      green_chilli_count:
+      - 3
+      - 5
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - aloo posto
+      - bengali potato poppy seed
+      bn:
+      - alu posto
+      - আলু পোস্ত
+  - id: shukto
+    name: Bengali bitter-sweet vegetable stew (shukto)
+    region: bengal
+    cuisine: bengali
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g mixed gourds, raw banana & bitter gourd
+      bitter_gourd_g:
+      - 70
+      - 100
+      raw_banana_count:
+      - 1
+      - 1
+      potato_g:
+      - 100
+      - 140
+      drumstick_count:
+      - 1
+      - 2
+      poppy_seeds_g:
+      - 15
+      - 25
+      yellow_mustard_g:
+      - 8
+      - 12
+      milk_ml:
+      - 100
+      - 150
+      ghee_g:
+      - 10
+      - 20
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - bengali shukto
+      bn:
+      - shukto
+      - শুক্তো
+  - id: lauki_chana_dal
+    name: Lauki chana dal / ghiya sabzi
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g bottle gourd + 80 g chana dal
+      bottle_gourd_g:
+      - 480
+      - 520
+      chana_dal_g:
+      - 70
+      - 90
+      tomato_g:
+      - 80
+      - 120
+      ghee_g:
+      - 20
+      - 30
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - bottle gourd chana dal
+      hi:
+      - lauki chana dal
+      - लौकी चना दाल
+  - id: lauki_kofta
+    name: Lauki ke kofte
+    region: north
+    cuisine: north_indian
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g grated bottle gourd
+      bottle_gourd_g:
+      - 480
+      - 520
+      besan_g:
+      - 70
+      - 100
+      tomato_g:
+      - 180
+      - 240
+      onion_g:
+      - 100
+      - 140
+      oil_ml:
+      - 180
+      - 280
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - bottle gourd dumpling curry
+      hi:
+      - lauki ke kofte
+      - लौकी के कोफ़्ते
+  - id: bharwa_karela
+    name: Stuffed spiced bitter gourd (bharwa karela)
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - stuffed bitter gourd
+      hi:
+      - bharwa karela
+      - भरवां करेला
+  - id: karela_pyaz
+    name: Crisp karela do pyaza
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - bitter gourd with onions
+      hi:
+      - karela pyaaz
+      - करेला प्याज़
+  - id: methi_malai_matar
+    name: Methi malai matar
+    region: north
+    cuisine: mughlai
+    category: curry
+    servings_base: 4
+    festival_tags:
+    - winter
+    typical_ratios:
+      basis: 200 g green peas + 150 g methi leaves
+      green_peas_g:
+      - 180
+      - 220
+      fenugreek_leaves_g:
+      - 130
+      - 170
+      cream_ml:
+      - 80
+      - 120
+      cashew_g:
+      - 25
+      - 40
+      onion_g:
+      - 90
+      - 130
+      ghee_g:
+      - 20
+      - 35
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - fenugreek peas cream curry
+      hi:
+      - methi malai matar
+      - मेथी मलाई मटर
+  - id: navratan_korma
+    name: Mughlai navratan vegetable korma
+    region: north
+    cuisine: mughlai
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - navratan korma
+      - vegetable korma
+      hi:
+      - navratan korma
+      - नवरत्न कोरमा
+  - id: veg_kolhapuri
+    name: Spicy veg Kolhapuri
+    region: maharashtra
+    cuisine: maharashtrian
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - veg kolhapuri
+      mr:
+      - veg kolhapuri
+      - व्हेज कोल्हापुरी
+  - id: sev_tameta
+    name: Kathiawadi sev tameta nu shaak
+    region: gujarat
+    cuisine: gujarati
+    category: sabzi
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 350 g ripe tomatoes
+      tomato_g:
+      - 330
+      - 380
+      sev_g:
+      - 60
+      - 90
+      jaggery_g:
+      - 12
+      - 22
+      oil_ml:
+      - 20
+      - 30
+      mustard_seeds_g:
+      - 2
+      - 4
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - sev tamatar
+      - sev tameta
+      gu:
+      - sev tameta nu shaak
+      - સેવ ટામેટાનું શાક
+      hi:
+      - sev tamatar
+      - सेव टमाटर
+  - id: kathal_ki_sabzi
+    name: Masala kathal / echor kaliya (raw jackfruit curry)
+    region: bihar
+    cuisine: bihari
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - raw jackfruit curry
+      - kathal curry
+      hi:
+      - kathal ki sabzi
+      - कटहल की सब्ज़ी
+      bn:
+      - echorer dalna
+      - এঁচোড়ের ডালনা
+  - id: arbi_masala
+    name: Crisp ajwaini sukhi arbi
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - spiced taro root
+      - sukhi arbi
+      hi:
+      - sukhi arbi
+      - सूखी अरबी
+      ta:
+      - seppankizhangu roast
+      - சேப்பங்கிழங்கு வறுவல்
+  - id: nadru_yakhni
+    name: Kashmiri lotus-stem yogurt curry (nadru yakhni)
+    region: kashmir
+    cuisine: kashmiri
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - nadru yakhni
+      - kashmiri lotus stem yogurt curry
+      hi:
+      - nadru yakhni
+      - नदरू यख़नी
+  - id: mushroom_matar
+    name: Mushroom matar masala
+    region: north
+    cuisine: north_indian
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - mushroom peas curry
+      - matar mushroom
+      hi:
+      - matar mushroom
+      - मटर मशरूम
+  - id: kaddu_ki_sabzi
+    name: Bhandare wali khatti-meethi kaddu ki sabzi
+    region: awadh_up
+    cuisine: awadhi
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - sweet sour pumpkin curry
+      hi:
+      - kaddu ki sabzi
+      - भंडारे वाली कद्दू की सब्ज़ी
+  - id: olan
+    name: Kerala ash-gourd & cowpea coconut milk stew (olan)
+    region: kerala
+    cuisine: kerala
+    category: sabzi
+    servings_base: 4
+    festival_tags:
+    - onam
+    synonyms:
+      en:
+      - kerala olan
+      ml:
+      - olan
+      - ഓലൻ
+  - id: kootu
+    name: Tamil chow-chow / cabbage chana-dal coconut kootu
+    region: tamil_nadu
+    cuisine: tamil
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - poricha kootu
+      - chow chow kootu
+      ta:
+      - kootu
+      - கூட்டு
+  - id: veg_kurma
+    name: South Indian hotel-style vegetable kurma / sagu
+    region: tamil_nadu
+    cuisine: tamil
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - south indian veg kurma
+      - poori sagu
+      ta:
+      - veg kurma
+      - வெஜ் குருமா
+      kn:
+      - veg sagu
+      - ಸಾಗು
+
+  # ── Indian breakfasts, tiffins, snacks & street chaat ───────────────────────
+  - id: kanda_poha
+    name: Maharashtrian / Indori kanda-batata poha
+    region: maharashtra
+    cuisine: maharashtrian
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g thick poha
+      thick_poha_g:
+      - 190
+      - 210
+      onion_g:
+      - 90
+      - 140
+      potato_g:
+      - 0
+      - 100
+      peanuts_g:
+      - 25
+      - 45
+      oil_ml:
+      - 20
+      - 35
+      mustard_seeds_g:
+      - 3
+      - 5
+      turmeric_g:
+      - 1.5
+      - 2.5
+      green_chilli_count:
+      - 2
+      - 4
+      lemon_juice_ml:
+      - 10
+      - 18
+      sugar_g:
+      - 3
+      - 6
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - poha
+      - kanda poha
+      - flattened rice pilaf
+      hi:
+      - poha
+      - aloo poha
+      - indori poha
+      - पोहा
+      - कांदा पोहा
+      mr:
+      - kande pohe
+      - कांदे पोहे
+      kn:
+      - oggarane avalakki
+      - ಒಗ್ಗರಣೆ ಅವಲಕ್ಕಿ
+  - id: rava_upma
+    name: Rava upma (uppittu)
+    region: karnataka
+    cuisine: karnataka
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g coarse rava
+      rava_coarse_g:
+      - 140
+      - 160
+      water_ml:
+      - 380
+      - 480
+      onion_g:
+      - 60
+      - 90
+      oil_ml:
+      - 20
+      - 30
+      ghee_g:
+      - 10
+      - 20
+      urad_dal_g:
+      - 5
+      - 8
+      chana_dal_g:
+      - 5
+      - 8
+      mustard_seeds_g:
+      - 2
+      - 4
+      ginger_g:
+      - 5
+      - 8
+      green_chilli_count:
+      - 2
+      - 3
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - upma
+      - semolina upma
+      - rava upma
+      hi:
+      - upma
+      - sooji ka upma
+      - उपमा
+      kn:
+      - uppittu
+      - khara bath
+      - ಉಪ್ಪಿಟ್ಟು
+      - ಖಾರಾಬಾತ್
+      mr:
+      - upit
+      - sanjori
+      - उपीट
+      - उपमा
+      ta:
+      - rava upma
+      - ரவா உப்புமா
+      te:
+      - upma
+      - ఉప్మా
+  - id: idli
+    name: Steamed fermented rice-lentil idli
+    region: tamil_nadu
+    cuisine: tamil
+    category: breakfast
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g idli rice + 100 g urad dal (~18 idlis)
+      idli_rice_g:
+      - 380
+      - 420
+      urad_dal_g:
+      - 95
+      - 115
+      fenugreek_seeds_g:
+      - 3
+      - 5
+      poha_g:
+      - 20
+      - 35
+      water_ml:
+      - 400
+      - 520
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - idli
+      - steamed rice cakes
+      ta:
+      - idli
+      - இட்லி
+      kn:
+      - idli
+      - ಇಡ್ಲಿ
+      te:
+      - idli
+      - ఇడ్లీ
+      ml:
+      - idli
+      - ഇഡ്ഡലി
+      hi:
+      - idli
+      - इडली
+  - id: rava_idli
+    name: Bengaluru MTR-style instant rava idli
+    region: karnataka
+    cuisine: karnataka
+    category: breakfast
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g coarse rava
+      rava_coarse_g:
+      - 190
+      - 210
+      curd_g:
+      - 220
+      - 260
+      water_ml:
+      - 60
+      - 100
+      ghee_g:
+      - 15
+      - 25
+      cashew_g:
+      - 15
+      - 25
+      eno_g:
+      - 4
+      - 5
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - rava idli
+      - semolina idli
+      kn:
+      - rave idli
+      - ರವೆ ಇಡ್ಲಿ
+      hi:
+      - sooji ki idli
+      - rava idli
+      - सूजी की इडली
+  - id: masala_dosa
+    name: Crisp masala dosa with potato palya
+    region: karnataka
+    cuisine: karnataka
+    category: breakfast
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 300 g rice + 100 g urad batter & 400 g potato masala
+      rice_g:
+      - 280
+      - 320
+      urad_dal_g:
+      - 90
+      - 110
+      potato_g:
+      - 380
+      - 420
+      onion_g:
+      - 120
+      - 160
+      oil_ml:
+      - 40
+      - 65
+      ghee_g:
+      - 20
+      - 40
+      salt_g:
+      - 8
+      - 12
+    synonyms:
+      en:
+      - masala dosa
+      - mysore masala dosa
+      kn:
+      - masale dose
+      - ಮಸಾಲೆ ದೋಸೆ
+      ta:
+      - masala thosai
+      - மசாலா தோசை
+      te:
+      - masala dosa
+      - మసాలా దోశ
+      hi:
+      - masala dosa
+      - मसाला डोसा
+  - id: rava_dosa
+    name: Crisp lacy netted onion rava dosa
+    region: tamil_nadu
+    cuisine: tamil
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 100 g fine rava + 100 g rice flour
+      rava_fine_g:
+      - 95
+      - 105
+      rice_flour_g:
+      - 95
+      - 105
+      maida_g:
+      - 35
+      - 50
+      water_ml:
+      - 550
+      - 700
+      cumin_g:
+      - 3
+      - 5
+      black_pepper_g:
+      - 2
+      - 4
+      oil_ml:
+      - 30
+      - 50
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - rava dosa
+      ta:
+      - rava thosai
+      - ரவா தோசை
+      kn:
+      - rave dose
+      - ರವೆ ದೋಸೆ
+  - id: neer_dosa
+    name: Mangalorean coconut-rice neer dosa
+    region: karnataka
+    cuisine: konkani
+    category: breakfast
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g raw rice
+      rice_g:
+      - 190
+      - 210
+      fresh_coconut_g:
+      - 40
+      - 65
+      water_ml:
+      - 450
+      - 550
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - neer dosa
+      kn:
+      - neer dose
+      - ನೀರ್ ದೋಸೆ
+  - id: pesarattu
+    name: Andhra green-moong pesarattu dosa
+    region: andhra_telangana
+    cuisine: andhra
+    category: breakfast
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g whole green moong
+      whole_moong_g:
+      - 240
+      - 260
+      rice_g:
+      - 20
+      - 35
+      ginger_g:
+      - 10
+      - 15
+      green_chilli_count:
+      - 2
+      - 4
+      cumin_g:
+      - 3
+      - 5
+      oil_ml:
+      - 30
+      - 45
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - pesarattu
+      - green gram crepe
+      te:
+      - pesarattu
+      - పెసరట్టు
+  - id: uttapam
+    name: Onion-tomato uttapam
+    region: tamil_nadu
+    cuisine: tamil
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - onion uttapam
+      ta:
+      - oothappam
+      - ஊத்தப்பம்
+      hi:
+      - uttapam
+      - उत्तपम
+  - id: medu_vada
+    name: Crisp urad-dal medu vada (uddina vade)
+    region: tamil_nadu
+    cuisine: tamil
+    category: breakfast
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g skinless urad dal (~12 vadas)
+      urad_dal_g:
+      - 240
+      - 260
+      water_ml:
+      - 40
+      - 75
+      black_pepper_g:
+      - 3
+      - 5
+      ginger_g:
+      - 8
+      - 12
+      curry_leaves_count:
+      - 10
+      - 15
+      oil_ml:
+      - 300
+      - 450
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - medu vada
+      - urad dal doughnut fritter
+      ta:
+      - medhu vadai
+      - ulundhu vadai
+      - மெது வடை
+      - உளுந்து வடை
+      kn:
+      - uddina vade
+      - ಉದ್ದಿನ ವಡೆ
+      te:
+      - garelu
+      - minapa garelu
+      - మినప గారెలు
+      ml:
+      - uzhunnu vada
+      - ഉഴുന്നുവട
+  - id: appam
+    name: Kerala lacy fermented coconut palappam
+    region: kerala
+    cuisine: kerala
+    category: breakfast
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 300 g raw rice
+      rice_g:
+      - 285
+      - 315
+      fresh_coconut_g:
+      - 90
+      - 130
+      sugar_g:
+      - 12
+      - 22
+      yeast_g:
+      - 2
+      - 3
+      water_ml:
+      - 250
+      - 330
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - appam
+      - palappam
+      - hoppers
+      ml:
+      - palappam
+      - appam
+      - പാലപ്പം
+      ta:
+      - aappam
+      - ஆப்பம்
+  - id: puttu
+    name: Kerala steamed rice-coconut cylinders (puttu)
+    region: kerala
+    cuisine: kerala
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g roasted puttu rice flour
+      rice_flour_g:
+      - 240
+      - 260
+      fresh_coconut_g:
+      - 100
+      - 140
+      water_ml:
+      - 130
+      - 175
+      salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - kerala puttu
+      ml:
+      - puttu
+      - പുട്ട്
+      ta:
+      - puttu
+      - புட்டு
+  - id: paniyaram
+    name: Kuzhi paniyaram / paddu / gunta ponganalu
+    region: tamil_nadu
+    cuisine: tamil
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - kuzhi paniyaram
+      - paddu
+      - appe
+      ta:
+      - kuzhi paniyaram
+      - குழிப்பணியாரம்
+      kn:
+      - paddu
+      - ಪಡ್ಡು
+      te:
+      - gunta ponganalu
+      - గుంట పొంగనాలు
+      mr:
+      - appe
+      - आप्पे
+  - id: akki_rotti
+    name: Karnataka spiced rice-flour akki rotti
+    region: karnataka
+    cuisine: karnataka
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g rice flour
+      rice_flour_g:
+      - 240
+      - 260
+      onion_g:
+      - 80
+      - 110
+      dill_g:
+      - 30
+      - 50
+      fresh_coconut_g:
+      - 30
+      - 50
+      water_ml:
+      - 150
+      - 210
+      oil_ml:
+      - 25
+      - 40
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - akki rotti
+      kn:
+      - akki rotti
+      - ಅಕ್ಕಿ ರೊಟ್ಟಿ
+  - id: sabudana_khichdi
+    name: Fasting sabudana khichdi with crushed peanuts
+    region: maharashtra
+    cuisine: maharashtrian
+    category: breakfast
+    servings_base: 3
+    festival_tags:
+    - navratri
+    - ekadashi
+    typical_ratios:
+      basis: 200 g dry sabudana (soaked 1:0.85)
+      sabudana_g:
+      - 190
+      - 210
+      peanuts_g:
+      - 70
+      - 100
+      potato_g:
+      - 100
+      - 140
+      ghee_g:
+      - 25
+      - 40
+      cumin_g:
+      - 3
+      - 5
+      green_chilli_count:
+      - 2
+      - 4
+      sugar_g:
+      - 4
+      - 8
+      rock_salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - sabudana khichdi
+      - sago peanut pilaf
+      mr:
+      - sabudana khichdi
+      - साबुदाणा खिचडी
+      hi:
+      - sabudana khichdi
+      - साबूदाना खिचड़ी
+  - id: sabudana_vada
+    name: Crisp sabudana vada
+    region: maharashtra
+    cuisine: maharashtrian
+    category: snack
+    servings_base: 4
+    festival_tags:
+    - navratri
+    - ekadashi
+    typical_ratios:
+      basis: 200 g dry sabudana
+      sabudana_g:
+      - 190
+      - 210
+      potato_g:
+      - 220
+      - 280
+      peanuts_g:
+      - 70
+      - 100
+      green_chilli_count:
+      - 3
+      - 5
+      cumin_g:
+      - 3
+      - 5
+      oil_ml:
+      - 250
+      - 400
+      rock_salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - sabudana vada
+      - sago fritters
+      mr:
+      - sabudana vada
+      - साबुदाणा वडा
+      hi:
+      - sabudana vada
+      - साबूदाना वड़ा
+  - id: besan_chilla
+    name: Savory besan chilla / pudla
+    region: north
+    cuisine: north_indian
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g besan (4 chillas)
+      besan_g:
+      - 140
+      - 160
+      water_ml:
+      - 180
+      - 240
+      onion_g:
+      - 50
+      - 80
+      tomato_g:
+      - 40
+      - 70
+      ajwain_g:
+      - 1
+      - 2
+      turmeric_g:
+      - 1.5
+      - 2.5
+      oil_ml:
+      - 20
+      - 35
+      salt_g:
+      - 3.5
+      - 5.5
+    synonyms:
+      en:
+      - besan chilla
+      - gram flour savory pancake
+      hi:
+      - besan ka chilla
+      - cheela
+      - बेसन का चीला
+      gu:
+      - besan pudla
+      - પુડલા
+      mr:
+      - धिरडे
+      - besan dhirde
+  - id: moong_dal_chilla
+    name: Moong dal chilla / moonglet
+    region: north
+    cuisine: north_indian
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g yellow moong dal
+      moong_dal_g:
+      - 190
+      - 210
+      water_ml:
+      - 120
+      - 170
+      ginger_g:
+      - 6
+      - 10
+      green_chilli_count:
+      - 2
+      - 3
+      oil_ml:
+      - 20
+      - 35
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - moong dal chilla
+      hi:
+      - moong dal chilla
+      - मूंग दाल चीला
+  - id: khaman_dhokla
+    name: Steamed spongy Gujarati khaman dhokla
+    region: gujarat
+    cuisine: gujarati
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g besan
+      besan_g:
+      - 190
+      - 210
+      water_ml:
+      - 220
+      - 280
+      citric_acid_g:
+      - 2
+      - 3.5
+      sugar_g:
+      - 15
+      - 25
+      oil_ml:
+      - 25
+      - 35
+      eno_g:
+      - 4.5
+      - 6
+      mustard_seeds_g:
+      - 3
+      - 5
+      green_chilli_count:
+      - 3
+      - 5
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - khaman dhokla
+      - besan dhokla
+      gu:
+      - khaman
+      - khaman dhokla
+      - ખમણ
+      - ઢોકળા
+      hi:
+      - dhokla
+      - khaman dhokla
+      - ढोकला
+      - खमण ढोकला
+  - id: khandvi
+    name: Gujarati rolled buttermilk-besan khandvi (suralichi vadi)
+    region: gujarat
+    cuisine: gujarati
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 100 g besan (1:1:2 besan:curd:water)
+      besan_g:
+      - 95
+      - 105
+      curd_g:
+      - 100
+      - 120
+      water_ml:
+      - 200
+      - 230
+      oil_ml:
+      - 12
+      - 20
+      mustard_seeds_g:
+      - 2
+      - 4
+      fresh_coconut_g:
+      - 20
+      - 35
+      salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - khandvi
+      - suralichi vadi
+      gu:
+      - khandvi
+      - ખાંડવી
+      mr:
+      - suralichi vadi
+      - सुरळीची वडी
+  - id: handvo
+    name: Baked / pan-crusted Gujarati lentil-vegetable handvo
+    region: gujarat
+    cuisine: gujarati
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - gujarati handvo
+      gu:
+      - handvo
+      - હાંડવો
+  - id: thalipeeth
+    name: Maharashtrian multigrain bhajani thalipeeth
+    region: maharashtra
+    cuisine: maharashtrian
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - thalipeeth
+      mr:
+      - thalipeeth
+      - थालीपीठ
+  - id: kothimbir_vadi
+    name: Crisp steamed-and-fried coriander cakes (kothimbir vadi)
+    region: maharashtra
+    cuisine: maharashtrian
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - kothimbir vadi
+      mr:
+      - kothimbir vadi
+      - कोथिंबीर वडी
+  - id: misal_pav
+    name: Puneri / Kolhapuri sprouted matki misal pav
+    region: maharashtra
+    cuisine: maharashtrian
+    category: breakfast
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g sprouted matki + 8 pav
+      sprouts_g:
+      - 190
+      - 240
+      pav_count:
+      - 6
+      - 8
+      onion_g:
+      - 120
+      - 160
+      tomato_g:
+      - 90
+      - 130
+      dry_coconut_g:
+      - 30
+      - 50
+      kanda_lasun_masala_g:
+      - 12
+      - 20
+      oil_ml:
+      - 45
+      - 75
+      sev_g:
+      - 60
+      - 100
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - misal pav
+      mr:
+      - misal pav
+      - मिसळ पाव
+      hi:
+      - misal pav
+      - मिसल पाव
+  - id: pav_bhaji
+    name: Mumbai butter pav bhaji
+    region: maharashtra
+    cuisine: maharashtrian
+    category: chaat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 4 servings (8 pav)
+      potato_g:
+      - 300
+      - 380
+      cauliflower_g:
+      - 150
+      - 220
+      green_peas_g:
+      - 80
+      - 120
+      capsicum_g:
+      - 80
+      - 110
+      tomato_g:
+      - 250
+      - 350
+      onion_g:
+      - 150
+      - 200
+      salted_butter_g:
+      - 70
+      - 120
+      pav_bhaji_masala_g:
+      - 15
+      - 25
+      kashmiri_red_chilli_g:
+      - 6
+      - 10
+      pav_count:
+      - 8
+      - 8
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - pav bhaji
+      - mumbai pav bhaji
+      mr:
+      - pav bhaji
+      - पाव भाजी
+      hi:
+      - pav bhaji
+      - पाव भाजी
+  - id: vada_pav
+    name: Mumbai batata vada pav
+    region: maharashtra
+    cuisine: maharashtrian
+    category: chaat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 6 vadas + 6 pav
+      potato_g:
+      - 450
+      - 520
+      besan_g:
+      - 130
+      - 170
+      pav_count:
+      - 6
+      - 6
+      garlic_g:
+      - 12
+      - 18
+      ginger_g:
+      - 8
+      - 12
+      green_chilli_count:
+      - 4
+      - 6
+      chutney_garlic_dry_g:
+      - 30
+      - 50
+      oil_ml:
+      - 300
+      - 450
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - vada pav
+      - batata vada
+      mr:
+      - vada pav
+      - batata vada
+      - वडा पाव
+      - बटाटा वडा
+      hi:
+      - vada pav
+      - वड़ा पाव
+  - id: samosa
+    name: Crisp flaky Punjabi aloo-matar samosa
+    region: north
+    cuisine: north_indian
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g maida (8 samosas; ~18% moyan fat!)
+      maida_g:
+      - 240
+      - 260
+      ghee_g:
+      - 40
+      - 55
+      water_ml:
+      - 70
+      - 95
+      potato_g:
+      - 380
+      - 450
+      green_peas_g:
+      - 60
+      - 90
+      coriander_seeds_g:
+      - 4
+      - 7
+      amchur_g:
+      - 4
+      - 6
+      oil_ml:
+      - 350
+      - 500
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - samosa
+      - punjabi potato samosa
+      hi:
+      - samosa
+      - समोसा
+      bn:
+      - shingara
+      - সিঙাড়া
+  - id: pyaaz_pakora
+    name: Monsoon crisp onion pakora / kanda bhaji
+    region: pan_india
+    cuisine: indian
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 300 g sliced onions
+      onion_g:
+      - 280
+      - 320
+      besan_g:
+      - 100
+      - 140
+      rice_flour_g:
+      - 15
+      - 30
+      ajwain_g:
+      - 1.5
+      - 3
+      green_chilli_count:
+      - 2
+      - 4
+      oil_ml:
+      - 250
+      - 400
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - onion bhaji
+      - onion pakora
+      - kanda bhajiya
+      hi:
+      - pyaaz ke pakore
+      - प्याज़ के पकौड़े
+      mr:
+      - kanda bhaji
+      - kekda bhaji
+      - कांदा भजी
+      kn:
+      - eerulli bajji
+      - ಈರುಳ್ಳಿ ಬಜ್ಜಿ
+      ta:
+      - vengaya pakoda
+      - வெங்காய பக்கோடா
+      te:
+      - ullipaya pakodi
+      - ఉల్లిపాయ పకోడీ
+  - id: aloo_tikki
+    name: Crisp street-style aloo tikki chaat
+    region: north
+    cuisine: north_indian
+    category: chaat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g boiled potatoes (8 tikkis)
+      potato_g:
+      - 480
+      - 520
+      cornflour_g:
+      - 30
+      - 45
+      green_peas_g:
+      - 50
+      - 80
+      ghee_g:
+      - 35
+      - 60
+      curd_g:
+      - 120
+      - 180
+      chutney_tamarind_ml:
+      - 40
+      - 70
+      chutney_mint_ml:
+      - 30
+      - 50
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - aloo tikki
+      - potato patty chaat
+      hi:
+      - aloo tikki
+      - आलू टिक्की
+  - id: pani_puri
+    name: Pani puri / golgappa / phuchka
+    region: pan_india
+    cuisine: indian
+    category: chaat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 1 litre spiced mint-tamarind pani + potato-chana mash
+      mint_leaves_g:
+      - 50
+      - 80
+      coriander_leaves_g:
+      - 50
+      - 80
+      tamarind_g:
+      - 25
+      - 45
+      water_ml:
+      - 900
+      - 1100
+      black_salt_g:
+      - 5
+      - 8
+      cumin_powder_g:
+      - 4
+      - 7
+      potato_g:
+      - 250
+      - 350
+      kala_chana_g:
+      - 80
+      - 120
+    synonyms:
+      en:
+      - pani puri
+      - golgappa
+      - puchka
+      hi:
+      - golgappe
+      - pani puri
+      - पानी पूरी
+      - गोलगप्पे
+      mr:
+      - pani puri
+      - पाणी पुरी
+      bn:
+      - phuchka
+      - ফুচকা
+  - id: bhel_puri
+    name: Mumbai Chowpatty bhel puri
+    region: maharashtra
+    cuisine: maharashtrian
+    category: chaat
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 100 g puffed rice
+      puffed_rice_g:
+      - 90
+      - 110
+      onion_g:
+      - 60
+      - 90
+      tomato_g:
+      - 50
+      - 80
+      potato_g:
+      - 70
+      - 100
+      sev_g:
+      - 40
+      - 65
+      chutney_tamarind_ml:
+      - 35
+      - 55
+      chutney_mint_ml:
+      - 20
+      - 35
+      chaat_masala_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - bhel puri
+      - jhalmuri
+      mr:
+      - bhel
+      - bhelpuri
+      - भेळपुरी
+      hi:
+      - bhel puri
+      - भेलपूरी
+  - id: dahi_vada
+    name: Soft urad-moong dahi bhalla / dahi vada
+    region: north
+    cuisine: north_indian
+    category: chaat
+    servings_base: 4
+    festival_tags:
+    - holi
+    - diwali
+    typical_ratios:
+      basis: 200 g urad dal + 500 g whisked curd
+      urad_dal_g:
+      - 180
+      - 210
+      curd_g:
+      - 450
+      - 550
+      sugar_g:
+      - 20
+      - 35
+      chutney_tamarind_ml:
+      - 45
+      - 70
+      chutney_mint_ml:
+      - 25
+      - 45
+      cumin_powder_g:
+      - 3
+      - 6
+      oil_ml:
+      - 250
+      - 400
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - dahi vada
+      - dahi bhalla
+      - thayir vadai
+      hi:
+      - dahi bhalla
+      - dahi bada
+      - दही भल्ला
+      - दही वड़ा
+      mr:
+      - dahi vada
+      - दही वडा
+      ta:
+      - thayir vadai
+      - தயிர் வடை
+      kn:
+      - mosaru vade
+      - ಮೊಸರು ವಡೆ
+  - id: papdi_chaat
+    name: Delhi papdi chaat / sev puri
+    region: delhi
+    cuisine: north_indian
+    category: chaat
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - papdi chaat
+      hi:
+      - papdi chaat
+      - पापड़ी चाट
+  - id: kachori_moong_dal
+    name: Rajasthani khasta moong-dal / pyaaz kachori
+    region: rajasthan
+    cuisine: rajasthani
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - khasta kachori
+      - pyaaz kachori
+      hi:
+      - khasta kachori
+      - कचौड़ी
+      - खस्ता कचौरी
+  - id: dabeli
+    name: Kutchi dabeli
+    region: gujarat
+    cuisine: gujarati
+    category: chaat
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - kutchi dabeli
+      gu:
+      - dabeli
+      - દાબેલી
+      hi:
+      - dabeli
+      - दाबेली
+  - id: bread_pakora
+    name: Stuffed potato bread pakora
+    region: north
+    cuisine: north_indian
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - bread pakora
+      hi:
+      - bread pakora
+      - ब्रेड पकौड़ा
+  - id: masala_vada
+    name: South Indian crisp chana-dal masala vadai (paruppu vadai)
+    region: tamil_nadu
+    cuisine: tamil
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g soaked chana dal
+      chana_dal_g:
+      - 190
+      - 210
+      onion_g:
+      - 70
+      - 100
+      fennel_seeds_g:
+      - 3
+      - 5
+      green_chilli_count:
+      - 2
+      - 4
+      curry_leaves_count:
+      - 10
+      - 15
+      oil_ml:
+      - 250
+      - 400
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - masala vada
+      - chana dal vada
+      - paruppu vadai
+      ta:
+      - masala vadai
+      - paruppu vadai
+      - மசால் வடை
+      - பருப்பு வடை
+      kn:
+      - ambode
+      - masale vade
+      - ಆಂಬೊಡೆ
+  - id: ghugni
+    name: Bengali / Bihari yellow-pea ghugni chaat
+    region: bengal
+    cuisine: bengali
+    category: chaat
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - ghugni
+      bn:
+      - ghugni
+      - ঘুগনি
+      hi:
+      - matra chaat
+      - घुघनी
+
+  # ── Indian flatbreads, rotis, parathas, puris & bhakris ─────────────────────
+  - id: phulka_roti
+    name: Everyday soft whole-wheat phulka / chapati
+    region: pan_india
+    cuisine: indian
+    category: bread
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g atta (~8–9 phulkas, ~65% hydration)
+      wheat_flour_g:
+      - 240
+      - 260
+      water_ml:
+      - 155
+      - 180
+      ghee_g:
+      - 15
+      - 30
+      salt_g:
+      - 0
+      - 3
+    synonyms:
+      en:
+      - chapati
+      - roti
+      - phulka
+      hi:
+      - roti
+      - phulka
+      - chapati
+      - रोटी
+      - फुलका
+      - चपाती
+      mr:
+      - poli
+      - chapati
+      - पोळी
+      - चपाती
+      kn:
+      - chapati
+      - ಚಪಾತಿ
+      ta:
+      - chappathi
+      - சப்பாத்தி
+      te:
+      - chapati
+      - చపాతీ
+      gu:
+      - rotli
+      - phulka rotli
+      - રોટલી
+  - id: plain_paratha
+    name: Layered triangle / square tawa paratha
+    region: north
+    cuisine: north_indian
+    category: bread
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g atta (6 parathas)
+      wheat_flour_g:
+      - 240
+      - 260
+      water_ml:
+      - 150
+      - 175
+      ghee_g:
+      - 35
+      - 60
+      ajwain_g:
+      - 1
+      - 2
+      salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - plain paratha
+      - ajwain paratha
+      hi:
+      - paratha
+      - पराठा
+  - id: aloo_paratha
+    name: Punjabi stuffed aloo paratha
+    region: punjab
+    cuisine: punjabi
+    category: bread
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g atta + 350 g boiled potato (5–6 parathas)
+      wheat_flour_g:
+      - 240
+      - 260
+      water_ml:
+      - 150
+      - 175
+      potato_g:
+      - 330
+      - 380
+      ghee_g:
+      - 40
+      - 70
+      green_chilli_count:
+      - 2
+      - 4
+      ginger_g:
+      - 6
+      - 10
+      amchur_g:
+      - 3
+      - 5
+      coriander_leaves_g:
+      - 15
+      - 25
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - aloo paratha
+      - potato stuffed flatbread
+      hi:
+      - aloo ka paratha
+      - आलू का पराठा
+      pa:
+      - aloo wala paronthe
+      - ਆਲੂ ਵਾਲਾ ਪਰੌਂਠਾ
+  - id: gobi_paratha
+    name: Grated cauliflower gobi paratha
+    region: punjab
+    cuisine: punjabi
+    category: bread
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g atta + 300 g grated cauliflower
+      wheat_flour_g:
+      - 240
+      - 260
+      cauliflower_g:
+      - 280
+      - 340
+      water_ml:
+      - 150
+      - 175
+      ghee_g:
+      - 35
+      - 60
+      ginger_g:
+      - 8
+      - 12
+      ajwain_g:
+      - 1.5
+      - 2.5
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - gobi paratha
+      hi:
+      - gobhi ka paratha
+      - गोभी का पराठा
+  - id: paneer_paratha
+    name: Stuffed spiced paneer paratha
+    region: punjab
+    cuisine: punjabi
+    category: bread
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g atta + 200 g grated paneer
+      wheat_flour_g:
+      - 190
+      - 210
+      paneer_g:
+      - 190
+      - 220
+      water_ml:
+      - 120
+      - 140
+      ghee_g:
+      - 30
+      - 50
+      green_chilli_count:
+      - 2
+      - 3
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - paneer paratha
+      hi:
+      - paneer ka paratha
+      - पनीर का पराठा
+  - id: mooli_paratha
+    name: Winter grated radish mooli paratha
+    region: punjab
+    cuisine: punjabi
+    category: bread
+    servings_base: 3
+    festival_tags:
+    - winter
+    synonyms:
+      en:
+      - mooli paratha
+      - radish stuffed flatbread
+      hi:
+      - mooli ka paratha
+      - मूली का पराठा
+  - id: lachha_paratha
+    name: Flaky multi-layered lachha / Kerala Malabar parotta
+    region: north
+    cuisine: mughlai
+    category: bread
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - lachha paratha
+      - malabar parotta
+      - kerala porotta
+      hi:
+      - lachha paratha
+      - लच्छा पराठा
+      ml:
+      - kerala porotta
+      - കേരള പൊറോട്ട
+      ta:
+      - parotta
+      - பரோட்டா
+  - id: poori
+    name: Puffed deep-fried whole-wheat poori
+    region: pan_india
+    cuisine: indian
+    category: bread
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g atta + 20 g rava (~14 stiff-dough pooris, ~52% hydration)
+      wheat_flour_g:
+      - 240
+      - 260
+      rava_fine_g:
+      - 15
+      - 25
+      water_ml:
+      - 120
+      - 145
+      oil_ml:
+      - 300
+      - 450
+      salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - poori
+      - puri
+      hi:
+      - poori
+      - puri
+      - पूरी
+      - पूड़ी
+      mr:
+      - puri
+      - पुरी
+      ta:
+      - poori
+      - பூரி
+      kn:
+      - poori
+      - ಪೂರಿ
+  - id: luchi
+    name: Bengali white maida luchi
+    region: bengal
+    cuisine: bengali
+    category: bread
+    servings_base: 4
+    festival_tags:
+    - durga_puja
+    typical_ratios:
+      basis: 250 g maida
+      maida_g:
+      - 240
+      - 260
+      ghee_g:
+      - 20
+      - 30
+      water_ml:
+      - 110
+      - 135
+      oil_ml:
+      - 300
+      - 450
+      salt_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - bengali luchi
+      bn:
+      - luchi
+      - লুচি
+  - id: bhatura
+    name: Fluffy fermented Delhi bhature
+    region: delhi
+    cuisine: punjabi
+    category: bread
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 300 g maida (8 bhaturas)
+      maida_g:
+      - 285
+      - 315
+      rava_fine_g:
+      - 30
+      - 45
+      curd_g:
+      - 70
+      - 100
+      baking_powder_g:
+      - 3
+      - 4
+      sugar_g:
+      - 5
+      - 8
+      water_ml:
+      - 90
+      - 130
+      oil_ml:
+      - 350
+      - 500
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - bhatura
+      - chole bhature bread
+      hi:
+      - bhature
+      - bhatura
+      - भटूरे
+  - id: garlic_naan
+    name: Tawa / tandoor butter garlic naan
+    region: north
+    cuisine: punjabi
+    category: bread
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 300 g maida (6 naans)
+      maida_g:
+      - 285
+      - 315
+      curd_g:
+      - 60
+      - 90
+      milk_ml:
+      - 80
+      - 120
+      baking_powder_g:
+      - 3
+      - 5
+      baking_soda_g:
+      - 1
+      - 2
+      garlic_g:
+      - 15
+      - 25
+      butter_g:
+      - 30
+      - 50
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - garlic naan
+      - butter naan
+      hi:
+      - garlic naan
+      - butter naan
+      - गार्लिक नान
+      - नान
+  - id: amritsari_kulcha
+    name: Stuffed crisp Amritsari aloo kulcha
+    region: punjab
+    cuisine: punjabi
+    category: bread
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - amritsari kulcha
+      hi:
+      - amritsari kulcha
+      - अमृतसरी कुलचा
+  - id: jowar_bhakri
+    name: Hand-patted jowar / bajra / ragi bhakri (jolada rotti)
+    region: maharashtra
+    cuisine: maharashtrian
+    category: bread
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g jowar flour (4 bhakris with boiling water)
+      jowar_flour_g:
+      - 190
+      - 210
+      water_ml:
+      - 150
+      - 190
+      salt_g:
+      - 1
+      - 3
+    synonyms:
+      en:
+      - jowar bhakri
+      - jolada rotti
+      - sorghum flatbread
+      mr:
+      - jwarichi bhakri
+      - भाकरी
+      - ज्वारीची भाकरी
+      kn:
+      - jolada rotti
+      - ಜೋಳದ ರೊಟ್ಟಿ
+      gu:
+      - rotlo
+      - બાજરીનો રોટલો
+  - id: litti_chokha
+    name: Bihari roasted sattu-stuffed litti with smoky baingan-aloo chokha
+    region: bihar
+    cuisine: bihari
+    category: bread
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 300 g atta + 150 g sattu + 400 g brinjal/potato
+      wheat_flour_g:
+      - 285
+      - 315
+      sattu_g:
+      - 140
+      - 160
+      mustard_oil_ml:
+      - 30
+      - 50
+      ghee_g:
+      - 50
+      - 90
+      brinjal_g:
+      - 250
+      - 320
+      potato_g:
+      - 150
+      - 200
+      tomato_g:
+      - 100
+      - 140
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - litti chokha
+      hi:
+      - litti chokha
+      - लिट्टी चोखा
+  - id: daal_baati_churma
+    name: Rajasthani dal baati churma
+    region: rajasthan
+    cuisine: rajasthani
+    category: bread
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 350 g coarse wheat flour + 50 g rava for baati
+      wheat_flour_g:
+      - 330
+      - 370
+      rava_coarse_g:
+      - 40
+      - 60
+      ghee_g:
+      - 120
+      - 200
+      toor_dal_g:
+      - 60
+      - 80
+      chana_dal_g:
+      - 50
+      - 70
+      moong_dal_g:
+      - 50
+      - 70
+      powdered_sugar_g:
+      - 60
+      - 90
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - dal baati churma
+      hi:
+      - dal baati churma
+      - दाल बाटी चूरमा
+  - id: missi_roti
+    name: Rajasthani / Punjabi spiced besan-atta missi roti
+    region: rajasthan
+    cuisine: rajasthani
+    category: bread
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - missi roti
+      hi:
+      - missi roti
+      - मिस्सी रोटी
+  - id: bedmi_poori
+    name: Old Delhi spiced urad-dal bedmi poori
+    region: delhi
+    cuisine: north_indian
+    category: bread
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - bedmi poori
+      hi:
+      - bedmi poori
+      - बेड़मी पूरी
+
+  # ── Rice dishes, khichdis, pulaos & regional biryanis ───────────────────────
+  - id: steamed_basmati_rice
+    name: Fluffy steamed / boiled basmati rice
+    region: pan_india
+    cuisine: indian
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g basmati rice (absorption method ~1:1.8 volume / 1:2.1 ml:g)
+      basmati_rice_g:
+      - 240
+      - 260
+      water_ml:
+      - 480
+      - 560
+      ghee_g:
+      - 0
+      - 10
+      salt_g:
+      - 0
+      - 4
+    synonyms:
+      en:
+      - steamed rice
+      - plain basmati rice
+      hi:
+      - chawal
+      - sada chawal
+      - उबले चावल
+      - भात
+      mr:
+      - bhat
+      - भात
+      ta:
+      - sadham
+      - சாதம்
+      bn:
+      - bhat
+      - ভাত
+  - id: jeera_rice
+    name: Ghee-tempered jeera rice
+    region: north
+    cuisine: north_indian
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g basmati rice
+      basmati_rice_g:
+      - 240
+      - 260
+      water_ml:
+      - 480
+      - 540
+      ghee_g:
+      - 20
+      - 35
+      cumin_g:
+      - 5
+      - 8
+      bay_leaf_count:
+      - 1
+      - 2
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - jeera rice
+      - cumin rice
+      hi:
+      - jeera rice
+      - जीरा राइस
+  - id: veg_pulao
+    name: Fragrant vegetable matar pulao
+    region: north
+    cuisine: north_indian
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g basmati rice
+      basmati_rice_g:
+      - 240
+      - 260
+      water_ml:
+      - 460
+      - 520
+      green_peas_g:
+      - 80
+      - 120
+      carrot_g:
+      - 60
+      - 90
+      french_beans_g:
+      - 50
+      - 80
+      onion_g:
+      - 80
+      - 110
+      ghee_g:
+      - 25
+      - 40
+      cardamom_count:
+      - 3
+      - 4
+      cloves_count:
+      - 3
+      - 5
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - veg pulao
+      - vegetable pilaf
+      - matar pulao
+      hi:
+      - veg pulao
+      - matar pulao
+      - वेज पुलाव
+      - मटर पुलाव
+      kn:
+      - veg palav
+      - ಪಲಾವ್
+  - id: moong_dal_khichdi
+    name: Comforting ghee moong-dal khichdi
+    region: pan_india
+    cuisine: indian
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g rice + 100 g yellow moong dal (soft 1:3.5–4 water)
+      rice_g:
+      - 140
+      - 160
+      moong_dal_g:
+      - 90
+      - 115
+      water_ml:
+      - 800
+      - 1050
+      ghee_g:
+      - 25
+      - 50
+      cumin_g:
+      - 3
+      - 5
+      turmeric_g:
+      - 2
+      - 3
+      asafoetida_g:
+      - 0.2
+      - 0.5
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - dal khichdi
+      - moong dal khichdi
+      hi:
+      - khichdi
+      - moong dal khichdi
+      - खिचड़ी
+      mr:
+      - mugachi khichdi
+      - खिचडी
+      gu:
+      - khichdi
+      - ખીચડી
+      bn:
+      - khichuri
+      - খিচুড়ি
+  - id: bisi_bele_bath
+    name: Karnataka spiced lentil-tamarind rice (bisi bele bath)
+    region: karnataka
+    cuisine: karnataka
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g rice + 100 g toor dal
+      sona_masoori_g:
+      - 140
+      - 160
+      toor_dal_g:
+      - 95
+      - 115
+      water_ml:
+      - 950
+      - 1200
+      tamarind_g:
+      - 18
+      - 28
+      jaggery_g:
+      - 10
+      - 20
+      ghee_g:
+      - 35
+      - 65
+      sambar_powder_g:
+      - 20
+      - 30
+      carrot_g:
+      - 60
+      - 90
+      french_beans_g:
+      - 50
+      - 80
+      cashew_g:
+      - 15
+      - 25
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - bisi bele bath
+      - hot lentil rice
+      kn:
+      - bisi bele bath
+      - ಬಿಸಿ ಬೇಳೆ ಬಾತ್
+  - id: lemon_rice
+    name: South Indian chitranna / elumichai sadham (lemon rice)
+    region: tamil_nadu
+    cuisine: tamil
+    category: rice
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g raw rice (cooked & cooled)
+      sona_masoori_g:
+      - 190
+      - 210
+      water_ml:
+      - 400
+      - 460
+      lemon_juice_ml:
+      - 25
+      - 40
+      groundnut_oil_ml:
+      - 20
+      - 35
+      peanuts_g:
+      - 25
+      - 40
+      chana_dal_g:
+      - 6
+      - 10
+      urad_dal_g:
+      - 5
+      - 8
+      mustard_seeds_g:
+      - 3
+      - 5
+      turmeric_g:
+      - 2
+      - 3
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - lemon rice
+      - chitranna
+      ta:
+      - elumichai sadham
+      - எலுமிச்சை சாதம்
+      kn:
+      - nimbehannu chitranna
+      - chitranna
+      - ಚಿತ್ರಾನ್ನ
+      te:
+      - nimmakaya pulihora
+      - నిమ్మకాయ పులిహోర
+  - id: tamarind_rice
+    name: Temple-style puliyogare / pulihora (tamarind rice)
+    region: karnataka
+    cuisine: karnataka
+    category: rice
+    servings_base: 4
+    festival_tags:
+    - ugadi
+    - pongal
+    typical_ratios:
+      basis: 250 g raw rice
+      sona_masoori_g:
+      - 240
+      - 260
+      tamarind_g:
+      - 35
+      - 55
+      jaggery_g:
+      - 15
+      - 25
+      sesame_oil_ml:
+      - 35
+      - 55
+      peanuts_g:
+      - 30
+      - 50
+      black_sesame_g:
+      - 12
+      - 20
+      dry_red_chilli_count:
+      - 5
+      - 8
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - puliyogare
+      - pulihora
+      - puliyodharai
+      - tamarind rice
+      kn:
+      - puliyogare
+      - ಪುಳಿಯೋಗರೆ
+      ta:
+      - puliyodharai
+      - புளியோதரை
+      te:
+      - chintapandu pulihora
+      - చింతపండు పులిహోర
+  - id: curd_rice
+    name: Creamy tempered South Indian thayir sadham (curd rice)
+    region: tamil_nadu
+    cuisine: tamil
+    category: rice
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g soft-cooked rice
+      sona_masoori_g:
+      - 140
+      - 160
+      water_ml:
+      - 420
+      - 500
+      curd_g:
+      - 250
+      - 350
+      milk_ml:
+      - 80
+      - 140
+      oil_ml:
+      - 10
+      - 18
+      mustard_seeds_g:
+      - 2
+      - 4
+      ginger_g:
+      - 5
+      - 8
+      pomegranate_g:
+      - 0
+      - 40
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - curd rice
+      - yogurt rice
+      - thayir sadam
+      ta:
+      - thayir sadham
+      - தயிர் சாதம்
+      kn:
+      - mosaranna
+      - ಮೊಸರನ್ನ
+      te:
+      - daddojanam
+      - perugu annam
+      - దద్దోజనం
+      - పెరుగన్నం
+  - id: coconut_rice
+    name: Thengai sadham (South Indian coconut rice)
+    region: tamil_nadu
+    cuisine: tamil
+    category: rice
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - coconut rice
+      ta:
+      - thengai sadham
+      - தேங்காய் சாதம்
+      kn:
+      - kayi anna
+      - ಕಾಯಿ ಅನ್ನ
+  - id: tomato_rice
+    name: Thakkali sadham / tomato bath
+    region: tamil_nadu
+    cuisine: tamil
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - tomato rice
+      - tomato bath
+      ta:
+      - thakkali sadham
+      - தக்காளி சாதம்
+      kn:
+      - tomato bath
+      - ಟೊಮೆಟೊ ಬಾತ್
+  - id: vangibath
+    name: Karnataka spiced brinjal rice (vangibath)
+    region: karnataka
+    cuisine: karnataka
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - vangi bath
+      kn:
+      - vangibath
+      - ವಾಂಗಿಬಾತ್
+      mr:
+      - masale bhat
+      - मसाले भात
+  - id: masale_bhat
+    name: Maharashtrian wedding-style tendli-goda masale bhat
+    region: maharashtra
+    cuisine: maharashtrian
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g ambemohar/basmati rice
+      rice_g:
+      - 240
+      - 260
+      water_ml:
+      - 480
+      - 540
+      ivy_gourd_g:
+      - 100
+      - 150
+      green_peas_g:
+      - 50
+      - 80
+      goda_masala_g:
+      - 10
+      - 16
+      ghee_g:
+      - 25
+      - 40
+      cashew_g:
+      - 15
+      - 25
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - maharashtrian masale bhat
+      mr:
+      - masale bhat
+      - मसाले भात
+  - id: basanti_pulao
+    name: Bengali saffron-sweet gobindobhog basanti pulao
+    region: bengal
+    cuisine: bengali
+    category: rice
+    servings_base: 4
+    festival_tags:
+    - durga_puja
+    typical_ratios:
+      basis: 250 g gobindobhog rice
+      gobindobhog_rice_g:
+      - 240
+      - 260
+      water_ml:
+      - 460
+      - 500
+      ghee_g:
+      - 35
+      - 55
+      sugar_g:
+      - 25
+      - 45
+      cashew_g:
+      - 20
+      - 35
+      raisins_g:
+      - 15
+      - 25
+      turmeric_g:
+      - 2
+      - 3
+      salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - basanti pulao
+      - mishti pulao
+      bn:
+      - basanti polao
+      - বাসন্তী পোলাও
+  - id: kashmiri_pulao
+    name: Saffron fruit-and-nut Kashmiri pulao
+    region: kashmir
+    cuisine: kashmiri
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - kashmiri pulao
+      hi:
+      - kashmiri pulao
+      - कश्मीरी पुलाव
+  - id: tehri
+    name: Awadhi / UP yellow potato-cauliflower-pea tehri
+    region: awadh_up
+    cuisine: awadhi
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - veg tehri
+      - tahiri
+      hi:
+      - tehri
+      - tahiri
+      - तहरी
+  - id: hyderabadi_chicken_biryani
+    name: Hyderabadi kacchi dum chicken biryani
+    region: hyderabad
+    cuisine: hyderabadi
+    category: rice
+    servings_base: 5
+    festival_tags:
+    - eid
+    typical_ratios:
+      basis: 500 g basmati rice + 750 g chicken
+      basmati_rice_g:
+      - 480
+      - 520
+      chicken_g:
+      - 700
+      - 800
+      curd_g:
+      - 180
+      - 240
+      onion_g:
+      - 250
+      - 350
+      ghee_g:
+      - 50
+      - 80
+      oil_ml:
+      - 60
+      - 100
+      ginger_garlic_paste_g:
+      - 25
+      - 40
+      mint_leaves_g:
+      - 25
+      - 40
+      coriander_leaves_g:
+      - 25
+      - 40
+      biryani_masala_g:
+      - 12
+      - 20
+      saffron_count:
+      - 15
+      - 25
+      milk_ml:
+      - 40
+      - 60
+      salt_g:
+      - 12
+      - 16
+    synonyms:
+      en:
+      - hyderabadi chicken dum biryani
+      - chicken biryani
+      hi:
+      - chicken biryani
+      - hyderabadi biryani
+      - चिकन बिरयानी
+      - हैदराबादी बिरयानी
+      te:
+      - hyderabadi chicken biryani
+      - చికెన్ దమ్ బిర్యానీ
+      ta:
+      - chicken biryani
+      - சிக்கன் பிரியாணி
+  - id: mutton_dum_biryani
+    name: Lucknowi / Hyderabadi mutton dum biryani
+    region: awadh_up
+    cuisine: awadhi
+    category: rice
+    servings_base: 5
+    festival_tags:
+    - eid
+    typical_ratios:
+      basis: 500 g basmati rice + 750 g mutton
+      basmati_rice_g:
+      - 480
+      - 520
+      mutton_g:
+      - 700
+      - 800
+      curd_g:
+      - 180
+      - 240
+      onion_g:
+      - 250
+      - 350
+      ghee_g:
+      - 60
+      - 95
+      ginger_garlic_paste_g:
+      - 30
+      - 45
+      kewra_water_ml:
+      - 3
+      - 6
+      saffron_count:
+      - 15
+      - 25
+      salt_g:
+      - 12
+      - 16
+    synonyms:
+      en:
+      - mutton biryani
+      - gosht dum biryani
+      hi:
+      - mutton biryani
+      - मटन बिरयानी
+  - id: veg_dum_biryani
+    name: Layered subz veg dum biryani
+    region: hyderabad
+    cuisine: hyderabadi
+    category: rice
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 350 g basmati rice + 450 g mixed vegetables & paneer
+      basmati_rice_g:
+      - 330
+      - 370
+      carrot_g:
+      - 80
+      - 120
+      french_beans_g:
+      - 70
+      - 100
+      cauliflower_g:
+      - 100
+      - 140
+      paneer_g:
+      - 100
+      - 150
+      curd_g:
+      - 140
+      - 180
+      onion_g:
+      - 180
+      - 240
+      ghee_g:
+      - 40
+      - 65
+      biryani_masala_g:
+      - 10
+      - 16
+      salt_g:
+      - 9
+      - 13
+    synonyms:
+      en:
+      - veg biryani
+      - vegetable dum biryani
+      hi:
+      - veg biryani
+      - वेज दम बिरयानी
+  - id: thalassery_biryani
+    name: Malabar Thalassery jeerakasala chicken biryani
+    region: kerala
+    cuisine: kerala
+    category: rice
+    servings_base: 5
+    festival_tags: []
+    synonyms:
+      en:
+      - thalassery biryani
+      - malabar biryani
+      ml:
+      - thalassery biriyani
+      - തലശ്ശേരി ബിരിയാണി
+  - id: ambur_biryani
+    name: Tamil seeraga-samba Ambur / Dindigul biryani
+    region: tamil_nadu
+    cuisine: tamil
+    category: rice
+    servings_base: 5
+    festival_tags: []
+    synonyms:
+      en:
+      - ambur biryani
+      - dindigul thalappakatti biryani
+      ta:
+      - ambur biryani
+      - ஆம்பூர் பிரியாணி
+  - id: kolkata_biryani
+    name: Kolkata chicken biryani with golden dum aloo & egg
+    region: bengal
+    cuisine: bengali
+    category: rice
+    servings_base: 5
+    festival_tags: []
+    synonyms:
+      en:
+      - kolkata biryani
+      bn:
+      - kolkata biriyani
+      - কলকাতা বিরিয়ানি
+
+  # ── Eggs, poultry, meat & coastal seafood classics ──────────────────────────
+  - id: anda_bhurji
+    name: Mumbai street-style masala egg bhurji
+    region: maharashtra
+    cuisine: indian
+    category: sabzi
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 4 eggs
+      egg_count:
+      - 4
+      - 4
+      onion_g:
+      - 90
+      - 130
+      tomato_g:
+      - 80
+      - 110
+      butter_g:
+      - 15
+      - 30
+      green_chilli_count:
+      - 2
+      - 3
+      turmeric_g:
+      - 1
+      - 2
+      pav_bhaji_masala_g:
+      - 0
+      - 4
+      salt_g:
+      - 3
+      - 4.5
+    synonyms:
+      en:
+      - egg bhurji
+      - indian spiced scrambled eggs
+      - akuri
+      hi:
+      - anda bhurji
+      - अंडा भुर्जी
+      mr:
+      - anda bhurji
+      - अंडा भुर्जी
+      ta:
+      - muttai podimas
+      - முட்டை பொடிமாஸ்
+  - id: masala_omelette
+    name: Indian onion-chilli-coriander masala omelette
+    region: pan_india
+    cuisine: indian
+    category: breakfast
+    servings_base: 1
+    festival_tags: []
+    typical_ratios:
+      basis: 2 eggs
+      egg_count:
+      - 2
+      - 2
+      onion_g:
+      - 30
+      - 50
+      tomato_g:
+      - 20
+      - 40
+      green_chilli_count:
+      - 1
+      - 2
+      coriander_leaves_g:
+      - 5
+      - 10
+      oil_ml:
+      - 10
+      - 15
+      salt_g:
+      - 1.5
+      - 2.5
+    synonyms:
+      en:
+      - masala omelette
+      - indian omelet
+      hi:
+      - masala omelette
+      - अंडे का आमलेट
+      ta:
+      - muttai omelette
+      - முட்டை ஆம்லெட்
+  - id: egg_curry
+    name: Homestyle Punjabi / dhaba boiled egg curry
+    region: north
+    cuisine: north_indian
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 6 boiled eggs
+      egg_count:
+      - 6
+      - 6
+      onion_g:
+      - 150
+      - 200
+      tomato_g:
+      - 160
+      - 220
+      oil_ml:
+      - 30
+      - 45
+      ginger_garlic_paste_g:
+      - 12
+      - 18
+      coriander_powder_g:
+      - 6
+      - 10
+      garam_masala_g:
+      - 2
+      - 4
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - egg curry
+      - anda curry
+      hi:
+      - anda curry
+      - अंडा करी
+      bn:
+      - dimer dalna
+      - dimer kosha
+      - ডিমের ডালনা
+      ml:
+      - mutta roast
+      - മുട്ട റോസ്റ്റ്
+  - id: butter_chicken
+    name: Old Delhi murgh makhani (butter chicken)
+    region: delhi
+    cuisine: mughlai
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g boneless chicken thigh
+      chicken_thigh_g:
+      - 480
+      - 520
+      hung_curd_g:
+      - 70
+      - 100
+      tomato_g:
+      - 450
+      - 600
+      cashew_g:
+      - 30
+      - 50
+      butter_g:
+      - 60
+      - 95
+      cream_ml:
+      - 60
+      - 90
+      ginger_garlic_paste_g:
+      - 20
+      - 30
+      kashmiri_red_chilli_g:
+      - 8
+      - 12
+      kasuri_methi_g:
+      - 3
+      - 5
+      sugar_g:
+      - 6
+      - 12
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - butter chicken
+      - murgh makhani
+      hi:
+      - butter chicken
+      - murgh makhani
+      - बटर चिकन
+      - मुर्ग़ मखनी
+  - id: chicken_tikka_masala
+    name: Charred chicken tikka masala
+    region: punjab
+    cuisine: punjabi
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g boneless chicken
+      chicken_thigh_g:
+      - 480
+      - 520
+      curd_g:
+      - 90
+      - 130
+      onion_g:
+      - 160
+      - 220
+      tomato_g:
+      - 250
+      - 350
+      cream_ml:
+      - 40
+      - 70
+      oil_ml:
+      - 35
+      - 55
+      tandoori_masala_g:
+      - 12
+      - 18
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - chicken tikka masala
+      hi:
+      - chicken tikka masala
+      - चिकन टिक्का मसाला
+  - id: tandoori_chicken
+    name: Smoky yogurt-spiced tandoori chicken
+    region: punjab
+    cuisine: punjabi
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 800 g bone-in chicken legs
+      chicken_g:
+      - 750
+      - 850
+      hung_curd_g:
+      - 120
+      - 160
+      mustard_oil_ml:
+      - 25
+      - 40
+      ginger_garlic_paste_g:
+      - 20
+      - 30
+      kashmiri_red_chilli_g:
+      - 8
+      - 14
+      tandoori_masala_g:
+      - 12
+      - 18
+      lemon_juice_ml:
+      - 15
+      - 25
+      salt_g:
+      - 8
+      - 11
+    synonyms:
+      en:
+      - tandoori chicken
+      hi:
+      - tandoori chicken
+      - तंदूरी चिकन
+  - id: homestyle_chicken_curry
+    name: Tariwala homestyle Indian chicken curry
+    region: north
+    cuisine: north_indian
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 750 g curry-cut chicken
+      chicken_g:
+      - 700
+      - 800
+      onion_g:
+      - 220
+      - 300
+      tomato_g:
+      - 160
+      - 220
+      mustard_oil_ml:
+      - 45
+      - 70
+      ginger_garlic_paste_g:
+      - 25
+      - 35
+      water_ml:
+      - 300
+      - 450
+      coriander_powder_g:
+      - 10
+      - 15
+      garam_masala_g:
+      - 4
+      - 6
+      salt_g:
+      - 8
+      - 12
+    synonyms:
+      en:
+      - indian chicken curry
+      - tariwala murgh
+      hi:
+      - chicken curry
+      - tari wala chicken
+      - चिकन करी
+      bn:
+      - murgir jhol
+      - মুরগির ঝোল
+  - id: chicken_chettinad
+    name: Pepper-fennel roasted-coconut Chicken Chettinad
+    region: tamil_nadu
+    cuisine: tamil
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 750 g curry-cut chicken
+      chicken_g:
+      - 700
+      - 800
+      shallot_g:
+      - 150
+      - 220
+      tomato_g:
+      - 120
+      - 160
+      fresh_coconut_g:
+      - 60
+      - 90
+      black_pepper_g:
+      - 8
+      - 14
+      fennel_seeds_g:
+      - 5
+      - 8
+      coriander_seeds_g:
+      - 10
+      - 15
+      sesame_oil_ml:
+      - 35
+      - 55
+      salt_g:
+      - 8
+      - 11
+    synonyms:
+      en:
+      - chicken chettinad
+      - chettinad kozhi kulambu
+      ta:
+      - chettinad kozhi kuzhambu
+      - செட்டிநாடு சிக்கன்
+  - id: chicken_65
+    name: Crisp curry-leaf tempered Hyderabadi / Chennai Chicken 65
+    region: tamil_nadu
+    cuisine: indian
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g boneless chicken
+      chicken_thigh_g:
+      - 480
+      - 520
+      curd_g:
+      - 60
+      - 90
+      cornflour_g:
+      - 30
+      - 45
+      rice_flour_g:
+      - 20
+      - 30
+      ginger_garlic_paste_g:
+      - 15
+      - 22
+      kashmiri_red_chilli_g:
+      - 8
+      - 12
+      curry_leaves_count:
+      - 15
+      - 25
+      oil_ml:
+      - 300
+      - 450
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - chicken 65
+      ta:
+      - chicken 65
+      - சிக்கன் 65
+      te:
+      - chicken 65
+      - చికెన్ 65
+  - id: mangalorean_chicken_ghee_roast
+    name: Kundapura chicken ghee roast
+    region: karnataka
+    cuisine: konkani
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g chicken
+      chicken_g:
+      - 480
+      - 520
+      ghee_g:
+      - 60
+      - 95
+      byadagi_chilli_count:
+      - 8
+      - 12
+      curd_g:
+      - 60
+      - 80
+      tamarind_g:
+      - 8
+      - 14
+      garlic_g:
+      - 15
+      - 22
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - chicken ghee roast
+      kn:
+      - koli ghee roast
+      - ಚಿಕನ್ ಘೀ ರೋಸ್ಟ್
+  - id: rogan_josh
+    name: Kashmiri mutton rogan josh
+    region: kashmir
+    cuisine: kashmiri
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 750 g bone-in mutton
+      mutton_g:
+      - 700
+      - 800
+      mustard_oil_ml:
+      - 65
+      - 95
+      curd_g:
+      - 120
+      - 170
+      kashmiri_red_chilli_g:
+      - 14
+      - 22
+      fennel_powder_g:
+      - 10
+      - 15
+      dry_ginger_powder_g:
+      - 5
+      - 8
+      black_cardamom_count:
+      - 2
+      - 3
+      asafoetida_g:
+      - 0.3
+      - 0.5
+      salt_g:
+      - 8
+      - 12
+    synonyms:
+      en:
+      - kashmiri rogan josh
+      hi:
+      - rogan josh
+      - रोगन जोश
+  - id: kosha_mangsho
+    name: Bengali slow-braised dark mutton (kosha mangsho)
+    region: bengal
+    cuisine: bengali
+    category: meat
+    servings_base: 4
+    festival_tags:
+    - durga_puja
+    typical_ratios:
+      basis: 750 g goat meat
+      mutton_g:
+      - 700
+      - 800
+      onion_g:
+      - 280
+      - 360
+      curd_g:
+      - 100
+      - 140
+      mustard_oil_ml:
+      - 60
+      - 85
+      ginger_garlic_paste_g:
+      - 30
+      - 40
+      potato_g:
+      - 200
+      - 300
+      sugar_g:
+      - 4
+      - 8
+      salt_g:
+      - 8
+      - 12
+    synonyms:
+      en:
+      - kosha mangsho
+      - bengali braised mutton
+      bn:
+      - kosha mangsho
+      - কষা মাংস
+  - id: laal_maas
+    name: Rajasthani fiery Mathania-chilli laal maas
+    region: rajasthan
+    cuisine: rajasthani
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - rajasthani laal maas
+      hi:
+      - laal maas
+      - लाल मास
+  - id: keema_matar
+    name: Minced mutton keema matar
+    region: north
+    cuisine: mughlai
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g mutton keema
+      keema_g:
+      - 480
+      - 520
+      green_peas_g:
+      - 100
+      - 150
+      onion_g:
+      - 180
+      - 240
+      tomato_g:
+      - 150
+      - 200
+      oil_ml:
+      - 40
+      - 60
+      ginger_garlic_paste_g:
+      - 20
+      - 30
+      garam_masala_g:
+      - 3
+      - 5
+      salt_g:
+      - 7
+      - 10
+    synonyms:
+      en:
+      - keema matar
+      - keema pav
+      hi:
+      - keema matar
+      - क़ीमा मटर
+  - id: shami_kebab
+    name: Awadhi chana-dal & minced meat shami kebab
+    region: awadh_up
+    cuisine: awadhi
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - shami kebab
+      hi:
+      - shami kebab
+      - शामी कबाब
+  - id: galouti_kebab
+    name: Lucknowi melt-in-mouth galouti kebab
+    region: awadh_up
+    cuisine: awadhi
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - galouti kebab
+      hi:
+      - galouti kebab
+      - गलौटी कबाब
+  - id: macher_jhol
+    name: Bengali rui / rohu mustard-cumin macher jhol
+    region: bengal
+    cuisine: bengali
+    category: seafood
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g rohu steaks
+      rohu_g:
+      - 480
+      - 520
+      potato_g:
+      - 150
+      - 220
+      mustard_oil_ml:
+      - 45
+      - 65
+      cumin_powder_g:
+      - 6
+      - 10
+      turmeric_g:
+      - 4
+      - 6
+      kalonji_g:
+      - 1.5
+      - 2.5
+      green_chilli_count:
+      - 3
+      - 5
+      water_ml:
+      - 350
+      - 480
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - bengali fish curry
+      - rui macher jhol
+      bn:
+      - macher jhol
+      - মাছের ঝোল
+  - id: shorshe_ilish
+    name: Steamed / simmered Bengali hilsa in pungent mustard paste (shorshe ilish)
+    region: bengal
+    cuisine: bengali
+    category: seafood
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g hilsa steaks
+      hilsa_g:
+      - 480
+      - 520
+      mustard_seeds_g:
+      - 20
+      - 30
+      yellow_mustard_g:
+      - 20
+      - 30
+      mustard_oil_ml:
+      - 50
+      - 75
+      kalonji_g:
+      - 1.5
+      - 2.5
+      green_chilli_count:
+      - 4
+      - 7
+      turmeric_g:
+      - 3
+      - 5
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - shorshe ilish
+      - hilsa in mustard gravy
+      bn:
+      - shorshe ilish
+      - সর্ষে ইলিশ
+  - id: chingri_malai_curry
+    name: Bengali prawns in spiced coconut milk (chingri malai curry)
+    region: bengal
+    cuisine: bengali
+    category: seafood
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g jumbo prawns
+      prawns_g:
+      - 480
+      - 520
+      coconut_milk_ml:
+      - 350
+      - 450
+      onion_g:
+      - 100
+      - 140
+      mustard_oil_ml:
+      - 35
+      - 50
+      ghee_g:
+      - 10
+      - 20
+      sugar_g:
+      - 5
+      - 10
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - chingri malai curry
+      - bengali prawn coconut curry
+      bn:
+      - chingri malaikari
+      - চিংড়ি মালাইকারি
+  - id: goan_fish_curry
+    name: Goan coconut-kokum fish curry (xitt kodi)
+    region: goa
+    cuisine: goan
+    category: seafood
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g pomfret / kingfish
+      pomfret_g:
+      - 480
+      - 520
+      fresh_coconut_g:
+      - 130
+      - 180
+      dry_red_chilli_count:
+      - 6
+      - 9
+      coriander_seeds_g:
+      - 8
+      - 12
+      tamarind_g:
+      - 8
+      - 14
+      kokum_count:
+      - 4
+      - 6
+      onion_g:
+      - 80
+      - 110
+      coconut_oil_ml:
+      - 20
+      - 35
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - goan fish curry
+      - pomfret coconut curry
+      mr:
+      - goan fish curry
+      - माशाचे कालवण
+  - id: kerala_meen_curry
+    name: Kottayam red kudampuli fish curry (meen mulakittathu)
+    region: kerala
+    cuisine: kerala
+    category: seafood
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g seer fish / kingfish
+      surmai_kingfish_g:
+      - 480
+      - 520
+      kudampuli_count:
+      - 3
+      - 4
+      shallot_g:
+      - 90
+      - 130
+      ginger_g:
+      - 15
+      - 22
+      garlic_g:
+      - 12
+      - 18
+      kashmiri_red_chilli_g:
+      - 15
+      - 25
+      coconut_oil_ml:
+      - 30
+      - 45
+      fenugreek_seeds_g:
+      - 1.5
+      - 3
+      salt_g:
+      - 6
+      - 9
+    synonyms:
+      en:
+      - kerala fish curry
+      - kottayam meen curry
+      ml:
+      - meen curry
+      - മീൻ കറി
+  - id: pork_vindaloo
+    name: Goan pork vindaloo
+    region: goa
+    cuisine: goan
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - goan pork vindaloo
+      hi:
+      - vindaloo
+      - विंडालू
+  - id: malvani_surmai_fry
+    name: Crisp rava-crusted Malvani surmai / pomfret tawa fry
+    region: konkan
+    cuisine: konkani
+    category: seafood
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - rava fish fry
+      - surmai tawa fry
+      mr:
+      - surmai rava fry
+      - सुरमई रवा फ्राय
+  - id: masor_tenga
+    name: Assamese light sour tomato-ou-tenga fish curry (masor tenga)
+    region: assam
+    cuisine: assamese
+    category: seafood
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - assamese masor tenga
+      bn:
+      - machher tok
+      - মাছের টক
+
+  # ── Chutneys, raitas, pickles & accompaniments ──────────────────────────────
+  - id: coconut_chutney
+    name: South Indian tiffin white coconut chutney
+    region: tamil_nadu
+    cuisine: tamil
+    category: raita_chutney
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g grated fresh coconut
+      fresh_coconut_g:
+      - 140
+      - 160
+      roasted_chana_dal_g:
+      - 25
+      - 40
+      green_chilli_count:
+      - 2
+      - 4
+      ginger_g:
+      - 4
+      - 7
+      water_ml:
+      - 100
+      - 160
+      oil_ml:
+      - 10
+      - 15
+      mustard_seeds_g:
+      - 2
+      - 4
+      curry_leaves_count:
+      - 8
+      - 12
+      salt_g:
+      - 3.5
+      - 5.5
+    synonyms:
+      en:
+      - coconut chutney
+      - idli dosa chutney
+      ta:
+      - thengai chutney
+      - தேங்காய் சட்னி
+      kn:
+      - kayi chutney
+      - ಕಾಯಿ ಚಟ್ನಿ
+      te:
+      - kobbari pachadi
+      - కొబ్బరి చట్నీ
+      ml:
+      - thenga chammanthi
+      - തേങ്ങ ചമ്മന്തി
+      hi:
+      - nariyal ki chutney
+      - नारियल की चटनी
+  - id: peanut_chutney
+    name: Andhra palli pachadi (roasted peanut chutney)
+    region: andhra_telangana
+    cuisine: andhra
+    category: raita_chutney
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 120 g roasted peanuts
+      peanuts_g:
+      - 110
+      - 130
+      tamarind_g:
+      - 5
+      - 10
+      garlic_g:
+      - 6
+      - 10
+      dry_red_chilli_count:
+      - 3
+      - 5
+      water_ml:
+      - 120
+      - 180
+      oil_ml:
+      - 10
+      - 15
+      salt_g:
+      - 3.5
+      - 5.5
+    synonyms:
+      en:
+      - peanut chutney
+      te:
+      - palli pachadi
+      - పల్లీ చట్నీ
+      kn:
+      - shenga chutney
+      - ಶೇಂಗಾ ಚಟ್ನಿ
+  - id: tomato_onion_kara_chutney
+    name: Chettinad red onion-tomato kara chutney
+    region: tamil_nadu
+    cuisine: tamil
+    category: raita_chutney
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g onion + 150 g tomato
+      onion_g:
+      - 140
+      - 160
+      tomato_g:
+      - 140
+      - 160
+      dry_red_chilli_count:
+      - 4
+      - 7
+      urad_dal_g:
+      - 8
+      - 12
+      garlic_g:
+      - 6
+      - 10
+      sesame_oil_ml:
+      - 15
+      - 25
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - kara chutney
+      - tomato onion dosa chutney
+      ta:
+      - kara chutney
+      - கார சட்னி
+  - id: hari_chutney
+    name: North Indian coriander-mint chaat & kebab green chutney
+    region: north
+    cuisine: north_indian
+    category: raita_chutney
+    servings_base: 6
+    festival_tags: []
+    typical_ratios:
+      basis: 100 g coriander + 50 g mint
+      coriander_leaves_g:
+      - 90
+      - 110
+      mint_leaves_g:
+      - 45
+      - 60
+      green_chilli_count:
+      - 2
+      - 4
+      ginger_g:
+      - 6
+      - 10
+      lemon_juice_ml:
+      - 15
+      - 25
+      black_salt_g:
+      - 2
+      - 3
+      cumin_g:
+      - 2
+      - 3
+      salt_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - mint coriander chutney
+      - green chutney
+      hi:
+      - hari chutney
+      - dhaniya pudina chutney
+      - हरी चटनी
+  - id: imli_khajoor_chutney
+    name: Sweet-tangy tamarind-date-jaggery chaat chutney
+    region: north
+    cuisine: north_indian
+    category: raita_chutney
+    servings_base: 8
+    festival_tags: []
+    typical_ratios:
+      basis: 100 g tamarind + 100 g dates
+      tamarind_g:
+      - 90
+      - 110
+      dates_g:
+      - 80
+      - 110
+      jaggery_g:
+      - 120
+      - 160
+      water_ml:
+      - 350
+      - 450
+      dry_ginger_powder_g:
+      - 3
+      - 5
+      cumin_powder_g:
+      - 3
+      - 5
+      black_salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - sweet tamarind date chutney
+      - meethi saunth chutney
+      hi:
+      - imli ki meethi chutney
+      - इमली गुड़ की चटनी
+  - id: boondi_raita
+    name: Chilled roasted-cumin boondi raita
+    region: north
+    cuisine: north_indian
+    category: raita_chutney
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g curd
+      curd_g:
+      - 380
+      - 420
+      boondi_g:
+      - 50
+      - 75
+      water_ml:
+      - 50
+      - 90
+      cumin_powder_g:
+      - 3
+      - 5
+      black_salt_g:
+      - 2
+      - 3.5
+      red_chilli_powder_g:
+      - 1
+      - 2
+      salt_g:
+      - 2
+      - 3.5
+    synonyms:
+      en:
+      - boondi raita
+      hi:
+      - boondi ka raita
+      - बूंदी का रायता
+  - id: cucumber_onion_raita
+    name: Kheera-pyaaz-tamatar biryani kachumber raita
+    region: pan_india
+    cuisine: indian
+    category: raita_chutney
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 350 g curd
+      curd_g:
+      - 330
+      - 370
+      cucumber_g:
+      - 100
+      - 140
+      onion_g:
+      - 40
+      - 70
+      tomato_g:
+      - 40
+      - 70
+      cumin_powder_g:
+      - 2
+      - 4
+      salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - cucumber raita
+      - mixed veg raita
+      - biryani pachadi
+      hi:
+      - kheere ka raita
+      - mix veg raita
+      - खीरे का रायता
+      ta:
+      - thayir pachadi
+      - தயிர் பச்சடி
+      mr:
+      - kakdichi koshimbir
+      - काकडीची कोशिंबीर
+  - id: gongura_pachadi
+    name: Andhra spicy sorrel leaf chutney (gongura pachadi)
+    region: andhra_telangana
+    cuisine: andhra
+    category: raita_chutney
+    servings_base: 6
+    festival_tags: []
+    synonyms:
+      en:
+      - gongura pachadi
+      - andhra sorrel pickle chutney
+      te:
+      - gongura pachadi
+      - గోంగూర పచ్చడి
+  - id: thecha
+    name: Maharashtrian roasted green-chilli & garlic kharda / thecha
+    region: maharashtra
+    cuisine: maharashtrian
+    category: raita_chutney
+    servings_base: 6
+    festival_tags: []
+    synonyms:
+      en:
+      - kolhapuri mirchi thecha
+      mr:
+      - hirvya mirchicha thecha
+      - kharda
+      - ठेचा
+      - खरडा
+  - id: aam_ka_achar
+    name: Traditional mustard-oil raw mango pickle (aam ka achar)
+    region: north
+    cuisine: north_indian
+    category: pickle
+    servings_base: 20
+    festival_tags: []
+    synonyms:
+      en:
+      - raw mango pickle
+      hi:
+      - aam ka achar
+      - आम का अचार
+      te:
+      - avakaya
+      - ఆవకాయ
+  - id: nimbu_ka_achar
+    name: Sun-matured sweet-spiced lemon pickle
+    region: pan_india
+    cuisine: indian
+    category: pickle
+    servings_base: 20
+    festival_tags: []
+    synonyms:
+      en:
+      - lemon pickle
+      hi:
+      - nimbu ka achar
+      - नींबू का अचार
+      mr:
+      - limbache lonche
+      - लिंबाचे लोणचे
+
+  # ── Mithai, payasams, kheers, halwas & festive sweets ───────────────────────
+  - id: suji_ka_halwa
+    name: Ashtami / gurudwara-style sooji ka halwa (sheera / kesari bath)
+    region: pan_india
+    cuisine: indian
+    category: mithai
+    servings_base: 4
+    festival_tags:
+    - navratri
+    - diwali
+    - ganesh_chaturthi
+    typical_ratios:
+      basis: 1 katori (~110 g) rava — classic 1:1:1:3 volume ratio
+      rava_coarse_g:
+      - 100
+      - 120
+      ghee_g:
+      - 80
+      - 115
+      sugar_g:
+      - 100
+      - 135
+      water_ml:
+      - 320
+      - 450
+      cardamom_count:
+      - 3
+      - 5
+      cashew_g:
+      - 12
+      - 25
+      raisins_g:
+      - 10
+      - 20
+      saffron_count:
+      - 6
+      - 12
+    synonyms:
+      en:
+      - sooji halwa
+      - rava sheera
+      - rava kesari
+      hi:
+      - suji ka halwa
+      - sooji halwa
+      - सूजी का हलवा
+      mr:
+      - sheera
+      - प्रसादाचा शिरा
+      - शिरा
+      kn:
+      - kesari bath
+      - ಕೇಸರಿ ಬಾತ್
+      ta:
+      - rava kesari
+      - ரவா கேசரி
+      te:
+      - rava kesari
+      - రవ్వ కేసరి
+  - id: moong_dal_halwa
+    name: Rajasthani wedding-style moong dal ka halwa
+    region: rajasthan
+    cuisine: rajasthani
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - winter
+    - diwali
+    typical_ratios:
+      basis: 200 g yellow moong dal (1:1:1 dal:ghee:sugar)
+      moong_dal_g:
+      - 190
+      - 210
+      ghee_g:
+      - 170
+      - 210
+      sugar_g:
+      - 180
+      - 220
+      milk_ml:
+      - 400
+      - 550
+      khoya_g:
+      - 50
+      - 120
+      almond_g:
+      - 25
+      - 40
+      cardamom_powder_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - moong dal halwa
+      hi:
+      - moong dal ka halwa
+      - मूंग दाल का हलवा
+  - id: atte_ka_halwa
+    name: Gurudwara kada prasad (whole-wheat atte ka halwa)
+    region: punjab
+    cuisine: punjabi
+    category: mithai
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 100 g coarse atta (exact 1:1:1:3 sacred Gurudwara ratio)
+      wheat_flour_g:
+      - 95
+      - 105
+      ghee_g:
+      - 95
+      - 110
+      sugar_g:
+      - 95
+      - 110
+      water_ml:
+      - 290
+      - 340
+    synonyms:
+      en:
+      - kada prasad
+      - atta halwa
+      - wheat flour halwa
+      hi:
+      - atte ka halwa
+      - kada prasad
+      - आटे का हलवा
+      - कड़ा प्रसाद
+      pa:
+      - karah parshad
+      - ਕੜਾਹ ਪ੍ਰਸ਼ਾਦ
+  - id: besan_ladoo
+    name: Slow-roasted Danedar besan ke ladoo
+    region: pan_india
+    cuisine: indian
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - diwali
+    - ganesh_chaturthi
+    typical_ratios:
+      basis: 250 g coarse besan
+      besan_g:
+      - 240
+      - 260
+      ghee_g:
+      - 100
+      - 130
+      powdered_sugar_g:
+      - 160
+      - 200
+      cardamom_powder_g:
+      - 2
+      - 4
+      cashew_g:
+      - 20
+      - 35
+    synonyms:
+      en:
+      - besan ladoo
+      - gram flour laddu
+      hi:
+      - besan ke ladoo
+      - बेसन के लड्डू
+      mr:
+      - besan ladu
+      - बेसन लाडू
+      kn:
+      - besan unde
+      - ಬೇಸನ್ ಉಂಡೆ
+  - id: motichoor_ladoo
+    name: Saffron boondi / motichoor ladoo
+    region: north
+    cuisine: north_indian
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - diwali
+    - ganesh_chaturthi
+    synonyms:
+      en:
+      - motichoor ladoo
+      - boondi ladoo
+      hi:
+      - motichoor ke ladoo
+      - मोतीचूर के लड्डू
+  - id: rava_ladoo
+    name: Maharashtrian coconut-semolina rava ladoo
+    region: maharashtra
+    cuisine: maharashtrian
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - diwali
+    typical_ratios:
+      basis: 250 g fine rava
+      rava_fine_g:
+      - 240
+      - 260
+      sugar_g:
+      - 180
+      - 220
+      ghee_g:
+      - 60
+      - 85
+      fresh_coconut_g:
+      - 50
+      - 80
+      milk_ml:
+      - 30
+      - 55
+      cardamom_powder_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - rava ladoo
+      - sooji coconut ladoo
+      mr:
+      - rava ladu
+      - रवा लाडू
+      ta:
+      - rava urundai
+      - ரவா உருண்டை
+  - id: chawal_ki_kheer
+    name: Slow-reduced cardamom-saffron rice kheer (payesh)
+    region: pan_india
+    cuisine: indian
+    category: mithai
+    servings_base: 5
+    festival_tags:
+    - diwali
+    - sharad_purnima
+    - eid
+    typical_ratios:
+      basis: 1 litre full-cream milk (~50 g rice per litre!)
+      full_cream_milk_ml:
+      - 950
+      - 1050
+      basmati_rice_g:
+      - 45
+      - 65
+      sugar_g:
+      - 80
+      - 120
+      cardamom_count:
+      - 3
+      - 5
+      almond_g:
+      - 15
+      - 25
+      pistachio_g:
+      - 10
+      - 18
+      saffron_count:
+      - 10
+      - 18
+    synonyms:
+      en:
+      - rice kheer
+      - indian rice pudding
+      - payesh
+      hi:
+      - chawal ki kheer
+      - kheer
+      - चावल की खीर
+      - खीर
+      bn:
+      - chaler payesh
+      - পায়েস
+      - চালের পায়েস
+      mr:
+      - tandlachi kheer
+      - तांदळाची खीर
+      gu:
+      - doodhpak
+      - દૂધપાક
+  - id: semiya_payasam
+    name: South Indian roasted vermicelli payasam (seviyan kheer)
+    region: tamil_nadu
+    cuisine: tamil
+    category: mithai
+    servings_base: 5
+    festival_tags:
+    - onam
+    - eid
+    - diwali
+    typical_ratios:
+      basis: 750 ml milk + 80 g vermicelli
+      milk_ml:
+      - 700
+      - 850
+      vermicelli_g:
+      - 70
+      - 95
+      sugar_g:
+      - 80
+      - 115
+      ghee_g:
+      - 15
+      - 25
+      cashew_g:
+      - 15
+      - 25
+      raisins_g:
+      - 10
+      - 20
+      cardamom_count:
+      - 3
+      - 4
+    synonyms:
+      en:
+      - semiya payasam
+      - vermicelli kheer
+      ta:
+      - semiya payasam
+      - சேமியா பாயசம்
+      kn:
+      - shavige payasa
+      - ಶಾವಿಗೆ ಪಾಯಸ
+      te:
+      - semiya payasam
+      - సేమియా పాయసం
+      ml:
+      - semiya payasam
+      - സേമിയ പായസം
+      hi:
+      - seviyan ki kheer
+      - सेवइयों की खीर
+  - id: palada_payasam
+    name: Kerala pink slow-simmered rice-flake palada pradhaman
+    region: kerala
+    cuisine: kerala
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - onam
+    - vishu
+    synonyms:
+      en:
+      - palada payasam
+      - ada pradhaman
+      ml:
+      - palada pradhaman
+      - പാലട പായസം
+  - id: sheer_khurma
+    name: Festive Eid date-nut vermicelli sheer khurma
+    region: hyderabad
+    cuisine: mughlai
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - eid
+    synonyms:
+      en:
+      - sheer khurma
+      hi:
+      - sheer khurma
+      - शीर ख़ुरमा
+  - id: gulab_jamun
+    name: Khoya-paneer gulab jamun in rose-cardamom syrup
+    region: pan_india
+    cuisine: indian
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - diwali
+    - holi
+    - raksha_bandhan
+    typical_ratios:
+      basis: 200 g khoya (~16 gulab jamuns)
+      khoya_g:
+      - 190
+      - 210
+      paneer_g:
+      - 40
+      - 60
+      maida_g:
+      - 35
+      - 50
+      baking_powder_g:
+      - 1
+      - 2
+      sugar_g:
+      - 300
+      - 400
+      water_ml:
+      - 300
+      - 380
+      cardamom_count:
+      - 4
+      - 6
+      rose_water_ml:
+      - 3
+      - 6
+      ghee_g:
+      - 250
+      - 400
+    synonyms:
+      en:
+      - gulab jamun
+      hi:
+      - gulab jamun
+      - गुलाब जामुन
+      ta:
+      - gulab jamun
+      - குலாப் ஜாமூன்
+      bn:
+      - pantua
+      - গোলাপ জাম
+      - পান্তুয়া
+  - id: rasgulla
+    name: Spongy Bengali chenna rasgulla (roshogolla)
+    region: bengal
+    cuisine: bengali
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - durga_puja
+    - diwali
+    typical_ratios:
+      basis: 1 litre full-cream milk -> ~180 g chenna (12 rasgullas)
+      full_cream_milk_ml:
+      - 950
+      - 1050
+      lemon_juice_ml:
+      - 20
+      - 30
+      sugar_g:
+      - 250
+      - 320
+      water_ml:
+      - 900
+      - 1100
+      cardamom_count:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - rasgulla
+      - roshogolla
+      bn:
+      - roshogolla
+      - রসগোল্লা
+      hi:
+      - rasgulla
+      - रसगुल्ला
+  - id: rasmalai
+    name: Saffron-pistachio rabri rasmalai
+    region: bengal
+    cuisine: bengali
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - diwali
+    - holi
+    synonyms:
+      en:
+      - rasmalai
+      hi:
+      - rasmalai
+      - रसमलाई
+      bn:
+      - roshomalai
+      - রসমালাই
+  - id: sandesh
+    name: Bengali nolen-gur / cardamom chenna sandesh
+    region: bengal
+    cuisine: bengali
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - winter
+    - durga_puja
+    synonyms:
+      en:
+      - bengali sandesh
+      - nolen gurer sondesh
+      bn:
+      - shondesh
+      - সন্দেশ
+  - id: mishti_doi
+    name: Caramelized earthen-pot Bengali mishti doi
+    region: bengal
+    cuisine: bengali
+    category: mithai
+    servings_base: 5
+    festival_tags: []
+    typical_ratios:
+      basis: 1 litre full-cream milk reduced to 650 ml
+      full_cream_milk_ml:
+      - 950
+      - 1050
+      sugar_g:
+      - 120
+      - 160
+      palm_jaggery_g:
+      - 0
+      - 80
+      curd_g:
+      - 30
+      - 50
+    synonyms:
+      en:
+      - mishti doi
+      - bengali sweet yogurt
+      bn:
+      - mishti doi
+      - মিষ্টি দই
+  - id: kaju_katli
+    name: Silver-leafed diamond cashew fudge (kaju katli)
+    region: pan_india
+    cuisine: indian
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - diwali
+    - raksha_bandhan
+    typical_ratios:
+      basis: 250 g cashews
+      cashew_g:
+      - 240
+      - 260
+      sugar_g:
+      - 120
+      - 150
+      water_ml:
+      - 70
+      - 90
+      ghee_g:
+      - 10
+      - 15
+      rose_water_ml:
+      - 2
+      - 5
+    synonyms:
+      en:
+      - kaju katli
+      - cashew burfi
+      hi:
+      - kaju katli
+      - kaju barfi
+      - काजू कतली
+  - id: mysore_pak
+    name: Ghee-rich melt-in-mouth Mysore pak
+    region: karnataka
+    cuisine: karnataka
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - diwali
+    - dasara
+    typical_ratios:
+      basis: 150 g besan (classic 1:2:2 besan:sugar:ghee)
+      besan_g:
+      - 140
+      - 160
+      sugar_g:
+      - 280
+      - 320
+      ghee_g:
+      - 250
+      - 320
+      water_ml:
+      - 100
+      - 130
+    synonyms:
+      en:
+      - mysore pak
+      kn:
+      - mysore pak
+      - ಮೈಸೂರು ಪಾಕ್
+      ta:
+      - mysore pak
+      - மைசூர் பாக்
+  - id: jalebi
+    name: Crisp fermented saffron-syrup jalebi
+    region: north
+    cuisine: north_indian
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - dussehra
+    - diwali
+    typical_ratios:
+      basis: 200 g maida
+      maida_g:
+      - 190
+      - 210
+      curd_g:
+      - 50
+      - 75
+      water_ml:
+      - 220
+      - 280
+      sugar_g:
+      - 350
+      - 450
+      lemon_juice_ml:
+      - 5
+      - 8
+      saffron_count:
+      - 10
+      - 15
+      ghee_g:
+      - 300
+      - 450
+    synonyms:
+      en:
+      - jalebi
+      hi:
+      - jalebi
+      - जलेबी
+  - id: ukdiche_modak
+    name: Steamed Ganesha rice-flour dumplings with coconut-jaggery (ukdiche modak)
+    region: maharashtra
+    cuisine: maharashtrian
+    category: mithai
+    servings_base: 5
+    festival_tags:
+    - ganesh_chaturthi
+    typical_ratios:
+      basis: 11 modaks
+      rice_flour_g:
+      - 140
+      - 160
+      water_ml:
+      - 180
+      - 210
+      fresh_coconut_g:
+      - 160
+      - 200
+      jaggery_g:
+      - 110
+      - 140
+      ghee_g:
+      - 15
+      - 25
+      cardamom_powder_g:
+      - 2
+      - 3
+    synonyms:
+      en:
+      - ukdiche modak
+      - steamed modak
+      - kozhukattai
+      mr:
+      - ukdiche modak
+      - उकडीचे मोदक
+      ta:
+      - poorana kozhukattai
+      - கொழுக்கட்டை
+  - id: puran_poli
+    name: Festive chana-dal & jaggery stuffed flatbread (puran poli / holige / bobbatlu)
+    region: maharashtra
+    cuisine: maharashtrian
+    category: mithai
+    servings_base: 5
+    festival_tags:
+    - holi
+    - gudi_padwa
+    - ugadi
+    - ganesh_chaturthi
+    typical_ratios:
+      basis: 200 g chana dal (8 puran polis)
+      chana_dal_g:
+      - 190
+      - 210
+      jaggery_g:
+      - 180
+      - 210
+      wheat_flour_g:
+      - 150
+      - 180
+      maida_g:
+      - 50
+      - 80
+      ghee_g:
+      - 50
+      - 90
+      cardamom_powder_g:
+      - 2
+      - 3
+      nutmeg_g:
+      - 0.5
+      - 1.5
+    synonyms:
+      en:
+      - puran poli
+      - holige
+      - obbattu
+      - bobbatlu
+      mr:
+      - puran poli
+      - पुरणपोळी
+      kn:
+      - bele holige
+      - obbattu
+      - ಹೋಳಿಗೆ
+      - ಒಬ್ಬಟ್ಟು
+      te:
+      - bobbatlu
+      - bakshalu
+      - బొబ్బట్లు
+      ta:
+      - boli
+      - paruppu poli
+      - பருப்பு போளி
+      gu:
+      - vedmi
+      - puran puri
+      - વેડમી
+  - id: shrikhand
+    name: Saffron-cardamom strained-curd shrikhand (amrakhand)
+    region: maharashtra
+    cuisine: maharashtrian
+    category: mithai
+    servings_base: 4
+    festival_tags:
+    - gudi_padwa
+    typical_ratios:
+      basis: 400 g hung curd chakka (from ~1 kg curd)
+      hung_curd_g:
+      - 380
+      - 420
+      powdered_sugar_g:
+      - 120
+      - 170
+      milk_ml:
+      - 15
+      - 25
+      saffron_count:
+      - 12
+      - 20
+      cardamom_powder_g:
+      - 2
+      - 4
+      pistachio_g:
+      - 10
+      - 20
+    synonyms:
+      en:
+      - kesar elaichi shrikhand
+      - shrikhand
+      mr:
+      - shrikhand
+      - श्रीखंड
+      gu:
+      - shrikhand
+      - શ્રીખંડ
+  - id: gujiya
+    name: Holi khoya-suji stuffed flaky gujiya (karanji)
+    region: north
+    cuisine: north_indian
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - holi
+    - diwali
+    synonyms:
+      en:
+      - gujiya
+      - karanji
+      hi:
+      - gujiya
+      - गुजिया
+      mr:
+      - karanji
+      - करंजी
+  - id: malpua
+    name: Crisp-edged rabri malpua
+    region: rajasthan
+    cuisine: rajasthani
+    category: mithai
+    servings_base: 5
+    festival_tags:
+    - holi
+    synonyms:
+      en:
+      - malpua
+      hi:
+      - malpua
+      - मालपुआ
+  - id: shahi_tukda
+    name: Ghee-fried bread in saffron rabri (shahi tukda / double ka meetha)
+    region: hyderabad
+    cuisine: mughlai
+    category: mithai
+    servings_base: 4
+    festival_tags:
+    - eid
+    synonyms:
+      en:
+      - shahi tukda
+      - double ka meetha
+      hi:
+      - shahi tukda
+      - शाही टुकड़ा
+  - id: phirni
+    name: Earthenware ground-rice saffron phirni
+    region: north
+    cuisine: mughlai
+    category: mithai
+    servings_base: 4
+    festival_tags:
+    - eid
+    - diwali
+    synonyms:
+      en:
+      - kesar phirni
+      - firni
+      hi:
+      - phirni
+      - फ़िरनी
+  - id: kalakand
+    name: Granular milk-cake kalakand
+    region: rajasthan
+    cuisine: north_indian
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - diwali
+    - raksha_bandhan
+    synonyms:
+      en:
+      - kalakand
+      - milk cake
+      hi:
+      - kalakand
+      - कलाकंद
+  - id: nariyal_ladoo
+    name: Instant condensed-milk / fresh coconut ladoo
+    region: pan_india
+    cuisine: indian
+    category: mithai
+    servings_base: 6
+    festival_tags:
+    - raksha_bandhan
+    - ganesh_chaturthi
+    synonyms:
+      en:
+      - coconut ladoo
+      - nariyal ke ladoo
+      hi:
+      - nariyal ke ladoo
+      - नारियल के लड्डू
+  - id: peanut_chikki
+    name: Lonavala crisp peanut-jaggery brittle (moongphali chikki)
+    region: maharashtra
+    cuisine: maharashtrian
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - winter
+    - makar_sankranti
+    typical_ratios:
+      basis: 250 g roasted peanuts
+      peanuts_g:
+      - 240
+      - 260
+      jaggery_g:
+      - 200
+      - 240
+      ghee_g:
+      - 8
+      - 15
+    synonyms:
+      en:
+      - peanut chikki
+      - groundnut brittle
+      hi:
+      - moongphali ki chikki
+      - मूंगफली की चिक्की
+      mr:
+      - shengdana chikki
+      - शेंगदाणा चिक्की
+      ta:
+      - kadalai mittai
+      - கடலை மிட்டாய்
+  - id: bebinca
+    name: Goan 7-layer coconut-milk & egg-yolk baked pudding (bebinca)
+    region: goa
+    cuisine: goan
+    category: mithai
+    servings_base: 8
+    festival_tags:
+    - christmas
+    synonyms:
+      en:
+      - goan bebinca
+      - bibik
+      mr:
+      - bebinca
+      - बेबिंका
+
+  # ── Indian beverages, coolers & hot infusions ───────────────────────────────
+  - id: filter_coffee
+    name: South Indian degree filter kaapi
+    region: tamil_nadu
+    cuisine: tamil
+    category: beverage
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 2 cups filter kaapi
+      coffee_powder_g:
+      - 18
+      - 25
+      water_ml:
+      - 90
+      - 120
+      full_cream_milk_ml:
+      - 220
+      - 280
+      sugar_g:
+      - 8
+      - 16
+    synonyms:
+      en:
+      - south indian filter coffee
+      - filter kaapi
+      - degree coffee
+      ta:
+      - filter kaapi
+      - பில்டர் காபி
+      kn:
+      - filter coffee
+      - ಫಿಲ್ಟರ್ ಕಾಫಿ
+  - id: sweet_lassi
+    name: Punjabi thick malai sweet lassi
+    region: punjab
+    cuisine: punjabi
+    category: beverage
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 2 tall glasses
+      curd_g:
+      - 350
+      - 420
+      water_ml:
+      - 80
+      - 140
+      sugar_g:
+      - 35
+      - 55
+      cardamom_powder_g:
+      - 0.5
+      - 1.5
+    synonyms:
+      en:
+      - punjabi sweet lassi
+      hi:
+      - meethi lassi
+      - मीठी लस्सी
+      pa:
+      - lassi
+      - ਲੱਸੀ
+  - id: mango_lassi
+    name: Alphonso mango yogurt lassi
+    region: pan_india
+    cuisine: indian
+    category: beverage
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 2 glasses
+      curd_g:
+      - 220
+      - 280
+      mango_g:
+      - 180
+      - 240
+      milk_ml:
+      - 60
+      - 100
+      sugar_g:
+      - 15
+      - 30
+      cardamom_powder_g:
+      - 0.5
+      - 1
+    synonyms:
+      en:
+      - mango lassi
+      hi:
+      - mango lassi
+      - aam ki lassi
+      - मैंगो लस्सी
+  - id: masala_chaas
+    name: Spiced roasted-cumin buttermilk (masala chaas / sambharam / neer mor)
+    region: gujarat
+    cuisine: indian
+    category: beverage
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 2 glasses
+      curd_g:
+      - 140
+      - 180
+      water_ml:
+      - 280
+      - 350
+      cumin_powder_g:
+      - 2
+      - 3.5
+      black_salt_g:
+      - 2
+      - 3
+      ginger_g:
+      - 2
+      - 4
+      coriander_leaves_g:
+      - 5
+      - 10
+    synonyms:
+      en:
+      - masala chaas
+      - spiced buttermilk
+      - neer mor
+      - majjige
+      hi:
+      - masala chaas
+      - mattha
+      - मसाला छाछ
+      gu:
+      - masala chaas
+      - મસાલા છાશ
+      ta:
+      - neer mor
+      - நீர் மோர்
+      kn:
+      - masale majjige
+      - ಮಸಾಲೆ ಮಜ್ಜಿಗೆ
+      ml:
+      - sambharam
+      - സംഭാരം
+  - id: nimbu_pani
+    name: Shikanji / nimbu pani (spiced Indian limeade)
+    region: north
+    cuisine: north_indian
+    category: beverage
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 2 glasses
+      water_ml:
+      - 450
+      - 520
+      lemon_juice_ml:
+      - 25
+      - 35
+      sugar_g:
+      - 25
+      - 40
+      black_salt_g:
+      - 1.5
+      - 3
+      cumin_powder_g:
+      - 1
+      - 2
+    synonyms:
+      en:
+      - nimbu pani
+      - shikanji
+      - fresh lime water
+      hi:
+      - shikanji
+      - nimbu pani
+      - नींबू पानी
+      - शिकंजी
+  - id: haldi_doodh
+    name: Golden turmeric-pepper-ginger bedtime milk (haldi doodh)
+    region: pan_india
+    cuisine: indian
+    category: beverage
+    servings_base: 2
+    festival_tags:
+    - winter
+    typical_ratios:
+      basis: 2 mugs
+      milk_ml:
+      - 400
+      - 480
+      turmeric_g:
+      - 2
+      - 3.5
+      black_pepper_powder_g:
+      - 0.3
+      - 0.8
+      ginger_g:
+      - 3
+      - 6
+      jaggery_g:
+      - 10
+      - 20
+      ghee_g:
+      - 3
+      - 6
+    synonyms:
+      en:
+      - haldi doodh
+      - turmeric latte
+      - golden milk
+      hi:
+      - haldi doodh
+      - हल्दी दूध
+  - id: kashmiri_kahwa
+    name: Saffron-almond-cinnamon Kashmiri kahwa
+    region: kashmir
+    cuisine: kashmiri
+    category: beverage
+    servings_base: 2
+    festival_tags:
+    - winter
+    typical_ratios:
+      basis: 2 cups
+      water_ml:
+      - 340
+      - 400
+      green_tea_g:
+      - 2.5
+      - 4
+      cardamom_count:
+      - 2
+      - 3
+      cinnamon_g:
+      - 1
+      - 2
+      saffron_count:
+      - 8
+      - 14
+      almond_g:
+      - 8
+      - 14
+      honey_g:
+      - 10
+      - 18
+    synonyms:
+      en:
+      - kashmiri kahwa
+      hi:
+      - kahwa
+      - कश्मीरी कहवा
+  - id: aam_panna
+    name: Roasted raw-mango summer cooler (aam panna / kairi panhe)
+    region: north
+    cuisine: north_indian
+    category: beverage
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - aam panna
+      - raw mango cooler
+      hi:
+      - aam panna
+      - आम पन्ना
+      mr:
+      - kairiche panhe
+      - कैरीचे पन्हे
+  - id: solkadhi
+    name: Konkani kokum & fresh coconut-milk digestive solkadhi
+    region: konkan
+    cuisine: konkani
+    category: beverage
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 4 glasses
+      kokum_count:
+      - 12
+      - 16
+      coconut_milk_ml:
+      - 350
+      - 450
+      water_ml:
+      - 150
+      - 220
+      garlic_g:
+      - 4
+      - 7
+      green_chilli_count:
+      - 1
+      - 2
+      salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - solkadhi
+      mr:
+      - solkadhi
+      - सोलकढी
+  - id: thandai
+    name: Holi almond-melon-seed-fennel-rose saffron thandai
+    region: awadh_up
+    cuisine: north_indian
+    category: beverage
+    servings_base: 4
+    festival_tags:
+    - holi
+    - mahashivratri
+    synonyms:
+      en:
+      - holi thandai
+      - saffron nut milk
+      hi:
+      - thandai
+      - ठंडाई
+  - id: jaljeera
+    name: Tangy mint-tamarind-cumin jaljeera
+    region: north
+    cuisine: north_indian
+    category: beverage
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - jaljeera
+      hi:
+      - jaljeera
+      - जलजीरा
+  - id: badam_milk
+    name: Warm saffron-cardamom almond milk (badam doodh)
+    region: pan_india
+    cuisine: indian
+    category: beverage
+    servings_base: 2
+    festival_tags: []
+    synonyms:
+      en:
+      - badam milk
+      hi:
+      - badam doodh
+      - बादाम दूध
+      ta:
+      - badam paal
+      - பாதாம் பால்
+
+  # ── Indo-Chinese favourites ─────────────────────────────────────────────────
+  - id: veg_hakka_noodles
+    name: Street-style wok-tossed veg Hakka noodles
+    region: indo_chinese
+    cuisine: indo_chinese
+    category: pasta_noodles
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g dry Hakka noodles
+      noodles_g:
+      - 190
+      - 210
+      cabbage_g:
+      - 80
+      - 120
+      carrot_g:
+      - 60
+      - 90
+      capsicum_g:
+      - 60
+      - 90
+      spring_onion_g:
+      - 40
+      - 60
+      garlic_g:
+      - 10
+      - 16
+      oil_ml:
+      - 25
+      - 35
+      soy_sauce_ml:
+      - 10
+      - 18
+      vinegar_ml:
+      - 5
+      - 10
+      green_chilli_sauce_ml:
+      - 5
+      - 12
+      black_pepper_powder_g:
+      - 1.5
+      - 3
+      salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - veg hakka noodles
+      - veg chowmein
+      hi:
+      - hakka noodles
+      - veg chowmein
+      - वेज हक्का नूडल्स
+      - चाउमीन
+  - id: veg_fried_rice
+    name: Wok-tossed Indo-Chinese veg fried rice
+    region: indo_chinese
+    cuisine: indo_chinese
+    category: rice
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g dry long-grain rice (~550 g cooked chilled rice)
+      basmati_rice_g:
+      - 190
+      - 210
+      carrot_g:
+      - 50
+      - 80
+      french_beans_g:
+      - 50
+      - 80
+      capsicum_g:
+      - 50
+      - 75
+      spring_onion_g:
+      - 40
+      - 60
+      garlic_g:
+      - 10
+      - 15
+      oil_ml:
+      - 20
+      - 35
+      soy_sauce_ml:
+      - 10
+      - 16
+      vinegar_ml:
+      - 5
+      - 8
+      salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - veg fried rice
+      - schezwan fried rice
+      hi:
+      - veg fried rice
+      - वेज फ्राइड राइस
+  - id: chilli_paneer
+    name: Dry / semi-gravy Indo-Chinese chilli paneer
+    region: indo_chinese
+    cuisine: indo_chinese
+    category: snack
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g paneer cubes
+      paneer_g:
+      - 240
+      - 260
+      cornflour_g:
+      - 25
+      - 40
+      maida_g:
+      - 15
+      - 25
+      capsicum_g:
+      - 80
+      - 110
+      onion_g:
+      - 80
+      - 110
+      garlic_g:
+      - 12
+      - 18
+      soy_sauce_ml:
+      - 12
+      - 20
+      red_chilli_sauce_ml:
+      - 15
+      - 25
+      tomato_ketchup_ml:
+      - 15
+      - 25
+      vinegar_ml:
+      - 5
+      - 8
+      oil_ml:
+      - 80
+      - 140
+      salt_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - chilli paneer
+      hi:
+      - chilli paneer
+      - चिली पनीर
+  - id: veg_manchurian
+    name: Cabbage-carrot veg Manchurian (dry / gravy)
+    region: indo_chinese
+    cuisine: indo_chinese
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 300 g finely chopped cabbage & carrot
+      cabbage_g:
+      - 180
+      - 220
+      carrot_g:
+      - 90
+      - 120
+      maida_g:
+      - 35
+      - 50
+      cornflour_g:
+      - 35
+      - 55
+      garlic_g:
+      - 12
+      - 18
+      ginger_g:
+      - 8
+      - 12
+      soy_sauce_ml:
+      - 15
+      - 22
+      red_chilli_sauce_ml:
+      - 12
+      - 20
+      oil_ml:
+      - 250
+      - 380
+      salt_g:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - veg manchurian
+      hi:
+      - veg manchurian
+      - वेज मंचूरियन
+  - id: gobi_manchurian
+    name: Crisp cauliflower gobi Manchurian
+    region: indo_chinese
+    cuisine: indo_chinese
+    category: snack
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - gobi manchurian
+      hi:
+      - gobhi manchurian
+      - गोभी मंचूरियन
+  - id: chilli_chicken
+    name: Kolkata Tangra-style green-chilli soy chilli chicken
+    region: indo_chinese
+    cuisine: indo_chinese
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g boneless chicken
+      chicken_thigh_g:
+      - 380
+      - 420
+      egg_count:
+      - 1
+      - 1
+      cornflour_g:
+      - 30
+      - 45
+      capsicum_g:
+      - 80
+      - 110
+      onion_g:
+      - 80
+      - 110
+      garlic_g:
+      - 15
+      - 22
+      soy_sauce_ml:
+      - 15
+      - 25
+      green_chilli_sauce_ml:
+      - 15
+      - 25
+      oil_ml:
+      - 150
+      - 250
+      salt_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - chilli chicken
+      hi:
+      - chilli chicken
+      - चिली चिकन
+  - id: sweet_corn_soup
+    name: Indo-Chinese creamy vegetable sweet-corn soup
+    region: indo_chinese
+    cuisine: indo_chinese
+    category: soup
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 3 bowls
+      corn_g:
+      - 150
+      - 200
+      carrot_g:
+      - 30
+      - 50
+      french_beans_g:
+      - 25
+      - 40
+      stock_veg_ml:
+      - 550
+      - 700
+      cornflour_g:
+      - 12
+      - 20
+      black_pepper_powder_g:
+      - 1
+      - 2
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - sweet corn soup
+      hi:
+      - sweet corn soup
+      - स्वीट कॉर्न सूप
+  - id: manchow_soup
+    name: Spicy garlic-soy veg Manchow soup with fried noodles
+    region: indo_chinese
+    cuisine: indo_chinese
+    category: soup
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - veg manchow soup
+      hi:
+      - manchow soup
+      - मंचाओ सूप
+  - id: masala_maggi
+    name: Hostel-style vegetable masala Maggi noodles
+    region: pan_india
+    cuisine: indian
+    category: pasta_noodles
+    servings_base: 1
+    festival_tags: []
+    typical_ratios:
+      basis: 1 standard 70 g Maggi packet
+      maggi_noodles_count:
+      - 1
+      - 1
+      water_ml:
+      - 210
+      - 260
+      onion_g:
+      - 25
+      - 40
+      tomato_g:
+      - 25
+      - 40
+      green_peas_g:
+      - 15
+      - 30
+      butter_g:
+      - 5
+      - 12
+    synonyms:
+      en:
+      - vegetable masala maggi
+      - indian instant noodles
+      hi:
+      - masala maggi
+      - मसाला मैगी
+
+  # ── Everyday global dishes (eggs, pasta, soups, Middle Eastern, East Asian & home baking) ────
+  - id: scrambled_eggs
+    name: Soft creamy Western scrambled eggs
+    region: global
+    cuisine: global
+    category: breakfast
+    servings_base: 1
+    festival_tags: []
+    typical_ratios:
+      basis: 3 eggs
+      egg_count:
+      - 3
+      - 3
+      butter_g:
+      - 12
+      - 20
+      milk_ml:
+      - 15
+      - 30
+      salt_g:
+      - 1.5
+      - 2.5
+      black_pepper_powder_g:
+      - 0.3
+      - 0.8
+    synonyms:
+      en:
+      - scrambled eggs
+      - soft scramble
+  - id: cheese_omelette
+    name: French / diner folded cheese & herb omelette
+    region: global
+    cuisine: global
+    category: breakfast
+    servings_base: 1
+    festival_tags: []
+    typical_ratios:
+      basis: 3 eggs
+      egg_count:
+      - 3
+      - 3
+      butter_g:
+      - 12
+      - 18
+      cheddar_g:
+      - 25
+      - 45
+      salt_g:
+      - 1.5
+      - 2.5
+    synonyms:
+      en:
+      - omelette
+      - cheese omelette
+      - western omelet
+  - id: shakshuka
+    name: Middle Eastern spiced tomato-pepper poached eggs (shakshuka)
+    region: global
+    cuisine: middle_eastern
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 4 poached eggs
+      egg_count:
+      - 4
+      - 4
+      tomato_g:
+      - 400
+      - 500
+      red_bell_pepper_g:
+      - 100
+      - 140
+      onion_g:
+      - 90
+      - 120
+      garlic_g:
+      - 10
+      - 15
+      olive_oil_ml:
+      - 25
+      - 35
+      cumin_powder_g:
+      - 3
+      - 5
+      paprika_g:
+      - 4
+      - 6
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - shakshuka
+  - id: american_pancakes
+    name: Fluffy buttermilk pancakes
+    region: global
+    cuisine: american
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 180 g flour (~8 pancakes)
+      maida_g:
+      - 170
+      - 190
+      milk_ml:
+      - 220
+      - 260
+      egg_count:
+      - 1
+      - 1
+      butter_g:
+      - 25
+      - 40
+      sugar_g:
+      - 20
+      - 35
+      baking_powder_g:
+      - 6
+      - 9
+      salt_g:
+      - 2
+      - 3
+    synonyms:
+      en:
+      - pancakes
+      - fluffy american pancakes
+      - buttermilk pancakes
+  - id: french_toast
+    name: Classic cinnamon-vanilla egg French toast
+    region: global
+    cuisine: global
+    category: breakfast
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 4 thick bread slices
+      bread_count:
+      - 4
+      - 4
+      egg_count:
+      - 2
+      - 2
+      milk_ml:
+      - 80
+      - 120
+      sugar_g:
+      - 12
+      - 22
+      butter_g:
+      - 20
+      - 30
+      cinnamon_g:
+      - 1
+      - 2
+      vanilla_extract_ml:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - french toast
+      - bombay toast
+  - id: avocado_toast
+    name: Smashed lemon-chilli avocado toast
+    region: global
+    cuisine: global
+    category: breakfast
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 2 slices toasted bread
+      bread_count:
+      - 2
+      - 2
+      avocado_count:
+      - 1
+      - 1
+      lemon_juice_ml:
+      - 8
+      - 12
+      olive_oil_ml:
+      - 5
+      - 10
+      chilli_flakes_g:
+      - 0.5
+      - 1.5
+      salt_g:
+      - 1.5
+      - 2.5
+    synonyms:
+      en:
+      - avocado toast
+  - id: oatmeal_porridge
+    name: Creamy milk oatmeal porridge with banana & honey
+    region: global
+    cuisine: global
+    category: breakfast
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 80 g rolled oats
+      oats_g:
+      - 75
+      - 90
+      milk_ml:
+      - 300
+      - 400
+      banana_count:
+      - 1
+      - 1
+      honey_g:
+      - 15
+      - 25
+    synonyms:
+      en:
+      - oatmeal
+      - oats porridge
+  - id: pasta_aglio_e_olio
+    name: Spaghetti aglio, olio e peperoncino
+    region: global
+    cuisine: italian
+    category: pasta_noodles
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g dry spaghetti
+      spaghetti_g:
+      - 190
+      - 210
+      olive_oil_ml:
+      - 45
+      - 65
+      garlic_g:
+      - 18
+      - 28
+      chilli_flakes_g:
+      - 1.5
+      - 3
+      parsley_g:
+      - 10
+      - 18
+      parmesan_g:
+      - 0
+      - 30
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - pasta aglio e olio
+      - spaghetti aglio olio
+      - garlic olive oil pasta
+  - id: tomato_pasta_arrabbiata
+    name: Penne arrabbiata / red-sauce tomato-basil pasta
+    region: global
+    cuisine: italian
+    category: pasta_noodles
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g dry penne pasta
+      pasta_g:
+      - 240
+      - 260
+      tomato_g:
+      - 400
+      - 500
+      garlic_g:
+      - 12
+      - 18
+      olive_oil_ml:
+      - 30
+      - 45
+      chilli_flakes_g:
+      - 1.5
+      - 3
+      basil_count:
+      - 8
+      - 14
+      parmesan_g:
+      - 20
+      - 40
+      salt_g:
+      - 5
+      - 8
+    synonyms:
+      en:
+      - tomato pasta
+      - red sauce pasta
+      - penne arrabbiata
+      - marinara pasta
+  - id: white_sauce_alfredo_pasta
+    name: Creamy white-sauce / Alfredo pasta
+    region: global
+    cuisine: italian
+    category: pasta_noodles
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g dry pasta
+      pasta_g:
+      - 240
+      - 260
+      butter_g:
+      - 30
+      - 45
+      maida_g:
+      - 20
+      - 28
+      milk_ml:
+      - 350
+      - 450
+      cream_ml:
+      - 50
+      - 90
+      cheese_g:
+      - 50
+      - 80
+      garlic_g:
+      - 8
+      - 12
+      oregano_g:
+      - 1.5
+      - 3
+      salt_g:
+      - 4
+      - 7
+    synonyms:
+      en:
+      - alfredo pasta
+      - white sauce pasta
+  - id: mac_and_cheese
+    name: Baked / stovetop cheddar mac and cheese
+    region: global
+    cuisine: american
+    category: pasta_noodles
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 250 g elbow macaroni
+      pasta_g:
+      - 240
+      - 260
+      butter_g:
+      - 35
+      - 45
+      maida_g:
+      - 25
+      - 32
+      milk_ml:
+      - 450
+      - 550
+      cheddar_g:
+      - 160
+      - 220
+      salt_g:
+      - 4
+      - 7
+    synonyms:
+      en:
+      - mac and cheese
+      - macaroni cheese
+  - id: pesto_pasta
+    name: Basil-garlic-nut pesto pasta
+    region: global
+    cuisine: italian
+    category: pasta_noodles
+    servings_base: 2
+    festival_tags: []
+    synonyms:
+      en:
+      - pesto pasta
+      - basil pesto spaghetti
+  - id: mushroom_risotto
+    name: Creamy Parmesan mushroom risotto
+    region: global
+    cuisine: italian
+    category: rice
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - mushroom risotto
+  - id: hummus
+    name: Creamy Middle Eastern chickpea-tahini hummus
+    region: global
+    cuisine: middle_eastern
+    category: raita_chutney
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g dry kabuli chana (~350 g cooked chickpeas)
+      kabuli_chana_g:
+      - 140
+      - 160
+      sesame_paste_g:
+      - 55
+      - 80
+      lemon_juice_ml:
+      - 25
+      - 40
+      olive_oil_ml:
+      - 30
+      - 50
+      garlic_g:
+      - 4
+      - 8
+      cumin_powder_g:
+      - 2
+      - 3
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - hummus
+      - classic chickpea hummus
+  - id: guacamole
+    name: Fresh lime-cilantro smashed avocado guacamole
+    region: global
+    cuisine: mexican
+    category: raita_chutney
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 2 ripe avocados
+      avocado_count:
+      - 2
+      - 2
+      onion_g:
+      - 35
+      - 55
+      tomato_g:
+      - 45
+      - 70
+      lemon_juice_ml:
+      - 15
+      - 25
+      coriander_leaves_g:
+      - 10
+      - 18
+      green_chilli_count:
+      - 1
+      - 2
+      salt_g:
+      - 2.5
+      - 4
+    synonyms:
+      en:
+      - guacamole
+  - id: falafel
+    name: Crisp herb-spiced chickpea falafel
+    region: global
+    cuisine: middle_eastern
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - falafel
+  - id: egg_fried_rice
+    name: East Asian wok egg fried rice
+    region: global
+    cuisine: east_asian
+    category: rice
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g dry rice (~420 g day-old cooked rice) + 2 eggs
+      rice_g:
+      - 140
+      - 160
+      egg_count:
+      - 2
+      - 3
+      spring_onion_g:
+      - 35
+      - 55
+      oil_ml:
+      - 20
+      - 30
+      soy_sauce_ml:
+      - 10
+      - 16
+      salt_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - egg fried rice
+  - id: veg_stir_fry
+    name: Crisp Asian garlic-soy broccoli & bell-pepper stir fry
+    region: global
+    cuisine: east_asian
+    category: sabzi
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 450 g mixed crisp vegetables
+      broccoli_g:
+      - 150
+      - 200
+      red_bell_pepper_g:
+      - 100
+      - 140
+      mushroom_g:
+      - 100
+      - 140
+      carrot_g:
+      - 60
+      - 90
+      garlic_g:
+      - 10
+      - 15
+      ginger_g:
+      - 8
+      - 12
+      soy_sauce_ml:
+      - 15
+      - 25
+      sesame_oil_ml:
+      - 8
+      - 14
+      oil_ml:
+      - 15
+      - 25
+    synonyms:
+      en:
+      - vegetable stir fry
+      - asian veg stir fry
+  - id: ramen_bowl
+    name: Miso-soy mushroom & soft-egg noodle ramen
+    region: global
+    cuisine: east_asian
+    category: pasta_noodles
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 2 bowls
+      noodles_g:
+      - 160
+      - 200
+      stock_veg_ml:
+      - 700
+      - 850
+      miso_paste_g:
+      - 25
+      - 40
+      soy_sauce_ml:
+      - 15
+      - 25
+      mushroom_g:
+      - 80
+      - 120
+      egg_count:
+      - 2
+      - 2
+      spring_onion_g:
+      - 25
+      - 40
+    synonyms:
+      en:
+      - ramen
+      - miso ramen bowl
+  - id: thai_green_curry
+    name: Thai coconut-milk vegetable / chicken curry
+    region: global
+    cuisine: east_asian
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - thai green curry
+      - thai coconut curry
+  - id: roasted_tomato_soup
+    name: Creamy roasted tomato-basil soup
+    region: global
+    cuisine: global
+    category: soup
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 600 g ripe tomatoes
+      tomato_g:
+      - 580
+      - 650
+      onion_g:
+      - 70
+      - 100
+      garlic_g:
+      - 10
+      - 16
+      butter_g:
+      - 20
+      - 30
+      stock_veg_ml:
+      - 300
+      - 420
+      cream_ml:
+      - 30
+      - 60
+      sugar_g:
+      - 4
+      - 8
+      black_pepper_powder_g:
+      - 1
+      - 2
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - tomato soup
+      - cream of tomato soup
+      hi:
+      - tamatar ka soup
+      - टमाटर का सूप
+  - id: mushroom_soup
+    name: Cream of mushroom soup
+    region: global
+    cuisine: global
+    category: soup
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - cream of mushroom soup
+      - mushroom soup
+  - id: grilled_cheese_sandwich
+    name: Golden skillet grilled cheese sandwich
+    region: global
+    cuisine: american
+    category: snack
+    servings_base: 1
+    festival_tags: []
+    typical_ratios:
+      basis: 1 sandwich
+      bread_count:
+      - 2
+      - 2
+      cheddar_g:
+      - 40
+      - 60
+      salted_butter_g:
+      - 15
+      - 22
+    synonyms:
+      en:
+      - grilled cheese sandwich
+      - cheese toastie
+  - id: bombay_veg_grilled_sandwich
+    name: Mumbai green-chutney potato-cucumber-cheese grilled sandwich
+    region: maharashtra
+    cuisine: indian
+    category: snack
+    servings_base: 2
+    festival_tags: []
+    typical_ratios:
+      basis: 2 three-slice sandwiches
+      bread_count:
+      - 6
+      - 6
+      salted_butter_g:
+      - 30
+      - 45
+      chutney_mint_ml:
+      - 40
+      - 60
+      potato_g:
+      - 120
+      - 160
+      cucumber_g:
+      - 80
+      - 110
+      tomato_g:
+      - 80
+      - 110
+      cheese_g:
+      - 40
+      - 65
+      chaat_masala_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - bombay sandwich
+      - mumbai veg grilled sandwich
+      hi:
+      - veg masala sandwich
+      - बॉम्बे सैंडविच
+  - id: garlic_bread
+    name: Crisp herb-butter mozzarella garlic bread
+    region: global
+    cuisine: italian
+    category: snack
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - garlic bread
+      - cheesy garlic bread
+  - id: caesar_salad
+    name: Crisp lettuce, garlic-crouton & Parmesan salad
+    region: global
+    cuisine: global
+    category: sabzi
+    servings_base: 2
+    festival_tags: []
+    synonyms:
+      en:
+      - caesar salad
+  - id: chocolate_brownie
+    name: Fudgy dark-chocolate walnut brownies
+    region: global
+    cuisine: american
+    category: baking
+    servings_base: 9
+    festival_tags: []
+    typical_ratios:
+      basis: 8-inch pan (9 squares)
+      dark_chocolate_g:
+      - 160
+      - 200
+      butter_g:
+      - 110
+      - 135
+      sugar_g:
+      - 180
+      - 220
+      egg_count:
+      - 2
+      - 3
+      maida_g:
+      - 75
+      - 95
+      cocoa_powder_g:
+      - 20
+      - 30
+      walnut_g:
+      - 50
+      - 80
+      salt_g:
+      - 1.5
+      - 2.5
+    synonyms:
+      en:
+      - chocolate brownies
+      - fudge brownies
+  - id: banana_bread
+    name: Moist ripe-banana walnut loaf cake
+    region: global
+    cuisine: american
+    category: baking
+    servings_base: 8
+    festival_tags: []
+    typical_ratios:
+      basis: 1 standard 9x5 loaf
+      banana_count:
+      - 3
+      - 4
+      maida_g:
+      - 180
+      - 200
+      butter_g:
+      - 75
+      - 100
+      brown_sugar_g:
+      - 110
+      - 150
+      egg_count:
+      - 1
+      - 2
+      baking_soda_g:
+      - 4
+      - 5
+      walnut_g:
+      - 50
+      - 80
+      cinnamon_g:
+      - 2
+      - 3
+      salt_g:
+      - 2
+      - 3
+    synonyms:
+      en:
+      - banana bread
+      - banana walnut cake
+  - id: chocolate_chip_cookies
+    name: Chewy brown-sugar chocolate-chip cookies
+    region: global
+    cuisine: american
+    category: baking
+    servings_base: 12
+    festival_tags: []
+    synonyms:
+      en:
+      - chocolate chip cookies
+      - choc chip cookies
+  - id: vanilla_sponge_cake
+    name: Eggless Indian curd-oil / classic vanilla sponge cake
+    region: global
+    cuisine: global
+    category: baking
+    servings_base: 8
+    festival_tags: []
+    typical_ratios:
+      basis: 8-inch round cake (eggless curd version)
+      maida_g:
+      - 180
+      - 200
+      curd_g:
+      - 180
+      - 220
+      sugar_g:
+      - 130
+      - 160
+      oil_ml:
+      - 80
+      - 110
+      baking_powder_g:
+      - 4
+      - 6
+      baking_soda_g:
+      - 2
+      - 3
+      vanilla_extract_ml:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - vanilla sponge cake
+      - eggless vanilla cake
+  - id: nankhatai
+    name: Surat ghee-cardamom shortbread biscuits (nankhatai)
+    region: gujarat
+    cuisine: gujarati
+    category: baking
+    servings_base: 12
+    festival_tags:
+    - diwali
+    typical_ratios:
+      basis: 150 g maida + 50 g besan + 30 g rava
+      maida_g:
+      - 140
+      - 160
+      besan_g:
+      - 45
+      - 55
+      rava_fine_g:
+      - 25
+      - 35
+      ghee_g:
+      - 110
+      - 135
+      powdered_sugar_g:
+      - 110
+      - 135
+      cardamom_powder_g:
+      - 2
+      - 4
+      baking_powder_g:
+      - 1.5
+      - 2.5
+    synonyms:
+      en:
+      - nankhatai
+      - indian ghee shortbread
+      hi:
+      - nankhatai
+      - नानखटाई
+      gu:
+      - nankhatai
+      - નાનખટાઈ
+  - id: fruit_custard
+    name: Chilled vanilla milk fruit custard
+    region: pan_india
+    cuisine: indian
+    category: mithai
+    servings_base: 5
+    festival_tags: []
+    typical_ratios:
+      basis: 500 ml full-cream milk
+      full_cream_milk_ml:
+      - 480
+      - 520
+      custard_powder_g:
+      - 20
+      - 28
+      sugar_g:
+      - 45
+      - 65
+      apple_count:
+      - 1
+      - 1
+      banana_count:
+      - 1
+      - 2
+      pomegranate_g:
+      - 40
+      - 70
+      grapes_g:
+      - 50
+      - 80
+    synonyms:
+      en:
+      - fruit custard
+      - mixed fruit custard
+      hi:
+      - fruit custard
+      - फ्रूट कस्टर्ड
+
+  # ── Additional regional Indian treasures (Assam, Odisha, Bihar, Konkan, Andhra, Kerala, Karnataka, UP, Hills) ────
+  - id: khar
+    name: Assamese raw-papaya & pulse alkaline starter (khar)
+    region: assam
+    cuisine: assamese
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - assamese khar
+      bn:
+      - khar
+      - খার
+  - id: aloo_pitika
+    name: Assamese mustard-oil mashed potato pitika
+    region: assam
+    cuisine: assamese
+    category: sabzi
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g boiled potatoes
+      potato_g:
+      - 380
+      - 420
+      onion_g:
+      - 50
+      - 80
+      mustard_oil_ml:
+      - 15
+      - 25
+      green_chilli_count:
+      - 2
+      - 4
+      coriander_leaves_g:
+      - 10
+      - 20
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - assamese aloo pitika
+      - alu bhorta
+      bn:
+      - alu bhorta
+      - আলু ভর্তা
+  - id: pakhala_bhata
+    name: Odia fermented cooling water-rice tempered with curd & curry leaves (pakhala)
+    region: odisha
+    cuisine: odia
+    category: rice
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - pakhala bhata
+      - panta bhat
+      bn:
+      - panta bhat
+      - পান্তা ভাত
+  - id: chhena_poda
+    name: Odia caramelized baked cottage-cheese cake (chhena poda)
+    region: odisha
+    cuisine: odia
+    category: mithai
+    servings_base: 6
+    festival_tags: []
+    typical_ratios:
+      basis: 500 g fresh chenna
+      chenna_g:
+      - 480
+      - 520
+      rava_fine_g:
+      - 35
+      - 50
+      sugar_g:
+      - 120
+      - 160
+      ghee_g:
+      - 20
+      - 35
+      cashew_g:
+      - 20
+      - 35
+      raisins_g:
+      - 15
+      - 25
+      cardamom_powder_g:
+      - 2
+      - 4
+    synonyms:
+      en:
+      - chhena poda
+      - odia baked paneer cheesecake
+  - id: thekua
+    name: Bihari Chhath Puja crisp wheat-jaggery-fennel biscuit (thekua)
+    region: bihar
+    cuisine: bihari
+    category: mithai
+    servings_base: 10
+    festival_tags:
+    - chhath_puja
+    typical_ratios:
+      basis: 300 g wheat flour
+      wheat_flour_g:
+      - 285
+      - 315
+      jaggery_g:
+      - 110
+      - 140
+      ghee_g:
+      - 45
+      - 65
+      dry_coconut_g:
+      - 30
+      - 50
+      fennel_seeds_g:
+      - 4
+      - 7
+      water_ml:
+      - 60
+      - 90
+    synonyms:
+      en:
+      - thekua
+      - khajuria
+      hi:
+      - thekua
+      - ठेकुआ
+  - id: sattu_paratha
+    name: Bihari spiced roasted-gram-flour stuffed paratha (makuni)
+    region: bihar
+    cuisine: bihari
+    category: bread
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - sattu paratha
+      - makuni
+      hi:
+      - sattu ka paratha
+      - सत्तू का पराठा
+  - id: nimona
+    name: UP Banarasi winter crushed green-pea curry (matar ka nimona)
+    region: awadh_up
+    cuisine: awadhi
+    category: curry
+    servings_base: 4
+    festival_tags:
+    - winter
+    typical_ratios:
+      basis: 400 g fresh winter green peas
+      green_peas_g:
+      - 380
+      - 420
+      potato_g:
+      - 120
+      - 160
+      mustard_oil_ml:
+      - 30
+      - 45
+      coriander_leaves_g:
+      - 30
+      - 50
+      ginger_g:
+      - 10
+      - 15
+      asafoetida_g:
+      - 0.3
+      - 0.5
+      water_ml:
+      - 350
+      - 480
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - matar ka nimona
+      - banarasi green pea curry
+      hi:
+      - matar ka nimona
+      - मटर का निमोना
+  - id: bedai_aloo_sabzi
+    name: Mathura / Agra hing-kachori / bedai वाली rasedar aloo sabzi
+    region: awadh_up
+    cuisine: north_indian
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - mathura dubki wale aloo
+      - bedmi aloo sabzi
+      hi:
+      - bhandare wale aloo
+      - भंडारे वाले आलू की सब्ज़ी
+  - id: ragi_mudde
+    name: Karnataka finger-millet steamed balls (ragi mudde / kali)
+    region: karnataka
+    cuisine: karnataka
+    category: bread
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g ragi flour (3 muddes; 1:2 water:flour volume)
+      ragi_flour_g:
+      - 140
+      - 160
+      water_ml:
+      - 320
+      - 380
+      ghee_g:
+      - 5
+      - 12
+      salt_g:
+      - 2
+      - 3
+    synonyms:
+      en:
+      - ragi mudde
+      - ragi sangati
+      - ragi kali
+      kn:
+      - ragi mudde
+      - ರಾಗಿ ಮುದ್ದೆ
+      ta:
+      - ragi kali
+      - ராகி களி
+  - id: maddur_vada
+    name: Crisp onion-semolina-rice-flour Maddur vade
+    region: karnataka
+    cuisine: karnataka
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - maddur vada
+      kn:
+      - maddur vade
+      - ಮದ್ದೂರು ವಡೆ
+  - id: chow_chow_bath
+    name: Bengaluru dual-plate khara bath & kesari bath (chow chow bath)
+    region: karnataka
+    cuisine: karnataka
+    category: breakfast
+    servings_base: 2
+    festival_tags: []
+    synonyms:
+      en:
+      - chow chow bath
+      kn:
+      - chow chow bath
+      - ಚೌ ಚೌ ಬಾತ್
+  - id: kadala_curry
+    name: Kerala roasted-coconut black chickpea curry (kadala curry)
+    region: kerala
+    cuisine: kerala
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g dry kala chana
+      kala_chana_g:
+      - 190
+      - 210
+      fresh_coconut_g:
+      - 70
+      - 100
+      shallot_g:
+      - 80
+      - 110
+      coconut_oil_ml:
+      - 25
+      - 35
+      coriander_powder_g:
+      - 8
+      - 12
+      garam_masala_g:
+      - 2
+      - 4
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - kerala kadala curry
+      ml:
+      - kadala curry
+      - കടല കറി
+  - id: veg_stew_kerala
+    name: Kerala coconut-milk vegetable ishtu (for appam / idiyappam)
+    region: kerala
+    cuisine: kerala
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g potato, carrot, beans & peas
+      potato_g:
+      - 150
+      - 200
+      carrot_g:
+      - 80
+      - 110
+      green_peas_g:
+      - 60
+      - 90
+      coconut_milk_ml:
+      - 350
+      - 450
+      coconut_oil_ml:
+      - 15
+      - 25
+      ginger_g:
+      - 10
+      - 15
+      green_chilli_count:
+      - 3
+      - 4
+      cardamom_count:
+      - 3
+      - 4
+      cloves_count:
+      - 3
+      - 4
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - kerala vegetable stew
+      - ishtu
+      ml:
+      - vegetable stew
+      - വെജിറ്റബിൾ സ്റ്റൂ
+  - id: idiyappam
+    name: Steamed lacy rice string hoppers (idiyappam / noolputtu / sevai)
+    region: tamil_nadu
+    cuisine: tamil
+    category: breakfast
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - idiyappam
+      - string hoppers
+      ta:
+      - idiyappam
+      - இடியாப்பம்
+      ml:
+      - idiyappam
+      - noolappam
+      - ഇടിയപ്പം
+      kn:
+      - ottu shavige
+      - ಒತ್ತು ಶಾವಿಗೆ
+  - id: adai_dosa
+    name: Protein-rich mixed-lentil Tamil adai dosa
+    region: tamil_nadu
+    cuisine: tamil
+    category: breakfast
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g rice + 150 g mixed 3 dals
+      idli_rice_g:
+      - 140
+      - 160
+      toor_dal_g:
+      - 45
+      - 60
+      chana_dal_g:
+      - 45
+      - 60
+      urad_dal_g:
+      - 35
+      - 50
+      dry_red_chilli_count:
+      - 4
+      - 7
+      fennel_seeds_g:
+      - 3
+      - 5
+      asafoetida_g:
+      - 0.3
+      - 0.5
+      sesame_oil_ml:
+      - 30
+      - 45
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - adai
+      - mixed lentil adai dosa
+      ta:
+      - adai
+      - அடை தோசை
+  - id: kothu_parotta
+    name: Madurai tawa-chopped flaky kothu parotta
+    region: tamil_nadu
+    cuisine: tamil
+    category: bread
+    servings_base: 2
+    festival_tags: []
+    synonyms:
+      en:
+      - kothu parotta
+      ta:
+      - kothu parotta
+      - கொத்து பரோட்டா
+  - id: gutti_vankaya
+    name: Rayalaseema / Andhra sesame-peanut stuffed brinjal curry (gutti vankaya)
+    region: andhra_telangana
+    cuisine: andhra
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - gutti vankaya kura
+      te:
+      - gutti vankaya
+      - గుత్తి వంకాయ కూర
+  - id: mirchi_ka_salan
+    name: Hyderabadi peanut-sesame-tamarind chilli gravy (mirchi ka salan)
+    region: hyderabad
+    cuisine: hyderabadi
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g large mild green chillies
+      green_chilli_count:
+      - 8
+      - 12
+      peanuts_g:
+      - 45
+      - 65
+      sesame_g:
+      - 25
+      - 40
+      dry_coconut_g:
+      - 20
+      - 35
+      tamarind_g:
+      - 18
+      - 28
+      onion_g:
+      - 80
+      - 110
+      oil_ml:
+      - 45
+      - 65
+      salt_g:
+      - 6
+      - 8
+    synonyms:
+      en:
+      - mirchi ka salan
+      hi:
+      - mirchi ka salan
+      - मिर्ची का सालन
+      te:
+      - mirchi ka salan
+      - మిర్చి కా సాలన్
+  - id: baghara_baingan
+    name: Hyderabadi baby-eggplant peanut-sesame curry (baghara baingan)
+    region: hyderabad
+    cuisine: hyderabadi
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - baghara baingan
+      hi:
+      - baghara baingan
+      - बघारा बैंगन
+  - id: sarva_pindi
+    name: Telangana savory peanut-sesame rice-flour pan pancake (sarva pindi)
+    region: andhra_telangana
+    cuisine: telangana
+    category: snack
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - sarva pindi
+      - tapala chekka
+      te:
+      - sarva pindi
+      - సర్వపిండి
+  - id: patra_alu_vadi
+    name: Steamed & tempered colocasia-leaf pinwheels (Gujarati patra / Marathi alu vadi)
+    region: maharashtra
+    cuisine: maharashtrian
+    category: snack
+    servings_base: 5
+    festival_tags: []
+    typical_ratios:
+      basis: 10 medium colocasia leaves
+      colocasia_leaves_count:
+      - 8
+      - 12
+      besan_g:
+      - 150
+      - 190
+      tamarind_g:
+      - 20
+      - 30
+      jaggery_g:
+      - 30
+      - 45
+      sesame_g:
+      - 15
+      - 25
+      oil_ml:
+      - 30
+      - 50
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - patra
+      - alu vadi
+      - pathrode
+      mr:
+      - alu vadi
+      - अळू वडी
+      gu:
+      - patra
+      - પાત્રા
+  - id: bharli_bhendi
+    name: Maharashtrian peanut-coconut stuffed okra
+    region: maharashtra
+    cuisine: maharashtrian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - stuffed okra
+      - bharwa bhindi
+      mr:
+      - bharli bhendi
+      - भरली भेंडी
+      hi:
+      - bharwa bhindi
+      - भरवां भिंडी
+  - id: usal_matki
+    name: Maharashtrian sprouted matki usal
+    region: maharashtra
+    cuisine: maharashtrian
+    category: dal
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - matki usal
+      mr:
+      - matkichi usal
+      - मटकीची उसळ
+  - id: ker_sangri
+    name: Rajasthani desert berry & bean pickle-spiced sabzi (ker sangri)
+    region: rajasthan
+    cuisine: rajasthani
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - ker sangri
+      hi:
+      - ker sangri
+      - कैर सांगरी
+  - id: papad_ki_sabzi
+    name: Marwari roasted papad in spiced curd gravy
+    region: rajasthan
+    cuisine: rajasthani
+    category: curry
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - papad ki sabzi
+      hi:
+      - papad ki sabzi
+      - पापड़ की सब्ज़ी
+  - id: kuttu_ki_poori
+    name: Navratri vrat buckwheat-potato poori (kuttu ki poori)
+    region: north
+    cuisine: north_indian
+    category: bread
+    servings_base: 3
+    festival_tags:
+    - navratri
+    synonyms:
+      en:
+      - kuttu ki poori
+      - buckwheat fasting puri
+      hi:
+      - kuttu ki poori
+      - कुट्टू की पूरी
+  - id: samak_khichdi
+    name: Navratri fasting barnyard-millet khichdi (sama / bhagar)
+    region: north
+    cuisine: north_indian
+    category: rice
+    servings_base: 3
+    festival_tags:
+    - navratri
+    - ekadashi
+    synonyms:
+      en:
+      - sama rice khichdi
+      - vrat samak chawal
+      - bhagar
+      hi:
+      - samak ke chawal ki khichdi
+      - सामक के चावल
+      mr:
+      - bhagar
+      - भगर
+  - id: makhana_kheer
+    name: Navratri roasted fox-nut saffron milk kheer (makhane ki kheer)
+    region: north
+    cuisine: north_indian
+    category: mithai
+    servings_base: 4
+    festival_tags:
+    - navratri
+    typical_ratios:
+      basis: 750 ml full-cream milk + 60 g makhana
+      full_cream_milk_ml:
+      - 700
+      - 800
+      fox_nuts_g:
+      - 50
+      - 70
+      ghee_g:
+      - 15
+      - 25
+      sugar_g:
+      - 60
+      - 85
+      almond_g:
+      - 15
+      - 25
+      cardamom_count:
+      - 3
+      - 4
+    synonyms:
+      en:
+      - makhana kheer
+      - fox nut pudding
+      hi:
+      - makhane ki kheer
+      - मखाने की खीर
+  - id: dahi_aloo
+    name: Vrat / Uttar Pradesh spiced yogurt potato curry (dahi wale aloo)
+    region: awadh_up
+    cuisine: north_indian
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - dahi aloo
+      - yogurt potato curry
+      hi:
+      - dahi wale aloo
+      - mattha ke aloo
+      - दही के आलू
+  - id: chana_chaat
+    name: Protein-rich boiled kala-chana lemon-onion chaat
+    region: north
+    cuisine: indian
+    category: chaat
+    servings_base: 3
+    festival_tags: []
+    typical_ratios:
+      basis: 150 g dry kala chana (boiled)
+      kala_chana_g:
+      - 140
+      - 160
+      onion_g:
+      - 60
+      - 85
+      tomato_g:
+      - 60
+      - 85
+      cucumber_g:
+      - 60
+      - 85
+      lemon_juice_ml:
+      - 15
+      - 25
+      chaat_masala_g:
+      - 3
+      - 5
+      black_salt_g:
+      - 1.5
+      - 3
+    synonyms:
+      en:
+      - kala chana chaat
+      - chickpea salad chaat
+      hi:
+      - chana chaat
+      - चना चाट
+  - id: corn_chaat
+    name: Steamed buttered masala sweet-corn cup
+    region: pan_india
+    cuisine: indian
+    category: snack
+    servings_base: 2
+    festival_tags: []
+    synonyms:
+      en:
+      - masala corn
+      - sweet corn chaat
+      hi:
+      - masala corn
+      - मसाला कॉर्न
+  - id: paneer_pakora
+    name: Spiced gram-flour battered paneer pakora
+    region: north
+    cuisine: punjabi
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - paneer pakora
+      hi:
+      - paneer pakora
+      - पनीर पकौड़ा
+  - id: mirchi_bajji
+    name: Street-style stuffed green-chilli fritters (mirchi vada / menasinakai bajji)
+    region: andhra_telangana
+    cuisine: andhra
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - mirchi bajji
+      - jodhpuri mirchi vada
+      te:
+      - mirapakaya bajji
+      - మిరపకాయ బజ్జీ
+      kn:
+      - menasinakai bajji
+      - ಮೆಣಸಿನಕಾಯಿ ಬಜ್ಜಿ
+      hi:
+      - mirchi vada
+      - मिर्ची वड़ा
+  - id: pazham_pori
+    name: Kerala ripe-plantain golden fritters (pazham pori / ethakka appam)
+    region: kerala
+    cuisine: kerala
+    category: snack
+    servings_base: 3
+    festival_tags: []
+    synonyms:
+      en:
+      - pazham pori
+      - banana fritters
+      ml:
+      - pazham pori
+      - പഴം പൊരി
+  - id: beguni
+    name: Bengali crisp besan-battered eggplant fritters (beguni)
+    region: bengal
+    cuisine: bengali
+    category: snack
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - bengali beguni
+      - eggplant fritters
+      bn:
+      - beguni
+      - বেগুনি
+  - id: kathi_roll
+    name: Kolkata flaky egg-paneer / chicken kathi roll
+    region: bengal
+    cuisine: bengali
+    category: snack
+    servings_base: 2
+    festival_tags: []
+    synonyms:
+      en:
+      - kolkata kathi roll
+      - paneer frankie
+      bn:
+      - kathi roll
+      - কাঠি রোল
+      hi:
+      - frankie
+      - काठी रोल
+  - id: keema_samosa
+    name: Crisp minced-mutton onion patti samosa
+    region: hyderabad
+    cuisine: hyderabadi
+    category: snack
+    servings_base: 4
+    festival_tags:
+    - eid
+    synonyms:
+      en:
+      - keema samosa
+      - irani lukhmi
+      hi:
+      - keema samosa
+      - क़ीमा समोसा
+  - id: haleem
+    name: Hyderabadi slow-pounded wheat, lentil & mutton haleem
+    region: hyderabad
+    cuisine: hyderabadi
+    category: meat
+    servings_base: 6
+    festival_tags:
+    - eid
+    synonyms:
+      en:
+      - hyderabadi haleem
+      hi:
+      - haleem
+      - हलीम
+  - id: nihari
+    name: Old Delhi slow-simmered shank stew (nalli nihari)
+    region: delhi
+    cuisine: mughlai
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - nalli nihari
+      hi:
+      - nihari
+      - निहारी
+  - id: korma_chicken
+    name: Mughlai fried-onion & yogurt badami chicken korma
+    region: delhi
+    cuisine: mughlai
+    category: meat
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - chicken korma
+      - mughlai murgh korma
+      hi:
+      - chicken korma
+      - चिकन कोरमा
+  - id: palak_corn
+    name: Creamy garlic spinach & sweet corn (palak corn)
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 400 g spinach + 150 g sweet corn
+      spinach_g:
+      - 380
+      - 420
+      corn_g:
+      - 140
+      - 170
+      onion_g:
+      - 70
+      - 100
+      garlic_g:
+      - 10
+      - 15
+      butter_g:
+      - 20
+      - 35
+      cream_ml:
+      - 30
+      - 50
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - palak corn
+      - spinach corn
+      hi:
+      - palak corn
+      - पालक कॉर्न
+  - id: gobhi_matar
+    name: Homestyle ginger-spiced gobhi matar
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - gobi matar
+      hi:
+      - gobhi matar
+      - गोभी मटर
+  - id: gajar_matar
+    name: Winter sweet-savory gajar matar ki sabzi
+    region: north
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags:
+    - winter
+    typical_ratios:
+      basis: 350 g diced red carrots + 150 g green peas
+      carrot_g:
+      - 330
+      - 370
+      green_peas_g:
+      - 140
+      - 170
+      ghee_g:
+      - 15
+      - 25
+      cumin_g:
+      - 3
+      - 4
+      ginger_g:
+      - 6
+      - 10
+      turmeric_g:
+      - 1.5
+      - 2.5
+      amchur_g:
+      - 2
+      - 4
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - gajar matar
+      - carrot green peas stir fry
+      hi:
+      - gajar matar
+      - गाजर मटर
+  - id: sem_aloo
+    name: Winter broad-bean & potato mustard-garlic stir-fry (sem aloo)
+    region: awadh_up
+    cuisine: north_indian
+    category: sabzi
+    servings_base: 4
+    festival_tags:
+    - winter
+    synonyms:
+      en:
+      - sem aloo
+      hi:
+      - sem aloo ki sabzi
+      - सेम आलू
+  - id: tinda_masala
+    name: Punjabi stuffed / cubed tinda masala
+    region: punjab
+    cuisine: punjabi
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - tinda masala
+      hi:
+      - tinde ki sabzi
+      - टिंडे की सब्ज़ी
+  - id: turai_ki_sabzi
+    name: Light cumin-tempered ridge gourd (turai ki sabzi / beerakaya kura)
+    region: north
+    cuisine: indian
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - ridge gourd curry
+      - turai sabzi
+      hi:
+      - turai ki sabzi
+      - तोरई की सब्ज़ी
+      te:
+      - beerakaya kura
+      - బీరకాయ కూర
+  - id: parwal_aloo
+    name: Bengali / Bihari potol-aloo rasa (pointed gourd & potato curry)
+    region: bengal
+    cuisine: bengali
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - aloo parwal
+      - alu potoler dalna
+      hi:
+      - aloo parwal
+      - आलू परवल
+      bn:
+      - alu potol
+      - আলু পটলের ডালনা
+  - id: dahi_baingan
+    name: Odia dahi baigana (fried eggplant in tempered yogurt)
+    region: odisha
+    cuisine: odia
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - dahi baigana
+      - yogurt eggplant
+  - id: lauki_ka_halwa
+    name: Grated bottle-gourd & khoya dudhi halwa
+    region: north
+    cuisine: north_indian
+    category: mithai
+    servings_base: 5
+    festival_tags:
+    - navratri
+    typical_ratios:
+      basis: 750 g grated bottle gourd
+      bottle_gourd_g:
+      - 700
+      - 800
+      milk_ml:
+      - 350
+      - 450
+      sugar_g:
+      - 100
+      - 140
+      ghee_g:
+      - 35
+      - 55
+      khoya_g:
+      - 70
+      - 120
+      cardamom_count:
+      - 3
+      - 5
+    synonyms:
+      en:
+      - lauki halwa
+      - dudhi halwa
+      hi:
+      - lauki ka halwa
+      - लौकी का हलवा
+      gu:
+      - dudhi no halwo
+      - દૂધીનો હલવો
+  - id: badam_halwa
+    name: Rich peeled-almond & saffron badam ka halwa
+    region: pan_india
+    cuisine: indian
+    category: mithai
+    servings_base: 4
+    festival_tags:
+    - diwali
+    - winter
+    typical_ratios:
+      basis: 200 g blanched peeled almonds
+      almond_g:
+      - 190
+      - 210
+      milk_ml:
+      - 150
+      - 220
+      sugar_g:
+      - 140
+      - 180
+      ghee_g:
+      - 80
+      - 120
+      saffron_count:
+      - 12
+      - 20
+    synonyms:
+      en:
+      - badam halwa
+      - almond halwa
+      hi:
+      - badam ka halwa
+      - बादाम का हलवा
+      ta:
+      - badam halwa
+      - பாதாம் அல்வா
+  - id: carrot_beans_poriyal
+    name: South Indian carrot & French-beans coconut poriyal
+    region: tamil_nadu
+    cuisine: tamil
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    typical_ratios:
+      basis: 200 g carrot + 200 g French beans
+      carrot_g:
+      - 180
+      - 220
+      french_beans_g:
+      - 180
+      - 220
+      fresh_coconut_g:
+      - 40
+      - 65
+      oil_ml:
+      - 12
+      - 20
+      mustard_seeds_g:
+      - 2
+      - 4
+      urad_dal_g:
+      - 4
+      - 7
+      green_chilli_count:
+      - 2
+      - 3
+      salt_g:
+      - 4
+      - 6
+    synonyms:
+      en:
+      - carrot beans poriyal
+      ta:
+      - carrot beans poriyal
+      - கேரட் பீன்ஸ் பொரியல்
+  - id: potato_podimas
+    name: Tamil ginger-lemon crumbled boiled-potato podimas
+    region: tamil_nadu
+    cuisine: tamil
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - urlaikizhangu podimas
+      ta:
+      - urulaikizhangu podimas
+      - உருளைக்கிழங்கு பொடிமாஸ்
+  - id: keerai_masiyal
+    name: Tamil churned greens with garlic & cumin (keerai masiyal)
+    region: tamil_nadu
+    cuisine: tamil
+    category: sabzi
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - keerai masiyal
+      - mashed amaranth greens
+      ta:
+      - keerai masiyal
+      - கீரை மசியல்
+  - id: vatha_kuzhambu
+    name: Tamil tangy sun-dried berry & shallot sesame-oil tamarind reduction (vatha kuzhambu)
+    region: tamil_nadu
+    cuisine: tamil
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - vatha kuzhambu
+      - kara kuzhambu
+      ta:
+      - vatha kuzhambu
+      - வத்தக் குழம்பு
+  - id: pongal_gotsu
+    name: Tamil brinjal-tomato-moong dal chidambaram gotsu
+    region: tamil_nadu
+    cuisine: tamil
+    category: curry
+    servings_base: 4
+    festival_tags: []
+    synonyms:
+      en:
+      - kathirikai gotsu
+      - pongal gosthu
+      ta:
+      - kathirikai gotsu
+      - கத்திரிக்காய் கொத்சு
+  - id: upma_pesarattu_allam_pachadi
+    name: Andhra fiery ginger-tamarind-jaggery allam pachadi
+    region: andhra_telangana
+    cuisine: andhra
+    category: raita_chutney
+    servings_base: 6
+    festival_tags: []
+    typical_ratios:
+      basis: 75 g fresh ginger
+      ginger_g:
+      - 70
+      - 85
+      tamarind_g:
+      - 35
+      - 50
+      jaggery_g:
+      - 45
+      - 65
+      dry_red_chilli_count:
+      - 5
+      - 8
+      urad_dal_g:
+      - 10
+      - 15
+      chana_dal_g:
+      - 10
+      - 15
+      oil_ml:
+      - 15
+      - 25
+      salt_g:
+      - 5
+      - 7
+    synonyms:
+      en:
+      - allam pachadi
+      - andhra ginger chutney
+      te:
+      - allam pachadi
+      - అల్లం పచ్చడి

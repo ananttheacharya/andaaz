@@ -1,12 +1,605 @@
+# Andaaz culinary techniques ontology (Indian-first + global).
+# Visual and audio cues feed Live Mode deterministic/Nova evaluators and Pass 3 Verifier.
+# All 11 original starter technique IDs are preserved intact.
+
 techniques:
-  - {id: bhunna, name: Bhunna (dry-roast / sauté till fat separates), description: Cook over medium heat with stirring until the raw smell goes and the fat separates., visual_cues: [oil separates at edges, darker colour, glossy surface], audio_cues: [sizzle softens], synonyms: {hi: [bhuno, bhunna, भूनना], kn: [hurdu, ಹುರಿ], mr: [paratne, परतणे], ta: [varuthal, வறுத்தல்], te: [veyinchu, వేయించు]}}
-  - {id: tadka, name: Tadka / tempering, description: Bloom whole spices in hot fat., visual_cues: [mustard seeds splutter, cumin darkens slightly], audio_cues: [crackling], synonyms: {hi: [tadka, chhaunk, तड़का], kn: [oggarane, ಒಗ್ಗರಣೆ], mr: [phodni, फोडणी], ta: [thalippu, தாளிப்பு], te: [popu, పోపు]}}
-  - {id: ubaalna, name: Boil, description: Bring the liquid to a rolling boil., visual_cues: [large bubbles, rolling boil, rises], audio_cues: [boiling], synonyms: {hi: [ubaalna, ubaal, उबालना], kn: [kudisu, ಕುದಿಸು], mr: [ukalne, उकळणे], ta: [kothikka vai, கொதிக்க வை], te: [marigincu, మరిగించు]}}
-  - {id: kadhna, name: Reduce / thicken milk, description: Simmer milk while stirring until it reduces and thickens., visual_cues: [volume reduces, thick coating on spoon, milk solids at edges], audio_cues: [], synonyms: {hi: [kadhna, gaadha karna, गाढ़ा करना], kn: [gattiyagisu], mr: [aatavne, आटवणे], ta: [surukku], te: [chikkagaa]}}
-  - {id: dheemi_aanch, name: Simmer on low, description: Cook gently on a low flame., visual_cues: [small bubbles], audio_cues: [quiet bubbling], synonyms: {hi: [dheemi aanch, dheeme gas pe, धीमी आंच], kn: [sanna urige], mr: [manda achevar], ta: [siru theeyil], te: [sanna mantameeda]}}
-  - {id: kaddukas, name: Grate, description: Grate on a box grater (fine or coarse side)., visual_cues: [uniform shreds], audio_cues: [scraping], synonyms: {hi: [kaddukas karna, ghisna, कद्दूकस], kn: [turi, ತುರಿ], mr: [kisne, किसणे], ta: [thuruval, துருவல்], te: [turumu, తురుము]}}
-  - {id: kaatna, name: Chop, description: Cut into pieces (finely or roughly)., visual_cues: [piece size], audio_cues: [chopping], synonyms: {hi: [kaatna, kaato, काटना], kn: [hechu, ಹೆಚ್ಚು], mr: [chirne, चिरणे], ta: [narukku, நறுக்கு], te: [taruguu, తరుగు]}}
-  - {id: kootna, name: Crush / pound, description: Crush in a mortar and pestle., visual_cues: [coarse paste], audio_cues: [pounding], synonyms: {hi: [kootna, कूटना], kn: [jajji], mr: [kutne, कुटणे], ta: [idi, இடி], te: [dancu, దంచు]}}
-  - {id: goondhna, name: Knead, description: Knead flour with water into dough., visual_cues: [smooth dough, not sticky], audio_cues: [], synonyms: {hi: [goondhna, gundho, गूंधना], kn: [kalasu], mr: [malne, मळणे], ta: [pisai], te: [kalupu]}}
-  - {id: talna, name: Deep-fry, description: Fry submerged in hot oil., visual_cues: [golden brown, bubbles slow down], audio_cues: [vigorous sizzle], synonyms: {hi: [talna, तलना], kn: [kari, ಕರಿ], mr: [talne, तळणे], ta: [poriththal, பொரித்தல்], te: [veyinchu]}}
-  - {id: pressure_cook, name: Pressure-cook, description: Cook under pressure for N whistles., visual_cues: [steam from weight], audio_cues: [whistle], synonyms: {hi: [cooker mein seeti], kn: [cooker], ta: [cooker], te: [cooker]}}
+  # ── Core Indian heat & fat transformations ──────────────────────────────────
+  - id: bhunna
+    name: Bhunna (sauté / roast till fat separates)
+    description: Cook aromatics, spice paste, dal, or grated vegetables over medium heat with continuous stirring until moisture evaporates, raw aroma disappears, colour deepens, and fat separates cleanly at the edges.
+    visual_cues: [oil separates at edges, darker colour, glossy surface, masala gathers as cohesive mass]
+    audio_cues: [sizzle softens, wet bubbling transitions to crisp crackle]
+    synonyms:
+      en: [bhuna, roast masala, cook till oil separates]
+      hi: [bhuno, bhunna, bhoon lo, भूनना, भूनो]
+      kn: [hurdu, huriyiri, ಹುರಿ, ಹುರಿಯಿರಿ]
+      mr: [paratne, khamang bhajne, परतणे, भाजणे]
+      ta: [varuthal, vathakku, வறுத்தல், வதக்கு]
+      te: [veyinchu, వేయించు]
+
+  - id: tadka
+    name: Tadka / tempering
+    description: Heat ghee or oil till shimmering and bloom whole spices, aromatics, and curry leaves briefly to infuse fat-soluble flavours before pouring over or starting a dish.
+    visual_cues: [mustard seeds splutter, cumin darkens slightly, curry leaves turn crisp translucent green, red chillies puff]
+    audio_cues: [crackling, sharp popping, brief vigorous sizzle]
+    synonyms:
+      en: [tempering, blooming spices, tadka]
+      hi: [tadka, chhaunk, chhaunkna, तड़का, छौंक]
+      kn: [oggarane, ಒಗ್ಗರಣೆ]
+      mr: [phodni, फोडणी]
+      ta: [thalippu, தாளிப்பு]
+      te: [popu, talimpu, పోపు, తాలింపు]
+      bn: [phoron, ফোড়ন]
+      gu: [vaghar, વઘાર]
+
+  - id: baghar
+    name: Baghar (finishing aromatic oil pour)
+    description: Prepare browned garlic, sliced onion, whole chillies, and cumin in hot ghee in a small pan and pour sizzling over cooked dal, kadhi, or raita right before covering.
+    visual_cues: [golden-brown garlic slices, bubbling spiced ghee poured over surface, steam burst on contact]
+    audio_cues: [loud hiss on contact with dal]
+    synonyms:
+      en: [finishing tempering, baghaar, sizzling spice pour]
+      hi: [baghar, baghaar, बघार, ऊपर से तड़का]
+      gu: [vaghar, વઘાર]
+      te: [pai talimpu, పై తాలింపు]
+
+  - id: dum
+    name: Dum (sealed slow-steaming)
+    description: Seal pot lid tightly (with atta dough, foil, or heavy weight) over very low heat or a hot tawa so trapped aromatic steam gently finishes cooking rice, biryani, or rich gravies.
+    visual_cues: [sealed rim with dough or cloth, faint wisps of steam at seal, fluffy separate grains on opening]
+    audio_cues: [near silence, very faint internal hiss]
+    synonyms:
+      en: [dum cooking, sealed pot steaming, slow dum]
+      hi: [dum lagana, dum dena, दम लगाना, दम देना]
+      mr: [dum dene, दम देणे]
+      ta: [dum poduthal, தம் போடுதல்]
+      te: [dum pettadam, దమ్ పెట్టడం]
+
+  - id: dhungar
+    name: Dhungar (live charcoal ghee smoking)
+    description: Place a glowing wood-charcoal piece in a small steel katori inside the dish, drizzle ghee or cloves over the coal, and cover immediately for 2–4 minutes to infuse tandoor-like smokiness.
+    visual_cues: [glowing red ember in small bowl, dense white aromatic smoke filling covered vessel]
+    audio_cues: [brief hiss as ghee hits hot coal]
+    synonyms:
+      en: [charcoal smoking, dhungar, smoke infusion]
+      hi: [dhungar, koyle ka dhuan, धुंगार, कोयले का धुआँ]
+      pa: [dhungar, ਧੁੰਗਾਰ]
+
+  - id: ubaalna
+    name: Boil
+    description: Bring water, milk, tea, or stock to a vigorous rolling boil at ~100 °C.
+    visual_cues: [large bubbles, rolling boil, rises, dense steam]
+    audio_cues: [boiling, rapid bubbling]
+    synonyms:
+      en: [boil, rolling boil, bring to boil]
+      hi: [ubaalna, ubaal, उबालना]
+      kn: [kudisu, ಕುದಿಸು]
+      mr: [ukalne, उकळणे]
+      ta: [kothikka vai, கொதிக்க வை]
+      te: [marigincu, మరిగించు]
+
+  - id: kadhna
+    name: Reduce / thicken milk (kadhna)
+    description: Simmer milk, kadhi, or gravy uncovered while stirring and scraping sides until water evaporates and solids concentrate into a rich, thick consistency.
+    visual_cues: [volume reduces, thick coating on spoon, milk solids at edges, creamier ivory-gold hue]
+    audio_cues: [gentle slow plops]
+    synonyms:
+      en: [reduce milk, thicken by reduction, slow simmer reduction]
+      hi: [kadhna, kadhana, gaadha karna, काढ़ना, गाढ़ा करना]
+      kn: [gattiyagisu, ಗಟ್ಟಿಯಾಗಿಸು]
+      mr: [aatavne, आटवणे]
+      ta: [surukku, சுருக்கு]
+      te: [chikkagaa mariginchu, చిక్కబెట్టు]
+
+  - id: dheemi_aanch
+    name: Simmer on low (dheemi aanch)
+    description: Cook gently over minimum flame so flavours meld without scorching high-sugar or dairy bases.
+    visual_cues: [small bubbles, occasional lazy surface bubble, low blue burner flame]
+    audio_cues: [quiet bubbling]
+    synonyms:
+      en: [low flame simmer, gentle heat, cook on low]
+      hi: [dheemi aanch, dheeme gas pe, sim par, धीमी आंच, मंदी आंच]
+      kn: [sanna urige, ಸಣ್ಣ ಉರಿಯಲ್ಲಿ]
+      mr: [manda achevar, मंद आचेवर]
+      ta: [siru theeyil, சிறு தீயில்]
+      te: [sanna mantameeda, సన్నని మంటపై]
+
+  - id: pressure_cook
+    name: Pressure-cook
+    description: Cook sealed under steam pressure (~15 psi / ~121 °C) for a specified number of whistles or minutes on low flame, followed by natural or quick pressure release.
+    visual_cues: [steam jet from weight valve, locking lid sealed, pin dropped on depressurization]
+    audio_cues: [whistle, building steam hiss]
+    synonyms:
+      en: [pressure cook, whistle cook]
+      hi: [cooker mein seeti, pressure cook karna, कुकर में सीटी लगाना]
+      kn: [cooker nalli ಬೇಯಿಸು, ಕುಕ್ಕರ್]
+      mr: [cooker madhe shitti karne, कुकरला शिट्टी काढणे]
+      ta: [cooker-il vega vai, குக்கரில் வேகவை]
+      te: [cooker lo udikinchu, కుక్కర్]
+
+  - id: bhaap_steam
+    name: Steam (bhaap mein pakana)
+    description: Cook batters, dumplings, or greens suspended over boiling water in a covered steamer without direct water contact.
+    visual_cues: [dense steam on lifting lid, toothpick comes out clean, glossy set surface, puffed rise]
+    audio_cues: [steady water boil beneath rack]
+    synonyms:
+      en: [steam, steaming]
+      hi: [bhaap mein pakana, steam karna, भाप में पकाना]
+      mr: [ukadne, vafavne, उकडणे, वाफवणे]
+      kn: [habeyalli beyisu, ಹಬೆಯಲ್ಲಿ ಬೇಯಿಸು]
+      ta: [aaviyil vega vai, ஆவியில் வேகவை]
+      te: [aaviripai udikinchu, ఆవిరిపై ఉడికించు]
+      gu: [bafvu, બાફવું]
+
+  # ── Frying, roasting, baking & griddle techniques ───────────────────────────
+  - id: talna
+    name: Deep-fry (talna)
+    description: Cook food fully submerged in hot oil or ghee (165–190 °C) until crisp and evenly golden.
+    visual_cues: [golden brown, bubbles slow down as moisture escapes, items float to surface]
+    audio_cues: [vigorous sizzle tapering to gentle crackle]
+    synonyms:
+      en: [deep fry, deep-fry]
+      hi: [talna, deep fry karna, तलना]
+      kn: [kari, ಎಣ್ಣೆಯಲ್ಲಿ ಕರಿ, ಕರಿ]
+      mr: [talne, तळणे]
+      ta: [poriththal, எண்ணெயில் பொரி, பொரித்தல்]
+      te: [deep fry, nune lo veyinchu, వేయించు]
+
+  - id: shallow_fry
+    name: Shallow-fry
+    description: Pan-fry patties, tikkis, cutlets, or fish in 3–8 mm of hot fat, flipping once each face forms a crisp golden crust.
+    visual_cues: [oil pooling halfway up sides, crisp golden-brown underside before flip]
+    audio_cues: [steady medium sizzle]
+    synonyms:
+      en: [shallow fry, pan fry]
+      hi: [halke tel mein talna, shallow fry, कम तेल में तलना]
+      mr: [shalo fry, परतवून तळणे]
+      ta: [thavavil varu, தவாவில் வறு]
+
+  - id: sekna_roast_tawa
+    name: Griddle-roast on tawa (sekna)
+    description: Cook flatbreads (roti, paratha, bhakri, thepla, dosa) on a hot tawa, pressing gently or brushing with ghee until brown blister spots appear.
+    visual_cues: [brown-gold char spots, steam blisters forming under dough surface, edges lifting]
+    audio_cues: [light dry hiss, gentle sizzle when ghee applied]
+    synonyms:
+      en: [griddle roast, cook on tawa, toast on griddle]
+      hi: [sekna, tawe par sekna, सेंकना, तवे पर सेंकना]
+      mr: [bhajne, tavyavar bhajne, भाजणे]
+      kn: [kavali mele ಬೇಯಿಸು, ಸುಡು]
+      ta: [kallil suuduthal, கல்லில் சுடு]
+      te: [penam meeda కాల్చు, kaalchu, కాల్చు]
+
+  - id: phulana_puff
+    name: Puff bread over flame or hot tawa
+    description: Transfer partially cooked phulka directly onto open gas flame with chimta (or press gently with cloth on tawa) so trapped steam inflates it like a balloon.
+    visual_cues: [flatbread balloons rapidly into full sphere, char speckles]
+    audio_cues: [whoosh of steam expansion over burner]
+    synonyms:
+      en: [puff roti, flame-puff phulka]
+      hi: [roti phulana, aanch par phulana, रोटी फुलाना]
+      mr: [phulavne, पोळी फुलवणे]
+      gu: [fulavvu, રોટલી ફુલાવવી]
+
+  - id: dry_roast
+    name: Dry-roast without fat
+    description: Toast whole spices, rava, peanuts, sesame, or besan in a dry pan over low-medium heat until fragrant and lightly darkened without burning.
+    visual_cues: [slight colour shift toward tan/amber, sesame or seeds pop slightly, no oil sheen]
+    audio_cues: [faint dry popping of seeds, dry scraping of spatula]
+    synonyms:
+      en: [dry roast, toast spices, dry toast]
+      hi: [sookha bhunna, bina tel bhunna, सूखा भूनना]
+      mr: [korade bhajne, कोरडे भाजणे]
+      kn: [huri, ಒಣದಾಗಿ ಹುರಿ]
+      ta: [verum vaanaliyil varu, வெறும் வாணலியில் வறு]
+      te: [nune lekunda veyinchu, డ్రై రోస్ట్]
+
+  - id: saute
+    name: Sauté
+    description: Cook bite-sized vegetables, aromatics, or proteins rapidly in a small film of hot fat over medium-high heat while tossing or stirring.
+    visual_cues: [translucent onions, lightly browned edges, shimmering fat film]
+    audio_cues: [active sizzle]
+    synonyms:
+      en: [saute, sauté, pan toss]
+      hi: [halka bhunna, saute karna, हल्का भूनना]
+      mr: [paratne, परतणे]
+      ta: [vathakkuthal, வதக்குதல்]
+
+  - id: stir_fry
+    name: High-heat stir-fry
+    description: Toss finely cut vegetables, paneer, chicken, or noodles continuously in a smoking-hot wok over maximum flame so exteriors sear while interiors stay crisp-tender.
+    visual_cues: [wok steam/smoke plume, vibrant vegetable colours preserved, rapid tossing motion]
+    audio_cues: [loud continuous wok sizzle, metallic spatula clang]
+    synonyms:
+      en: [stir fry, stir-fry, wok toss]
+      hi: [tez aanch par toss karna, stir fry, तेज़ आंच पर भूनना]
+
+  - id: tandoor_roast
+    name: Char-roast / tandoor roast
+    description: Roast marinated skewers or whole brinjal/peppers directly over radiant charcoal or open gas flame until smoky, blistered, and charred at edges.
+    visual_cues: [blackened blistered skin, smoky char spots on tikka edges, skin peeling loose]
+    audio_cues: [dripping marinade hiss, crackling skin]
+    synonyms:
+      en: [tandoor roast, fire roast, char over flame]
+      hi: [tandoor karna, aag par bhunna, baingan bhunna, आग पर भूनना, तंदूर]
+      mr: [भाजणे, विस्तवावर भाजणे]
+      ta: [neruppil sudu, நெருப்பில் சுடு]
+
+  - id: bake
+    name: Bake
+    description: Cook by dry convection heat in a closed oven (or preheated salt-lined kadhai/cooker) at controlled temperature (160–220 °C).
+    visual_cues: [dome rise, golden crust, skewer inserted in centre emerges clean, edges pull from tin]
+    audio_cues: [quiet oven hum]
+    synonyms:
+      en: [bake, oven bake]
+      hi: [bake karna, oven mein pakana, बेक करना]
+
+  - id: grill
+    name: Grill
+    description: Cook over or under intense radiant grill bars to achieve sear marks and caramelization on sandwiches, paneer, meats, or kebabs.
+    visual_cues: [parallel dark grill stripes, melted bubbling cheese, browned crust]
+    audio_cues: [gentle fat sizzle]
+    synonyms:
+      en: [grill, griddling]
+      hi: [grill karna, ग्रिल करना]
+
+  - id: broil
+    name: Broil (top-heat blister)
+    description: Expose dish briefly to intense top-down oven element to blister naan, brown au gratin cheese, or char tikka tips.
+    visual_cues: [rapid top browning, bubbling spots within 2–4 minutes]
+    audio_cues: [faint surface crackle]
+    synonyms:
+      en: [broil, top grill]
+      hi: [broil karna, ऊपर से सेंकना]
+
+  # ── Wet heat techniques ─────────────────────────────────────────────────────
+  - id: simmer
+    name: Simmer
+    description: Cook liquids just below boiling (85–95 °C) with gentle steady bubbling to tenderize dals, meats, and curries without breaking pieces apart.
+    visual_cues: [steady small bubbles breaking lazily across surface, gentle steam]
+    audio_cues: [soft rhythmic bubbling]
+    synonyms:
+      en: [simmer, gentle boil]
+      hi: [khadkana, halki aanch par pakana, खदकाना]
+      mr: [शिजवणे, मंद उकळी]
+      ta: [kothikka vidu, சிம்மில் கொதிக்க விடு]
+
+  - id: blanch
+    name: Blanch & shock
+    description: Plunge greens (palak, methi), tomatoes, or almonds briefly into boiling water for 30–120 seconds, then transfer to ice/cold water to lock bright green chlorophyll or loosen skins.
+    visual_cues: [spinach turns vivid emerald green within 60s, tomato skin splits at X-cut, ice bath transfer]
+    audio_cues: [brief boil pause then resume]
+    synonyms:
+      en: [blanch, parboil and shock]
+      hi: [garm paani mein nikalna, blanch karna, उबलते पानी में डालकर निकालना]
+
+  - id: poach
+    name: Poach
+    description: Cook delicate items (eggs, fish fillets, rasgulla chenna balls in thin sugar syrup) gently in barely trembling liquid without violent agitation.
+    visual_cues: [white sets around liquid yolk, chenna balls double in volume inside clear syrup]
+    audio_cues: [near-silent simmer]
+    synonyms:
+      en: [poach, syrup poach]
+      hi: [poach karna, chashni mein pakana, चाशनी में पकाना]
+
+  - id: braise
+    name: Braise
+    description: Sear meat or hardy vegetables first in fat, then cook covered slowly in a modest amount of aromatic liquid or yoghurt till fork-tender.
+    visual_cues: [browned exterior, liquid halfway up pieces, glossy thick reduced sauce]
+    audio_cues: [initial sear sizzle followed by quiet covered bubble]
+    synonyms:
+      en: [braise, slow pot roast]
+      hi: [dhak kar galana, ढक कर गलाना]
+
+  # ── Knife, grater, stone & prep mechanics ───────────────────────────────────
+  - id: kaatna
+    name: Chop / dice (kaatna)
+    description: Cut vegetables, herbs, or aromatics into uniform pieces (rough chop, medium dice, fine brunoise, or slices).
+    visual_cues: [piece size, uniform dice heap on board]
+    audio_cues: [chopping, rhythmic knife tap on board]
+    synonyms:
+      en: [chop, dice, cut, slice, mince]
+      hi: [kaatna, kaato, barik kaatna, काटना, बारीक काटना]
+      kn: [hechu, sanna hechu, ಹೆಚ್ಚು]
+      mr: [chirne, barik chirne, चिरणे, बारीक चिरणे]
+      ta: [narukku, podiyaga narukku, நறுக்கு]
+      te: [taruguu, mukkalu kooyu, తరుగు]
+
+  - id: chhilna_peel
+    name: Peel (chhilna)
+    description: Remove outer skin of potatoes, carrots, ginger, garlic, bottle gourd, or boiled eggs before cutting or grating.
+    visual_cues: [peel ribbons separating, clean flesh exposed]
+    audio_cues: [light scraping]
+    synonyms:
+      en: [peel, pare, skin]
+      hi: [chhilna, chhilka utarna, छीलना, छिलका उतारना]
+      mr: [solne, sal kadhne, सोलणे, साल काढणे]
+      kn: [sippe tege, ಸಿಪ್ಪೆ ತೆಗೆ]
+      ta: [thol seevu, தோல் சீவு]
+      te: [tholu teeyu, తొక్క తీయు]
+
+  - id: kaddukas
+    name: Grate (kaddukas)
+    description: Shred vegetables (carrot, radish, bottle gourd), paneer, coconut, cheese, or ginger on fine or coarse grater holes.
+    visual_cues: [uniform shreds, fluffy pile accumulating below grater]
+    audio_cues: [scraping, rhythmic back-and-forth rasp]
+    synonyms:
+      en: [grate, shred]
+      hi: [kaddukas karna, ghisna, कद्दूकस, घिसना]
+      kn: [turi, ತುರಿ]
+      mr: [kisne, किसणे]
+      ta: [thuruval, thuruvu, துருவல், துருவு]
+      te: [turumu, తురుము]
+
+  - id: kootna
+    name: Crush / pound coarsely (kootna)
+    description: Pound ginger, garlic, green chillies, cardamom, or peppercorns in a mortar & pestle to rupture cells while keeping coarse texture.
+    visual_cues: [coarse paste, cracked pods and bruised fibrous ginger]
+    audio_cues: [pounding, metallic or stone thud]
+    synonyms:
+      en: [crush, pound, bruise]
+      hi: [kootna, dardara kootna, कूटना, दरदरा कूटना]
+      kn: [jajji, ಜಜ್ಜಿ]
+      mr: [kutne, thechne, कुटणे, ठेचणे]
+      ta: [idi, தட்டு, இடி]
+      te: [dancu, kachapachaga dancu, దంచు]
+
+  - id: grind_paste
+    name: Wet-grind into paste
+    description: Grind soaked dals, coconut, roasted spices, or onion-garlic with measured splashes of water on a sil-batta or mixer-grinder to smooth or slightly coarse consistency.
+    visual_cues: [smooth thick paste coating jar walls, uniform colour]
+    audio_cues: [high-pitched mixer whirring pitching down as paste thickens]
+    synonyms:
+      en: [grind paste, wet grind, grind masala]
+      hi: [peesna, paste banana, पीसना, पेस्ट बनाना]
+      mr: [vaatne, vatan karne, वाटणे, वाटण करणे]
+      kn: [rubbu, ರುಬ್ಬು]
+      ta: [arai, விழுதாக அரை]
+      te: [rubbu, రుబ్బు]
+
+  - id: blend_puree
+    name: Blend / purée
+    description: Blend cooked tomatoes, blanched spinach, soups, or lassi into a homogeneous pourable purée.
+    visual_cues: [vortex in jar, silky uniform liquid with no chunks]
+    audio_cues: [steady blender hum]
+    synonyms:
+      en: [blend, puree, purée, blitz]
+      hi: [puree banana, mixie chalana, प्यूरी बनाना]
+
+  - id: nichodna_squeeze
+    name: Squeeze out excess liquid (nichodna)
+    description: Press grated radish/lauki, soaked soy chunks, tamarind pulp, or fresh chenna in palms or muslin cloth to expel excess moisture.
+    visual_cues: [liquid streaming through fingers or cloth, dry compact ball remaining]
+    audio_cues: [liquid trickle]
+    synonyms:
+      en: [squeeze dry, wring out, press moisture]
+      hi: [nichodna, paani nichodna, निचोड़ना]
+      mr: [pilne, पिळणे]
+      kn: [hindu, ಹಿಂಡು]
+      ta: [pizhi, பிழி]
+      te: [pindu, పిండు]
+
+  - id: chhanna_strain
+    name: Strain / sift (chhanna)
+    description: Pass brewed chai, stock, tamarind extract, or dry flour through a mesh strainer or sieve to remove solids and lumps.
+    visual_cues: [clear liquid flowing below mesh, spent tea leaves/husks retained on top, airy sifted flour mound]
+    audio_cues: [pouring stream or light tapping on sieve rim]
+    synonyms:
+      en: [strain, sift, sieve, filter]
+      hi: [chhanna, chhan lena, छानना]
+      mr: [galne, chalne, गाळणे, चाळणे]
+      kn: [sodisu, jalladi haku, ಸೋದಿಸು, ಜರಡಿ ಹಿಡಿ]
+      ta: [vadikattu, salli, வடிகட்டு, சலி]
+      te: [vadakattu, jallinchu, వడకట్టు, జల్లించు]
+
+  # ── Dough, batter, dairy & fermentation mechanics ───────────────────────────
+  - id: goondhna
+    name: Knead dough (goondhna)
+    description: Work flour, fat (moyan), and water/milk together with knuckles until gluten or starch hydrates into a pliable, non-sticky dough.
+    visual_cues: [smooth dough, not sticky, clean parat walls, finger indent springs back slowly]
+    audio_cues: [soft slap and fold]
+    synonyms:
+      en: [knead, make dough]
+      hi: [goondhna, gundho, aata lagana, गूंधना, आटा लगाना]
+      kn: [kalasu, nadeyiri, ಕಲಸು, ನಾದು]
+      mr: [malne, kanik malne, मळणे, कणिक मळणे]
+      ta: [pisai, மாவு பிசை]
+      te: [kalupu, pindi kalupu, పిండి కలుపు]
+
+  - id: rest_dough
+    name: Rest dough or batter
+    description: Cover kneaded dough or rava/besan batter with damp cloth or lid for 10–30 minutes so starch/gluten fully hydrates and relaxes.
+    visual_cues: [covered bowl/dough, softer supple surface after rest, rava batter thickened]
+    audio_cues: []
+    synonyms:
+      en: [rest dough, let batter rest, hydrate]
+      hi: [dhak kar rakhna, aata set hone dena, ढक कर रखना]
+      mr: [murat thevne, मुरत ठेवणे]
+      ta: [oora vai, மூடி வை]
+
+  - id: belna_roll
+    name: Roll out flatbread (belna)
+    description: Roll dusted dough balls on a chakla with a belan into even round discs without tearing or thick edges.
+    visual_cues: [circular dough disc rotating smoothly on chakla, uniform 2–3 mm thickness]
+    audio_cues: [light rolling friction]
+    synonyms:
+      en: [roll out, roll flatbread, roll chapati]
+      hi: [belna, roti belna, बेलना]
+      mr: [latne, poli latne, लाटणे]
+      kn: [lattisu, ಲಟ್ಟಿಸು]
+      ta: [thei, chappathi thei, தேய்]
+      te: [ottu, chapati cheyu, ఒత్తు]
+
+  - id: bhigona_soak
+    name: Soak (bhigona)
+    description: Submerge rice, dals, sabudana, tamarind, cashews, or dried legumes in water (or milk) to hydrate before cooking or grinding.
+    visual_cues: [grains/legumes plumped to 1.5–2x size, clean nail-split test on soaked dal/sabudana]
+    audio_cues: []
+    synonyms:
+      en: [soak, steep]
+      hi: [bhigona, bhigo kar rakhna, भिगोना]
+      mr: [bhijat ghalne, भिजत घालणे]
+      kn: [nenesu, ನೆನೆಸು]
+      ta: [oora vai, ஊற வை]
+      te: [naanabettu, నానబెట్టు]
+
+  - id: ferment
+    name: Ferment
+    description: Allow ground idli/dosa/appam/dhokla/bhatura batter or curd culture to ferment in a warm spot (6–14 hours) until aerated and pleasantly tangy.
+    visual_cues: [batter volume rises 1.5–2x, honeycomb air pockets visible when scooped]
+    audio_cues: []
+    synonyms:
+      en: [ferment, proof, set curd]
+      hi: [khameer uthana, dahi jamana, ख़मीर उठाना, दही जमाना]
+      mr: [ambavne, आंबवणे]
+      kn: [huli barisu, ಹುಳಿ ಬರಿಸು]
+      ta: [pulikka vai, புளிக்க வை]
+      te: [puliyabettu, పులియబెట్టు]
+
+  - id: sprout
+    name: Sprout legumes
+    description: Drain soaked whole moong, moth/matki, or kala chana and rest in warm damp muslin/colander for 12–24 hours until white root tails emerge.
+    visual_cues: [white 5–15 mm sprout tails emerging from seed coats]
+    audio_cues: []
+    synonyms:
+      en: [sprout, germinate]
+      hi: [ankurit karna, अंकुरित करना]
+      mr: [mod anane, मोड आणणे]
+      kn: [molake barisu, ಮೊಳಕೆ ಬರಿಸು]
+      ta: [mulai kattu, முளைகட்டு]
+
+  - id: marinate
+    name: Marinate
+    description: Coat paneer, chicken, fish, mutton, or vegetables evenly in spiced yoghurt, lemon/vinegar, salt, and ginger-garlic paste and rest to tenderize and season.
+    visual_cues: [uniform spice/curd coating clinging to pieces]
+    audio_cues: []
+    synonyms:
+      en: [marinate, coat in marinade]
+      hi: [marinate karna, masala laga kar rakhna, मैरीनेट करना, मसाला लगाकर रखना]
+      ta: [masala thadavi oora vai, மசாலா தடவி ஊறவை]
+
+  - id: whisk
+    name: Whisk smooth
+    description: Whisk curd, besan-water slurry, eggs, or buttermilk briskly until completely lump-free and silky.
+    visual_cues: [glossy lump-free surface, small air bubbles]
+    audio_cues: [rapid wire whisking against bowl]
+    synonyms:
+      en: [whisk, whisk smooth]
+      hi: [phentna, mathna, फेंटना]
+      mr: [phetne, फेटणे]
+      ta: [nangu adi, நன்கு அடி]
+
+  - id: mathna_churn
+    name: Churn / mash with mathani
+    description: Roll wooden mathani between palms inside cooked dal, sarson ka saag, kadhi, or curd to emulsify and homogenize texture.
+    visual_cues: [rotating churner shaft, frothy top on chaas/lassi, creamy unified dal/saag]
+    audio_cues: [rhythmic back-and-forth churning swish]
+    synonyms:
+      en: [churn, mash with churner]
+      hi: [mathna, ghotna, dal ghotna, मथना, घोटना]
+      pa: [ghotna, ਘੋਟਣਾ]
+      mr: [ghusalne, घुसळणे]
+      kn: [kadeyiri, ಮಸಿ, ಕಡೆ]
+      ta: [kadai, பருப்பு கடை]
+      te: [chiluku, pappu medupu, చిలుకు, మెదుపు]
+
+  - id: beat
+    name: Beat / whip to aerate
+    description: Whip soaked urad dal vadas batter, butter-sugar, cream, or eggs vigorously to incorporate air until pale, fluffy, and floating on water test.
+    visual_cues: [pale colour, increased volume, drop of batter floats on water bowl]
+    audio_cues: [fast rhythmic whipping slap]
+    synonyms:
+      en: [beat, whip, aerate batter]
+      hi: [khoob phentna, halka hone tak phentna, खूब फेंटना]
+
+  - id: fold
+    name: Gently fold
+    description: Cut down center and sweep around bowl wall with spatula to combine aerated cake batter, Eno-activated dhokla batter, or whipped cream without deflating air pockets.
+    visual_cues: [gentle J-stroke motion, airy volume preserved]
+    audio_cues: []
+    synonyms:
+      en: [fold, fold gently, cut and fold]
+      hi: [halke haath se milana, हल्के हाथ से मिलाना]
+
+  - id: curdle_phatna
+    name: Split / curdle milk into chenna
+    description: Add diluted lemon juice, vinegar, or sour whey gradually to just-boiled milk off-heat while stirring gently until soft curds separate completely from translucent greenish whey.
+    visual_cues: [flocculated white chenna curds separating cleanly from clear greenish-yellow whey]
+    audio_cues: []
+    synonyms:
+      en: [curdle milk, split milk, make chenna]
+      hi: [doodh phaadna, chenna banana, दूध फाड़ना, छेना बनाना]
+      bn: [chhana kata, ছানা কাটা]
+      mr: [dudh phadne, दूध फाडणे]
+
+  # ── Finishing, sugar, aroma & shaping techniques ────────────────────────────
+  - id: temper_oil
+    name: Heat oil to smoking point and cool (mustard oil curing)
+    description: Heat pungent raw mustard oil till wisps of white smoke rise to mellow allyl-isothiocyanate sharpness, then cool slightly before adding spices.
+    visual_cues: [thin white smoke rising, oil colour lightens from dark amber to pale gold, shimmer lines]
+    audio_cues: [silence at smoke point]
+    synonyms:
+      en: [smoke mustard oil, cure oil, bring oil to smoke point]
+      hi: [tel phaadna, dhuan uthne tak garm karna, धुआँ उठने तक तेल गर्म करना]
+
+  - id: caramelize
+    name: Caramelize onions or sugar
+    description: Cook sliced onions slowly (20–35 min) into deep mahogany birista, or melt dry sugar gently into amber caramel for pudding/plum cake.
+    visual_cues: [deep golden-mahogany colour, sweet roasted aroma cues, crisp birista strands or clear amber liquid sugar]
+    audio_cues: [soft low sizzle]
+    synonyms:
+      en: [caramelize, brown onions, birista]
+      hi: [sunehra bhunna, birista banana, caramelize karna, सुनहरा लाल भूनना]
+
+  - id: bloom_saffron
+    name: Steep / bloom saffron
+    description: Crush saffron strands lightly and steep in 2–3 tbsp warm milk or warm water for 10–15 minutes to release deep golden crocin pigment and aroma.
+    visual_cues: [warm milk turns bright saffron-gold around red threads]
+    audio_cues: []
+    synonyms:
+      en: [bloom saffron, steep saffron, infuse kesar]
+      hi: [kesar bhigona, doodh mein kesar gholna, केसर भिगोना]
+
+  - id: deglaze
+    name: Deglaze pan
+    description: Add a splash of water, stock, tomato juice, or coconut milk to a hot pan while scraping caramelized browned fond off the base so masala does not burn and enriches the gravy.
+    visual_cues: [steam burst, browned pan-base bits dissolving into glossy sauce]
+    audio_cues: [sharp brief hiss]
+    synonyms:
+      en: [deglaze, scrape pan with water splash]
+      hi: [paani ka chheenta dekar khurachna, पानी का छींटा देना]
+
+  - id: shape_ladoo
+    name: Bind & roll into ladoos / balls
+    description: Press warm ghee-bound sweet mixture (besan, boondi, til-gul, gond, rava) or kofta mixture firmly between cupped palms into compact spheres while still warm enough to bind.
+    visual_cues: [ghee sheen on palms, compact uniform round spheres holding shape without cracks]
+    audio_cues: []
+    synonyms:
+      en: [roll ladoos, shape balls, bind ladoo]
+      hi: [ladoo bandhna, goli banana, लड्डू बांधना, गोले बनाना]
+      mr: [ladu valne, लाडू वळणे]
+      kn: [unde kattu, ಉಂಡೆ ಕಟ್ಟು]
+      ta: [urundai pidi, உருண்டை பிடி]
+      te: [undalu chuttadam, ఉండలు చుట్టు]
+
+  - id: crumble
+    name: Crumble by hand
+    description: Break paneer, khoya, boiled potatoes, or kasuri methi between fingers/palms into irregular coarse crumbs (maximizing gravy absorption vs clean knife cubes!).
+    visual_cues: [irregular craggy crumbs, fine kasuri methi flakes rubbed between palms]
+    audio_cues: [dry leaf rustle for kasuri methi]
+    synonyms:
+      en: [crumble, crush between palms, mash coarsely by hand]
+      hi: [haath se masalna, choora karna, हाथ से मसलना, चूरा करना]
+      mr: [chura karne, kuskarne, कुसकरणे, चुरा करणे]
+      kn: [udi madu, ಪುಡಿ ಮಾಡು]
+      ta: [udhir, கையால் உதிர்]
+
+  - id: garnish
+    name: Garnish & finish
+    description: Top finished dish off-heat with fresh chopped coriander, ginger juliennes, fried nuts, cream swirl, lemon squeeze, or kasuri methi to preserve volatile top-notes.
+    visual_cues: [bright green herb scatter, white cream swirl, fried cashews/raisins on surface]
+    audio_cues: []
+    synonyms:
+      en: [garnish, top with, finish with]
+      hi: [sajana, upar se dhaniya daalna, गार्निश करना, ऊपर से सजाना]
+      mr: [varun kothimbir ghalne, सजावट]
+      ta: [alangarippu, malli thoovu, கொத்தமல்லி தூவு]

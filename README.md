@@ -37,6 +37,7 @@ Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, Dec 17–20 2026),
 | [model-selection.md](docs/model-selection.md) | Why each video and speech model was chosen, with sources |
 | [architecture.md](docs/architecture.md) | System diagram and the capture, classic and live flows |
 | [capture-engine.md](docs/capture-engine.md) | Deep Capture passes, witnesses, orchestrator tools, verifier |
+| [mom-ux.md](docs/mom-ux.md) | Mom's capture UX: heads-up tips, live voice questions, final dish photo, recipe card |
 | [perception-spec.md](docs/perception-spec.md) | On-device perception, metrology algorithms, evaluators, policy |
 | [data-model.md](docs/data-model.md) | Aurora schema overview (ERD) |
 | [api-contract.md](docs/api-contract.md) | REST endpoints and the live WebSocket protocol |

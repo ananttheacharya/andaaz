@@ -1,0 +1,45 @@
+[project]
+name = "andaaz"
+version = "0.1.0"
+description = "Andaaz — capture mom's cooking from a shaky video, then cook it with a live camera companion."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "andaaz-common",
+    "andaaz-metrology",
+    "andaaz-capture",
+    "andaaz-orchestrator",
+    "andaaz-live",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "jsonschema>=4.23",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+]
+
+[tool.uv.workspace]
+members = [
+    "services/common",
+    "services/ml/metrology",
+    "services/capture",
+    "services/agents/capture_orchestrator",
+    "services/agents/live_companion",
+]
+
+[tool.uv.sources]
+andaaz-common = { workspace = true }
+andaaz-metrology = { workspace = true }
+andaaz-capture = { workspace = true }
+andaaz-orchestrator = { workspace = true }
+andaaz-live = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["services", "tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"

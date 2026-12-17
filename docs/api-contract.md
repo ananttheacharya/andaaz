@@ -1,0 +1,64 @@
+# API contract v1 (frozen end of Day 0; the Android team builds against it)
+
+- **Auth:** Cognito user pool JWT (access token) in `Authorization: Bearer …` on both REST and WebSocket.
+- **REST base:** `https://<api-id>.execute-api.us-east-1.amazonaws.com/v1`
+- **Schemas:** [`schemas/`](../schemas). A mock-able example graph is at [`schemas/examples/recipe_graph.chai.example.json`](../schemas/examples/recipe_graph.chai.example.json).
+
+## REST
+
+| Method | Path | Body / query | Returns |
+|---|---|---|---|
+| `GET` | `/me` | — | user, families, `user_utensils` |
+| `POST` | `/families` | `{name}` | family |
+| `POST` | `/families/{id}/invite` | `{email|phone, role}` | invite |
+| `POST` | `/captures` | `{dish_hint?, languages[], servings?, parts: n}` | `{capture_id, upload: [{part, url}]}` (S3 multipart presigned) |
+| `POST` | `/captures/{id}/start` | `{arcore_side_data?: bool}` | `{status: "processing"}` |
+| `GET` | `/captures/{id}` | — | `{status, progress: {witness: state}, recipe_id?, cost_usd}` |
+| `GET` | `/recipes` | `?family_id&q&festival` | list (title, dish, author, status, thumb) |
+| `GET` | `/recipes/{id}` | `?version&servings&utensils=mine` | **Recipe Graph** (scaled; `quantity.display` adds "¾ of your blue katori") |
+| `GET` | `/recipes/{id}/questions` | — | `open_questions[]` with frame and clip URLs |
+| `POST` | `/recipes/{id}/answers` | `{answers: [{question_id, text? , audio_s3?}]}` | `{version, status}` |
+| `POST` | `/recipes/import/youtube` | `{url, languages[]}` | `{capture_id}` (P1) |
+| `POST` | `/utensils` | `{utensil_class, label, measurement{capacity_ml, diameter_cm, depth_cm, sigma_ml}, photo_s3?}` | user_utensil |
+| `GET` | `/assets/{id}` | — | 302 to a presigned GET URL |
+
+Errors are `{"error": {"code": "…", "message": "…"}}` with standard HTTP status codes.
+
+## Live WebSocket
+
+- **URL:** `wss://bedrock-agentcore.us-east-1.amazonaws.com/runtimes/<url-encoded-runtime-arn>/ws?qualifier=DEFAULT`.
+- **Headers:** `Authorization: Bearer <jwt>` and `X-Amzn-Bedrock-AgentCore-Runtime-Session-Id: <≥33 chars>`.
+- **Schema:** messages are JSON text frames defined in [`schemas/live_protocol.schema.json`](../schemas/live_protocol.schema.json).
+- **Limits:**
+  - **Frames must be 28 KB or less.** The AgentCore limit is 32–64 KB.
+  - Connections last 60 minutes at most, so reconnect with the same session ID.
+  - Idle connections time out after 15 minutes, so send `ping` every 30 s.
+
+### Binary payloads (JPEG keyframes, depth ROI, PCM audio)
+Each binary frame is: a 16-byte header, then a payload of 28,000 bytes or less.
+```
+offset size field
+0      4    magic "ANDZ"
+4      1    kind   (1=jpeg, 2=depth_u16_zlib, 3=depth_conf_u8_zlib, 4=pcm16_16k)
+5      1    flags  (bit0 = last chunk)
+6      2    chunk_index (uint16, big-endian)
+8      4    blob_id (uint32, big-endian; refers to a preceding `blob.meta` JSON message)
+12     4    payload_length (uint32, big-endian)
+```
+- **Images and depth:** sent as a `blob.meta` JSON message (with `blob_id`, `kind`, `t_ms` and, for depth, `width/height/intrinsics/pose/plane`) followed by its binary chunks.
+- **Audio:** PCM16 16 kHz mono in 100 ms chunks (3,200 bytes), each with `blob_id = 0` and no meta.
+
+### Message flow (happy path)
+```
+C→S session.start {recipe_id, version, servings, lang, utensils:[…]}
+S→C session.ready {session_id, steps:[{id, title, audio_url}], checks:[…]}
+C→S kitchen_state {…}            (2–5 Hz)
+C→S event {kind:"SHOW", track_id:3}
+C→S blob.meta {blob_id:7, kind:"jpeg", t_ms:…} + binary chunks
+C→S blob.meta {blob_id:8, kind:"depth_u16_zlib", width:160, height:120, intrinsics:{…}, pose:[…], plane:{…}} + chunks
+S→C intervention {severity:"warn", check_id:"s3_sugar_portion", text:"That's about 230 ml — mom used ~150 ml. Take out a third.", audio_url:"…", ref_image_url:"…", overlay:{track_id:3, label:"fill to 65%"}}
+C→S user.command {command:"next"}
+S→C step.update {step_id:"s4", state:"active", expected_s:600}
+…
+S→C session.summary {…}
+```

@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Media & data (keep in S3, never in git)
+*.mp4
+*.mov
+*.m4a
+*.wav
+*.flac
+*.mp3
+eval/data/
+spikes/out/
+**/out/
+
+# CDK
+infra/cdk.out/
+infra/.venv/
+
+# Android
+android/**/build/
+android/**/.gradle/
+android/**/local.properties
+android/**/.idea/
+*.apk
+*.aab
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

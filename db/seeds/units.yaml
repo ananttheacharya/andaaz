@@ -1,0 +1,125 @@
+# Andaaz unit ontology: how moms measure. Volumes in ml (lo / nominal / hi).
+# Starter values: household steel ware, measured by hand. REVIEW: native speakers should check the synonyms.
+# kind: volume | mass | count | length | event_count | time | vague
+units:
+  - {code: ml, kind: volume, ml_lo: 1, ml_nominal: 1, ml_hi: 1, synonyms: {en: [ml, millilitre]}}
+  - {code: l, kind: volume, ml_lo: 1000, ml_nominal: 1000, ml_hi: 1000, synonyms: {en: [litre, liter], hi: [litre, लीटर]}}
+  - {code: g, kind: mass, g_nominal: 1, synonyms: {en: [g, gram, grams], hi: [gram, ग्राम]}}
+  - {code: kg, kind: mass, g_nominal: 1000, synonyms: {en: [kg, kilo], hi: [kilo, किलो]}}
+  - code: tsp
+    kind: volume
+    ml_lo: 4
+    ml_nominal: 5
+    ml_hi: 6
+    notes: Teaspoon or small steel chai spoon.
+    synonyms:
+      en: [teaspoon, tsp, small spoon, chai spoon]
+      hi: [chhota chammach, chai ka chammach, छोटा चम्मच]
+      kn: [chikka chamacha, ಚಿಕ್ಕ ಚಮಚ]
+      mr: [chhota chamcha, लहान चमचा]
+      ta: [thekkarandi, தேக்கரண்டி]
+      te: [chinna chencha, చిన్న చెంచా]
+  - code: chammach
+    kind: volume
+    ml_lo: 7
+    ml_nominal: 10
+    ml_hi: 15
+    notes: Generic household (dinner) spoon. Ambiguous between tsp and tbsp, so prefer a question when it matters.
+    synonyms:
+      hi: [chammach, chamach, चम्मच]
+      kn: [chamacha, ಚಮಚ]
+      mr: [chamcha, चमचा]
+      ta: [spoon, karandi, கரண்டி]
+      te: [chencha, చెంచా]
+  - code: tbsp
+    kind: volume
+    ml_lo: 12
+    ml_nominal: 15
+    ml_hi: 18
+    synonyms:
+      en: [tablespoon, tbsp, big spoon]
+      hi: [bada chammach, बड़ा चम्मच]
+      kn: [dodda chamacha, ದೊಡ್ಡ ಚಮಚ]
+      mr: [motha chamcha, मोठा चमचा]
+      ta: [mesaikarandi, மேசைக்கரண்டி]
+      te: [pedda chencha, పెద్ద చెంచా]
+  - code: karchi
+    kind: volume
+    ml_lo: 30
+    ml_nominal: 45
+    ml_hi: 60
+    notes: Ladle.
+    synonyms:
+      hi: [karchi, kalchul, करछी]
+      kn: [sautu, ಸೌಟು]
+      mr: [pali, पळी]
+      ta: [karandi, கரண்டி]
+      te: [garite, గరిటె]
+  - code: katori
+    kind: volume
+    ml_lo: 100
+    ml_nominal: 150
+    ml_hi: 200
+    notes: Small steel bowl. Calibrate per household!
+    synonyms:
+      hi: [katori, कटोरी]
+      kn: [batlu, ಬಟ್ಟಲು]
+      mr: [vati, वाटी]
+      ta: [kinnam, கிண்ணம்]
+      te: [ginne, గిన్నె]
+  - code: cup
+    kind: volume
+    ml_lo: 200
+    ml_nominal: 240
+    ml_hi: 250
+    synonyms: {en: [cup], hi: [cup, कप], kn: [cup, ಕಪ್], mr: [cup, कप], ta: [cup, கப்], te: [cup, కప్పు]}
+  - code: glass
+    kind: volume
+    ml_lo: 200
+    ml_nominal: 250
+    ml_hi: 300
+    notes: Steel tumbler.
+    synonyms:
+      hi: [gilaas, glass, गिलास]
+      kn: [lota, glass, ಲೋಟ]
+      mr: [pela, glass, पेला]
+      ta: [tumbler, டம்ளர்]
+      te: [glass, గ్లాసు]
+  - code: chutki
+    kind: volume
+    ml_lo: 0.15
+    ml_nominal: 0.3
+    ml_hi: 0.6
+    notes: Pinch.
+    synonyms:
+      hi: [chutki, चुटकी]
+      kn: [chitike, ಚಿಟಿಕೆ]
+      mr: [chimoot, चिमूट]
+      ta: [chitikai, சிட்டிகை]
+      te: [chitikedu, చిటికెడు]
+  - code: mutthi
+    kind: volume
+    ml_lo: 30
+    ml_nominal: 50
+    ml_hi: 80
+    notes: Fistful.
+    synonyms:
+      hi: [mutthi, मुट्ठी]
+      kn: [hidi, ಹಿಡಿ]
+      mr: [mooth, मूठ]
+      ta: [kai pidi, கைப்பிடி]
+      te: [guppedu, గుప్పెడు]
+  - {code: piece, kind: count, synonyms: {en: [piece, pieces, pcs], hi: [tukda, dana, टुकड़ा], kn: [tunuku, ತುಣುಕು]}}
+  - {code: inch, kind: length, notes: "e.g. 1 inch ginger ≈ 5–8 g", synonyms: {en: [inch], hi: [inch, इंच]}}
+  - {code: seeti, kind: event_count, notes: Pressure-cooker whistle, synonyms: {hi: [seeti, सीटी], kn: [vishal, ವಿಸಿಲ್], mr: [shitti, शिट्टी], ta: [visil, விசில்], te: [vizil, విజిల్]}}
+  - {code: minute, kind: time, synonyms: {en: [minute, min], hi: [minute, मिनट]}}
+  - code: to_taste
+    kind: vague
+    notes: Vague amounts. Always resolved from geometry or vision, or by asking mom.
+    synonyms:
+      en: [to taste, a little, some, as needed]
+      hi: [swaad anusaar, thoda sa, zara sa, andaaz se, jitna chahiye, स्वादानुसार, थोड़ा सा]
+      kn: [ruchige takkastu, swalpa, ರುಚಿಗೆ ತಕ್ಕಷ್ಟು, ಸ್ವಲ್ಪ]
+      mr: [chavinusar, thoda, चवीनुसार, थोडं]
+      ta: [thevaikku, konjam, தேவைக்கு, கொஞ்சம்]
+      te: [ruchiki saripada, konchem, రుచికి సరిపడా, కొంచెం]

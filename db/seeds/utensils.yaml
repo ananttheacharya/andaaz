@@ -1,0 +1,19 @@
+# Nominal sizes are starting priors. Measured user utensils override them (user_utensils).
+# shape: frustum | spherical_cap | cylinder | flat | other ; base_ratio = r_base / r_rim (frustum)
+utensils:
+  - {id: katori, name: Steel katori, shape: frustum, nominal_capacity_ml: 150, nominal_diameter_cm: 10, nominal_depth_cm: 4.5, base_ratio: 0.75, synonyms: {hi: [katori], kn: [batlu], mr: [vati], ta: [kinnam], te: [ginne]}}
+  - {id: bowl_large, name: Large mixing bowl, shape: frustum, nominal_capacity_ml: 1500, nominal_diameter_cm: 20, nominal_depth_cm: 8, base_ratio: 0.6, synonyms: {hi: [bada bowl, parat]}}
+  - {id: kadhai, name: Kadhai (wok), shape: spherical_cap, nominal_capacity_ml: 2500, nominal_diameter_cm: 26, nominal_depth_cm: 8, synonyms: {hi: [kadhai, kadahi], kn: [baandli], mr: [kadhai], ta: [vaanali], te: [baandli]}}
+  - {id: patila, name: Saucepan / patila, shape: cylinder, nominal_capacity_ml: 1000, nominal_diameter_cm: 14, nominal_depth_cm: 7, synonyms: {hi: [patila, bhagona], kn: [paatre], mr: [patele], ta: [paathiram], te: [ginne]}}
+  - {id: tawa, name: Tawa (griddle), shape: flat, nominal_diameter_cm: 26, synonyms: {hi: [tawa], kn: [kavali], mr: [tava], ta: [thosai kal], te: [penamu]}}
+  - {id: pressure_cooker_3l, name: Pressure cooker 3 L, shape: cylinder, nominal_capacity_ml: 3000, nominal_diameter_cm: 18, nominal_depth_cm: 12, synonyms: {hi: [cooker], kn: [cooker], ta: [cooker], te: [cooker]}}
+  - {id: pressure_cooker_5l, name: Pressure cooker 5 L, shape: cylinder, nominal_capacity_ml: 5000, nominal_diameter_cm: 22, nominal_depth_cm: 13.5}
+  - {id: glass_steel, name: Steel tumbler, shape: frustum, nominal_capacity_ml: 250, nominal_diameter_cm: 7.5, nominal_depth_cm: 9.5, base_ratio: 0.8}
+  - {id: measuring_cup, name: Measuring cup, shape: cylinder, nominal_capacity_ml: 240, nominal_diameter_cm: 8, nominal_depth_cm: 5}
+  - {id: spoon_tea, name: Teaspoon, shape: other, nominal_capacity_ml: 5}
+  - {id: spoon_dinner, name: Dinner spoon, shape: other, nominal_capacity_ml: 10}
+  - {id: spoon_table, name: Tablespoon, shape: other, nominal_capacity_ml: 15}
+  - {id: karchi, name: Ladle, shape: spherical_cap, nominal_capacity_ml: 45, nominal_diameter_cm: 7, nominal_depth_cm: 2.5}
+  - {id: tea_strainer, name: Tea strainer, shape: other}
+  - {id: grater, name: Grater (kaddukas), shape: other, synonyms: {hi: [kaddukas, grater], kn: [turi mane], mr: [kisni], ta: [thuruvi], te: [turumu peeta]}}
+  - {id: masala_dabba, name: Spice box, shape: other, notes: "Round steel box with 7 small katoris; each is about 7 cm across", synonyms: {hi: [masala dabba], kn: [sambara dabbi], ta: [anjarai petti]}}

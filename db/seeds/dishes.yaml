@@ -1,0 +1,28 @@
+# Dish priors help resolve vague quantities ("andaaz se"). typical_ratios are per 1 kg of the main ingredient
+# (or per 2 servings for drinks). Starter values. Refine from verified family recipes.
+dishes:
+  - id: gajar_ka_halwa
+    name: Gajar ka halwa
+    region: north
+    festival_tags: [winter, lohri, diwali]
+    typical_ratios: {basis: "1 kg carrot", milk_ml: [750, 1000], sugar_g: [150, 250], ghee_g: [40, 80], khoya_g: [0, 200], cardamom_count: [4, 6]}
+    synonyms: {hi: [gajar ka halwa, gajrela, गाजर का हलवा]}
+  - id: masala_chai
+    name: Masala chai
+    region: pan_india
+    festival_tags: [winter]
+    typical_ratios: {basis: "2 cups", water_ml: [200, 260], milk_ml: [150, 260], tea_leaves_g: [3, 6], sugar_g: [4, 12], ginger_g: [3, 8]}
+    synonyms: {hi: [chai, masala chai, चाय], kn: [tea, ಟೀ], ta: [tea, டீ], te: [tea, టీ]}
+  - {id: sarson_ka_saag, name: Sarson ka saag, region: punjab, festival_tags: [winter, lohri], synonyms: {hi: [sarson da saag, सरसों का साग]}}
+  - {id: makki_ki_roti, name: Makki ki roti, region: punjab, festival_tags: [winter, lohri]}
+  - {id: pinni, name: Pinni, region: punjab, festival_tags: [winter, lohri]}
+  - {id: gajak, name: Gajak / rewdi, region: north, festival_tags: [winter, lohri]}
+  - {id: til_gul, name: Til-gul ladoo, region: maharashtra, festival_tags: [makar_sankranti, winter], synonyms: {mr: [tilgul, तिळगूळ]}}
+  - {id: ellu_bella, name: Ellu bella, region: karnataka, festival_tags: [makar_sankranti], synonyms: {kn: [ellu bella, ಎಳ್ಳು ಬೆಲ್ಲ]}}
+  - {id: sakkarai_pongal, name: Sakkarai pongal, region: tamil_nadu, festival_tags: [pongal, makar_sankranti], synonyms: {ta: [sakkarai pongal, சர்க்கரை பொங்கல்]}}
+  - {id: ven_pongal, name: Ven pongal, region: tamil_nadu, festival_tags: [pongal]}
+  - {id: undhiyu, name: Undhiyu, region: gujarat, festival_tags: [uttarayan, winter]}
+  - {id: gond_ke_ladoo, name: Gond ke ladoo, region: north, festival_tags: [winter]}
+  - {id: methi_thepla, name: Methi thepla, region: gujarat, festival_tags: [winter]}
+  - {id: plum_cake, name: Christmas plum cake, region: kerala_goa, festival_tags: [christmas]}
+  - {id: kulkuls, name: Kulkuls, region: goa, festival_tags: [christmas]}

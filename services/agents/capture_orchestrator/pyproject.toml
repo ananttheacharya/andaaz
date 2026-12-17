@@ -1,0 +1,27 @@
+[project]
+name = "andaaz-orchestrator"
+version = "0.1.0"
+description = "Deep Capture Pass 2 orchestrator, log-normal multi-cue fusion, Pass 3 adversarial verifier, and Pass 4 clarify"
+requires-python = ">=3.12"
+dependencies = [
+    "andaaz-common",
+    "andaaz-catalog",
+    "andaaz-metrology",
+    "andaaz-capture",
+    "numpy>=2.0.0",
+    "scipy>=1.14.0",
+    "rapidfuzz>=3.12.0",
+]
+
+[tool.uv.sources]
+andaaz-common = { workspace = true }
+andaaz-catalog = { workspace = true }
+andaaz-metrology = { workspace = true }
+andaaz-capture = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/andaaz_orchestrator"]

@@ -1,0 +1,29 @@
+[project]
+name = "andaaz-capture"
+version = "0.1.0"
+description = "Deep Capture Pass 0 preprocessing, Pass 1 witnesses (video + voice note + YouTube), ASR fusion, and persistence"
+requires-python = ">=3.12"
+dependencies = [
+    "andaaz-common",
+    "andaaz-catalog",
+    "andaaz-metrology",
+    "yt-dlp>=2025.1.0",
+    "rapidfuzz>=3.12.0",
+    "numpy>=2.0.0",
+    "opencv-python-headless>=4.10.0",
+    "pillow>=11.0.0",
+    "httpx>=0.28.0",
+    "pyyaml>=6.0.2",
+]
+
+[tool.uv.sources]
+andaaz-common = { workspace = true }
+andaaz-catalog = { workspace = true }
+andaaz-metrology = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/andaaz_capture"]

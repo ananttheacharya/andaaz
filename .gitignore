@@ -24,6 +24,10 @@ build/
 eval/data/
 spikes/out/
 **/out/
+.andaaz_cache/
+*.sqlite
+*.sqlite3
+*.db
 
 # CDK
 infra/cdk.out/

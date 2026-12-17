@@ -34,7 +34,8 @@
         "t_end": { "type": "number", "minimum": 0 },
         "asset": { "$ref": "#/$defs/asset" },
         "quote": { "type": "string" },
-        "confidence": { "$ref": "#/$defs/confidence" }
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "detail": { "type": "object", "description": "Optional structured cue metadata (e.g. ml, sigma_ml, scale_anchor, nyquist_min_mm)." }
       }
     },
 
@@ -87,6 +88,7 @@
           "additionalProperties": false,
           "properties": {
             "type": { "type": "string", "enum": ["recording", "youtube", "web", "manual"] },
+            "modality": { "type": "string", "enum": ["video", "audio_only"], "default": "video" },
             "capture_id": { "type": "string" },
             "uri": { "type": "string" }
           }
@@ -113,6 +115,9 @@
           "properties": {
             "cut": { "type": ["string", "null"], "examples": ["grated", "finely_chopped", "crushed", "whole", "paste", "powder"] },
             "size_mm": { "type": ["number", "null"] },
+            "size_range_mm": { "$ref": "#/$defs/range" },
+            "coarseness": { "type": ["string", "null"], "enum": ["powder", "fine", "medium", "coarse", "whole", "paste", "liquid", "unknown", null] },
+            "nyquist_limited": { "type": "boolean" },
             "notes": { "type": ["string", "null"] }
           }
         },

@@ -1,0 +1,192 @@
+"""Runtime configuration for every Andaaz service.
+
+Values come from the process environment and an optional ``.env`` file (see
+``.env.example``). Environment keys are the flat names used there (``AWS_PROFILE``,
+``ANDAAZ_*``, ``JEV_*``), so a copied ``.env`` works without any prefix handling.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import AliasChoices, Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+SCHEMA_MARKER = Path("schemas") / "recipe_graph.schema.json"
+FORBIDDEN_AWS_PROFILES = frozenset({"lear-deploy"})
+
+
+def _find_repo_root() -> Path:
+    """Walk upward until the directory that holds ``schemas/recipe_graph.schema.json``."""
+    for start in (Path(__file__).resolve(), Path.cwd().resolve()):
+        for parent in (start, *start.parents):
+            if (parent / SCHEMA_MARKER).is_file():
+                return parent
+    return Path.cwd().resolve()
+
+
+REPO_ROOT: Path = _find_repo_root()
+
+
+def _env(*names: str, field: str) -> AliasChoices:
+    """Accept the documented env keys plus the python field name (for init kwargs)."""
+    return AliasChoices(*names, field)
+
+
+class Settings(BaseSettings):
+    """All tunables and feature flags. Immutable after construction."""
+
+    model_config = SettingsConfigDict(
+        env_file=(REPO_ROOT / ".env", ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+        populate_by_name=True,
+        frozen=True,
+    )
+
+    # AWS
+    aws_profile: str = Field("bharat-builds", validation_alias=_env("AWS_PROFILE", field="aws_profile"))
+    aws_region: str = Field("us-east-1", validation_alias=_env("AWS_REGION", field="aws_region"))
+
+    # Storage
+    storage_backend: Literal["local", "s3"] = Field(
+        "local", validation_alias=_env("ANDAAZ_STORAGE_BACKEND", field="storage_backend")
+    )
+    local_storage_dir: Path = Field(
+        Path(".andaaz_cache/storage"),
+        validation_alias=_env("ANDAAZ_LOCAL_STORAGE_DIR", field="local_storage_dir"),
+    )
+    media_bucket: str = Field("", validation_alias=_env("ANDAAZ_MEDIA_BUCKET", field="media_bucket"))
+    bucket_owner: str = Field("", validation_alias=_env("ANDAAZ_BUCKET_OWNER", field="bucket_owner"))
+    ledger_path: Path = Field(
+        Path(".andaaz_cache/ledger.sqlite"),
+        validation_alias=_env("ANDAAZ_LEDGER_PATH", field="ledger_path"),
+    )
+    catalog_db_path: Path = Field(
+        Path(".andaaz_cache/catalog.sqlite"),
+        validation_alias=_env("ANDAAZ_CATALOG_DB_PATH", field="catalog_db_path"),
+    )
+
+    # Aurora Data API (optional)
+    db_cluster_arn: str = Field("", validation_alias=_env("ANDAAZ_DB_CLUSTER_ARN", field="db_cluster_arn"))
+    db_secret_arn: str = Field("", validation_alias=_env("ANDAAZ_DB_SECRET_ARN", field="db_secret_arn"))
+    db_name: str = Field("andaaz", validation_alias=_env("ANDAAZ_DB_NAME", field="db_name"))
+
+    # Models
+    enable_astra: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_ASTRA", field="enable_astra"))
+    model_astra: str = Field(
+        "us.openai.gpt-6.3-astra", validation_alias=_env("ANDAAZ_MODEL_ASTRA", field="model_astra")
+    )
+    model_nova_pro: str = Field(
+        "us.amazon.nova-2-pro-v1:0",
+        validation_alias=_env("ANDAAZ_MODEL_NOVA_PRO", field="model_nova_pro"),
+    )
+    model_nova_lite: str = Field(
+        "us.amazon.nova-2-lite-v1:0",
+        validation_alias=_env("ANDAAZ_MODEL_NOVA_LITE", field="model_nova_lite"),
+    )
+    reasoning_model: str = Field(
+        "us.amazon.nova-2-pro-v1:0",
+        validation_alias=_env("ANDAAZ_REASONING_MODEL", field="reasoning_model"),
+    )
+    fast_model: str = Field(
+        "us.amazon.nova-2-lite-v1:0", validation_alias=_env("ANDAAZ_FAST_MODEL", field="fast_model")
+    )
+    nova_pro_fallback_to_lite: bool = Field(
+        True,
+        validation_alias=_env("ANDAAZ_NOVA_PRO_FALLBACK_TO_LITE", field="nova_pro_fallback_to_lite"),
+    )
+    model_embed_text: str = Field(
+        "amazon.titan-embed-text-v2:0",
+        validation_alias=_env("ANDAAZ_MODEL_EMBED_TEXT", field="model_embed_text"),
+    )
+
+    # Optional witnesses
+    enable_pegasus: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_PEGASUS", field="enable_pegasus"))
+    model_pegasus: str = Field(
+        "us.twelvelabs.pegasus-1-5-v1:0",
+        validation_alias=_env("ANDAAZ_MODEL_PEGASUS", field="model_pegasus"),
+    )
+    enable_marengo: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_MARENGO", field="enable_marengo"))
+    model_marengo: str = Field(
+        "us.twelvelabs.marengo-embed-3-0-v1:0",
+        validation_alias=_env("ANDAAZ_MODEL_MARENGO", field="model_marengo"),
+    )
+    enable_transcribe: bool = Field(
+        True, validation_alias=_env("ANDAAZ_ENABLE_TRANSCRIBE", field="enable_transcribe")
+    )
+    enable_saaras: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_SAARAS", field="enable_saaras"))
+    enable_deepgram: bool = Field(
+        False, validation_alias=_env("ANDAAZ_ENABLE_DEEPGRAM", field="enable_deepgram")
+    )
+    sm_saaras_endpoint: str = Field(
+        "andaaz-saaras", validation_alias=_env("ANDAAZ_SM_SAARAS_ENDPOINT", field="sm_saaras_endpoint")
+    )
+    sm_deepgram_endpoint: str = Field(
+        "andaaz-deepgram",
+        validation_alias=_env("ANDAAZ_SM_DEEPGRAM_ENDPOINT", field="sm_deepgram_endpoint"),
+    )
+
+    # Geometry worker
+    geometry_backend: Literal["local", "http", "sagemaker"] = Field(
+        "local", validation_alias=_env("ANDAAZ_GEOMETRY_BACKEND", field="geometry_backend")
+    )
+    geometry_url: str = Field("", validation_alias=_env("ANDAAZ_GEOMETRY_URL", field="geometry_url"))
+    geometry_token: str = Field("", validation_alias=_env("ANDAAZ_GEOMETRY_TOKEN", field="geometry_token"))
+    sm_geometry_endpoint: str = Field(
+        "andaaz-geometry",
+        validation_alias=_env("ANDAAZ_SM_GEOMETRY_ENDPOINT", field="sm_geometry_endpoint"),
+    )
+
+    # Jev decision layer
+    enable_jev: bool = Field(True, validation_alias=_env("ANDAAZ_ENABLE_JEV", field="enable_jev"))
+    jev_api_url: str = Field(
+        "https://api.typesafe.ai/v1/systemone",
+        validation_alias=_env("JEV_API_URL", "ANDAAZ_JEV_API_URL", field="jev_api_url"),
+    )
+    jev_api_key: str = Field(
+        "", validation_alias=_env("JEV_API_KEY", "ANDAAZ_JEV_API_KEY", field="jev_api_key")
+    )
+    jev_model: str = Field(
+        "jev-latest", validation_alias=_env("JEV_MODEL", "ANDAAZ_JEV_MODEL", field="jev_model")
+    )
+    jev_timeout_ms: int = Field(
+        800,
+        gt=0,
+        validation_alias=_env("JEV_TIMEOUT_MS", "ANDAAZ_JEV_TIMEOUT_MS", field="jev_timeout_ms"),
+    )
+    jev_confidence_floor: float = Field(
+        0.65,
+        ge=0.0,
+        le=1.0,
+        validation_alias=_env(
+            "JEV_CONFIDENCE_FLOOR", "ANDAAZ_JEV_CONFIDENCE_FLOOR", field="jev_confidence_floor"
+        ),
+    )
+
+    # Guardrails
+    max_input_tokens: int = Field(
+        200_000, gt=0, validation_alias=_env("ANDAAZ_MAX_INPUT_TOKENS", field="max_input_tokens")
+    )
+    session_budget_usd: float = Field(
+        3.0, ge=0.0, validation_alias=_env("ANDAAZ_SESSION_BUDGET_USD", field="session_budget_usd")
+    )
+    capture_budget_usd: float = Field(
+        8.0, ge=0.0, validation_alias=_env("ANDAAZ_CAPTURE_BUDGET_USD", field="capture_budget_usd")
+    )
+
+    @field_validator("aws_profile")
+    @classmethod
+    def _reject_forbidden_profile(cls, value: str) -> str:
+        if value.strip().lower() in FORBIDDEN_AWS_PROFILES:
+            raise ValueError(f"AWS profile {value!r} must never be used by Andaaz; use 'bharat-builds'")
+        return value
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Process-wide settings. Call ``get_settings.cache_clear()`` after changing the environment."""
+    return Settings()

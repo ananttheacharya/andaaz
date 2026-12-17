@@ -1,0 +1,21 @@
+[project]
+name = "andaaz-common"
+version = "0.1.0"
+description = "Shared config, models, storage, ledger, Bedrock router, Jev router, andaaz parser, and culinary autoscaler"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "jsonschema>=4.23.0",
+    "pyyaml>=6.0.2",
+    "boto3>=1.36.0",
+    "httpx>=0.28.0",
+    "python-dotenv>=1.0.1",
+]
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/andaaz_common"]

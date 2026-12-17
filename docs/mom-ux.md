@@ -1,6 +1,6 @@
 # Mom's side: capture UX
 
-**Principle:** mom only records and talks. No settings, no units, no ml, no progress bars, no editing. Everything else is set up by the learner who invites her, or handled by the app.
+**Principle:** mom records (or brings a video or link) and talks. No typing, no settings, no units, no ml, no progress bars, no editing. Everything else is set up by the learner who invites her, or handled by the app.
 
 ## Flow
 
@@ -11,6 +11,11 @@ Home ──► Heads-up (3 tips) ──► Recording (live questions by voice)
 
 ### 1. Home
 - One big **Record** button, and a list of her recipes (photo + name).
+- Under it, two smaller ways in:
+  - **Choose a video**: the phone's photo picker (a video she already took with the camera app).
+  - **Paste a link**: a YouTube/Instagram video or a recipe website, taken from the clipboard with one **Paste** button; no typing.
+- **Share → Andaaz** from YouTube, Instagram, Chrome or the gallery opens the same flows.
+- All three skip the heads-up and recording and go straight to section 4 (dish name, servings, photo). A video goes through the same capture pipeline; a recipe web page is read as text (`POST /captures {source_url}`).
 
 ### 2. Heads-up (before every recording; skippable after the first 3 recordings)
 Three short cards, each with a picture and spoken aloud in her language (see Languages below):

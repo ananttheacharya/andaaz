@@ -3,6 +3,7 @@ package app.andaaz.capture
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.SystemClock
+import android.util.Log
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -46,11 +47,19 @@ class CameraController(private val context: Context) {
             val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
             p.unbindAll()
             if (video) {
-                val recorder = Recorder.Builder()
-                    .setQualitySelector(QualitySelector.from(Quality.FHD, FallbackStrategy.lowerQualityOrHigherThan(Quality.HD)))
-                    .build()
-                videoCapture = VideoCapture.withOutput(recorder)
-                p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, videoCapture)
+                // Best quality the camera offers, never a crash: some cameras (emulator webcams,
+                // LIMITED devices that share one stream between preview and video) reject FHD/HD.
+                for (selector in VIDEO_QUALITIES) {
+                    val vc = VideoCapture.withOutput(Recorder.Builder().setQualitySelector(selector).build())
+                    try {
+                        p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, vc)
+                        videoCapture = vc
+                        break
+                    } catch (e: IllegalArgumentException) {
+                        Log.w(TAG, "Video quality $selector not supported, trying lower", e)
+                        p.unbindAll()
+                    }
+                }
             } else {
                 imageCapture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).build()
                 p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
@@ -96,4 +105,15 @@ class CameraController(private val context: Context) {
     }
 
     fun release() { recording?.stop(); provider?.unbindAll() }
+
+    private companion object {
+        const val TAG = "CameraController"
+        val VIDEO_QUALITIES = listOf(
+            QualitySelector.fromOrderedList(
+                listOf(Quality.FHD, Quality.HD, Quality.SD),
+                FallbackStrategy.lowerQualityOrHigherThan(Quality.SD),
+            ),
+            QualitySelector.from(Quality.LOWEST),
+        )
+    }
 }

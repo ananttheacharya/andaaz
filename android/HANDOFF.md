@@ -25,6 +25,7 @@ uv run uvicorn tools.api:app --host 127.0.0.1 --port 8000
 - `tools/api.py` wraps `run_capture_pipeline` and `apply_answers`. Default is mock mode (any clip becomes the mock masala chai, no AWS); `ANDAAZ_API_MOCK=0` uses Bedrock and the other live witnesses. State is kept in `.andaaz_cache/api/`.
 - The emulator reaches it at `http://10.0.2.2:8000` (the debug default). For a phone on the same Wi-Fi, start uvicorn with `--host 0.0.0.0` and build with `-Pandaaz.api=http://<pc-lan-ip>:8000`.
 - A finished capture is saved in the app's `files/pending/` and uploaded when the server is reachable; Home shows it as processing meanwhile.
+- Ways in (Home): **Record a recipe**, **Choose a video** (system photo picker), **Paste a link** (clipboard, no typing), and **Share → Andaaz** from YouTube/Instagram/Chrome/gallery. Links go to `POST /captures {source_url}`: video hosts (YouTube, Instagram, Facebook, Vimeo, `.mp4`) run the video pipeline via yt-dlp; any other link is read as a recipe web page (schema.org Recipe JSON-LD, else page text) and built from text. The server refuses non-public addresses.
 - Not built yet: deploy on AWS (API Gateway/Lambda, S3, DynamoDB), Cognito login, "something is wrong", answer audio upload, question frames/clips.
 
 ## What the app is

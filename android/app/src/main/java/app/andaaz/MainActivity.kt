@@ -1,6 +1,13 @@
 package app.andaaz
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.IntentCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -9,7 +16,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -28,24 +38,36 @@ import app.andaaz.ui.screens.FinishScreen
 import app.andaaz.ui.screens.FollowUpScreen
 import app.andaaz.ui.screens.HeadsUpScreen
 import app.andaaz.ui.screens.HomeScreen
+import app.andaaz.ui.screens.LinkScreen
+import app.andaaz.ui.screens.copyVideo
+import app.andaaz.ui.screens.findLink
 import app.andaaz.ui.screens.RecipeCardScreen
 import app.andaaz.ui.screens.RecordScreen
 import app.andaaz.ui.theme.AndaazTheme
 import app.andaaz.voice.rememberSpeaker
 import app.andaaz.voice.rememberVoiceInput
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
-    private val repository: AndaazRepository by lazy { HttpRepository(BuildConfig.API_BASE_URL, filesDir) }
+    // One per process: a share opens a second MainActivity, and two uploaders would race on the same capture.
+    private val repository: AndaazRepository by lazy {
+        shared ?: HttpRepository(BuildConfig.API_BASE_URL, applicationContext.filesDir).also { shared = it }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             AndaazTheme {
-                Surface(Modifier.fillMaxSize().safeDrawingPadding()) { MomApp(repository) }
+                Surface(Modifier.fillMaxSize().safeDrawingPadding()) { MomApp(repository, intent) }
             }
         }
+    }
+
+    private companion object {
+        var shared: AndaazRepository? = null
     }
 }
 
@@ -54,6 +76,7 @@ private object Routes {
     const val HEADS_UP = "heads_up"
     const val RECORD = "record"
     const val FINISH = "finish"
+    const val LINK = "link"
     const val QUESTIONS = "questions/{id}"
     const val RECIPE = "recipe/{id}"
     fun questions(id: String) = "questions/$id"
@@ -62,7 +85,7 @@ private object Routes {
 
 /** Mom's side: Home → Heads-up → Record → Finish (dish, servings, photo) → Saved; later Questions → Recipe card. */
 @Composable
-fun MomApp(repository: AndaazRepository) {
+fun MomApp(repository: AndaazRepository, shared: Intent?) {
     val nav = rememberNavController()
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
@@ -72,6 +95,25 @@ fun MomApp(repository: AndaazRepository) {
     val recipes by repository.recipes.collectAsState()
     // Holds the capture across the record → finish screens.
     val draft = remember { arrayOf(CaptureDraft()) }
+    var linkPrefill by remember { mutableStateOf<String?>(null) }
+
+    fun startFromVideo(uri: Uri) = scope.launch {
+        runCatching { withContext(Dispatchers.IO) { copyVideo(context, uri) } }
+            .onSuccess { draft[0] = CaptureDraft(video = it); nav.navigate(Routes.FINISH) }
+            .onFailure { Log.w("MomApp", "could not read video $uri", it) }
+    }
+    val pickVideo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) startFromVideo(uri)
+    }
+    LaunchedEffect(shared) {
+        if (shared?.action != Intent.ACTION_SEND) return@LaunchedEffect
+        val stream = IntentCompat.getParcelableExtra(shared, Intent.EXTRA_STREAM, Uri::class.java)
+        if (stream != null && shared.type?.startsWith("video/") == true) {
+            startFromVideo(stream)
+        } else {
+            findLink(shared.getStringExtra(Intent.EXTRA_TEXT))?.let { linkPrefill = it; nav.navigate(Routes.LINK) }
+        }
+    }
     val phoneMoved = if (java.util.Locale.getDefault().language == "hi") "फ़ोन हिल गया है, सीधा कर दीजिए" else "The phone moved. Please straighten it."
 
     NavHost(nav, startDestination = Routes.HOME) {
@@ -79,6 +121,8 @@ fun MomApp(repository: AndaazRepository) {
             HomeScreen(
                 recipes = recipes,
                 onRecord = { draft[0] = CaptureDraft(); nav.navigate(Routes.HEADS_UP) },
+                onChooseVideo = { pickVideo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+                onPasteLink = { linkPrefill = null; nav.navigate(Routes.LINK) },
                 onOpen = { r ->
                     nav.navigate(if (r.status == RecipeStatus.NeedsAnswers) Routes.questions(r.id) else Routes.recipe(r.id))
                 },
@@ -103,7 +147,13 @@ fun MomApp(repository: AndaazRepository) {
                 },
             )
         }
-        composable(Routes.FINISH) {
+        composable(Routes.LINK) {
+            LinkScreen(speaker, linkPrefill, onNext = { url ->
+                draft[0] = CaptureDraft(sourceUrl = url)
+                nav.navigate(Routes.FINISH) { popUpTo(Routes.HOME) }
+            })
+        }
+        composable(Routes.FINISH) { PermissionGate {
             FinishScreen(
                 speaker = speaker, voice = voice,
                 onDish = { draft[0] = draft[0].copy(dishHint = it) },
@@ -115,7 +165,7 @@ fun MomApp(repository: AndaazRepository) {
                 },
                 onDone = { nav.popBackStack(Routes.HOME, inclusive = false) },
             )
-        }
+        } }
         composable(Routes.QUESTIONS) { entry ->
             val id = entry.arguments?.getString("id").orEmpty()
             val recipe = repository.recipe(id)

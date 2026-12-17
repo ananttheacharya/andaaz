@@ -5,6 +5,14 @@
     <string name="home_empty">अभी कुछ रिकॉर्ड नहीं हुआ। बटन दबाइए और हमेशा की तरह खाना बनाइए।</string>
     <string name="home_questions">%1$d छोटे सवाल</string>
     <string name="home_processing">रेसिपी लिखी जा रही है…</string>
+    <string name="home_choose_video">वीडियो चुनें</string>
+    <string name="home_paste_link">लिंक डालें</string>
+
+    <!-- Link -->
+    <string name="link_title">रेसिपी का लिंक डालें</string>
+    <string name="link_body">YouTube, Instagram या किसी रेसिपी वेबसाइट से लिंक कॉपी करें, फिर "पेस्ट" दबाएँ।</string>
+    <string name="link_paste">पेस्ट</string>
+    <string name="link_none">अभी कोई लिंक कॉपी नहीं हुआ</string>
 
     <string name="tip1_title">फ़ोन रखिए</string>
     <string name="tip1_body">फ़ोन को दीवार या स्टैंड से टिकाइए, चूल्हे की तरफ़, ताकि बर्तन और आपके हाथ दिखें।</string>

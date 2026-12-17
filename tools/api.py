@@ -9,13 +9,19 @@ to S3 + DynamoDB and the pipeline to an async worker when this is deployed behin
 
 from __future__ import annotations
 
+import html
+import ipaddress
 import json
 import os
 import re
+import socket
 import threading
 import uuid
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin, urlsplit
+
+import httpx
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
@@ -61,10 +67,13 @@ class NewCapture(BaseModel):
     servings: str | None = None
     languages: list[str] | None = None
     prompts: list[dict[str, Any]] = []
+    source_url: str | None = None  # a video link or a recipe web page, instead of an uploaded video
 
 
 @app.post("/captures")
 def create_capture(body: NewCapture) -> dict[str, str]:
+    if body.source_url is not None and urlsplit(body.source_url).scheme not in ("http", "https"):
+        raise HTTPException(400, "source_url must be an http(s) link")
     capture_id = body.capture_id or uuid.uuid4().hex
     folder = _dir(capture_id)
     folder.mkdir(parents=True, exist_ok=True)
@@ -102,6 +111,73 @@ async def upload_photo(capture_id: str, request: Request) -> dict[str, str]:
     return {"status": "ok"}
 
 
+_VIDEO_HOSTS = ("youtube.com", "youtu.be", "instagram.com", "facebook.com", "fb.watch", "vimeo.com", "dailymotion.com")
+
+
+def _is_video_link(url: str) -> bool:
+    host = (urlsplit(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in _VIDEO_HOSTS) or url.lower().split("?")[0].endswith(".mp4")
+
+
+def _fetch_page(url: str) -> str:
+    """GET a public web page; refuses private/loopback addresses so the server can't be pointed inward."""
+    for _ in range(5):  # follow redirects by hand so every hop is checked
+        parts = urlsplit(url)
+        if parts.scheme not in ("http", "https") or not parts.hostname:
+            raise ValueError(f"not an http(s) link: {url}")
+        for info in socket.getaddrinfo(parts.hostname, None):
+            if not ipaddress.ip_address(info[4][0]).is_global:
+                raise ValueError(f"refusing non-public address for {parts.hostname}")
+        resp = httpx.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (Andaaz recipe import)"})
+        if resp.is_redirect:
+            url = urljoin(url, resp.headers["location"])
+            continue
+        resp.raise_for_status()
+        if len(resp.content) > 5_000_000:
+            raise ValueError("page too large")
+        return resp.text
+    raise ValueError("too many redirects")
+
+
+def _walk(node: Any):
+    if isinstance(node, dict):
+        yield node
+        for v in node.values():
+            yield from _walk(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _walk(v)
+
+
+def _steps(x: Any) -> list[str]:
+    if isinstance(x, str):
+        return [x]
+    if isinstance(x, list):
+        return [s for item in x for s in _steps(item)]
+    if isinstance(x, dict):
+        return [x["text"]] if isinstance(x.get("text"), str) else _steps(x.get("itemListElement"))
+    return []
+
+
+def _recipe_text(page: str) -> tuple[str | None, str]:
+    """(title, text) of a recipe page: the schema.org Recipe most cooking sites embed, else the visible text."""
+    for block in re.findall(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", page, re.S | re.I):
+        try:
+            data = json.loads(block)
+        except ValueError:
+            continue
+        for node in _walk(data):
+            kinds = node.get("@type")
+            if "Recipe" in (kinds if isinstance(kinds, list) else [kinds]):
+                ingredients = [i for i in node.get("recipeIngredient") or [] if isinstance(i, str)]
+                text = "\n".join(ingredients + _steps(node.get("recipeInstructions")))
+                if text.strip():
+                    return node.get("name"), html.unescape(text)
+    title = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
+    body = re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", page, flags=re.S | re.I)
+    return (html.unescape(title.group(1)).strip() if title else None), re.sub(r"\s+", " ", html.unescape(body))[:20_000]
+
+
 def _run(capture_id: str) -> None:
     global _catalog
     from andaaz_catalog import CatalogStore
@@ -115,10 +191,17 @@ def _run(capture_id: str) -> None:
             from andaaz_common.bedrock import BedrockClient
 
             bedrock = BedrockClient()
+        video, url = _dir(capture_id) / "video.mp4", record.get("source_url")
+        source: Any = video if video.exists() else url
+        extra: dict[str, Any] = {}
+        if not video.exists() and not _is_video_link(url):  # a recipe web page: build from its text
+            title, text = _recipe_text(_fetch_page(url))
+            record.setdefault("dish_hint", title)
+            source, extra = None, {"preloaded_witnesses": {}, "transcript_override": text, "modality_override": "audio_only"}
         result = run_capture_pipeline(
-            _dir(capture_id) / "video.mp4", out_dir=_dir(capture_id) / "bundle", catalog=_catalog,
+            source, out_dir=_dir(capture_id) / "bundle", catalog=_catalog,
             dish_hint=record.get("dish_hint"), servings_hint=_servings(record.get("servings")),
-            languages=record.get("languages"), mock=MOCK, offline=MOCK, bedrock=bedrock,
+            languages=record.get("languages"), mock=MOCK, offline=MOCK, bedrock=bedrock, **extra,
         )
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
         record.update(status="ready", warnings=result.warnings)
@@ -132,8 +215,8 @@ def _run(capture_id: str) -> None:
 def start(capture_id: str, tasks: BackgroundTasks) -> dict[str, str]:
     with _lock:
         record = _record(capture_id)
-        if not (_dir(capture_id) / "video.mp4").exists():
-            raise HTTPException(409, "upload the video first")
+        if not (_dir(capture_id) / "video.mp4").exists() and not record.get("source_url"):
+            raise HTTPException(409, "upload the video or give a source_url first")
         if record["status"] in ("processing", "ready"):
             return {"status": record["status"]}
         record["status"] = "processing"

@@ -8,6 +8,14 @@
     <string name="home_empty">Nothing recorded yet. Tap the button and cook as you always do.</string>
     <string name="home_questions">%1$d quick questions</string>
     <string name="home_processing">Being written up…</string>
+    <string name="home_choose_video">Choose a video</string>
+    <string name="home_paste_link">Paste a link</string>
+
+    <!-- Link -->
+    <string name="link_title">Paste a recipe link</string>
+    <string name="link_body">Copy a link from YouTube, Instagram or a recipe website, then tap Paste.</string>
+    <string name="link_paste">Paste</string>
+    <string name="link_none">No link copied yet</string>
 
     <!-- Heads-up -->
     <string name="tip1_title">Place the phone</string>

@@ -50,3 +50,38 @@ def test_capture_to_recipe_to_answer(client, tmp_path):
 def test_rejects_path_tricks(client):
     assert client.get("/recipes/..%2F..").status_code in (400, 404)
     assert client.get("/assets/c1/capture.json").status_code == 404
+
+
+CHAI_PAGE = """<html><head><title>Masala Chai | Some Blog</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage"},
+ {"@type": "Recipe", "name": "Masala Chai", "recipeIngredient": ["1 cup water", "1 cup milk", "2 teaspoons sugar",
+  "2 teaspoons tea leaves", "1 inch ginger"],
+  "recipeInstructions": [{"@type": "HowToStep", "text": "Boil water with crushed ginger."},
+   {"@type": "HowToStep", "text": "Add tea leaves and sugar, then milk, and boil twice."}]}]}</script>
+</head><body>Lots of blog text</body></html>"""
+
+
+def test_recipe_website_link(client, monkeypatch):
+    import tools.api
+
+    monkeypatch.setattr(tools.api, "_fetch_page", lambda url: CHAI_PAGE)
+    cid = client.post("/captures", json={"capture_id": "w1", "source_url": "https://example.com/chai"}).json()["capture_id"]
+    assert client.post(f"/captures/{cid}/start").json() == {"status": "processing"}
+    item = client.get(f"/recipes/{cid}").json()
+    assert item["status"] == "ready", item
+    refs = {i.get("catalog_ref") for i in item["graph"]["ingredients"]}
+    assert {"milk", "sugar"} <= refs, refs
+
+
+def test_link_rules():
+    import tools.api as api
+
+    assert api._is_video_link("https://youtu.be/abc") and api._is_video_link("https://www.youtube.com/watch?v=x")
+    assert not api._is_video_link("https://www.indianhealthyrecipes.com/masala-chai/")
+    with pytest.raises(ValueError):
+        api._fetch_page("http://127.0.0.1:8000/recipes")  # never fetch inward
+    assert api._recipe_text("<title>T</title><p>2 cups rice</p>") == ("T", " T 2 cups rice ")
+
+
+def test_rejects_non_http_links(client):
+    assert client.post("/captures", json={"source_url": "file:///etc/passwd"}).status_code == 400

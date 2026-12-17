@@ -12,6 +12,7 @@ data class CaptureDraft(
     val dishHint: String? = null,
     val servings: String? = null,
     val finalPhoto: File? = null,
+    val sourceUrl: String? = null,     // a video link or recipe website instead of a recording
 )
 
 interface AndaazRepository {

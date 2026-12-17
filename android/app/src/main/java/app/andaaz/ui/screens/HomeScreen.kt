@@ -31,10 +31,17 @@ import app.andaaz.data.Recipe
 import app.andaaz.data.RecipeStatus
 import app.andaaz.ui.components.BigButton
 import app.andaaz.ui.components.FramePicture
+import app.andaaz.ui.components.QuietButton
 import app.andaaz.ui.theme.AndaazColors
 
 @Composable
-fun HomeScreen(recipes: List<Recipe>, onRecord: () -> Unit, onOpen: (Recipe) -> Unit) {
+fun HomeScreen(
+    recipes: List<Recipe>,
+    onRecord: () -> Unit,
+    onChooseVideo: () -> Unit,
+    onPasteLink: () -> Unit,
+    onOpen: (Recipe) -> Unit,
+) {
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp)) {
         Text(stringResource(R.string.home_title), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Umber)
         Spacer(Modifier.height(16.dp))
@@ -56,6 +63,11 @@ fun HomeScreen(recipes: List<Recipe>, onRecord: () -> Unit, onOpen: (Recipe) -> 
             content = AndaazColors.Card,
             modifier = Modifier.height(96.dp),
         )
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            QuietButton(stringResource(R.string.home_choose_video), onChooseVideo, Modifier.weight(1f).height(72.dp))
+            QuietButton(stringResource(R.string.home_paste_link), onPasteLink, Modifier.weight(1f).height(72.dp))
+        }
     }
 }
 

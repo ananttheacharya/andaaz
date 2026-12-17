@@ -44,6 +44,7 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
             .put("photo", draft.finalPhoto?.path)
             .put("dish_hint", draft.dishHint)
             .put("servings", draft.servings)
+            .put("source_url", draft.sourceUrl)
             .put("prompts", JSONArray(draft.prompts.map {
                 JSONObject().put("question_id", it.questionId).put("prompt_t_ms", it.startMs)
                     .put("prompt_end_t_ms", it.endMs).put("ignored", it.ignored)

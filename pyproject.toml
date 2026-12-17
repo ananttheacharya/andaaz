@@ -59,6 +59,7 @@ testpaths = [
     "services/capture/tests",
     "services/agents/capture_orchestrator/tests",
     "eval/tests",
+    "tools",
 ]
 pythonpath = ["."]
 addopts = "-ra -q"

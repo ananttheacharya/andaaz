@@ -20,7 +20,7 @@ import androidx.navigation.compose.rememberNavController
 import app.andaaz.capture.DemoLiveQuestions
 import app.andaaz.data.AndaazRepository
 import app.andaaz.data.CaptureDraft
-import app.andaaz.data.FakeRepository
+import app.andaaz.data.HttpRepository
 import app.andaaz.data.Prefs
 import app.andaaz.data.RecipeStatus
 import app.andaaz.ui.components.PermissionGate
@@ -36,8 +36,7 @@ import app.andaaz.voice.rememberVoiceInput
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    // Swap for the REST-backed repository once the API exists.
-    private val repository: AndaazRepository by lazy { FakeRepository() }
+    private val repository: AndaazRepository by lazy { HttpRepository(BuildConfig.API_BASE_URL, filesDir) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

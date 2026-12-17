@@ -14,6 +14,19 @@ Written 2026-12-17 from a cloud Claude Code session that could not compile Andro
 - On Windows, if Gradle fails with "Unable to establish loopback connection", give Java a short temp dir: `set JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=D:\tmp` (any short existing path).
 - `local.properties` (not committed) needs `sdk.dir` pointing at the SDK.
 
+## Running against the API (2026-12-18)
+
+The app now uses `HttpRepository` (REST) instead of the fake repository. Start the API on the PC first:
+
+```
+uv run uvicorn tools.api:app --host 127.0.0.1 --port 8000
+```
+
+- `tools/api.py` wraps `run_capture_pipeline` and `apply_answers`. Default is mock mode (any clip becomes the mock masala chai, no AWS); `ANDAAZ_API_MOCK=0` uses Bedrock and the other live witnesses. State is kept in `.andaaz_cache/api/`.
+- The emulator reaches it at `http://10.0.2.2:8000` (the debug default). For a phone on the same Wi-Fi, start uvicorn with `--host 0.0.0.0` and build with `-Pandaaz.api=http://<pc-lan-ip>:8000`.
+- A finished capture is saved in the app's `files/pending/` and uploaded when the server is reachable; Home shows it as processing meanwhile.
+- Not built yet: deploy on AWS (API Gateway/Lambda, S3, DynamoDB), Cognito login, "something is wrong", answer audio upload, question frames/clips.
+
 ## What the app is
 
 Mom's side only, per `docs/mom-ux.md` (in PR #1, branch `claude/mom-ux-spec`, not merged into this branch). Principle: mom only records and talks. No settings, no ml/grams, no progress or cost, big targets, every prompt spoken in her language. English + Hindi strings; follows the phone's language.

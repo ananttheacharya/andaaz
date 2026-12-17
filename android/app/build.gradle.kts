@@ -13,6 +13,8 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+        // Emulator default reaches the PC's localhost; for a phone: -Pandaaz.api=http://<pc-lan-ip>:8000
+        buildConfigField("String", "API_BASE_URL", "\"${project.findProperty("andaaz.api") ?: "http://10.0.2.2:8000"}\"")
     }
 
     buildTypes {
@@ -26,6 +28,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

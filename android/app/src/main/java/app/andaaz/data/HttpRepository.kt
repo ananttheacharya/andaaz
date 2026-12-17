@@ -37,6 +37,13 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
 
     override fun recipe(id: String) = state.value.firstOrNull { it.id == id }
 
+    override suspend fun scaled(id: String, servings: Int): Recipe? = try {
+        withContext(Dispatchers.IO) { JSONObject(call("GET", "/recipes/$id?servings=$servings")) }.toRecipe()
+    } catch (e: IOException) {
+        Log.w(TAG, "scaling offline", e)
+        null
+    }
+
     override suspend fun submitCapture(draft: CaptureDraft) {
         val job = JSONObject()
             .put("capture_id", draft.captureId)
@@ -144,15 +151,53 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
         return Recipe(
             id = id, title = meta.getString("title"), titleNative = meta.str("title_native"),
             servings = meta.optDouble("servings_base").takeIf { !it.isNaN() }?.toInt(), finalPhoto = photo,
-            ingredients = g.getJSONArray("ingredients").objects().map { Ingredient(it.getString("id"), it.getString("name"), it.str("said_as")) },
-            steps = g.getJSONArray("steps").objects().map { Step(it.getString("id"), it.getString("instruction"), null) },
+            ingredients = g.getJSONArray("ingredients").objects().map {
+                Ingredient(it.getString("id"), it.getString("name"), it.str("said_as"), amount(it.getJSONObject("quantity")))
+            },
+            steps = g.getJSONArray("steps").objects().map { it.toStep() },
             status = if (questions.isEmpty()) RecipeStatus.Ready else RecipeStatus.NeedsAnswers,
             openQuestions = questions,
+            video = str("video")?.let { base + it },
+        )
+    }
+
+    private fun JSONObject.toStep(): Step {
+        val t = optJSONObject("t")
+        val dur = optJSONObject("duration")
+        return Step(
+            id = getString("id"), instruction = getString("instruction"), picture = null,
+            title = str("title"), momQuote = str("mom_quote"),
+            startS = t?.num("start"), endS = t?.num("end"),
+            expectedS = dur?.num("expected_s"), maxS = dur?.optJSONArray("range_s")?.optDouble(1)?.takeIf { !it.isNaN() },
+            heat = str("heat"),
+            doneVisual = optJSONObject("done_when")?.optJSONArray("visual")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty(),
+            checks = optJSONArray("checks").objects().map { c ->
+                val target = c.optJSONObject("target")
+                Check(c.getString("id"), c.getString("kind"), c.getString("severity"), target?.str("ingredient"), target?.let(::amount))
+            },
         )
     }
 
     private companion object {
         const val TAG = "HttpRepository"
+
+        /** A quantity or check target in metric for the learner: "960 ml", "4.2 g", "3", or the display text. */
+        fun amount(q: JSONObject): String? {
+            if (q.optBoolean("to_taste")) return "to taste"
+            val unit = q.str("unit")
+            val ml = q.num("ml") ?: q.num("value")?.takeIf { unit == "ml" }
+            val g = q.num("g") ?: q.num("value")?.takeIf { unit == "g" }
+            return when {
+                ml != null -> "${fmt(ml)} ml"
+                g != null -> "${fmt(g)} g"
+                q.num("value") != null && unit != null -> "${fmt(q.num("value")!!)} $unit"
+                q.num("count") != null -> fmt(q.num("count")!!)
+                else -> q.str("display")
+            }
+        }
+
+        fun fmt(v: Double): String = if (v < 10) "%.1f".format(java.util.Locale.ROOT, v).removeSuffix(".0") else Math.round(v).toString()
+        fun JSONObject.num(key: String): Double? = if (has(key) && !isNull(key)) optDouble(key).takeIf { !it.isNaN() } else null
         fun JSONArray?.objects() = if (this == null) emptyList() else List(length()) { getJSONObject(it) }
         fun JSONObject.str(key: String): String? = if (isNull(key)) null else optString(key)
     }

@@ -24,7 +24,7 @@ class VoiceInput(context: Context, private val locale: Locale = Locale.getDefaul
 
     val available: Boolean get() = recognizer != null
 
-    fun start(onPartial: (String) -> Unit, onResult: (String?) -> Unit) {
+    fun start(onPartial: (String) -> Unit, onResult: (String?) -> Unit, onSpeaking: (Boolean) -> Unit = {}) {
         val r = recognizer ?: run { onResult(null); return }
         r.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) =
@@ -32,12 +32,12 @@ class VoiceInput(context: Context, private val locale: Locale = Locale.getDefaul
             override fun onPartialResults(partial: Bundle?) {
                 partial?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let(onPartial)
             }
-            override fun onError(error: Int) = onResult(null)
+            override fun onError(error: Int) { onSpeaking(false); onResult(null) }
             override fun onReadyForSpeech(params: Bundle?) = Unit
-            override fun onBeginningOfSpeech() = Unit
+            override fun onBeginningOfSpeech() = onSpeaking(true)
             override fun onRmsChanged(rmsdB: Float) = Unit
             override fun onBufferReceived(buffer: ByteArray?) = Unit
-            override fun onEndOfSpeech() = Unit
+            override fun onEndOfSpeech() = onSpeaking(false)
             override fun onEvent(eventType: Int, params: Bundle?) = Unit
         })
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -49,6 +49,8 @@ class VoiceInput(context: Context, private val locale: Locale = Locale.getDefaul
     }
 
     fun stop() { recognizer?.stopListening() }
+    /** Stops without delivering a result (the app is about to speak and must not hear itself). */
+    fun cancel() { recognizer?.cancel() }
     fun destroy() { recognizer?.destroy() }
 }
 

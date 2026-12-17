@@ -229,8 +229,9 @@ def _summary(capture_id: str) -> dict[str, Any]:
     graph_path = _dir(capture_id) / "graph.json"
     graph = json.loads(graph_path.read_text("utf-8")) if graph_path.exists() else None
     photo = f"/assets/{capture_id}/final.jpg" if (_dir(capture_id) / "final.jpg").exists() else None
+    video = f"/assets/{capture_id}/video.mp4" if (_dir(capture_id) / "video.mp4").exists() else None
     return {"id": capture_id, "status": record["status"], "dish_hint": record.get("dish_hint"),
-            "final_photo": photo, "graph": graph}
+            "final_photo": photo, "video": video, "graph": graph}
 
 
 @app.get("/recipes")
@@ -243,8 +244,23 @@ def recipes() -> list[dict[str, Any]]:
 
 
 @app.get("/recipes/{recipe_id}")
-def recipe(recipe_id: str) -> dict[str, Any]:
-    return _summary(recipe_id)
+def recipe(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
+    """Classic mode: ``?servings=N`` returns the graph scaled by the non-linear autoscaler."""
+    global _catalog
+    summary = _summary(recipe_id)
+    if servings is None or summary["graph"] is None:
+        return summary
+    if not 0 < servings <= 100:
+        raise HTTPException(422, "servings must be between 0 and 100")
+    from andaaz_catalog import CatalogStore
+    from andaaz_common.models import RecipeGraph
+    from andaaz_common.scaler import scale_recipe
+
+    _catalog = _catalog or CatalogStore()
+    report = scale_recipe(RecipeGraph.model_validate(summary["graph"]), servings,
+                          ingredient_meta=_catalog.ingredient_meta_map())
+    summary["graph"] = report.graph.to_json_dict()
+    return summary
 
 
 class Answers(BaseModel):

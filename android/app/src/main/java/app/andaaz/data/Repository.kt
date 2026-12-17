@@ -18,6 +18,8 @@ data class CaptureDraft(
 interface AndaazRepository {
     val recipes: StateFlow<List<Recipe>>
     fun recipe(id: String): Recipe?
+    /** Classic mode: the recipe scaled to [servings] by the server's autoscaler; null when offline. */
+    suspend fun scaled(id: String, servings: Int): Recipe?
     suspend fun submitCapture(draft: CaptureDraft)
     suspend fun answer(recipeId: String, questionId: String, transcript: String?, optionId: String?)
     suspend fun reportProblem(recipeId: String, transcript: String)

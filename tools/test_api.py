@@ -38,6 +38,13 @@ def test_capture_to_recipe_to_answer(client, tmp_path):
     graph = item["graph"]
     assert graph["ingredients"] and graph["steps"]
     assert client.get(item["final_photo"]).content == b"\xff\xd8jpeg"
+    assert item["video"] == f"/assets/{cid}/video.mp4"
+
+    # Classic mode: the learner's servings go through the autoscaler.
+    base = graph["meta"]["servings_base"]
+    scaled = client.get(f"/recipes/{cid}", params={"servings": base * 2}).json()["graph"]
+    assert scaled["meta"]["servings_base"] == base * 2
+    assert client.get(f"/recipes/{cid}", params={"servings": 0}).status_code == 422
 
     open_qs = [q for q in graph.get("open_questions") or [] if q["status"] == "open"]
     if open_qs:

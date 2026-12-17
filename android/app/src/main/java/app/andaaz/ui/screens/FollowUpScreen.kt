@@ -21,17 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.media3.common.MediaItem
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.PlayerView
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.runtime.DisposableEffect
 import app.andaaz.R
 import app.andaaz.data.FollowUpQuestion
 import app.andaaz.ui.components.ChoiceGrid
+import app.andaaz.ui.components.ClipDialog
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.HoldToTalk
 import app.andaaz.ui.theme.AndaazColors
@@ -89,21 +82,4 @@ fun FollowUpScreen(
     }
 
     playing?.let { url -> ClipDialog(url, onClose = { playing = null }) }
-}
-
-@Composable
-private fun ClipDialog(url: String, onClose: () -> Unit) {
-    val context = LocalContext.current
-    val player = remember {
-        ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(url)); prepare(); playWhenReady = true
-        }
-    }
-    DisposableEffect(Unit) { onDispose { player.release() } }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        AndroidView(
-            factory = { PlayerView(it).apply { this.player = player; useController = false } },
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
-        )
-    }
 }

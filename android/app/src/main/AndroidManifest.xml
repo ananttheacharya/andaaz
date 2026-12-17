@@ -39,5 +39,17 @@
                 <data android:mimeType="video/*" />
             </intent-filter>
         </activity>
+        <!-- The learner's side has its own launcher entry, so mom's app never shows learner settings. -->
+        <activity
+            android:name=".learner.LearnerActivity"
+            android:exported="true"
+            android:label="@string/learner_app_name"
+            android:screenOrientation="portrait"
+            android:taskAffinity="app.andaaz.cook">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

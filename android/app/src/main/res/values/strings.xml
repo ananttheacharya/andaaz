@@ -77,4 +77,34 @@
     <string name="home_link_short">Link</string>
     <string name="answer_out_loud">Just answer out loud</string>
     <string name="hold_and_answer">Hold and answer</string>
+
+    <!-- Learner side (Andaaz Cook) -->
+    <string name="learner_app_name">Andaaz Cook</string>
+    <string name="learner_title">From Mom</string>
+    <string name="learner_empty">No recipes yet. When Mom records one, it shows up here.</string>
+    <string name="learner_steps">%1$d steps</string>
+    <string name="servings">Servings</string>
+    <string name="fewer_servings">Fewer servings</string>
+    <string name="more_servings">More servings</string>
+    <string name="offline_amounts">Offline: amounts are for %1$d</string>
+    <string name="mom_said">Mom: %1$s</string>
+    <string name="moms_clip">Mom\'s clip</string>
+    <string name="cook_live">Cook with Mom (live)</string>
+    <string name="get_ready">Get ready</string>
+    <string name="get_ready_body">Prop the phone up facing the stove, then check you have everything.</string>
+    <string name="you_need">You\'ll need</string>
+    <string name="start_cooking">Start cooking</string>
+    <string name="step_of">Step %1$d of %2$d</string>
+    <string name="mom_time">Mom ~%1$s</string>
+    <string name="flame">%1$s flame</string>
+    <string name="on_device">Timers and steps only</string>
+    <string name="back">Back</string>
+    <string name="okay">Okay</string>
+    <string name="listening_hint">Say next, back, repeat or show me mom</string>
+    <string name="illustration">Illustration</string>
+    <string name="well_done">Well done!</string>
+    <string name="cooked_in">Cooked in %1$s</string>
+    <string name="back_to_recipes">Back to recipes</string>
+    <string name="mom">Mom</string>
+    <string name="permission_learner">Andaaz needs the camera and microphone to cook along with you.</string>
 </resources>

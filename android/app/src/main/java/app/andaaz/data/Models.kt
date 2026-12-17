@@ -1,8 +1,8 @@
 package app.andaaz.data
 
 /**
- * UI-side view of the Recipe Graph (schemas/recipe_graph.schema.json). Only what mom's screens show.
- * Mom only ever sees [Ingredient.saidAs]; ml and grams are for the learner side.
+ * UI-side view of the Recipe Graph (schemas/recipe_graph.schema.json).
+ * Mom only ever sees [Ingredient.saidAs]; [Ingredient.amount] (ml, g) and the step timing/checks are for the learner side.
  */
 data class Recipe(
     val id: String,
@@ -14,13 +14,31 @@ data class Recipe(
     val steps: List<Step>,
     val status: RecipeStatus,
     val openQuestions: List<FollowUpQuestion> = emptyList(),
+    val video: String? = null,        // mom's full recording; steps play their t range of it as "mom's clip"
 )
 
 enum class RecipeStatus { Processing, NeedsAnswers, Ready }
 
-data class Ingredient(val id: String, val name: String, val saidAs: String?)
+data class Ingredient(val id: String, val name: String, val saidAs: String?, val amount: String? = null)
 
-data class Step(val id: String, val instruction: String, val picture: String?)
+/** steps[]: the learner's live mode runs on duration, heat, done_when and the compiled checks. */
+data class Step(
+    val id: String,
+    val instruction: String,
+    val picture: String?,
+    val title: String? = null,
+    val momQuote: String? = null,
+    val startS: Double? = null,       // t.start/t.end in mom's video
+    val endS: Double? = null,
+    val expectedS: Double? = null,    // duration.expected_s
+    val maxS: Double? = null,         // duration.range_s[1]
+    val heat: String? = null,         // off | low | medium | high | variable
+    val doneVisual: List<String> = emptyList(),
+    val checks: List<Check> = emptyList(),
+)
+
+/** steps[].checks[] (andaaz_orchestrator.checks_compiler): portion | cut_size | doneness | order | timing | heat | safety. */
+data class Check(val id: String, val kind: String, val severity: String, val ingredientId: String?, val amount: String?)
 
 /** open_questions[] with asked_during = follow_up. */
 data class FollowUpQuestion(

@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://andaaz.app/schemas/recipe_graph.schema.json",
+  "title": "Andaaz Recipe Graph",
+  "description": "Canonical recipe produced by Deep Capture. Source of truth for backend (pydantic), Android (Kotlin) and LLM prompts. LLM-facing strict schemas are derived from this one (all fields required, nullable instead of optional).",
+  "type": "object",
+  "required": ["schema_version", "meta", "ingredients", "steps", "edges"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "meta": { "$ref": "#/$defs/meta" },
+    "ingredients": { "type": "array", "items": { "$ref": "#/$defs/ingredient" } },
+    "equipment": { "type": "array", "items": { "$ref": "#/$defs/equipment" } },
+    "intermediates": { "type": "array", "items": { "$ref": "#/$defs/intermediate" } },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "open_questions": { "type": "array", "items": { "$ref": "#/$defs/open_question" } },
+    "provenance": { "$ref": "#/$defs/provenance" }
+  },
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z0-9_]{1,64}$" },
+    "asset": { "type": "string", "description": "S3 key relative to the media bucket, or an assets.id UUID" },
+    "nullable_string": { "type": ["string", "null"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+
+    "evidence": {
+      "type": "object",
+      "required": ["witness"],
+      "additionalProperties": false,
+      "properties": {
+        "witness": { "type": "string", "examples": ["w1_pegasus_segments", "w4_saaras", "w7_geometry", "author"] },
+        "t": { "type": "number", "minimum": 0 },
+        "t_end": { "type": "number", "minimum": 0 },
+        "asset": { "$ref": "#/$defs/asset" },
+        "quote": { "type": "string" },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+
+    "quantity": {
+      "type": "object",
+      "required": ["confidence", "method"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": ["number", "null"] },
+        "unit": { "type": ["string", "null"], "description": "units.code, e.g. katori, tsp, g, ml, piece, inch, seeti" },
+        "ml": { "type": ["number", "null"] },
+        "g": { "type": ["number", "null"] },
+        "count": { "type": ["number", "null"] },
+        "range": { "$ref": "#/$defs/range" },
+        "range_unit": { "type": "string", "enum": ["ml", "g", "count", "unit"] },
+        "to_taste": { "type": "boolean", "default": false },
+        "display": { "type": "string", "description": "Rendered for the viewer, e.g. '¾ of your blue katori'. Filled by the API, not the pipeline." },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "method": { "type": "string", "enum": ["speech", "geometry", "vision", "prior", "author", "import"] }
+      }
+    },
+
+    "meta": {
+      "type": "object",
+      "required": ["id", "title", "status", "languages", "servings_base"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "title_native": { "$ref": "#/$defs/nullable_string" },
+        "dish_ref": { "type": ["string", "null"], "description": "dishes_catalog.id" },
+        "cuisine": { "$ref": "#/$defs/nullable_string" },
+        "region": { "$ref": "#/$defs/nullable_string" },
+        "festival_tags": { "type": "array", "items": { "type": "string" } },
+        "author": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "user_id": { "type": "string" },
+            "display_name": { "type": "string" },
+            "relation": { "type": "string", "examples": ["mom", "nani", "dadi", "ajji", "aaji", "paati"] }
+          }
+        },
+        "languages": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "servings_base": { "type": "number", "exclusiveMinimum": 0 },
+        "total_time_s": { "type": ["number", "null"] },
+        "source": {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "type": "string", "enum": ["recording", "youtube", "web", "manual"] },
+            "capture_id": { "type": "string" },
+            "uri": { "type": "string" }
+          }
+        },
+        "status": { "type": "string", "enum": ["draft", "needs_answers", "verified_by_author"] },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+
+    "ingredient": {
+      "type": "object",
+      "required": ["id", "name", "quantity"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/key" },
+        "catalog_ref": { "type": ["string", "null"], "description": "ingredients_catalog.id" },
+        "name": { "type": "string" },
+        "name_native": { "$ref": "#/$defs/nullable_string" },
+        "said_as": { "type": ["string", "null"], "description": "Verbatim words mom used, e.g. 'aadhi katori cheeni'" },
+        "quantity": { "$ref": "#/$defs/quantity" },
+        "prep": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cut": { "type": ["string", "null"], "examples": ["grated", "finely_chopped", "crushed", "whole", "paste", "powder"] },
+            "size_mm": { "type": ["number", "null"] },
+            "notes": { "type": ["string", "null"] }
+          }
+        },
+        "optional": { "type": "boolean", "default": false },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } }
+      }
+    },
+
+    "equipment": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/key" },
+        "utensil_ref": { "type": ["string", "null"], "description": "utensils_catalog.id" },
+        "name": { "type": "string" },
+        "capacity_ml": { "type": ["number", "null"] },
+        "diameter_cm": { "type": ["number", "null"] },
+        "measured": { "type": "boolean", "default": false }
+      }
+    },
+
+    "intermediate": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/key" },
+        "name": { "type": "string" },
+        "produced_by": { "$ref": "#/$defs/key" }
+      }
+    },
+
+    "check": {
+      "type": "object",
+      "required": ["id", "kind", "severity"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/key" },
+        "kind": { "type": "string", "enum": ["portion", "cut_size", "doneness", "order", "timing", "heat", "safety"] },
+        "target": { "type": "object", "description": "portion: {ingredient, ml|g|count}; doneness: {color_ref_lab, cues}; cut_size: {median_mm}; timing: {expected_s}" },
+        "tolerance": { "type": "object", "description": "e.g. {rel: 0.2} or {delta_e: 6}" },
+        "severity": { "type": "string", "enum": ["info", "nudge", "warn", "urgent"] },
+        "source": { "type": "string", "description": "Why this check exists, e.g. 'mom: zyada cheeni mat daalna'" }
+      }
+    },
+
+    "step": {
+      "type": "object",
+      "required": ["id", "index", "kind", "instruction"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/key" },
+        "index": { "type": "integer", "minimum": 0 },
+        "kind": { "type": "string", "enum": ["prep", "cook", "rest", "assemble", "serve"] },
+        "title": { "type": "string" },
+        "instruction": { "type": "string" },
+        "instruction_native": { "$ref": "#/$defs/nullable_string" },
+        "mom_quote": { "$ref": "#/$defs/nullable_string" },
+        "mom_clip": { "$ref": "#/$defs/asset" },
+        "t": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "start": { "type": "number" }, "end": { "type": "number" } }
+        },
+        "duration": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "expected_s": { "type": ["number", "null"] }, "range_s": { "$ref": "#/$defs/range" } }
+        },
+        "heat": { "type": ["string", "null"], "enum": ["off", "low", "medium", "high", "variable", null] },
+        "equipment": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ref"],
+            "additionalProperties": false,
+            "properties": {
+              "ref": { "$ref": "#/$defs/key", "description": "ingredient or intermediate id" },
+              "amount_fraction": { "type": "number", "minimum": 0, "maximum": 1, "default": 1 }
+            }
+          }
+        },
+        "outputs": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+        "techniques": { "type": "array", "items": { "type": "string" }, "description": "techniques_catalog ids" },
+        "done_when": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "visual": { "type": "array", "items": { "type": "string" } },
+            "audio": { "type": "array", "items": { "type": "string" } },
+            "time_s": { "type": ["number", "null"] },
+            "color_ref_lab": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+            "color_ref_asset": { "$ref": "#/$defs/asset" }
+          }
+        },
+        "reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "start": { "$ref": "#/$defs/asset" },
+            "done": { "$ref": "#/$defs/asset" },
+            "texture": { "$ref": "#/$defs/asset" },
+            "portion": { "type": "object", "additionalProperties": { "$ref": "#/$defs/asset" } }
+          }
+        },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+        "tips": { "type": "array", "items": { "type": "string" } },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } }
+      }
+    },
+
+    "edge": {
+      "type": "object",
+      "required": ["from", "to", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/key" },
+        "to": { "$ref": "#/$defs/key" },
+        "kind": { "type": "string", "enum": ["sequence", "parallel_ok", "waits_for"] }
+      }
+    },
+
+    "open_question": {
+      "type": "object",
+      "required": ["id", "question", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/key" },
+        "question": { "type": "string" },
+        "question_native": { "$ref": "#/$defs/nullable_string" },
+        "field_path": { "type": ["string", "null"], "description": "JSON pointer into this graph, e.g. /ingredients/2/quantity" },
+        "t": { "type": ["number", "null"] },
+        "asset": { "$ref": "#/$defs/asset" },
+        "priority": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "status": { "type": "string", "enum": ["open", "answered", "dismissed"] },
+        "answer": { "$ref": "#/$defs/nullable_string" }
+      }
+    },
+
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pipeline_version": { "type": "string" },
+        "witnesses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "model_id": { "type": "string" },
+              "version": { "type": "string" },
+              "s3_uri": { "type": "string" }
+            }
+          }
+        },
+        "cost_usd": { "type": "number", "minimum": 0 },
+        "created_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

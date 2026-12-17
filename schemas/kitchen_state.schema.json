@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://andaaz.app/schemas/kitchen_state.schema.json",
+  "title": "Andaaz Kitchen State (delta)",
+  "description": "Emitted by the Android perception SDK at 2–5 Hz. Fields absent in a delta are unchanged. Coordinates: bbox normalized [x, y, w, h] in the upright camera image; 3D in ARCore world frame (metres).",
+  "type": "object",
+  "required": ["t_ms", "frame_id"],
+  "additionalProperties": false,
+  "properties": {
+    "t_ms": { "type": "integer", "minimum": 0, "description": "ms since session.start" },
+    "frame_id": { "type": "integer", "minimum": 0 },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blur": { "type": "number", "description": "variance of Laplacian (higher = sharper)" },
+        "exposure": { "type": "number", "minimum": 0, "maximum": 1 },
+        "motion": { "type": "number", "minimum": 0, "description": "mean optical-flow magnitude, px/frame" },
+        "framing_ok": { "type": "boolean" }
+      }
+    },
+    "plane": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["normal", "d"],
+      "properties": {
+        "normal": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "d": { "type": "number", "description": "plane: n·X + d = 0" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["track_id", "class", "conf", "bbox"],
+        "additionalProperties": false,
+        "properties": {
+          "track_id": { "type": "integer" },
+          "class": { "type": "string", "examples": ["bowl", "katori", "kadhai", "cup", "spoon", "knife", "pan", "pressure_cooker"] },
+          "conf": { "type": "number", "minimum": 0, "maximum": 1 },
+          "bbox": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+          "role": { "type": ["string", "null"], "enum": ["pan", "source_container", "tool", "board", null] },
+          "metrics": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "diameter_cm": { "type": "number" },
+              "height_cm": { "type": "number" },
+              "capacity_ml": { "type": "number" },
+              "fill_ml": { "type": "number" },
+              "fill_frac": { "type": "number", "minimum": 0, "maximum": 1.2 },
+              "sigma_ml": { "type": "number", "minimum": 0 },
+              "user_utensil_id": { "type": ["string", "null"] }
+            }
+          },
+          "contents_guess": { "type": ["string", "null"] },
+          "last_seen_ms": { "type": "integer" }
+        }
+      }
+    },
+    "hands": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["side"],
+        "additionalProperties": false,
+        "properties": {
+          "side": { "type": "string", "enum": ["left", "right"] },
+          "wrist": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "normalized image xy" },
+          "landmarks": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }, "minItems": 21, "maxItems": 21 },
+          "holding_track_id": { "type": ["integer", "null"] },
+          "over_track_id": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    "audio_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "conf"],
+        "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string", "examples": ["sizzle", "frying", "boiling", "whistle", "chopping", "blender", "speech"] },
+          "conf": { "type": "number", "minimum": 0, "maximum": 1 },
+          "count": { "type": "integer", "description": "running count, used for pressure-cooker whistles" }
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "required": ["label", "conf"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "enum": ["pour", "add", "stir", "chop", "grate", "show", "idle", "unknown"] },
+        "conf": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "pan_roi": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "track_id": { "type": "integer" },
+        "lab": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "wb_gains": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+      }
+    }
+  }
+}

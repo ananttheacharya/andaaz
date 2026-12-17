@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://andaaz.app/schemas/live_protocol.schema.json",
+  "title": "Andaaz live WebSocket protocol v1 (JSON text frames)",
+  "description": "Binary frames (JPEG, depth, PCM) use the 16-byte ANDZ header described in docs/api-contract.md and are announced by blob.meta. Every JSON frame must be <= 28 KB.",
+  "oneOf": [
+    { "$ref": "#/$defs/session_start" },
+    { "$ref": "#/$defs/kitchen_state_msg" },
+    { "$ref": "#/$defs/event" },
+    { "$ref": "#/$defs/blob_meta" },
+    { "$ref": "#/$defs/user_command" },
+    { "$ref": "#/$defs/user_show" },
+    { "$ref": "#/$defs/ping" },
+    { "$ref": "#/$defs/session_ready" },
+    { "$ref": "#/$defs/step_update" },
+    { "$ref": "#/$defs/intervention" },
+    { "$ref": "#/$defs/transcript" },
+    { "$ref": "#/$defs/timer" },
+    { "$ref": "#/$defs/session_summary" },
+    { "$ref": "#/$defs/error" }
+  ],
+  "$defs": {
+    "session_start": {
+      "type": "object",
+      "required": ["type", "recipe_id", "servings", "lang"],
+      "properties": {
+        "type": { "const": "session.start" },
+        "recipe_id": { "type": "string" },
+        "version": { "type": "integer" },
+        "servings": { "type": "number", "exclusiveMinimum": 0 },
+        "lang": { "type": "string", "examples": ["hi-IN", "en-IN", "kn-IN"] },
+        "resume_from_t_ms": { "type": "integer" },
+        "device": { "type": "object" }
+      }
+    },
+    "kitchen_state_msg": {
+      "type": "object",
+      "required": ["type", "state"],
+      "properties": {
+        "type": { "const": "kitchen_state" },
+        "state": { "$ref": "kitchen_state.schema.json" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["type", "kind", "t_ms"],
+      "properties": {
+        "type": { "const": "event" },
+        "kind": { "type": "string", "enum": ["POUR", "ADD", "STIR", "CHOP", "GRATE", "SHOW", "IDLE", "WHISTLE", "SIZZLE"] },
+        "t_ms": { "type": "integer" },
+        "track_id": { "type": ["integer", "null"] },
+        "conf": { "type": "number" },
+        "blob_ids": { "type": "array", "items": { "type": "integer" } }
+      }
+    },
+    "blob_meta": {
+      "type": "object",
+      "required": ["type", "blob_id", "kind", "t_ms", "chunks"],
+      "properties": {
+        "type": { "const": "blob.meta" },
+        "blob_id": { "type": "integer", "minimum": 1 },
+        "kind": { "type": "string", "enum": ["jpeg", "depth_u16_zlib", "depth_conf_u8_zlib"] },
+        "t_ms": { "type": "integer" },
+        "chunks": { "type": "integer", "minimum": 1 },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "intrinsics": {
+          "type": "object",
+          "properties": { "fx": { "type": "number" }, "fy": { "type": "number" }, "cx": { "type": "number" }, "cy": { "type": "number" } }
+        },
+        "pose": { "type": "array", "items": { "type": "number" }, "minItems": 16, "maxItems": 16, "description": "world_from_camera, column-major 4x4" },
+        "plane": { "type": "object" },
+        "roi": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 }
+      }
+    },
+    "user_command": {
+      "type": "object",
+      "required": ["type", "command"],
+      "properties": {
+        "type": { "const": "user.command" },
+        "command": { "type": "string", "enum": ["next", "back", "repeat", "pause", "resume", "show_reference", "play_mom", "end"] }
+      }
+    },
+    "user_show": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "user.show" },
+        "ingredient_id": { "type": "string" },
+        "aspect": { "type": "string", "enum": ["portion", "cut_size", "doneness"] },
+        "track_id": { "type": "integer" }
+      }
+    },
+    "ping": { "type": "object", "required": ["type"], "properties": { "type": { "const": "ping" }, "t_ms": { "type": "integer" } } },
+
+    "session_ready": {
+      "type": "object",
+      "required": ["type", "session_id", "steps"],
+      "properties": {
+        "type": { "const": "session.ready" },
+        "session_id": { "type": "string" },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "audio_url": { "type": "string" }, "ref_image_url": { "type": "string" } }
+          }
+        },
+        "checks": { "type": "array" }
+      }
+    },
+    "step_update": {
+      "type": "object",
+      "required": ["type", "step_id", "state"],
+      "properties": {
+        "type": { "const": "step.update" },
+        "step_id": { "type": "string" },
+        "state": { "type": "string", "enum": ["pending", "active", "verifying", "done", "skipped"] },
+        "progress": { "type": "number", "minimum": 0, "maximum": 1 },
+        "elapsed_s": { "type": "number" },
+        "expected_s": { "type": ["number", "null"] }
+      }
+    },
+    "intervention": {
+      "type": "object",
+      "required": ["type", "id", "severity", "text"],
+      "properties": {
+        "type": { "const": "intervention" },
+        "id": { "type": "string" },
+        "check_id": { "type": ["string", "null"] },
+        "step_id": { "type": ["string", "null"] },
+        "severity": { "type": "string", "enum": ["info", "nudge", "warn", "urgent"] },
+        "text": { "type": "string" },
+        "text_native": { "type": ["string", "null"] },
+        "audio_url": { "type": ["string", "null"] },
+        "ref_image_url": { "type": ["string", "null"] },
+        "mom_clip_url": { "type": ["string", "null"] },
+        "overlay": {
+          "type": ["object", "null"],
+          "properties": { "track_id": { "type": "integer" }, "label": { "type": "string" }, "fill_target_frac": { "type": "number" } }
+        },
+        "expects_response": { "type": "boolean" },
+        "tier": { "type": "string", "enum": ["deterministic", "nova", "astra", "agent"] }
+      }
+    },
+    "transcript": {
+      "type": "object",
+      "required": ["type", "text"],
+      "properties": { "type": { "enum": ["transcript.partial", "transcript.final"] }, "text": { "type": "string" }, "lang": { "type": "string" } }
+    },
+    "timer": {
+      "type": "object",
+      "required": ["type", "timer_id"],
+      "properties": {
+        "type": { "enum": ["timer.set", "timer.fired", "timer.cancel"] },
+        "timer_id": { "type": "string" },
+        "seconds": { "type": "number" },
+        "label": { "type": "string" }
+      }
+    },
+    "session_summary": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "session.summary" },
+        "steps_done": { "type": "integer" },
+        "interventions": { "type": "integer" },
+        "duration_s": { "type": "number" },
+        "highlights": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": ["type", "code", "message"],
+      "properties": { "type": { "const": "error" }, "code": { "type": "string" }, "message": { "type": "string" }, "retryable": { "type": "boolean" } }
+    }
+  }
+}

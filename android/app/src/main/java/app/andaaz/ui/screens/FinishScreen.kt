@@ -128,17 +128,16 @@ private fun FinalPhoto(prompt: String, onTaken: (File) -> Unit, onSkip: () -> Un
             modifier = Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(RoundedCornerShape(28.dp)),
         )
         Spacer(Modifier.weight(1f))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            QuietButton(stringResource(R.string.skip), onClick = onSkip, Modifier.weight(1f))
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             BigButton(
                 text = stringResource(R.string.take_photo), icon = Icons.Filled.CameraAlt, enabled = !busy,
-                modifier = Modifier.weight(2f),
                 onClick = {
                     busy = true
                     val file = File(context.filesDir, "final_${System.currentTimeMillis()}.jpg")
                     camera.takePhoto(file) { saved -> busy = false; if (saved != null) onTaken(saved) }
                 },
             )
+            QuietButton(stringResource(R.string.skip), onClick = onSkip, Modifier.fillMaxWidth())
         }
     }
 }

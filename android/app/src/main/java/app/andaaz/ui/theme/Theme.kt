@@ -16,7 +16,7 @@ object AndaazColors {
     val Umber = Color(0xFF5B3A29)
     val UmberSoft = Color(0xFF8A6A57)
     val Amber = Color(0xFFE39B2D)
-    val AmberDeep = Color(0xFFC07A12)
+    val AmberDeep = Color(0xFF9A5B0A) // 4.7:1 on Beige; the old C07A12 was 3:1
     val Ink = Color(0xFF2B1D14)
     val Leaf = Color(0xFF4E7D3A)
     val Chili = Color(0xFFB8402A)

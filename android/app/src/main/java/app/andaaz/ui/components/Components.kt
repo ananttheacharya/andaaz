@@ -87,13 +87,19 @@ fun BigButton(
 
 /** A quieter secondary action (Skip, Keep recording). */
 @Composable
-fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = 56.dp),
         shape = RoundedCornerShape(20.dp),
         colors = ButtonDefaults.buttonColors(containerColor = AndaazColors.BeigeDeep, contentColor = AndaazColors.Umber),
-    ) { Text(text, style = MaterialTheme.typography.titleMedium) }
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(12.dp))
+        }
+        Text(text, style = MaterialTheme.typography.titleMedium)
+    }
 }
 
 /**
@@ -175,7 +181,7 @@ fun ChoiceRow(labels: List<String>, onPick: (Int) -> Unit, modifier: Modifier = 
         labels.forEachIndexed { i, label ->
             Box(
                 Modifier.weight(1f).height(72.dp).clip(RoundedCornerShape(20.dp))
-                    .background(AndaazColors.Card).clickable { onPick(i) },
+                    .background(AndaazColors.BeigeDeep).clickable { onPick(i) },
                 contentAlignment = Alignment.Center,
             ) { Text(label, style = MaterialTheme.typography.titleLarge, color = AndaazColors.Umber) }
         }

@@ -18,6 +18,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,10 +66,9 @@ fun HomeScreen(
             modifier = Modifier.height(96.dp),
         )
         Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            QuietButton(stringResource(R.string.home_choose_video), onChooseVideo, Modifier.weight(1f).height(72.dp))
-            QuietButton(stringResource(R.string.home_paste_link), onPasteLink, Modifier.weight(1f).height(72.dp))
-        }
+        QuietButton(stringResource(R.string.home_choose_video), onChooseVideo, Modifier.fillMaxWidth(), Icons.Filled.VideoLibrary)
+        Spacer(Modifier.height(12.dp))
+        QuietButton(stringResource(R.string.home_paste_link), onPasteLink, Modifier.fillMaxWidth(), Icons.Filled.Link)
     }
 }
 

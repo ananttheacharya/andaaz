@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">आपकी रेसिपी</string>
+    <string name="home_record">रेसिपी रिकॉर्ड करें</string>
+    <string name="home_empty">अभी कुछ रिकॉर्ड नहीं हुआ। बटन दबाइए और हमेशा की तरह खाना बनाइए।</string>
+    <string name="home_questions">%1$d छोटे सवाल</string>
+    <string name="home_processing">रेसिपी लिखी जा रही है…</string>
+
+    <string name="tip1_title">फ़ोन रखिए</string>
+    <string name="tip1_body">फ़ोन को दीवार या स्टैंड से टिकाइए, चूल्हे की तरफ़, ताकि बर्तन और आपके हाथ दिखें।</string>
+    <string name="tip2_title">सीधा और स्थिर रखिए</string>
+    <string name="tip2_body">फ़ोन सीधा होने पर लाइन हरी हो जाती है। यह सिर्फ़ मदद के लिए है।</string>
+    <string name="tip3_title">बनाते समय बोलते रहिए</string>
+    <string name="tip3_body">क्या डाल रही हैं और कितना, अपने शब्दों में बताइए। फ़ोन कुछ पूछे तो बस बोलकर जवाब दीजिए, या जो कहे वो कीजिए।</string>
+    <string name="next">आगे</string>
+    <string name="start_recording">शुरू करें</string>
+    <string name="skip_tips">छोड़ें</string>
+    <string name="level_ok">सीधा है</string>
+    <string name="level_tilted">टेढ़ा है</string>
+
+    <string name="recording">रिकॉर्ड हो रहा है</string>
+    <string name="paused">रुका हुआ</string>
+    <string name="pause">रोकें</string>
+    <string name="resume">फिर शुरू</string>
+    <string name="stop">हो गया</string>
+    <string name="stop_confirm_title">खाना बन गया?</string>
+    <string name="stop_confirm_yes">हाँ, बन गया</string>
+    <string name="stop_confirm_no">रिकॉर्डिंग जारी रखें</string>
+
+    <string name="ask_dish">ये कौन सी डिश है?</string>
+    <string name="ask_servings">ये कितने लोगों के लिए है?</string>
+    <string name="ask_photo">बनी हुई डिश की फ़ोटो लीजिए</string>
+    <string name="take_photo">फ़ोटो लें</string>
+    <string name="skip">छोड़ें</string>
+    <string name="saved">सेव हो गया</string>
+    <string name="saved_body">हम रेसिपी लिख लेंगे। कुछ समझ न आया तो आपसे पूछेंगे।</string>
+    <string name="done">ठीक है</string>
+    <string name="hold_to_talk">दबाकर बोलिए</string>
+    <string name="listening">सुन रहे हैं…</string>
+    <string name="servings_1_2">1–2</string>
+    <string name="servings_3_4">3–4</string>
+    <string name="servings_5_6">5–6</string>
+    <string name="servings_more">ज़्यादा</string>
+
+    <string name="question_counter">सवाल %1$d / %2$d</string>
+    <string name="tap_picture_to_play">वो पल देखने के लिए फ़ोटो दबाइए</string>
+    <string name="thanks">धन्यवाद!</string>
+
+    <string name="ingredients">सामग्री</string>
+    <string name="steps">विधि</string>
+    <string name="read_aloud">सुनाइए</string>
+    <string name="stop_reading">रोकें</string>
+    <string name="something_wrong">कुछ गलत है</string>
+    <string name="tell_what_is_wrong">बताइए क्या गलत है</string>
+    <string name="for_people">%1$s लोगों के लिए</string>
+
+    <string name="permission_needed">आपका खाना बनाना रिकॉर्ड करने के लिए Andaaz को कैमरा और माइक चाहिए।</string>
+    <string name="allow">अनुमति दें</string>
+</resources>

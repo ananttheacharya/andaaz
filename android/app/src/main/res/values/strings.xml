@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Andaaz</string>
+
+    <!-- Home -->
+    <string name="home_title">Your recipes</string>
+    <string name="home_record">Record a recipe</string>
+    <string name="home_empty">Nothing recorded yet. Tap the button and cook as you always do.</string>
+    <string name="home_questions">%1$d quick questions</string>
+    <string name="home_processing">Being written up…</string>
+
+    <!-- Heads-up -->
+    <string name="tip1_title">Place the phone</string>
+    <string name="tip1_body">Lean it against the wall or a stand, facing the stove, so the pan and your hands are in view.</string>
+    <string name="tip2_title">Keep it level and still</string>
+    <string name="tip2_body">The line turns green when the phone is level. It is only a guide.</string>
+    <string name="tip3_title">Talk as you cook</string>
+    <string name="tip3_body">Say what you add and how much, in your own words. If the phone asks something, just answer out loud, or do what it says.</string>
+    <string name="next">Next</string>
+    <string name="start_recording">Start</string>
+    <string name="skip_tips">Skip</string>
+    <string name="level_ok">Level</string>
+    <string name="level_tilted">Tilted</string>
+
+    <!-- Recording -->
+    <string name="recording">Recording</string>
+    <string name="paused">Paused</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Done</string>
+    <string name="stop_confirm_title">Finished cooking?</string>
+    <string name="stop_confirm_yes">Yes, finished</string>
+    <string name="stop_confirm_no">Keep recording</string>
+
+    <!-- Finish -->
+    <string name="ask_dish">What is this dish?</string>
+    <string name="ask_servings">How many people is this for?</string>
+    <string name="ask_photo">Take a photo of the finished dish</string>
+    <string name="take_photo">Take photo</string>
+    <string name="skip">Skip</string>
+    <string name="saved">Saved</string>
+    <string name="saved_body">We will write up the recipe. If anything is unclear, we will ask you.</string>
+    <string name="done">Done</string>
+    <string name="hold_to_talk">Hold and speak</string>
+    <string name="listening">Listening…</string>
+    <string name="servings_1_2">1–2</string>
+    <string name="servings_3_4">3–4</string>
+    <string name="servings_5_6">5–6</string>
+    <string name="servings_more">More</string>
+
+    <!-- Follow-up questions -->
+    <string name="question_counter">Question %1$d of %2$d</string>
+    <string name="tap_picture_to_play">Tap the picture to see the moment</string>
+    <string name="thanks">Thank you!</string>
+
+    <!-- Recipe card -->
+    <string name="ingredients">Ingredients</string>
+    <string name="steps">Steps</string>
+    <string name="read_aloud">Read aloud</string>
+    <string name="stop_reading">Stop</string>
+    <string name="something_wrong">Something is wrong</string>
+    <string name="tell_what_is_wrong">Tell us what is wrong</string>
+    <string name="for_people">For %1$s people</string>
+
+    <!-- Permissions -->
+    <string name="permission_needed">Andaaz needs the camera and microphone to record your cooking.</string>
+    <string name="allow">Allow</string>
+</resources>

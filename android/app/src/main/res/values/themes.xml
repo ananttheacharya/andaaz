@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Andaaz" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/beige</item>
+        <item name="android:statusBarColor">@color/beige</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <color name="beige">#FFF6EEDF</color>
+    <color name="amber">#FFE39B2D</color>
+</resources>

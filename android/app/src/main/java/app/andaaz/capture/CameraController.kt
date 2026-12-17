@@ -9,6 +9,7 @@ import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.video.AudioStats
 import androidx.camera.video.FallbackStrategy
 import androidx.camera.video.FileOutputOptions
 import androidx.camera.video.Quality
@@ -69,7 +70,7 @@ class CameraController(private val context: Context) {
 
     /** Caller must hold CAMERA and RECORD_AUDIO (checked by the permission gate before this screen). */
     @SuppressLint("MissingPermission")
-    fun startRecording(file: File, onFinished: (File?) -> Unit) {
+    fun startRecording(file: File, onLevel: (Float) -> Unit = {}, onFinished: (File?) -> Unit) {
         val vc = videoCapture ?: return
         startedAt = SystemClock.elapsedRealtime()
         pausedTotal = 0L
@@ -77,7 +78,13 @@ class CameraController(private val context: Context) {
             .prepareRecording(context, FileOutputOptions.Builder(file).build())
             .withAudioEnabled()
             .start(ContextCompat.getMainExecutor(context)) { event ->
-                if (event is VideoRecordEvent.Finalize) onFinished(if (event.hasError()) null else file)
+                when (event) {
+                    is VideoRecordEvent.Finalize -> onFinished(if (event.hasError()) null else file)
+                    // Peak amplitude of the recording's own audio, 0..1: drives the voice meter without a second mic.
+                    is VideoRecordEvent.Status -> event.recordingStats.audioStats.audioAmplitude
+                        .takeIf { it != AudioStats.AUDIO_AMPLITUDE_NONE }?.let { onLevel(it.toFloat()) }
+                    else -> Unit
+                }
             }
     }
 

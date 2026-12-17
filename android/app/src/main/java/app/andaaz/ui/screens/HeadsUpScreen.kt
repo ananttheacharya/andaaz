@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.StayCurrentPortrait
@@ -32,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -40,7 +42,7 @@ import app.andaaz.R
 import app.andaaz.capture.Level
 import app.andaaz.capture.rememberLevel
 import app.andaaz.ui.components.BigButton
-import app.andaaz.ui.components.QuietButton
+import app.andaaz.ui.components.TextAction
 import app.andaaz.ui.theme.AndaazColors
 import app.andaaz.voice.Speaker
 
@@ -61,33 +63,29 @@ fun HeadsUpScreen(speaker: Speaker, canSkip: Boolean, onStart: () -> Unit) {
     val body = stringResource(tip.body)
     LaunchedEffect(index) { speaker.speak("$title. $body") }
 
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             tips.indices.forEach { i ->
-                Box(
-                    Modifier.padding(6.dp).size(12.dp).clip(CircleShape)
-                        .background(if (i == index) AndaazColors.Amber else AndaazColors.BeigeDeep),
-                )
+                Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(if (i <= index) AndaazColors.Pri else AndaazColors.Line))
             }
         }
         Spacer(Modifier.weight(1f))
         AnimatedContent(targetState = index, label = "tip") { i ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier.size(160.dp).clip(RoundedCornerShape(40.dp)).background(AndaazColors.Card),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(tips[i].icon, null, tint = AndaazColors.Umber, modifier = Modifier.size(88.dp)) }
-                Spacer(Modifier.height(28.dp))
-                Text(stringResource(tips[i].title), style = MaterialTheme.typography.headlineMedium,
-                    color = AndaazColors.Umber, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(tips[i].body), style = MaterialTheme.typography.bodyLarge,
-                    color = AndaazColors.Ink, textAlign = TextAlign.Center)
                 if (i == 1) {
-                    Spacer(Modifier.height(24.dp))
                     val level by rememberLevel()
                     LevelGuide(level)
+                } else {
+                    Box(Modifier.size(150.dp).clip(CircleShape).background(AndaazColors.Surf), contentAlignment = Alignment.Center) {
+                        Icon(tips[i].icon, null, tint = AndaazColors.Pri, modifier = Modifier.size(72.dp))
+                    }
                 }
+                Spacer(Modifier.height(32.dp))
+                Text(stringResource(tips[i].title), style = MaterialTheme.typography.headlineMedium,
+                    color = AndaazColors.Text, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(tips[i].body), style = MaterialTheme.typography.bodyLarge,
+                    color = AndaazColors.Sub, textAlign = TextAlign.Center)
             }
         }
         Spacer(Modifier.weight(1f))
@@ -97,25 +95,39 @@ fun HeadsUpScreen(speaker: Speaker, canSkip: Boolean, onStart: () -> Unit) {
             onClick = { if (last) { speaker.stop(); onStart() } else index++ },
         )
         if (canSkip && !last) {
-            Spacer(Modifier.height(12.dp))
-            QuietButton(stringResource(R.string.skip_tips), onClick = { speaker.stop(); onStart() }, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            TextAction(stringResource(R.string.skip_tips), onClick = { speaker.stop(); onStart() })
         }
     }
 }
 
-/** A bubble-level line. Green when level and still; otherwise tilts with the phone. Never blocks. */
+/**
+ * A round spirit level: a fixed horizon, a line that tilts with the phone, a dot that turns green
+ * when level and still. A guide only: it never blocks anything.
+ */
 @Composable
 fun LevelGuide(level: Level, modifier: Modifier = Modifier) {
     if (!level.available) return
-    val color = if (level.ok) AndaazColors.Leaf else AndaazColors.AmberDeep
+    val color = if (level.ok) AndaazColors.Ok else AndaazColors.Pri
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.size(width = 220.dp, height = 40.dp)) {
+        Canvas(Modifier.size(210.dp)) {
+            val r = size.minDimension / 2
+            drawCircle(AndaazColors.Surf)
+            drawCircle(AndaazColors.Line, style = Stroke(width = 3.dp.toPx()))
+            val y = center.y
+            drawLine(AndaazColors.Idle, Offset(0f, y), Offset(r * 0.28f, y), strokeWidth = 3.dp.toPx())
+            drawLine(AndaazColors.Idle, Offset(size.width - r * 0.28f, y), Offset(size.width, y), strokeWidth = 3.dp.toPx())
             rotate(degrees = -level.rollDeg.coerceIn(-30f, 30f)) {
-                drawLine(color, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = 14f,
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(color, Offset(r * 0.36f, y), Offset(size.width - r * 0.36f, y), strokeWidth = 5.dp.toPx(), cap = StrokeCap.Round)
             }
+            drawCircle(color, radius = 9.dp.toPx())
         }
-        Text(stringResource(if (level.ok) R.string.level_ok else R.string.level_tilted),
-            style = MaterialTheme.typography.titleMedium, color = color)
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(if (level.ok) R.string.level_ok else R.string.level_tilted),
+                style = MaterialTheme.typography.titleMedium, color = color)
+        }
     }
 }

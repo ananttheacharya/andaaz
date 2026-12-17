@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,10 +20,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,17 +51,19 @@ import app.andaaz.capture.LiveQuestionSource
 import app.andaaz.capture.rememberLevel
 import app.andaaz.data.LiveQuestion
 import app.andaaz.data.PromptWindow
-import app.andaaz.ui.components.BigButton
+import app.andaaz.ui.components.StopRing
+import app.andaaz.ui.components.Waveform
 import app.andaaz.ui.theme.AndaazColors
 import app.andaaz.voice.Speaker
 import kotlinx.coroutines.delay
 import java.io.File
+import kotlin.math.sqrt
 
 private const val QUESTION_VISIBLE_MS = 12_000L
 private const val NUDGE_GAP_MS = 60_000L
 
 /**
- * Full-screen camera with one pause button and one Done button. Live questions (P1) appear as a
+ * Full-screen camera, a timer pill, a live voice meter, pause and a stop ring. Live questions (P1) appear as a
  * large bubble and are spoken; mom answers out loud into the recording. Prompt start/end times are
  * kept so the pipeline can cut the phone's own voice out of the transcripts.
  */
@@ -80,6 +84,7 @@ fun RecordScreen(
     var confirmStop by remember { mutableStateOf(false) }
     var question by remember { mutableStateOf<LiveQuestion?>(null) }
     val prompts = remember { mutableStateListOf<PromptWindow>() }
+    val levels = remember { mutableStateListOf(*Array(14) { 0f }) }
     val level by rememberLevel()
 
     DisposableEffect(Unit) { onDispose { camera.release() } }
@@ -117,7 +122,7 @@ fun RecordScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(AndaazColors.Ink)) {
+    Box(Modifier.fillMaxSize().background(AndaazColors.Cam)) {
         AndroidView(
             factory = { ctx ->
                 PreviewView(ctx).also { view ->
@@ -125,7 +130,11 @@ fun RecordScreen(
                     // Start as soon as the camera is bound; the heads-up screen was the "ready" moment.
                     view.post {
                         view.postDelayed({
-                            camera.startRecording(file) { saved -> onFinished(saved, prompts.toList()) }
+                            camera.startRecording(
+                                file,
+                                onLevel = { v -> levels.removeAt(0); levels.add(sqrt(v)) },
+                                onFinished = { saved -> onFinished(saved, prompts.toList()) },
+                            )
                             started = true
                         }, 800)
                     }
@@ -134,71 +143,83 @@ fun RecordScreen(
             modifier = Modifier.fillMaxSize(),
         )
 
-        // Top: recording dot and time.
-        Row(
-            Modifier.align(Alignment.TopCenter).padding(top = 24.dp).clip(RoundedCornerShape(50))
-                .background(AndaazColors.Ink.copy(alpha = 0.55f)).padding(horizontal = 18.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(14.dp).clip(CircleShape).background(if (paused) AndaazColors.Amber else AndaazColors.Chili))
-            Spacer(Modifier.width(10.dp))
-            Text(
-                "${stringResource(if (paused) R.string.paused else R.string.recording)}  ${formatTime(elapsedMs)}",
-                style = MaterialTheme.typography.titleMedium, color = AndaazColors.Card,
-            )
-        }
-
-        // Live question bubble.
-        AnimatedVisibility(
-            visible = question != null, enter = fadeIn(), exit = fadeOut(),
-            modifier = Modifier.align(Alignment.Center).padding(24.dp),
-        ) {
-            val q = question
-            if (q != null) {
-                Column(
-                    Modifier.clip(RoundedCornerShape(28.dp)).background(AndaazColors.Card).padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(q.textNative ?: q.text, style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Umber)
-                    if (q.textNative != null) {
+        Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 20.dp, start = 20.dp, end = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            // Timer pill: red while recording, grey when paused.
+            Row(
+                Modifier.clip(CircleShape).background(if (paused) AndaazColors.Surf else AndaazColors.Rec)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(AndaazColors.Text))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (paused) "${stringResource(R.string.paused)}  ${formatTime(elapsedMs)}" else formatTime(elapsedMs),
+                    style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            // Live question card: spoken too; she answers out loud into the recording.
+            AnimatedVisibility(visible = question != null, enter = fadeIn(), exit = fadeOut()) {
+                val q = question
+                if (q != null) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(AndaazColors.Bg.copy(alpha = 0.92f)).padding(20.dp)) {
+                        Text(q.textNative ?: q.text, style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Text)
                         Spacer(Modifier.height(6.dp))
-                        Text(q.text, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.UmberSoft)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Mic, null, tint = AndaazColors.Pri, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.answer_out_loud), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+                        }
                     }
                 }
             }
         }
 
-        // Bottom: pause/resume and Done.
-        Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(20.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        // Bottom panel: voice meter, pause, stop.
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(AndaazColors.Bg.copy(alpha = 0.92f))
+                .padding(top = 18.dp, bottom = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BigButton(
-                text = stringResource(if (paused) R.string.resume else R.string.pause),
-                icon = if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                onClick = { if (paused) camera.resume() else camera.pause(); paused = !paused },
-                container = AndaazColors.Card, content = AndaazColors.Umber,
-                modifier = Modifier.weight(1f), enabled = started,
-            )
-            BigButton(
-                text = stringResource(R.string.stop), icon = Icons.Filled.Check,
-                onClick = { confirmStop = true }, modifier = Modifier.weight(1f), enabled = started,
-            )
+            Waveform(if (paused) levels.map { 0f } else levels.toList())
+            Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                val pauseLabel = stringResource(if (paused) R.string.resume else R.string.pause)
+                Column(Modifier.width(96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier.size(60.dp).clip(CircleShape).background(AndaazColors.Surf)
+                            .clickable(enabled = started) { if (paused) camera.resume() else camera.pause(); paused = !paused },
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, pauseLabel, tint = AndaazColors.Text, modifier = Modifier.size(30.dp)) }
+                    Spacer(Modifier.height(6.dp))
+                    Text(pauseLabel, style = MaterialTheme.typography.labelMedium, color = AndaazColors.Sub)
+                }
+                val stopLabel = stringResource(R.string.stop)
+                Column(Modifier.width(96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    StopRing(stopLabel, onClick = { confirmStop = true }, enabled = started)
+                    Spacer(Modifier.height(6.dp))
+                    Text(stopLabel, style = MaterialTheme.typography.labelMedium, color = AndaazColors.Sub)
+                }
+                Spacer(Modifier.width(96.dp))
+            }
         }
     }
 
     if (confirmStop) {
         AlertDialog(
             onDismissRequest = { confirmStop = false },
-            title = { Text(stringResource(R.string.stop_confirm_title), style = MaterialTheme.typography.headlineMedium) },
+            containerColor = AndaazColors.Surf,
+            title = { Text(stringResource(R.string.stop_confirm_title), style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Text) },
             confirmButton = {
                 TextButton(onClick = { confirmStop = false; started = false; speaker.stop(); camera.stop() }) {
-                    Text(stringResource(R.string.stop_confirm_yes), style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.stop_confirm_yes), style = MaterialTheme.typography.labelLarge, color = AndaazColors.Pri)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmStop = false }) {
-                    Text(stringResource(R.string.stop_confirm_no), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.stop_confirm_no), style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text)
                 }
             },
         )

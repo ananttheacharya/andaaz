@@ -2,10 +2,8 @@ package app.andaaz.ui.screens
 
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,7 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,9 +38,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import app.andaaz.R
 import app.andaaz.capture.CameraController
 import app.andaaz.ui.components.BigButton
-import app.andaaz.ui.components.ChoiceRow
+import app.andaaz.ui.components.ChoiceGrid
 import app.andaaz.ui.components.HoldToTalk
-import app.andaaz.ui.components.QuietButton
+import app.andaaz.ui.components.TextAction
 import app.andaaz.ui.theme.AndaazColors
 import app.andaaz.voice.Speaker
 import app.andaaz.voice.VoiceInput
@@ -98,17 +96,17 @@ private fun AskByVoice(
     onSkip: () -> Unit,
     choices: List<String> = emptyList(),
 ) {
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
-        Text(prompt, style = MaterialTheme.typography.displaySmall, color = AndaazColors.Umber, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(40.dp))
+        Text(prompt, style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(36.dp))
         HoldToTalk(voice, onResult = { heard -> if (!heard.isNullOrBlank()) onAnswer(heard) })
         if (choices.isNotEmpty()) {
-            Spacer(Modifier.height(32.dp))
-            ChoiceRow(choices, onPick = { onAnswer(choices[it]) })
+            Spacer(Modifier.height(28.dp))
+            ChoiceGrid(choices, onPick = { onAnswer(choices[it]) })
         }
         Spacer(Modifier.weight(1f))
-        QuietButton(stringResource(R.string.skip), onClick = onSkip, Modifier.fillMaxWidth())
+        TextAction(stringResource(R.string.skip), onClick = onSkip)
     }
 }
 
@@ -120,39 +118,38 @@ private fun FinalPhoto(prompt: String, onTaken: (File) -> Unit, onSkip: () -> Un
     var busy by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { camera.release() } }
 
-    Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(prompt, style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Umber, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(16.dp))
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(prompt, style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Text, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(18.dp))
         AndroidView(
             factory = { ctx -> PreviewView(ctx).also { camera.bindPhoto(owner, it) } },
-            modifier = Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(RoundedCornerShape(28.dp)),
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false).aspectRatio(3f / 4f).clip(RoundedCornerShape(24.dp)).background(AndaazColors.Cam),
         )
-        Spacer(Modifier.weight(1f))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            BigButton(
-                text = stringResource(R.string.take_photo), icon = Icons.Filled.CameraAlt, enabled = !busy,
-                onClick = {
-                    busy = true
-                    val file = File(context.filesDir, "final_${System.currentTimeMillis()}.jpg")
-                    camera.takePhoto(file) { saved -> busy = false; if (saved != null) onTaken(saved) }
-                },
-            )
-            QuietButton(stringResource(R.string.skip), onClick = onSkip, Modifier.fillMaxWidth())
-        }
+        Spacer(Modifier.height(20.dp))
+        BigButton(
+            text = stringResource(R.string.take_photo), icon = Icons.Filled.CameraAlt, enabled = !busy,
+            onClick = {
+                busy = true
+                val file = File(context.filesDir, "final_${System.currentTimeMillis()}.jpg")
+                camera.takePhoto(file) { saved -> busy = false; if (saved != null) onTaken(saved) }
+            },
+        )
+        Spacer(Modifier.height(4.dp))
+        TextAction(stringResource(R.string.skip), onClick = onSkip)
     }
 }
 
 @Composable
 private fun Saved(onDone: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
-        Box(Modifier.size(140.dp).clip(CircleShape).background(AndaazColors.Card), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.CheckCircle, null, tint = AndaazColors.Leaf, modifier = Modifier.size(96.dp))
+        Box(Modifier.size(120.dp).clip(CircleShape).background(AndaazColors.Chip), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Check, null, tint = AndaazColors.OnChip, modifier = Modifier.size(64.dp))
         }
-        Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.saved), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Umber)
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.saved_body), style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Ink, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(28.dp))
+        Text(stringResource(R.string.saved), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.saved_body), style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Sub, textAlign = TextAlign.Center)
         Spacer(Modifier.weight(1f))
         BigButton(stringResource(R.string.done), onClick = onDone)
     }

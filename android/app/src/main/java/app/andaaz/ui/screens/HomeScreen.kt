@@ -1,6 +1,5 @@
 package app.andaaz.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,25 +14,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.andaaz.R
 import app.andaaz.data.Recipe
 import app.andaaz.data.RecipeStatus
-import app.andaaz.ui.components.BigButton
+import app.andaaz.ui.components.Chip
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.QuietButton
+import app.andaaz.ui.components.RecordRing
 import app.andaaz.ui.theme.AndaazColors
 
 @Composable
@@ -44,55 +43,54 @@ fun HomeScreen(
     onPasteLink: () -> Unit,
     onOpen: (Recipe) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp)) {
-        Text(stringResource(R.string.home_title), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Umber)
-        Spacer(Modifier.height(16.dp))
+    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 20.dp)) {
+        Text(stringResource(R.string.home_title), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
+        Spacer(Modifier.height(12.dp))
         if (recipes.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.home_empty), style = MaterialTheme.typography.bodyLarge, color = AndaazColors.UmberSoft)
+                Text(stringResource(R.string.home_empty), style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Sub, textAlign = TextAlign.Center)
             }
         } else {
-            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(recipes, key = { it.id }) { RecipeRow(it, onClick = { onOpen(it) }) }
+            LazyColumn(Modifier.weight(1f)) {
+                items(recipes, key = { it.id }) { r ->
+                    RecipeRow(r, onClick = { onOpen(r) })
+                    HorizontalDivider(color = AndaazColors.Line)
+                }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        BigButton(
-            text = stringResource(R.string.home_record),
-            onClick = onRecord,
-            icon = Icons.Filled.FiberManualRecord,
-            container = AndaazColors.Chili,
-            content = AndaazColors.Card,
-            modifier = Modifier.height(96.dp),
-        )
-        Spacer(Modifier.height(12.dp))
-        QuietButton(stringResource(R.string.home_choose_video), onChooseVideo, Modifier.fillMaxWidth(), Icons.Filled.VideoLibrary)
-        Spacer(Modifier.height(12.dp))
-        QuietButton(stringResource(R.string.home_paste_link), onPasteLink, Modifier.fillMaxWidth(), Icons.Filled.Link)
+        Spacer(Modifier.height(20.dp))
+        val record = stringResource(R.string.home_record)
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            RecordRing(record, onClick = onRecord)
+            Spacer(Modifier.height(10.dp))
+            Text(record, style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text)
+            Spacer(Modifier.height(18.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                QuietButton(stringResource(R.string.home_video_short), onChooseVideo, icon = Icons.Filled.VideoLibrary)
+                QuietButton(stringResource(R.string.home_link_short), onPasteLink, icon = Icons.Filled.Link)
+            }
+        }
     }
 }
 
 @Composable
 private fun RecipeRow(recipe: Recipe, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(AndaazColors.Card)
-            .clickable(enabled = recipe.status != RecipeStatus.Processing, onClick = onClick).padding(12.dp),
+        Modifier.fillMaxWidth().clickable(enabled = recipe.status != RecipeStatus.Processing, onClick = onClick)
+            .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FramePicture(recipe.finalPhoto, Modifier.size(84.dp))
+        FramePicture(recipe.finalPhoto, Modifier.size(62.dp), corner = 14.dp)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(recipe.titleNative ?: recipe.title, style = MaterialTheme.typography.titleLarge, color = AndaazColors.Ink)
-            val sub = when (recipe.status) {
-                RecipeStatus.Processing -> stringResource(R.string.home_processing)
-                RecipeStatus.NeedsAnswers -> stringResource(R.string.home_questions, recipe.openQuestions.size)
-                RecipeStatus.Ready -> null
-            }
-            if (sub != null) {
-                Text(
-                    sub, style = MaterialTheme.typography.bodyMedium,
-                    color = if (recipe.status == RecipeStatus.NeedsAnswers) AndaazColors.AmberDeep else AndaazColors.UmberSoft,
-                )
+            Text(recipe.titleNative ?: recipe.title, style = MaterialTheme.typography.titleLarge, color = AndaazColors.Text)
+            Spacer(Modifier.height(4.dp))
+            when (recipe.status) {
+                RecipeStatus.Processing -> Text(stringResource(R.string.home_processing), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+                RecipeStatus.NeedsAnswers -> Chip(stringResource(R.string.home_questions, recipe.openQuestions.size))
+                RecipeStatus.Ready -> recipe.servings?.let {
+                    Text(stringResource(R.string.for_people, it.toString()), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+                }
             }
         }
     }

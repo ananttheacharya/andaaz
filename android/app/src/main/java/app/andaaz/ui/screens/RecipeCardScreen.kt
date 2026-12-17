@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.HorizontalDivider
+import app.andaaz.ui.components.TextAction
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -52,36 +56,31 @@ fun RecipeCardScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onRepo
     val stepsLabel = stringResource(R.string.steps)
 
     if (reporting) {
-        Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.weight(1f))
             Text(stringResource(R.string.tell_what_is_wrong), style = MaterialTheme.typography.displaySmall,
-                color = AndaazColors.Umber, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(40.dp))
+                color = AndaazColors.Text, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(36.dp))
             HoldToTalk(voice, onResult = { heard -> if (!heard.isNullOrBlank()) { onReportProblem(heard); reporting = false } })
             Spacer(Modifier.weight(1f))
-            QuietButton(stringResource(R.string.skip), onClick = { reporting = false }, Modifier.fillMaxWidth())
+            TextAction(stringResource(R.string.skip), onClick = { reporting = false })
         }
         return
     }
 
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 22.dp, vertical = 16.dp)) {
         item {
-            FramePicture(recipe.finalPhoto, Modifier.fillMaxWidth().aspectRatio(4f / 3f))
-            Spacer(Modifier.height(16.dp))
-            Text(recipe.titleNative ?: recipe.title, style = MaterialTheme.typography.displaySmall, color = AndaazColors.Umber)
+            FramePicture(recipe.finalPhoto, Modifier.fillMaxWidth().height(200.dp), corner = 24.dp)
+            Spacer(Modifier.height(18.dp))
+            Text(recipe.titleNative ?: recipe.title, style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
             recipe.servings?.let {
-                Text(stringResource(R.string.for_people, it.toString()), style = MaterialTheme.typography.titleMedium,
-                    color = AndaazColors.UmberSoft)
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.for_people, it.toString()), style = MaterialTheme.typography.titleMedium, color = AndaazColors.Sub)
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(18.dp))
             BigButton(
                 text = stringResource(if (reading) R.string.stop_reading else R.string.read_aloud),
                 icon = if (reading) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
-                container = AndaazColors.Umber, content = AndaazColors.Beige,
                 onClick = {
                     if (reading) { speaker.stop(); reading = false } else {
                         reading = true
@@ -96,40 +95,31 @@ fun RecipeCardScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onRepo
                     }
                 },
             )
-            Spacer(Modifier.height(8.dp))
             SectionTitle(ingredientsLabel)
         }
-        itemsIndexed(recipe.ingredients, key = { _, it -> it.id }) { _, ing ->
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(AndaazColors.Card).padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(AndaazColors.Amber))
-                Spacer(Modifier.width(14.dp))
-                Column {
-                    Text(ing.saidAs ?: ing.name, style = MaterialTheme.typography.titleLarge, color = AndaazColors.Ink)
-                    if (ing.saidAs != null) Text(ing.name, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.UmberSoft)
-                }
+        items(recipe.ingredients, key = { it.id }) { ing ->
+            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+                Text(ing.saidAs ?: ing.name, style = MaterialTheme.typography.titleLarge, color = AndaazColors.Text)
+                if (ing.saidAs != null) Text(ing.name, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
             }
+            HorizontalDivider(color = AndaazColors.Line)
         }
         item { SectionTitle(stepsLabel) }
         itemsIndexed(recipe.steps, key = { _, it -> it.id }) { i, step ->
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(AndaazColors.Card).padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
                 if (step.picture != null) {
                     FramePicture(step.picture, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
                     Spacer(Modifier.height(12.dp))
                 }
                 Row(verticalAlignment = Alignment.Top) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(AndaazColors.Amber), contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", style = MaterialTheme.typography.titleLarge, color = AndaazColors.Ink)
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Text(step.instruction, style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Ink)
+                    Text("${i + 1}", style = MaterialTheme.typography.titleLarge, color = AndaazColors.Pri, modifier = Modifier.width(36.dp))
+                    Text(step.instruction, style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Text)
                 }
             }
+            HorizontalDivider(color = AndaazColors.Line)
         }
         item {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(20.dp))
             QuietButton(stringResource(R.string.something_wrong), onClick = { speaker.stop(); reporting = true }, Modifier.fillMaxWidth())
         }
     }
@@ -137,5 +127,5 @@ fun RecipeCardScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onRepo
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Umber, modifier = Modifier.padding(top = 12.dp))
+    Text(text, style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Text, modifier = Modifier.padding(top = 28.dp, bottom = 4.dp))
 }

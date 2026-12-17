@@ -50,21 +50,21 @@ fun LinkScreen(speaker: Speaker, initial: String?, onNext: (String) -> Unit) {
     LaunchedEffect(Unit) { speaker.speak(prompt) }
 
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp),
+        Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.link_title), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Umber, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.link_title), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
-        Text(prompt, style = MaterialTheme.typography.bodyLarge, color = AndaazColors.UmberSoft, textAlign = TextAlign.Center)
+        Text(prompt, style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Sub, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
         Box(
-            Modifier.fillMaxWidth().heightIn(min = 120.dp).clip(RoundedCornerShape(24.dp)).background(AndaazColors.Card).padding(20.dp),
+            Modifier.fillMaxWidth().heightIn(min = 120.dp).clip(RoundedCornerShape(24.dp)).background(AndaazColors.Surf).padding(20.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 link ?: stringResource(R.string.link_none),
                 style = MaterialTheme.typography.titleMedium,
-                color = if (link != null) AndaazColors.Ink else AndaazColors.UmberSoft,
+                color = if (link != null) AndaazColors.Text else AndaazColors.Sub,
                 textAlign = TextAlign.Center,
             )
         }
@@ -74,7 +74,8 @@ fun LinkScreen(speaker: Speaker, initial: String?, onNext: (String) -> Unit) {
                 text = stringResource(R.string.link_paste),
                 onClick = { link = clipboardLink() ?: link },
                 icon = Icons.Filled.ContentPaste,
-                container = if (link == null) AndaazColors.Amber else AndaazColors.BeigeDeep,
+                container = if (link == null) AndaazColors.Pri else AndaazColors.Surf,
+                content = if (link == null) AndaazColors.OnPri else AndaazColors.Text,
             )
             if (link != null) BigButton(text = stringResource(R.string.next), onClick = { onNext(link!!) })
         }

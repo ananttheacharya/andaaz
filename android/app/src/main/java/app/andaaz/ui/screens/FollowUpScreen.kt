@@ -31,7 +31,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.runtime.DisposableEffect
 import app.andaaz.R
 import app.andaaz.data.FollowUpQuestion
-import app.andaaz.ui.components.ChoiceRow
+import app.andaaz.ui.components.ChoiceGrid
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.HoldToTalk
 import app.andaaz.ui.theme.AndaazColors
@@ -61,28 +61,31 @@ fun FollowUpScreen(
     LaunchedEffect(q.id) { speaker.speak(spoken) }
     fun next() { index++ }
 
-    Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.question_counter, index + 1, questions.size),
-            style = MaterialTheme.typography.titleMedium, color = AndaazColors.UmberSoft)
+            style = MaterialTheme.typography.labelMedium, color = AndaazColors.Sub)
         Spacer(Modifier.height(12.dp))
         FramePicture(
             model = q.frame,
             modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f),
+            corner = 24.dp,
             onClick = q.clip?.let { clip -> { playing = clip } },
         )
         Spacer(Modifier.height(20.dp))
-        Text(spoken, style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Umber, textAlign = TextAlign.Center)
+        Text(spoken, style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Text, textAlign = TextAlign.Center)
         if (q.questionNative != null) {
             Spacer(Modifier.height(6.dp))
-            Text(q.question, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.UmberSoft, textAlign = TextAlign.Center)
+            Text(q.question, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.weight(1f))
         if (q.options.isNotEmpty()) {
-            ChoiceRow(q.options.map { it.label }, onPick = { i -> onAnswer(q.id, null, q.options[i].id); next() })
-            Spacer(Modifier.height(24.dp))
+            ChoiceGrid(q.options.map { it.label }, pictures = q.options.map { it.picture },
+                onPick = { i -> onAnswer(q.id, null, q.options[i].id); next() })
+            Spacer(Modifier.height(20.dp))
         }
-        HoldToTalk(voice, onResult = { heard -> if (!heard.isNullOrBlank()) { onAnswer(q.id, heard, null); next() } })
-        Spacer(Modifier.height(16.dp))
+        HoldToTalk(voice, label = stringResource(R.string.hold_and_answer),
+            onResult = { heard -> if (!heard.isNullOrBlank()) { onAnswer(q.id, heard, null); next() } })
+        Spacer(Modifier.height(12.dp))
     }
 
     playing?.let { url -> ClipDialog(url, onClose = { playing = null }) }

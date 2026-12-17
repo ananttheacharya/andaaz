@@ -73,4 +73,8 @@
     <!-- Permissions -->
     <string name="permission_needed">Andaaz needs the camera and microphone to record your cooking.</string>
     <string name="allow">Allow</string>
+    <string name="home_video_short">Video</string>
+    <string name="home_link_short">Link</string>
+    <string name="answer_out_loud">Just answer out loud</string>
+    <string name="hold_and_answer">Hold and answer</string>
 </resources>

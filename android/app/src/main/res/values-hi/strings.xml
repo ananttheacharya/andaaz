@@ -64,4 +64,8 @@
 
     <string name="permission_needed">आपका खाना बनाना रिकॉर्ड करने के लिए Andaaz को कैमरा और माइक चाहिए।</string>
     <string name="allow">अनुमति दें</string>
+    <string name="home_video_short">वीडियो</string>
+    <string name="home_link_short">लिंक</string>
+    <string name="answer_out_loud">बस बोलकर जवाब दीजिए</string>
+    <string name="hold_and_answer">दबाकर जवाब दीजिए</string>
 </resources>

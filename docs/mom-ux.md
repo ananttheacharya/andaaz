@@ -15,7 +15,7 @@ Home ──► Heads-up (3 tips) ──► Recording (live questions by voice)
 ### 2. Heads-up (before every recording; skippable after the first 3 recordings)
 Three short cards, each with a picture and spoken aloud in her language (Polly):
 1. **Place the phone** on the stand or against the wall, facing the stove and counter, so the pan and her hands are in view.
-2. **Keep it level and still.** A live level indicator turns green when the phone is steady and level, and the Start button only lights up then.
+2. **Keep it level and still.** A live level indicator turns green when the phone is steady and level. It is a guide only: Start always works, whatever the indicator shows.
 3. **Talk as you cook.** Say what you add and how much, in your own words. **If the phone asks something, just answer out loud, or do what it says** (e.g. "show the katori").
 
 ### 3. Recording

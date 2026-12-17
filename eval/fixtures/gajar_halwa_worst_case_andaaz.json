@@ -1,0 +1,889 @@
+{
+  "fixture_id": "gajar_halwa_worst_case_andaaz",
+  "synthetic": true,
+  "description": "Worst-case shaky mom video. Vague 'andaaz' quantities, a mom-vs-measurement sugar conflict (>2 sigma), split ghee, silent unlabeled addition from vision, and grated-carrot grain metrics.",
+  "modality": "video",
+  "capture_id": "fx_gajar_halwa_andaaz",
+  "duration_s": 320,
+  "dish_hint": "gajar ka halwa",
+  "servings_hint": 4,
+  "languages": [
+    "hi-IN"
+  ],
+  "witnesses": {
+    "w1_pegasus_segments": {
+      "witness": "w1_pegasus_segments",
+      "witness_version": "1",
+      "capture_id": "fx_gajar_halwa_andaaz",
+      "model_id": "us.twelvelabs.pegasus-1-5-v1:0",
+      "input": {},
+      "items": [
+        {
+          "t": 3,
+          "kind": "step_segment",
+          "data": {
+            "label": "ghee_carrot_saute",
+            "summary": "Ghee heated, grated carrot sauteed"
+          },
+          "t_end": 20,
+          "confidence": 0.7
+        },
+        {
+          "t": 20,
+          "kind": "step_segment",
+          "data": {
+            "label": "milk_reduction",
+            "summary": "Milk added, mixture cooked down"
+          },
+          "t_end": 120,
+          "confidence": 0.65
+        },
+        {
+          "t": 120,
+          "kind": "step_segment",
+          "data": {
+            "label": "sugar_add",
+            "summary": "Sugar added"
+          },
+          "t_end": 140,
+          "confidence": 0.6
+        },
+        {
+          "t": 150,
+          "kind": "step_segment",
+          "data": {
+            "label": "khoya_cardamom_ghee",
+            "summary": "Khoya, cardamom and final ghee"
+          },
+          "t_end": 210,
+          "confidence": 0.55
+        },
+        {
+          "t": 260,
+          "kind": "step_segment",
+          "data": {
+            "label": "unlabeled_nuts",
+            "summary": "Nuts and raisins added (not spoken)"
+          },
+          "t_end": 275,
+          "confidence": 0.45
+        },
+        {
+          "t": 280,
+          "kind": "step_segment",
+          "data": {
+            "label": "finish_stir",
+            "summary": "Stirring until thick"
+          },
+          "t_end": 320,
+          "confidence": 0.6
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 320,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w3_nova_video": {
+      "witness": "w3_nova_video",
+      "witness_version": "1",
+      "capture_id": "fx_gajar_halwa_andaaz",
+      "model_id": "us.amazon.nova-2-lite-v1:0",
+      "input": {},
+      "items": [
+        {
+          "t": 0,
+          "kind": "segment",
+          "data": {
+            "summary": "handheld camera, heavy shake, steel kadhai on gas",
+            "camera": "handheld",
+            "shake_level": "high",
+            "frames_usable_pct": 61
+          },
+          "t_end": 320,
+          "confidence": 0.6
+        },
+        {
+          "t": 6,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "ghee",
+            "form": "liquid",
+            "evidence": "ghee poured from a steel bowl"
+          },
+          "confidence": 0.75
+        },
+        {
+          "t": 12,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "carrot",
+            "form": "grated",
+            "evidence": "grated carrot in steel bowl"
+          },
+          "confidence": 0.8
+        },
+        {
+          "t": 265,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "cashew",
+            "form": "whole",
+            "evidence": "handful of cashews dropped into the pan"
+          },
+          "confidence": 0.7
+        },
+        {
+          "t": 267,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "raisins",
+            "form": "whole",
+            "evidence": "raisins poured in with cashews"
+          },
+          "confidence": 0.66
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 14000,
+        "output_tokens": 900,
+        "media_seconds": 320,
+        "cost_usd": 0.02
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w6_transcribe": {
+      "witness": "w6_transcribe",
+      "witness_version": "1",
+      "capture_id": "fx_gajar_halwa_andaaz",
+      "model_id": "aws.transcribe.hi-IN",
+      "input": {},
+      "items": [
+        {
+          "t": 5.0,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 5.71,
+          "confidence": 0.9
+        },
+        {
+          "t": 5.71,
+          "kind": "word",
+          "data": {
+            "word": "tablespoon"
+          },
+          "t_end": 6.43,
+          "confidence": 0.9
+        },
+        {
+          "t": 6.43,
+          "kind": "word",
+          "data": {
+            "word": "ghee"
+          },
+          "t_end": 7.14,
+          "confidence": 0.9
+        },
+        {
+          "t": 7.14,
+          "kind": "word",
+          "data": {
+            "word": "daal"
+          },
+          "t_end": 7.86,
+          "confidence": 0.8
+        },
+        {
+          "t": 7.86,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 8.57,
+          "confidence": 0.9
+        },
+        {
+          "t": 8.57,
+          "kind": "word",
+          "data": {
+            "word": "shuru"
+          },
+          "t_end": 9.29,
+          "confidence": 0.9
+        },
+        {
+          "t": 9.29,
+          "kind": "word",
+          "data": {
+            "word": "mein"
+          },
+          "t_end": 10.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 10.0,
+          "kind": "word",
+          "data": {
+            "word": "gajar"
+          },
+          "t_end": 11.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 11.0,
+          "kind": "word",
+          "data": {
+            "word": "daal"
+          },
+          "t_end": 12.0,
+          "confidence": 0.8
+        },
+        {
+          "t": 12.0,
+          "kind": "word",
+          "data": {
+            "word": "ke"
+          },
+          "t_end": 13.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 13.0,
+          "kind": "word",
+          "data": {
+            "word": "bhoono"
+          },
+          "t_end": 14.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 14.0,
+          "kind": "word",
+          "data": {
+            "word": "achche"
+          },
+          "t_end": 15.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 15.0,
+          "kind": "word",
+          "data": {
+            "word": "se"
+          },
+          "t_end": 16.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 20.0,
+          "kind": "word",
+          "data": {
+            "word": "ab"
+          },
+          "t_end": 21.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 21.0,
+          "kind": "word",
+          "data": {
+            "word": "andaaz"
+          },
+          "t_end": 22.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 22.0,
+          "kind": "word",
+          "data": {
+            "word": "se"
+          },
+          "t_end": 23.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 23.0,
+          "kind": "word",
+          "data": {
+            "word": "doodh"
+          },
+          "t_end": 24.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 24.0,
+          "kind": "word",
+          "data": {
+            "word": "daal"
+          },
+          "t_end": 25.0,
+          "confidence": 0.8
+        },
+        {
+          "t": 25.0,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 26.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 40.0,
+          "kind": "word",
+          "data": {
+            "word": "lagbhag"
+          },
+          "t_end": 41.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 41.0,
+          "kind": "word",
+          "data": {
+            "word": "ek"
+          },
+          "t_end": 42.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 42.0,
+          "kind": "word",
+          "data": {
+            "word": "litre"
+          },
+          "t_end": 43.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 43.0,
+          "kind": "word",
+          "data": {
+            "word": "doodh"
+          },
+          "t_end": 44.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 44.0,
+          "kind": "word",
+          "data": {
+            "word": "hai"
+          },
+          "t_end": 45.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 45.0,
+          "kind": "word",
+          "data": {
+            "word": "na"
+          },
+          "t_end": 46.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 120.0,
+          "kind": "word",
+          "data": {
+            "word": "ab"
+          },
+          "t_end": 121.6,
+          "confidence": 0.9
+        },
+        {
+          "t": 121.6,
+          "kind": "word",
+          "data": {
+            "word": "mutthi"
+          },
+          "t_end": 123.2,
+          "confidence": 0.75
+        },
+        {
+          "t": 123.2,
+          "kind": "word",
+          "data": {
+            "word": "bhar"
+          },
+          "t_end": 124.8,
+          "confidence": 0.9
+        },
+        {
+          "t": 124.8,
+          "kind": "word",
+          "data": {
+            "word": "cheeni"
+          },
+          "t_end": 126.4,
+          "confidence": 0.9
+        },
+        {
+          "t": 126.4,
+          "kind": "word",
+          "data": {
+            "word": "daalo"
+          },
+          "t_end": 128.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 130.0,
+          "kind": "word",
+          "data": {
+            "word": "thoda"
+          },
+          "t_end": 130.83,
+          "confidence": 0.9
+        },
+        {
+          "t": 130.83,
+          "kind": "word",
+          "data": {
+            "word": "sa"
+          },
+          "t_end": 131.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 131.67,
+          "kind": "word",
+          "data": {
+            "word": "cheeni"
+          },
+          "t_end": 132.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 132.5,
+          "kind": "word",
+          "data": {
+            "word": "aur"
+          },
+          "t_end": 133.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 133.33,
+          "kind": "word",
+          "data": {
+            "word": "daal"
+          },
+          "t_end": 134.17,
+          "confidence": 0.8
+        },
+        {
+          "t": 134.17,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 135.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 150.0,
+          "kind": "word",
+          "data": {
+            "word": "chaar"
+          },
+          "t_end": 151.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 151.0,
+          "kind": "word",
+          "data": {
+            "word": "panch"
+          },
+          "t_end": 152.0,
+          "confidence": 0.6
+        },
+        {
+          "t": 152.0,
+          "kind": "word",
+          "data": {
+            "word": "elaichi"
+          },
+          "t_end": 153.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 153.0,
+          "kind": "word",
+          "data": {
+            "word": "bhi"
+          },
+          "t_end": 154.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 154.0,
+          "kind": "word",
+          "data": {
+            "word": "pees"
+          },
+          "t_end": 155.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 155.0,
+          "kind": "word",
+          "data": {
+            "word": "ke"
+          },
+          "t_end": 156.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 156.0,
+          "kind": "word",
+          "data": {
+            "word": "daal"
+          },
+          "t_end": 157.0,
+          "confidence": 0.8
+        },
+        {
+          "t": 157.0,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 158.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 180.0,
+          "kind": "word",
+          "data": {
+            "word": "khoya"
+          },
+          "t_end": 181.2,
+          "confidence": 0.9
+        },
+        {
+          "t": 181.2,
+          "kind": "word",
+          "data": {
+            "word": "ya"
+          },
+          "t_end": 182.4,
+          "confidence": 0.9
+        },
+        {
+          "t": 182.4,
+          "kind": "word",
+          "data": {
+            "word": "mawa"
+          },
+          "t_end": 183.6,
+          "confidence": 0.9
+        },
+        {
+          "t": 183.6,
+          "kind": "word",
+          "data": {
+            "word": "thoda"
+          },
+          "t_end": 184.8,
+          "confidence": 0.9
+        },
+        {
+          "t": 184.8,
+          "kind": "word",
+          "data": {
+            "word": "sa"
+          },
+          "t_end": 186.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 200.0,
+          "kind": "word",
+          "data": {
+            "word": "ab"
+          },
+          "t_end": 201.17,
+          "confidence": 0.9
+        },
+        {
+          "t": 201.17,
+          "kind": "word",
+          "data": {
+            "word": "ghee"
+          },
+          "t_end": 202.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 202.33,
+          "kind": "word",
+          "data": {
+            "word": "ek"
+          },
+          "t_end": 203.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 203.5,
+          "kind": "word",
+          "data": {
+            "word": "tablespoon"
+          },
+          "t_end": 204.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 204.67,
+          "kind": "word",
+          "data": {
+            "word": "last"
+          },
+          "t_end": 205.83,
+          "confidence": 0.9
+        },
+        {
+          "t": 205.83,
+          "kind": "word",
+          "data": {
+            "word": "mein"
+          },
+          "t_end": 207.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 265.0,
+          "kind": "word",
+          "data": {
+            "word": "ab"
+          },
+          "t_end": 266.75,
+          "confidence": 0.9
+        },
+        {
+          "t": 266.75,
+          "kind": "word",
+          "data": {
+            "word": "ye"
+          },
+          "t_end": 268.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 268.5,
+          "kind": "word",
+          "data": {
+            "word": "daal"
+          },
+          "t_end": 270.25,
+          "confidence": 0.8
+        },
+        {
+          "t": 270.25,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 272.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 280.0,
+          "kind": "word",
+          "data": {
+            "word": "bas"
+          },
+          "t_end": 281.43,
+          "confidence": 0.9
+        },
+        {
+          "t": 281.43,
+          "kind": "word",
+          "data": {
+            "word": "ab"
+          },
+          "t_end": 282.86,
+          "confidence": 0.9
+        },
+        {
+          "t": 282.86,
+          "kind": "word",
+          "data": {
+            "word": "ghotte"
+          },
+          "t_end": 284.29,
+          "confidence": 0.5
+        },
+        {
+          "t": 284.29,
+          "kind": "word",
+          "data": {
+            "word": "raho"
+          },
+          "t_end": 285.71,
+          "confidence": 0.9
+        },
+        {
+          "t": 285.71,
+          "kind": "word",
+          "data": {
+            "word": "dheemi"
+          },
+          "t_end": 287.14,
+          "confidence": 0.9
+        },
+        {
+          "t": 287.14,
+          "kind": "word",
+          "data": {
+            "word": "aanch"
+          },
+          "t_end": 288.57,
+          "confidence": 0.9
+        },
+        {
+          "t": 288.57,
+          "kind": "word",
+          "data": {
+            "word": "par"
+          },
+          "t_end": 290.0,
+          "confidence": 0.9
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 290,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w7_geometry": {
+      "witness": "w7_geometry",
+      "witness_version": "1",
+      "capture_id": "fx_gajar_halwa_andaaz",
+      "model_id": "andaaz-geometry-cpu",
+      "input": {},
+      "items": [
+        {
+          "t": 12,
+          "kind": "scale",
+          "data": {
+            "mm_per_px": 0.38,
+            "sigma_mm_per_px": 0.07,
+            "anchors_used": [
+              "steel_katori_rim"
+            ]
+          },
+          "confidence": 0.55
+        },
+        {
+          "t": 12,
+          "kind": "grain",
+          "data": {
+            "mode": "granular_fft",
+            "p10_mm": 1.6,
+            "p50_mm": 2.4,
+            "p90_mm": 3.4,
+            "nyquist_min_mm": 1.0,
+            "nyquist_limited": false,
+            "sharpness_laplacian": 142.0,
+            "coarseness": "medium",
+            "cut_class": "grated_fine",
+            "confidence": 0.6,
+            "notes": "grated carrot shreds"
+          },
+          "confidence": 0.6
+        },
+        {
+          "t": 24,
+          "kind": "pour",
+          "data": {
+            "ingredient": "milk",
+            "ml": 880.0,
+            "sigma_ml": 60.0,
+            "method": "stream_integration",
+            "scoop_count": null
+          },
+          "confidence": 0.5
+        },
+        {
+          "t": 134,
+          "kind": "pour",
+          "data": {
+            "ingredient": "sugar",
+            "ml": 180.0,
+            "sigma_ml": 20.0,
+            "method": "fill_delta",
+            "scoop_count": null
+          },
+          "confidence": 0.6
+        },
+        {
+          "t": 240,
+          "kind": "color",
+          "data": {
+            "lab": [
+              70.2,
+              9.1,
+              30.0
+            ],
+            "white_balance_gains": [
+              1.05,
+              1.0,
+              0.94
+            ],
+            "specular_fraction": 0.08,
+            "phase": "mid"
+          },
+          "confidence": 0.5
+        },
+        {
+          "t": 290,
+          "kind": "color",
+          "data": {
+            "lab": [
+              58.0,
+              14.0,
+              34.5
+            ],
+            "white_balance_gains": [
+              1.05,
+              1.0,
+              0.94
+            ],
+            "specular_fraction": 0.07,
+            "phase": "late"
+          },
+          "confidence": 0.5
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 0.0,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    }
+  }
+}

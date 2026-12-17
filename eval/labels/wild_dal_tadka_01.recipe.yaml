@@ -1,0 +1,284 @@
+title: Punjabi Dal Tadka Dal | Fry Dhaba Style
+dish_id: null
+dish_hint: dal tadka / dal fry
+modality: video
+source:
+  type: youtube
+  video_id: tmiGPrOiUQE
+  url: https://www.youtube.com/watch?v=tmiGPrOiUQE
+servings_base: null
+gt_status: description_extracted
+ground_truth_basis: video description text only (not verified against video or captions)
+ingredients:
+- catalog_ref: null
+  name: Masoor dal
+  raw_quantity: 30 gms / 2.5 tbsp
+  g: 30
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: catalog gap
+- catalog_ref: moong_dal
+  name: Moong dal
+  raw_quantity: 65 gms / 5.5 tbsp
+  g: 65
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: null
+  name: Toor dal
+  raw_quantity: 100 gms / 8 tbsp
+  g: 100
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: catalog gap
+- catalog_ref: water
+  name: Water
+  raw_quantity: 5 cups
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: cup size not stated
+- catalog_ref: green_chilli
+  name: Green chilli (dal)
+  raw_quantity: 1 no
+  g: null
+  ml: null
+  count: 1
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: chopped
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: ginger
+  name: Ginger
+  raw_quantity: 1/2 tbsp chopped
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: chopped
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: turmeric
+  name: Turmeric
+  raw_quantity: 1/2 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: salt
+  name: Salt
+  raw_quantity: to taste
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: listed in both dal and tadka
+- catalog_ref: ghee
+  name: Ghee or oil (tadka)
+  raw_quantity: 1 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: description says 'ghee/oil'
+- catalog_ref: cumin
+  name: Cumin (jeera)
+  raw_quantity: 1 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: garlic
+  name: Garlic
+  raw_quantity: 1/2 tbsp chopped
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: chopped
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: onion
+  name: Onion
+  raw_quantity: 2 tbsp chopped
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: chopped
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: green_chilli
+  name: Green chilli (tadka)
+  raw_quantity: 1/2 no
+  g: null
+  ml: null
+  count: 0.5
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: listed separately from dal chilli
+- catalog_ref: red_chilli_powder
+  name: Red chilli powder
+  raw_quantity: 1/2 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: tomato
+  name: Tomato
+  raw_quantity: 1/4 cup chopped
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: chopped
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+steps: []
+notes: Description lists ingredients for 'Dal' and 'Tadka'. 'Boiled dal 3/4 cup' is an intermediate and is not counted. No method text, so steps are empty.

@@ -1,0 +1,77 @@
+description: Five synthetic offline fixture bundles (eval/fixtures/*.json) for the capture pipeline. They are authored scenarios, not real footage, and each has matching ground truth in eval/labels/fixture_*.recipe.yaml.
+synthetic: true
+generated_on: '2026-12-17'
+fixtures:
+- id: chai_hinglish
+  fixture: eval/fixtures/chai_hinglish.json
+  label: eval/labels/fixture_chai_hinglish.recipe.yaml
+  modality: video
+  witnesses:
+  - w1_pegasus_segments
+  - w3_nova_video
+  - w6_transcribe
+  - w7_geometry
+  dish_id: masala_chai
+  purpose: 2-cup chai. Relative reference, geometry-backed colour doneness, Hinglish catalog resolution.
+  expected:
+  - '''utna hi doodh'' resolves to 1 cup (same as water)'
+  - chammach ambiguity is flagged
+  - colour doneness from W7 Lab progress
+- id: gajar_halwa_worst_case_andaaz
+  fixture: eval/fixtures/gajar_halwa_worst_case_andaaz.json
+  label: eval/labels/fixture_gajar_halwa_worst_case_andaaz.recipe.yaml
+  modality: video
+  witnesses:
+  - w1_pegasus_segments
+  - w3_nova_video
+  - w6_transcribe
+  - w7_geometry
+  dish_id: gajar_ka_halwa
+  purpose: Worst-case shaky mom video. Sugar conflict must trigger a >2 sigma question. Split ghee. Silent addition from vision.
+  expected:
+  - sugar conflict (mom 'thoda sa' vs W7 ~180 ml) escalates to ask_mom
+  - ghee split 2 + 1 tbsp
+  - cashew and raisins added from W3 with no spoken label
+  - carrot grain p50 2.4 mm, nyquist_limited false
+- id: poha_marathi_hinglish
+  fixture: eval/fixtures/poha_marathi_hinglish.json
+  label: eval/labels/fixture_poha_marathi_hinglish.recipe.yaml
+  modality: video
+  witnesses:
+  - w1_pegasus_segments
+  - w3_nova_video
+  - w6_transcribe
+  - w7_geometry
+  dish_id: null
+  purpose: Marathi-Hinglish breakfast. Multilingual catalog resolution and chavinusar as to_taste.
+  expected:
+  - meeth -> salt
+  - chavinusar -> to_taste, catalog_ref null
+  - mohari, shengdana, kothimbir resolve despite ASR typos
+- id: rava_upma_grain_voice_note
+  fixture: eval/fixtures/rava_upma_grain_voice_note.json
+  label: eval/labels/fixture_rava_upma_grain_voice_note.recipe.yaml
+  modality: audio_only
+  witnesses:
+  - w6_transcribe
+  dish_id: null
+  purpose: Voice-note only. No visual witnesses. Speech-only coarse grain hint.
+  expected:
+  - no W1/W3/W7 used
+  - chammach ambiguity sends a question to mom, not a visual action
+  - coarse grain from speech
+- id: unseen_aglio_olio
+  fixture: eval/fixtures/unseen_aglio_olio.json
+  label: eval/labels/fixture_unseen_aglio_olio.recipe.yaml
+  modality: video
+  witnesses:
+  - w1_pegasus_segments
+  - w3_nova_video
+  - w6_transcribe
+  - w7_geometry
+  dish_id: null
+  purpose: Global minimal dish with truffle oil. Generalizes without snapping to an Indian dish. Nyquist-limited fine-salt grain.
+  expected:
+  - dish_id null, no Indian dish match
+  - salt grain nyquist_limited true, p50 null, confidence 0.2
+  - truffle oil kept as an unknown ingredient

@@ -1,0 +1,548 @@
+{
+  "fixture_id": "rava_upma_grain_voice_note",
+  "synthetic": true,
+  "description": "Voice note only (audio_only). Only the w6_transcribe witness exists: no W1, W3 or W7. Tests voice-note mode, ambiguous 'chammach' units, and a coarse-grain hint taken from speech ('mota rava').",
+  "modality": "audio_only",
+  "capture_id": "fx_rava_upma_voice_note",
+  "duration_s": 50,
+  "dish_hint": "rava upma",
+  "servings_hint": null,
+  "languages": [
+    "hi-IN"
+  ],
+  "input": {
+    "speech_hints": [
+      {
+        "ingredient": "rava",
+        "grain": "coarse",
+        "evidence": "mota rava",
+        "confidence": 0.8
+      }
+    ]
+  },
+  "witnesses": {
+    "w6_transcribe": {
+      "witness": "w6_transcribe",
+      "witness_version": "1",
+      "capture_id": "fx_rava_upma_voice_note",
+      "model_id": "aws.transcribe.hi-IN",
+      "input": {},
+      "items": [
+        {
+          "t": 1.0,
+          "kind": "word",
+          "data": {
+            "word": "ek"
+          },
+          "t_end": 1.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 1.67,
+          "kind": "word",
+          "data": {
+            "word": "katori"
+          },
+          "t_end": 2.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 2.33,
+          "kind": "word",
+          "data": {
+            "word": "mota"
+          },
+          "t_end": 3.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 3.0,
+          "kind": "word",
+          "data": {
+            "word": "rava"
+          },
+          "t_end": 3.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 3.67,
+          "kind": "word",
+          "data": {
+            "word": "nikal"
+          },
+          "t_end": 4.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 4.33,
+          "kind": "word",
+          "data": {
+            "word": "lo"
+          },
+          "t_end": 5.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 6.0,
+          "kind": "word",
+          "data": {
+            "word": "teen"
+          },
+          "t_end": 6.8,
+          "confidence": 0.9
+        },
+        {
+          "t": 6.8,
+          "kind": "word",
+          "data": {
+            "word": "katori"
+          },
+          "t_end": 7.6,
+          "confidence": 0.9
+        },
+        {
+          "t": 7.6,
+          "kind": "word",
+          "data": {
+            "word": "paani"
+          },
+          "t_end": 8.4,
+          "confidence": 0.9
+        },
+        {
+          "t": 8.4,
+          "kind": "word",
+          "data": {
+            "word": "garam"
+          },
+          "t_end": 9.2,
+          "confidence": 0.9
+        },
+        {
+          "t": 9.2,
+          "kind": "word",
+          "data": {
+            "word": "karo"
+          },
+          "t_end": 10.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 11.0,
+          "kind": "word",
+          "data": {
+            "word": "sawa"
+          },
+          "t_end": 11.75,
+          "confidence": 0.9
+        },
+        {
+          "t": 11.75,
+          "kind": "word",
+          "data": {
+            "word": "chammach"
+          },
+          "t_end": 12.5,
+          "confidence": 0.7
+        },
+        {
+          "t": 12.5,
+          "kind": "word",
+          "data": {
+            "word": "namk"
+          },
+          "t_end": 13.25,
+          "confidence": 0.9
+        },
+        {
+          "t": 13.25,
+          "kind": "word",
+          "data": {
+            "word": "daalo"
+          },
+          "t_end": 14.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 15.0,
+          "kind": "word",
+          "data": {
+            "word": "chutki"
+          },
+          "t_end": 15.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 15.67,
+          "kind": "word",
+          "data": {
+            "word": "bhar"
+          },
+          "t_end": 16.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 16.33,
+          "kind": "word",
+          "data": {
+            "word": "hing"
+          },
+          "t_end": 17.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 17.0,
+          "kind": "word",
+          "data": {
+            "word": "bhi"
+          },
+          "t_end": 17.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 17.67,
+          "kind": "word",
+          "data": {
+            "word": "daal"
+          },
+          "t_end": 18.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 18.33,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 19.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 20.0,
+          "kind": "word",
+          "data": {
+            "word": "paune"
+          },
+          "t_end": 20.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 20.67,
+          "kind": "word",
+          "data": {
+            "word": "katori"
+          },
+          "t_end": 21.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 21.33,
+          "kind": "word",
+          "data": {
+            "word": "sabzi"
+          },
+          "t_end": 22.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 22.0,
+          "kind": "word",
+          "data": {
+            "word": "kaat"
+          },
+          "t_end": 22.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 22.67,
+          "kind": "word",
+          "data": {
+            "word": "ke"
+          },
+          "t_end": 23.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 23.33,
+          "kind": "word",
+          "data": {
+            "word": "daalo"
+          },
+          "t_end": 24.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 25.0,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 25.62,
+          "confidence": 0.9
+        },
+        {
+          "t": 25.62,
+          "kind": "word",
+          "data": {
+            "word": "hari"
+          },
+          "t_end": 26.25,
+          "confidence": 0.9
+        },
+        {
+          "t": 26.25,
+          "kind": "word",
+          "data": {
+            "word": "mirch"
+          },
+          "t_end": 26.88,
+          "confidence": 0.9
+        },
+        {
+          "t": 26.88,
+          "kind": "word",
+          "data": {
+            "word": "aur"
+          },
+          "t_end": 27.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 27.5,
+          "kind": "word",
+          "data": {
+            "word": "adrak"
+          },
+          "t_end": 28.12,
+          "confidence": 0.9
+        },
+        {
+          "t": 28.12,
+          "kind": "word",
+          "data": {
+            "word": "kaddu"
+          },
+          "t_end": 28.75,
+          "confidence": 0.5
+        },
+        {
+          "t": 28.75,
+          "kind": "word",
+          "data": {
+            "word": "kas"
+          },
+          "t_end": 29.38,
+          "confidence": 0.9
+        },
+        {
+          "t": 29.38,
+          "kind": "word",
+          "data": {
+            "word": "karke"
+          },
+          "t_end": 30.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 31.0,
+          "kind": "word",
+          "data": {
+            "word": "sarson"
+          },
+          "t_end": 31.62,
+          "confidence": 0.9
+        },
+        {
+          "t": 31.62,
+          "kind": "word",
+          "data": {
+            "word": "ke"
+          },
+          "t_end": 32.25,
+          "confidence": 0.9
+        },
+        {
+          "t": 32.25,
+          "kind": "word",
+          "data": {
+            "word": "daane"
+          },
+          "t_end": 32.88,
+          "confidence": 0.9
+        },
+        {
+          "t": 32.88,
+          "kind": "word",
+          "data": {
+            "word": "aur"
+          },
+          "t_end": 33.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 33.5,
+          "kind": "word",
+          "data": {
+            "word": "urad"
+          },
+          "t_end": 34.12,
+          "confidence": 0.9
+        },
+        {
+          "t": 34.12,
+          "kind": "word",
+          "data": {
+            "word": "dal"
+          },
+          "t_end": 34.75,
+          "confidence": 0.9
+        },
+        {
+          "t": 34.75,
+          "kind": "word",
+          "data": {
+            "word": "tadka"
+          },
+          "t_end": 35.38,
+          "confidence": 0.9
+        },
+        {
+          "t": 35.38,
+          "kind": "word",
+          "data": {
+            "word": "lagao"
+          },
+          "t_end": 36.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 37.0,
+          "kind": "word",
+          "data": {
+            "word": "upar"
+          },
+          "t_end": 38.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 38.0,
+          "kind": "word",
+          "data": {
+            "word": "se"
+          },
+          "t_end": 39.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 39.0,
+          "kind": "word",
+          "data": {
+            "word": "ek"
+          },
+          "t_end": 40.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 40.0,
+          "kind": "word",
+          "data": {
+            "word": "chammach"
+          },
+          "t_end": 41.0,
+          "confidence": 0.7
+        },
+        {
+          "t": 41.0,
+          "kind": "word",
+          "data": {
+            "word": "ghee"
+          },
+          "t_end": 42.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 44.0,
+          "kind": "word",
+          "data": {
+            "word": "phir"
+          },
+          "t_end": 44.75,
+          "confidence": 0.9
+        },
+        {
+          "t": 44.75,
+          "kind": "word",
+          "data": {
+            "word": "dheeme"
+          },
+          "t_end": 45.5,
+          "confidence": 0.7
+        },
+        {
+          "t": 45.5,
+          "kind": "word",
+          "data": {
+            "word": "dheeme"
+          },
+          "t_end": 46.25,
+          "confidence": 0.7
+        },
+        {
+          "t": 46.25,
+          "kind": "word",
+          "data": {
+            "word": "rava"
+          },
+          "t_end": 47.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 47.0,
+          "kind": "word",
+          "data": {
+            "word": "daalo"
+          },
+          "t_end": 47.75,
+          "confidence": 0.9
+        },
+        {
+          "t": 47.75,
+          "kind": "word",
+          "data": {
+            "word": "aur"
+          },
+          "t_end": 48.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 48.5,
+          "kind": "word",
+          "data": {
+            "word": "chalate"
+          },
+          "t_end": 49.25,
+          "confidence": 0.9
+        },
+        {
+          "t": 49.25,
+          "kind": "word",
+          "data": {
+            "word": "raho"
+          },
+          "t_end": 50.0,
+          "confidence": 0.9
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 50,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    }
+  }
+}

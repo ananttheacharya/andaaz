@@ -1,0 +1,504 @@
+title: Quick Besan Chilla Recipe | बेसन का चीला
+dish_id: null
+dish_hint: besan chilla / cheela
+modality: video
+source:
+  type: youtube
+  video_id: bI88-pPUEVk
+  url: https://www.youtube.com/watch?v=bI88-pPUEVk
+servings_base: null
+gt_status: needs_review
+ground_truth_basis: video description text only (not verified against video or captions)
+ingredients:
+- catalog_ref: besan
+  name: Gram flour (besan)
+  raw_quantity: 1/2 cup
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: null
+  name: Semolina (suji)
+  raw_quantity: 1/2 cup
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: catalog gap
+- catalog_ref: onion
+  name: Onion, chopped
+  raw_quantity: 2 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: tomato
+  name: Tomato, chopped
+  raw_quantity: 1/4 cup
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: null
+  name: Green capsicum
+  raw_quantity: 1/4 cup
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: catalog gap
+- catalog_ref: carrot
+  name: Carrot, chopped
+  raw_quantity: 2 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: ginger
+  name: Ginger, chopped
+  raw_quantity: 1 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: null
+  name: Chilli flakes
+  raw_quantity: 1 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: not the same as red chilli powder
+- catalog_ref: green_chilli
+  name: Green chilli, chopped
+  raw_quantity: 1 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: null
+  name: Black pepper powder
+  raw_quantity: 1/2 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: catalog gap
+- catalog_ref: null
+  name: Crushed carom seeds
+  raw_quantity: 1/2 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: catalog gap (ajwain)
+- catalog_ref: salt
+  name: Salt
+  raw_quantity: 1 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: coriander_leaves
+  name: Coriander leaves
+  raw_quantity: 1 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: water
+  name: Water (batter)
+  raw_quantity: 2 1/2 cup
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: coriander_leaves
+  name: Coriander leaves (possible chutney)
+  raw_quantity: fistful
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+- catalog_ref: green_chilli
+  name: Green chillies (possible chutney)
+  raw_quantity: 2-3
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count:
+  - 2
+  - 3
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+- catalog_ref: cumin
+  name: Cumin seeds (possible chutney)
+  raw_quantity: 1/2 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+- catalog_ref: garlic
+  name: Garlic cloves (possible chutney)
+  raw_quantity: '3'
+  g: null
+  ml: null
+  count: 3
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+- catalog_ref: ginger
+  name: Ginger (possible chutney)
+  raw_quantity: 1 inch
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+- catalog_ref: null
+  name: Roasted chickpeas (possible chutney)
+  raw_quantity: 1/4 cup
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: catalog gap
+- catalog_ref: null
+  name: Black pepper (possible chutney)
+  raw_quantity: 5-6
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count:
+  - 5
+  - 6
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: catalog gap
+- catalog_ref: null
+  name: Lemon juice (possible chutney)
+  raw_quantity: 1 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: catalog gap
+- catalog_ref: salt
+  name: Salt (possible chutney)
+  raw_quantity: 1/2 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: second salt amount
+- catalog_ref: water
+  name: Water (possible chutney)
+  raw_quantity: 2 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+- catalog_ref: null
+  name: Yogurt (possible chutney)
+  raw_quantity: 1 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: catalog gap
+- catalog_ref: coriander_leaves
+  name: Coriander (possible chutney, second listing)
+  raw_quantity: 1 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+- catalog_ref: oil
+  name: Cooking oil (listed twice)
+  raw_quantity: 1 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+steps: []
+notes: 'Description has no section headers. The second list (from ''Coriander Leaves: Fistful'') appears to be a chutney, so it is marked essential: false. Two entries are duplicated (oil, coriander). Flagged needs_review.'

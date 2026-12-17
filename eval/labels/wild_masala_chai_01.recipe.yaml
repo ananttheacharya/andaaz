@@ -1,0 +1,207 @@
+title: How to Make Authentic Indian Masala Chai at Home
+dish_id: masala_chai
+dish_hint: masala chai
+modality: video
+source:
+  type: youtube
+  video_id: F4ls0vVjp4A
+  url: https://www.youtube.com/watch?v=F4ls0vVjp4A
+servings_base: null
+gt_status: description_extracted
+ground_truth_basis: video description text only (not verified against video or captions)
+ingredients:
+- catalog_ref: tea_leaves
+  name: Tea leaves or tea bag
+  raw_quantity: 3t
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: '''t'' read as teaspoon; tea bag allowed'
+- catalog_ref: sugar
+  name: Sugar
+  raw_quantity: 2t
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: '''t'' read as teaspoon'
+- catalog_ref: milk
+  name: Whole milk
+  raw_quantity: 1/2C
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: water
+  name: Water
+  raw_quantity: 1 1/2C
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: cup size not stated in description
+- catalog_ref: ginger
+  name: Ginger, grated
+  raw_quantity: 1t
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: grated
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: cardamom
+  name: Green cardamom
+  raw_quantity: '2'
+  g: null
+  ml: null
+  count: 2
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: cloves
+  name: Cloves
+  raw_quantity: '2'
+  g: null
+  ml: null
+  count: 2
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: cinnamon
+  name: Cinnamon stick piece
+  raw_quantity: 1 small piece
+  g: null
+  ml: null
+  count: 1
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: null
+  name: Black peppercorns
+  raw_quantity: Few peppercorns
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: not in catalog
+steps:
+- index: 0
+  key: boil_water_ginger
+  summary: Boil water, add grated ginger, boil about a minute
+  t_start: null
+  t_end: null
+  done_cues: []
+- index: 1
+  key: crush_spices
+  summary: Crush cardamom, cloves, cinnamon and peppercorns; add to boiling water
+  t_start: null
+  t_end: null
+  done_cues: []
+- index: 2
+  key: add_sugar_tea
+  summary: Add sugar and tea, boil for a minute
+  t_start: null
+  t_end: null
+  done_cues: []
+- index: 3
+  key: add_milk_simmer
+  summary: Add milk, bring to boil, lower heat and simmer a few minutes
+  t_start: null
+  t_end: null
+  done_cues:
+  - comes to a boil
+- index: 4
+  key: strain_serve
+  summary: Strain tea and serve hot
+  t_start: null
+  t_end: null
+  done_cues: []
+notes: Ingredient list and method are in the video description. No timestamps; t_start/t_end left null.

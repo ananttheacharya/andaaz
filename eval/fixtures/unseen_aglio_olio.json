@@ -1,0 +1,624 @@
+{
+  "fixture_id": "unseen_aglio_olio",
+  "synthetic": true,
+  "description": "Global, non-Indian minimal dish with an unusual ingredient (truffle oil). Must not snap to an Indian dish. Includes a Nyquist-limited fine-salt grain measurement (p50 null, confidence 0.2).",
+  "modality": "video",
+  "capture_id": "fx_unseen_aglio_olio",
+  "duration_s": 47,
+  "dish_hint": "spaghetti aglio e olio",
+  "servings_hint": null,
+  "languages": [
+    "en"
+  ],
+  "witnesses": {
+    "w1_pegasus_segments": {
+      "witness": "w1_pegasus_segments",
+      "witness_version": "1",
+      "capture_id": "fx_unseen_aglio_olio",
+      "model_id": "us.twelvelabs.pegasus-1-5-v1:0",
+      "input": {},
+      "items": [
+        {
+          "t": 2,
+          "kind": "step_segment",
+          "data": {
+            "label": "heat_oil",
+            "summary": "Oil heated in pan"
+          },
+          "t_end": 6,
+          "confidence": 0.8
+        },
+        {
+          "t": 7,
+          "kind": "step_segment",
+          "data": {
+            "label": "slice_garlic",
+            "summary": "Garlic sliced"
+          },
+          "t_end": 12,
+          "confidence": 0.8
+        },
+        {
+          "t": 13,
+          "kind": "step_segment",
+          "data": {
+            "label": "add_chilli",
+            "summary": "Chilli flakes added"
+          },
+          "t_end": 18,
+          "confidence": 0.7
+        },
+        {
+          "t": 19,
+          "kind": "step_segment",
+          "data": {
+            "label": "boil_pasta_reserve",
+            "summary": "Pasta boiled, water reserved"
+          },
+          "t_end": 31,
+          "confidence": 0.7
+        },
+        {
+          "t": 33,
+          "kind": "step_segment",
+          "data": {
+            "label": "finish",
+            "summary": "Truffle oil and parsley added"
+          },
+          "t_end": 40,
+          "confidence": 0.5
+        },
+        {
+          "t": 41,
+          "kind": "step_segment",
+          "data": {
+            "label": "toss_serve",
+            "summary": "Tossed and served"
+          },
+          "t_end": 47,
+          "confidence": 0.7
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 47,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w3_nova_video": {
+      "witness": "w3_nova_video",
+      "witness_version": "1",
+      "capture_id": "fx_unseen_aglio_olio",
+      "model_id": "us.amazon.nova-2-lite-v1:0",
+      "input": {},
+      "items": [
+        {
+          "t": 0,
+          "kind": "segment",
+          "data": {
+            "summary": "Italian-style pasta in a stainless pan, home kitchen, handheld"
+          },
+          "t_end": 47,
+          "confidence": 0.8
+        },
+        {
+          "t": 9,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "garlic",
+            "form": "sliced cloves",
+            "evidence": "sliced garlic on board"
+          },
+          "confidence": 0.8
+        },
+        {
+          "t": 21,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "spaghetti",
+            "form": "dried pasta",
+            "evidence": "pasta into boiling water"
+          },
+          "confidence": 0.85
+        },
+        {
+          "t": 36,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "truffle_oil",
+            "form": "liquid",
+            "evidence": "small dark bottle, drizzled"
+          },
+          "confidence": 0.62
+        },
+        {
+          "t": 38,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "parsley",
+            "form": "fresh herb",
+            "evidence": "green leaves chopped"
+          },
+          "confidence": 0.74
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 14000,
+        "output_tokens": 900,
+        "media_seconds": 47,
+        "cost_usd": 0.02
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w6_transcribe": {
+      "witness": "w6_transcribe",
+      "witness_version": "1",
+      "capture_id": "fx_unseen_aglio_olio",
+      "model_id": "aws.transcribe.hi-IN",
+      "input": {},
+      "items": [
+        {
+          "t": 2.0,
+          "kind": "word",
+          "data": {
+            "word": "heat"
+          },
+          "t_end": 2.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 2.67,
+          "kind": "word",
+          "data": {
+            "word": "olive"
+          },
+          "t_end": 3.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 3.33,
+          "kind": "word",
+          "data": {
+            "word": "oil"
+          },
+          "t_end": 4.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 4.0,
+          "kind": "word",
+          "data": {
+            "word": "in"
+          },
+          "t_end": 4.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 4.67,
+          "kind": "word",
+          "data": {
+            "word": "a"
+          },
+          "t_end": 5.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 5.33,
+          "kind": "word",
+          "data": {
+            "word": "pan"
+          },
+          "t_end": 6.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 7.0,
+          "kind": "word",
+          "data": {
+            "word": "thinly"
+          },
+          "t_end": 8.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 8.0,
+          "kind": "word",
+          "data": {
+            "word": "slice"
+          },
+          "t_end": 9.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 9.0,
+          "kind": "word",
+          "data": {
+            "word": "four"
+          },
+          "t_end": 10.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 10.0,
+          "kind": "word",
+          "data": {
+            "word": "garlic"
+          },
+          "t_end": 11.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 11.0,
+          "kind": "word",
+          "data": {
+            "word": "cloves"
+          },
+          "t_end": 12.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 13.0,
+          "kind": "word",
+          "data": {
+            "word": "add"
+          },
+          "t_end": 13.83,
+          "confidence": 0.9
+        },
+        {
+          "t": 13.83,
+          "kind": "word",
+          "data": {
+            "word": "a"
+          },
+          "t_end": 14.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 14.67,
+          "kind": "word",
+          "data": {
+            "word": "pinch"
+          },
+          "t_end": 15.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 15.5,
+          "kind": "word",
+          "data": {
+            "word": "of"
+          },
+          "t_end": 16.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 16.33,
+          "kind": "word",
+          "data": {
+            "word": "chili"
+          },
+          "t_end": 17.17,
+          "confidence": 0.9
+        },
+        {
+          "t": 17.17,
+          "kind": "word",
+          "data": {
+            "word": "flakes"
+          },
+          "t_end": 18.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 19.0,
+          "kind": "word",
+          "data": {
+            "word": "cook"
+          },
+          "t_end": 20.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 20.0,
+          "kind": "word",
+          "data": {
+            "word": "spaghetti"
+          },
+          "t_end": 21.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 21.0,
+          "kind": "word",
+          "data": {
+            "word": "in"
+          },
+          "t_end": 22.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 22.0,
+          "kind": "word",
+          "data": {
+            "word": "well"
+          },
+          "t_end": 23.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 23.0,
+          "kind": "word",
+          "data": {
+            "word": "salted"
+          },
+          "t_end": 24.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 24.0,
+          "kind": "word",
+          "data": {
+            "word": "water"
+          },
+          "t_end": 25.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 26.0,
+          "kind": "word",
+          "data": {
+            "word": "reserve"
+          },
+          "t_end": 26.83,
+          "confidence": 0.9
+        },
+        {
+          "t": 26.83,
+          "kind": "word",
+          "data": {
+            "word": "a"
+          },
+          "t_end": 27.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 27.67,
+          "kind": "word",
+          "data": {
+            "word": "cup"
+          },
+          "t_end": 28.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 28.5,
+          "kind": "word",
+          "data": {
+            "word": "of"
+          },
+          "t_end": 29.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 29.33,
+          "kind": "word",
+          "data": {
+            "word": "pasta"
+          },
+          "t_end": 30.17,
+          "confidence": 0.9
+        },
+        {
+          "t": 30.17,
+          "kind": "word",
+          "data": {
+            "word": "water"
+          },
+          "t_end": 31.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 33.0,
+          "kind": "word",
+          "data": {
+            "word": "finish"
+          },
+          "t_end": 33.7,
+          "confidence": 0.9
+        },
+        {
+          "t": 33.7,
+          "kind": "word",
+          "data": {
+            "word": "with"
+          },
+          "t_end": 34.4,
+          "confidence": 0.9
+        },
+        {
+          "t": 34.4,
+          "kind": "word",
+          "data": {
+            "word": "a"
+          },
+          "t_end": 35.1,
+          "confidence": 0.9
+        },
+        {
+          "t": 35.1,
+          "kind": "word",
+          "data": {
+            "word": "drizzle"
+          },
+          "t_end": 35.8,
+          "confidence": 0.9
+        },
+        {
+          "t": 35.8,
+          "kind": "word",
+          "data": {
+            "word": "of"
+          },
+          "t_end": 36.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 36.5,
+          "kind": "word",
+          "data": {
+            "word": "trifle"
+          },
+          "t_end": 37.2,
+          "confidence": 0.6
+        },
+        {
+          "t": 37.2,
+          "kind": "word",
+          "data": {
+            "word": "oil"
+          },
+          "t_end": 37.9,
+          "confidence": 0.9
+        },
+        {
+          "t": 37.9,
+          "kind": "word",
+          "data": {
+            "word": "and"
+          },
+          "t_end": 38.6,
+          "confidence": 0.9
+        },
+        {
+          "t": 38.6,
+          "kind": "word",
+          "data": {
+            "word": "chopped"
+          },
+          "t_end": 39.3,
+          "confidence": 0.9
+        },
+        {
+          "t": 39.3,
+          "kind": "word",
+          "data": {
+            "word": "parsley"
+          },
+          "t_end": 40.0,
+          "confidence": 0.85
+        },
+        {
+          "t": 41.0,
+          "kind": "word",
+          "data": {
+            "word": "toss,"
+          },
+          "t_end": 42.2,
+          "confidence": 0.9
+        },
+        {
+          "t": 42.2,
+          "kind": "word",
+          "data": {
+            "word": "season"
+          },
+          "t_end": 43.4,
+          "confidence": 0.9
+        },
+        {
+          "t": 43.4,
+          "kind": "word",
+          "data": {
+            "word": "with"
+          },
+          "t_end": 44.6,
+          "confidence": 0.9
+        },
+        {
+          "t": 44.6,
+          "kind": "word",
+          "data": {
+            "word": "salt,"
+          },
+          "t_end": 45.8,
+          "confidence": 0.9
+        },
+        {
+          "t": 45.8,
+          "kind": "word",
+          "data": {
+            "word": "serve"
+          },
+          "t_end": 47.0,
+          "confidence": 0.9
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 47,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w7_geometry": {
+      "witness": "w7_geometry",
+      "witness_version": "1",
+      "capture_id": "fx_unseen_aglio_olio",
+      "model_id": "andaaz-geometry-cpu",
+      "input": {},
+      "items": [
+        {
+          "t": 22,
+          "kind": "scale",
+          "data": {
+            "mm_per_px": 0.9,
+            "sigma_mm_per_px": 0.25,
+            "anchors_used": []
+          },
+          "confidence": 0.35
+        },
+        {
+          "t": 28,
+          "kind": "grain",
+          "data": {
+            "mode": "nyquist_limited",
+            "p10_mm": null,
+            "p50_mm": null,
+            "p90_mm": null,
+            "nyquist_min_mm": 1.8,
+            "nyquist_limited": true,
+            "sharpness_laplacian": 44.0,
+            "coarseness": "fine",
+            "cut_class": null,
+            "confidence": 0.2,
+            "notes": "salt crystals below Nyquist limit at this resolution; not resolvable"
+          },
+          "confidence": 0.2
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 0.0,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    }
+  }
+}

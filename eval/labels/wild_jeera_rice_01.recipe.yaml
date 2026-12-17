@@ -1,0 +1,178 @@
+title: Jeera rice recipe | non sticky jeera rice in pressure cooker
+dish_id: null
+dish_hint: jeera rice
+modality: video
+source:
+  type: youtube
+  video_id: 8IMIOEGoVQE
+  url: https://www.youtube.com/watch?v=8IMIOEGoVQE
+servings_base: null
+gt_status: description_extracted
+ground_truth_basis: video description text only (not verified against video or captions)
+ingredients:
+- catalog_ref: oil
+  name: Oil
+  raw_quantity: 3 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: cumin
+  name: Cumin
+  raw_quantity: 3 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: green_chilli
+  name: Green chilli
+  raw_quantity: 2-3 chopped
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count:
+  - 2
+  - 3
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: chopped
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: null
+  name: Ginger garlic paste
+  raw_quantity: 1 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: combined paste; separate ginger/garlic amounts not given
+- catalog_ref: coriander_leaves
+  name: Coriander leaves
+  raw_quantity: 1/4 cup chopped
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: chopped
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: rice
+  name: Basmati rice
+  raw_quantity: 2 cup
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: soak 15-20 min
+- catalog_ref: water
+  name: Water
+  raw_quantity: 3 cup
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: salt
+  name: Salt
+  raw_quantity: 1.5 tsp, as per taste
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: nominal 1.5 tsp
+- catalog_ref: null
+  name: Lemon juice
+  raw_quantity: 2 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: not in catalog
+steps: []
+notes: Ingredient list only; no method text.

@@ -1,0 +1,202 @@
+title: Spaghetti Aglio e Olio (unseen dish)
+dish_id: null
+dish_hint: spaghetti aglio e olio
+modality: video
+servings_base: null
+gt_status: verified
+ground_truth_basis: authored scenario for synthetic fixture unseen_aglio_olio
+ingredients:
+- catalog_ref: null
+  name: Spaghetti
+  raw_quantity: null
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: catalog gap; no amount spoken
+- catalog_ref: oil
+  name: Olive oil
+  raw_quantity: null
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: olive oil maps to generic oil
+- catalog_ref: garlic
+  name: Garlic (thinly sliced)
+  raw_quantity: four garlic cloves
+  g: null
+  ml: null
+  count: 4
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: thinly sliced
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: null
+  name: Chilli flakes
+  raw_quantity: a pinch of chili flakes
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: pinch; catalog gap (not red_chilli_powder)
+- catalog_ref: salt
+  name: Salt (fine)
+  raw_quantity: null
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: fine
+  expected_size_mm: null
+  expect_nyquist_limited: true
+  essential: true
+  notes: fine salt grain. W7 is Nyquist-limited (p50 null, confidence 0.2). Expect the grain to stay unresolved, not invented.
+- catalog_ref: water
+  name: Pasta water (reserved)
+  raw_quantity: a cup of pasta water
+  g: null
+  ml: 240
+  count: null
+  range_g: null
+  range_ml:
+  - 180
+  - 260
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+- catalog_ref: null
+  name: Truffle oil
+  raw_quantity: a drizzle of truffle oil
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: unusual ingredient, catalog gap. W3 saw a small dark bottle at 36 s
+- catalog_ref: null
+  name: Parsley
+  raw_quantity: chopped parsley
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: catalog gap
+steps:
+- index: 0
+  key: heat_oil
+  summary: Olive oil heated in pan
+  t_start: 2
+  t_end: 6
+  done_cues: []
+- index: 1
+  key: slice_garlic
+  summary: Garlic thinly sliced
+  t_start: 7
+  t_end: 12
+  done_cues: []
+- index: 2
+  key: add_chilli
+  summary: Chilli flakes added
+  t_start: 13
+  t_end: 18
+  done_cues: []
+- index: 3
+  key: boil_pasta
+  summary: Spaghetti cooked in well-salted water
+  t_start: 19
+  t_end: 25
+  done_cues: []
+- index: 4
+  key: reserve_water
+  summary: Pasta water reserved
+  t_start: 26
+  t_end: 31
+  done_cues: []
+- index: 5
+  key: finish_truffle_parsley
+  summary: Truffle oil and parsley added
+  t_start: 33
+  t_end: 40
+  done_cues: []
+- index: 6
+  key: toss_serve
+  summary: Tossed, seasoned with salt and served
+  t_start: 41
+  t_end: 47
+  done_cues: []
+notes: Global dish. dish_id must stay null, and it must not resolve to an Indian dish.
+synthetic: true
+source:
+  type: manual
+  fixture: eval/fixtures/unseen_aglio_olio.json

@@ -1,0 +1,196 @@
+title: Gajar Ka Halwa Recipe | Homemade Carrot Halwa (Get Curried)
+dish_id: gajar_ka_halwa
+dish_hint: gajar ka halwa
+modality: video
+source:
+  type: youtube
+  video_id: D98FbtyBsgw
+  url: https://www.youtube.com/watch?v=D98FbtyBsgw
+servings_base: null
+gt_status: description_extracted
+ground_truth_basis: video description text only (not verified against video or captions)
+ingredients:
+- catalog_ref: ghee
+  name: Ghee
+  raw_quantity: 5 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: carrot
+  name: Carrot, grated
+  raw_quantity: 1 kg
+  g: 1000
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: grated
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: milk
+  name: Full-fat milk
+  raw_quantity: 1 ltr
+  g: null
+  ml: 1000
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: sugar
+  name: Sugar
+  raw_quantity: 10 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: no grams given
+- catalog_ref: cardamom
+  name: Green cardamom powder
+  raw_quantity: 1 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: cashew
+  name: Cashew nuts, soaked
+  raw_quantity: null
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+- catalog_ref: raisins
+  name: Raisins, soaked
+  raw_quantity: null
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: null
+- catalog_ref: null
+  name: Almonds, soaked
+  raw_quantity: null
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: not in catalog
+- catalog_ref: null
+  name: Pistachios, soaked
+  raw_quantity: null
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: not in catalog
+steps:
+- index: 0
+  key: saute_carrot
+  summary: Heat ghee in a wok, add carrot and sauté a few minutes
+  t_start: null
+  t_end: null
+  done_cues: []
+- index: 1
+  key: cook_carrot_in_milk
+  summary: Add milk; cook carrot in milk 30-45 min, stirring, until milk dries
+  t_start: null
+  t_end: null
+  done_cues:
+  - milk dries
+- index: 2
+  key: add_sugar_nuts
+  summary: Add sugar, nuts, raisins and cardamom powder; cook until milk completely reduced
+  t_start: null
+  t_end: null
+  done_cues:
+  - milk completely reduced
+notes: Description lists 'Ingredients' and 'Method of preparation'. Shot by a professional channel; visual verification not done.

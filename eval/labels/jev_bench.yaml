@@ -1,0 +1,583 @@
+meta:
+  description: Hand-labelled benchmark for the Jev decision layer (J1 tier, J5 per-field escalation, J6 ASR language mix and keyterm density, J7 answer classification). Synthetic cases written from the scenarios in the eval fixtures and real descriptions. Not model output.
+  synthetic: true
+  generated_on: '2026-12-17'
+  counts:
+    J1: 16
+    J5: 14
+    J6: 12
+    J7: 10
+    total: 52
+  rubric:
+    J1: nova_pro_high if witness_conflicts >= 2, or (witness_conflicts >= 1 and vague_quantities >= 3), or ingredient_lines >= 15. nova_pro_low if ingredient_lines >= 7, or vague_quantities >= 1, or languages >= 2, or witness_conflicts == 1. Otherwise nova_lite.
+    J5: 'accept when witnesses agree and sigma_gap < 1. inspect_clip for a visual disagreement. measure when geometry is uncertain (scale or anchors). ask_mom when a conflict exceeds 2 sigma or a value cannot be measured. second_opinion for ASR or transcript disagreement. audio_only: visual actions (inspect_clip, measure) map to ask_mom.'
+    J6: lang_mix is the dominant language of the chunk; hinglish and kanglish are romanised mixes. keyterm_dense is true at 25 or more catalog hits per 100 words.
+    J7: 'confirm: yes or agree. correct_value: a different number, unit or item. correct_order: a different sequence of steps. unsure: no clear answer or ''andaaz''.'
+cases:
+- id: J1-01
+  point: J1
+  description: 'omelette: quick 90 s clip, English narration'
+  input:
+    dish_hint: omelette
+    modality: video
+    duration_s: 90
+    ingredient_lines: 4
+    vague_quantities: 0
+    witness_conflicts: 0
+    languages: 1
+    dish_in_catalog: true
+  expected:
+    tier: nova_lite
+- id: J1-02
+  point: J1
+  description: 'scrambled eggs: 44 s, three ingredients'
+  input:
+    dish_hint: scrambled eggs
+    modality: video
+    duration_s: 44
+    ingredient_lines: 3
+    vague_quantities: 0
+    witness_conflicts: 0
+    languages: 1
+    dish_in_catalog: true
+  expected:
+    tier: nova_lite
+- id: J1-03
+  point: J1
+  description: cheese maggi hostel vlog, five items, no conflicts
+  input:
+    dish_hint: cheese maggi
+    modality: video
+    duration_s: 76
+    ingredient_lines: 5
+    vague_quantities: 0
+    witness_conflicts: 0
+    languages: 1
+    dish_in_catalog: false
+  expected:
+    tier: nova_lite
+- id: J1-04
+  point: J1
+  description: 'plain tea: four items, Hindi narration, no vague amounts'
+  input:
+    dish_hint: plain tea
+    modality: video
+    duration_s: 120
+    ingredient_lines: 4
+    vague_quantities: 0
+    witness_conflicts: 0
+    languages: 1
+    dish_in_catalog: true
+  expected:
+    tier: nova_lite
+- id: J1-05
+  point: J1
+  description: buttered toast, two items, 30 s
+  input:
+    dish_hint: buttered toast
+    modality: video
+    duration_s: 30
+    ingredient_lines: 2
+    vague_quantities: 0
+    witness_conflicts: 0
+    languages: 1
+    dish_in_catalog: false
+  expected:
+    tier: nova_lite
+- id: J1-06
+  point: J1
+  description: 'simple upma: six items, English only, short'
+  input:
+    dish_hint: upma
+    modality: video
+    duration_s: 140
+    ingredient_lines: 6
+    vague_quantities: 0
+    witness_conflicts: 0
+    languages: 1
+    dish_in_catalog: true
+  expected:
+    tier: nova_lite
+- id: J1-07
+  point: J1
+  description: 'masala chai 2 cups: Hinglish, seven items, relative ''utna hi doodh'''
+  input:
+    dish_hint: masala chai
+    modality: video
+    duration_s: 38
+    ingredient_lines: 7
+    vague_quantities: 1
+    witness_conflicts: 0
+    languages: 2
+    dish_in_catalog: true
+  expected:
+    tier: nova_pro_low
+- id: J1-08
+  point: J1
+  description: 'kanda poha Marathi-Hinglish: nine items, mixed scripts'
+  input:
+    dish_hint: kanda poha
+    modality: video
+    duration_s: 52
+    ingredient_lines: 9
+    vague_quantities: 1
+    witness_conflicts: 0
+    languages: 2
+    dish_in_catalog: false
+  expected:
+    tier: nova_pro_low
+- id: J1-09
+  point: J1
+  description: 'dal tadka: thirteen lines, Hindi and English'
+  input:
+    dish_hint: dal tadka
+    modality: video
+    duration_s: 98
+    ingredient_lines: 13
+    vague_quantities: 0
+    witness_conflicts: 0
+    languages: 2
+    dish_in_catalog: false
+  expected:
+    tier: nova_pro_low
+- id: J1-10
+  point: J1
+  description: 'tomato rasam Kannada: twelve lines, one ''tbs'' amount'
+  input:
+    dish_hint: tomato rasam
+    modality: video
+    duration_s: 181
+    ingredient_lines: 12
+    vague_quantities: 1
+    witness_conflicts: 0
+    languages: 2
+    dish_in_catalog: false
+  expected:
+    tier: nova_pro_low
+- id: J1-11
+  point: J1
+  description: 'rava upma voice note: ten items, ''chammach'' ambiguity'
+  input:
+    dish_hint: rava upma
+    modality: audio_only
+    duration_s: 50
+    ingredient_lines: 10
+    vague_quantities: 2
+    witness_conflicts: 0
+    languages: 1
+    dish_in_catalog: false
+  expected:
+    tier: nova_pro_low
+- id: J1-12
+  point: J1
+  description: 'gajar halwa: nine items, ''andaaz'' x3, one conflict'
+  input:
+    dish_hint: gajar ka halwa
+    modality: video
+    duration_s: 222
+    ingredient_lines: 9
+    vague_quantities: 3
+    witness_conflicts: 1
+    languages: 1
+    dish_in_catalog: true
+  expected:
+    tier: nova_pro_high
+- id: J1-13
+  point: J1
+  description: 'worst-case shaky halwa: two conflicts (sugar, silent nuts)'
+  input:
+    dish_hint: gajar ka halwa
+    modality: video
+    duration_s: 320
+    ingredient_lines: 8
+    vague_quantities: 4
+    witness_conflicts: 2
+    languages: 1
+    dish_in_catalog: true
+  expected:
+    tier: nova_pro_high
+- id: J1-14
+  point: J1
+  description: 'besan chilla: 23 lines mixing batter and chutney'
+  input:
+    dish_hint: besan chilla
+    modality: video
+    duration_s: 204
+    ingredient_lines: 23
+    vague_quantities: 1
+    witness_conflicts: 1
+    languages: 2
+    dish_in_catalog: false
+  expected:
+    tier: nova_pro_high
+- id: J1-15
+  point: J1
+  description: khichdi with 'tbps' everywhere and implausible turmeric
+  input:
+    dish_hint: dal khichdi
+    modality: video
+    duration_s: 200
+    ingredient_lines: 11
+    vague_quantities: 4
+    witness_conflicts: 1
+    languages: 1
+    dish_in_catalog: true
+  expected:
+    tier: nova_pro_high
+- id: J1-16
+  point: J1
+  description: unseen aglio e olio with truffle oil and two witness disagreements
+  input:
+    dish_hint: spaghetti aglio e olio
+    modality: video
+    duration_s: 47
+    ingredient_lines: 8
+    vague_quantities: 2
+    witness_conflicts: 2
+    languages: 1
+    dish_in_catalog: false
+  expected:
+    tier: nova_pro_high
+- id: J5-01
+  point: J5
+  description: 'water quantity: W3 and W7 agree'
+  input:
+    field: water
+    modality: video
+    sigma_gap: 0.4
+    witness_agreement: true
+    observations: W7 fill delta 240 ml matches spoken 1 cup
+  expected:
+    escalate: accept
+- id: J5-02
+  point: J5
+  description: 'tea leaves: visual colour disagrees with speech'
+  input:
+    field: tea_leaves
+    modality: video
+    sigma_gap: 1.6
+    witness_agreement: false
+    observations: speech says 1.5 tbsp, W3 sees a full spoon
+  expected:
+    escalate: inspect_clip
+- id: J5-03
+  point: J5
+  description: 'sugar: mom ''thoda sa'' vs W7 pour 180 ml at 2.6 sigma'
+  input:
+    field: sugar
+    modality: video
+    sigma_gap: 2.6
+    witness_agreement: false
+    observations: mom says thoda sa; geometry is confident
+  expected:
+    escalate: ask_mom
+- id: J5-04
+  point: J5
+  description: 'container volume: scale sigma high, no anchors'
+  input:
+    field: container_capacity
+    modality: video
+    sigma_gap: 0.9
+    witness_agreement: true
+    observations: mm_per_px sigma 0.25, no anchors in frame
+  expected:
+    escalate: measure
+- id: J5-05
+  point: J5
+  description: 'ginger prep: ASR ''kootke'' vs ''kutke'''
+  input:
+    field: ginger_prep
+    modality: video
+    sigma_gap: 0.3
+    witness_agreement: false
+    observations: two ASR readings disagree on the verb
+  expected:
+    escalate: second_opinion
+- id: J5-06
+  point: J5
+  description: 'silent addition: vision sees cashews, nobody said it'
+  input:
+    field: cashew
+    modality: video
+    sigma_gap: 0.0
+    witness_agreement: false
+    observations: W3 saw cashews poured at 265 s; no transcript mention
+  expected:
+    escalate: inspect_clip
+- id: J5-07
+  point: J5
+  description: salt grain Nyquist-limited, confidence 0.2
+  input:
+    field: salt_grain
+    modality: video
+    sigma_gap: 0.0
+    witness_agreement: true
+    observations: W7 nyquist_limited true, p50 null, confidence 0.2
+  expected:
+    escalate: ask_mom
+- id: J5-08
+  point: J5
+  description: 'rava water: two transcriptions agree on 3 katori'
+  input:
+    field: water
+    modality: audio_only
+    sigma_gap: 0.2
+    witness_agreement: true
+    observations: teen katori paani, both ASR readings agree
+  expected:
+    escalate: accept
+- id: J5-09
+  point: J5
+  description: 'salt: ''sawa chammach'' unit ambiguous (6 to 23 g)'
+  input:
+    field: salt
+    modality: audio_only
+    sigma_gap: 1.2
+    witness_agreement: false
+    observations: chammach could be tsp or tbsp
+  expected:
+    escalate: ask_mom
+- id: J5-10
+  point: J5
+  description: 'grain coarseness: visual measure proposed, no video'
+  input:
+    field: rava_grain
+    modality: audio_only
+    sigma_gap: 0.0
+    witness_agreement: true
+    observations: no W7 in voice note; coarse only from speech 'mota'
+    proposed_action: measure
+  expected:
+    escalate: ask_mom
+- id: J5-11
+  point: J5
+  description: 'vegetables: ''paune katori sabzi'' with no vegetable named'
+  input:
+    field: vegetables
+    modality: audio_only
+    sigma_gap: 0.0
+    witness_agreement: true
+    observations: amount given, identity missing
+  expected:
+    escalate: ask_mom
+- id: J5-12
+  point: J5
+  description: ASR disagreement on 'sawa' vs 'sava' in salt line
+  input:
+    field: salt_amount
+    modality: audio_only
+    sigma_gap: 0.8
+    witness_agreement: false
+    observations: two transcribers differ on a single number word
+  expected:
+    escalate: second_opinion
+- id: J5-13
+  point: J5
+  description: 'hing: ''chutki bhar'' is a pinch'
+  input:
+    field: asafoetida
+    modality: audio_only
+    sigma_gap: 0.1
+    witness_agreement: true
+    observations: pinch maps to to_taste, both ASR readings agree
+  expected:
+    escalate: accept
+- id: J5-14
+  point: J5
+  description: 'tadka timing: two readings put it 6 s apart'
+  input:
+    field: tadka_step_timing
+    modality: audio_only
+    sigma_gap: 0.5
+    witness_agreement: false
+    observations: step boundary disagrees between transcripts
+  expected:
+    escalate: second_opinion
+- id: J6-01
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: ek cup paani daalo aur gas tez rakho
+    keyterm_hits_per_100w: 12
+  expected:
+    lang_mix: hinglish
+    keyterm_dense: false
+- id: J6-02
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: gajar ko achche se bhoono jab tak khushboo na aaye
+    keyterm_hits_per_100w: 20
+  expected:
+    lang_mix: hi
+    keyterm_dense: false
+- id: J6-03
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: ಹುಣಸೆ ಹಣ್ಣು ನೆನೆಸಿ ರಸಂ ಮಾಡಿ, ಸ್ವಲ್ಪ ಉಪ್ಪು ಹಾಕಿ
+    keyterm_hits_per_100w: 30
+  expected:
+    lang_mix: kn
+    keyterm_dense: true
+- id: J6-04
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: tomato ಹಾಕಿ ರಸಂ ಕುದಿಸಿ, ಜೀರಿಗೆ ಹುರಿದು ಹಾಕಿ
+    keyterm_hits_per_100w: 28
+  expected:
+    lang_mix: kanglish
+    keyterm_dense: true
+- id: J6-05
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: मीठ आणि चिमूटभर चवीनुसार घाला
+    keyterm_hits_per_100w: 18
+  expected:
+    lang_mix: mr
+    keyterm_dense: false
+- id: J6-06
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: உப்பு சேர்த்து கடுகு தாளிக்கவும், மஞ்சள் தூள் சேர்க்கவும்
+    keyterm_hits_per_100w: 35
+  expected:
+    lang_mix: ta
+    keyterm_dense: true
+- id: J6-07
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: ఉప్పు వేసి జీలకర్ర వేయించాలి, మిరపకాయ కూడా
+    keyterm_hits_per_100w: 31
+  expected:
+    lang_mix: te
+    keyterm_dense: true
+- id: J6-08
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: add two cups of water and bring to a boil
+    keyterm_hits_per_100w: 8
+  expected:
+    lang_mix: en
+    keyterm_dense: false
+- id: J6-09
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: 1 tsp haldi, 2 tbsp ghee, adrak kaddukas karke garam masala daalo
+    keyterm_hits_per_100w: 40
+  expected:
+    lang_mix: hinglish
+    keyterm_dense: true
+- id: J6-10
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: कांदा finely chopped करून घ्या, मोहरी आणि शेंगदाणे घाला
+    keyterm_hits_per_100w: 33
+  expected:
+    lang_mix: mr
+    keyterm_dense: true
+- id: J6-11
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: મીઠું નાખો અને થોડું પાણી ઉમેરો
+    keyterm_hits_per_100w: 10
+  expected:
+    lang_mix: other
+    keyterm_dense: false
+- id: J6-12
+  point: J6
+  description: ASR chunk
+  input:
+    asr_text: 1 tsp cumin, 2 green chillies, 1 inch ginger, salt to taste
+    keyterm_hits_per_100w: 45
+  expected:
+    lang_mix: en
+    keyterm_dense: true
+- id: J7-01
+  point: J7
+  description: mom clarification answer
+  input:
+    question: Kya 'utna hi doodh' 1 cup paani jitna hai?
+    answer_text: haan, sahi hai
+  expected:
+    answer_kind: confirm
+- id: J7-02
+  point: J7
+  description: mom clarification answer
+  input:
+    question: Cheeni kitni daali?
+    answer_text: nahi, ek chammach hi daala tha
+  expected:
+    answer_kind: correct_value
+- id: J7-03
+  point: J7
+  description: mom clarification answer
+  input:
+    question: Pehle doodh daala ya chai patti?
+    answer_text: nahi, pehle chai patti phir doodh
+  expected:
+    answer_kind: correct_order
+- id: J7-04
+  point: J7
+  description: mom clarification answer
+  input:
+    question: Ghee 2 tbsp shuru mein aur 1 tbsp last mein?
+    answer_text: haan bilkul
+  expected:
+    answer_kind: confirm
+- id: J7-05
+  point: J7
+  description: mom clarification answer
+  input:
+    question: Mutthi bhar cheeni kitni hoti hai?
+    answer_text: pata nahi, andaaz se daala
+  expected:
+    answer_kind: unsure
+- id: J7-06
+  point: J7
+  description: mom clarification answer
+  input:
+    question: Rava 1 katori hai?
+    answer_text: nahi, do katori
+  expected:
+    answer_kind: correct_value
+- id: J7-07
+  point: J7
+  description: mom clarification answer
+  input:
+    question: Tadka pehle ya tamatar?
+    answer_text: tamatar pehle bhoono, phir tadka daalo
+  expected:
+    answer_kind: correct_order
+- id: J7-08
+  point: J7
+  description: mom clarification answer
+  input:
+    question: Kitna namak daala?
+    answer_text: thoda sa, zyada nahi
+  expected:
+    answer_kind: unsure
+- id: J7-09
+  point: J7
+  description: mom clarification answer
+  input:
+    question: Dal ko pehle ubaalte hain na?
+    answer_text: haan
+  expected:
+    answer_kind: confirm
+- id: J7-10
+  point: J7
+  description: mom clarification answer
+  input:
+    question: Chammach teaspoon ya tablespoon?
+    answer_text: tablespoon
+  expected:
+    answer_kind: correct_value

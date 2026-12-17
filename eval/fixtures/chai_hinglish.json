@@ -1,0 +1,712 @@
+{
+  "fixture_id": "chai_hinglish",
+  "synthetic": true,
+  "description": "2-cup masala chai in Hinglish. Tests relative reference ('utna hi doodh' = same as water), chammach ambiguity, ASR typos, and colour doneness.",
+  "modality": "video",
+  "capture_id": "fx_chai_hinglish",
+  "duration_s": 38,
+  "dish_hint": "masala chai",
+  "servings_hint": 2,
+  "languages": [
+    "hi-IN",
+    "en-IN"
+  ],
+  "witnesses": {
+    "w1_pegasus_segments": {
+      "witness": "w1_pegasus_segments",
+      "witness_version": "1",
+      "capture_id": "fx_chai_hinglish",
+      "model_id": "us.twelvelabs.pegasus-1-5-v1:0",
+      "input": {},
+      "items": [
+        {
+          "t": 2,
+          "kind": "step_segment",
+          "data": {
+            "label": "boil_water",
+            "summary": "Water on high heat with ginger"
+          },
+          "t_end": 9,
+          "confidence": 0.8
+        },
+        {
+          "t": 9,
+          "kind": "step_segment",
+          "data": {
+            "label": "add_spices",
+            "summary": "Cardamom, cloves and crushed ginger added"
+          },
+          "t_end": 18,
+          "confidence": 0.7
+        },
+        {
+          "t": 18,
+          "kind": "step_segment",
+          "data": {
+            "label": "add_tea_sugar",
+            "summary": "Tea leaves and sugar added"
+          },
+          "t_end": 23,
+          "confidence": 0.7
+        },
+        {
+          "t": 23,
+          "kind": "step_segment",
+          "data": {
+            "label": "add_milk_boil",
+            "summary": "Milk added and boiled down until darker"
+          },
+          "t_end": 33,
+          "confidence": 0.75
+        },
+        {
+          "t": 33,
+          "kind": "step_segment",
+          "data": {
+            "label": "strain_serve",
+            "summary": "Strained into cups"
+          },
+          "t_end": 38,
+          "confidence": 0.8
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 38,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w3_nova_video": {
+      "witness": "w3_nova_video",
+      "witness_version": "1",
+      "capture_id": "fx_chai_hinglish",
+      "model_id": "us.amazon.nova-2-lite-v1:0",
+      "input": {},
+      "items": [
+        {
+          "t": 0,
+          "kind": "segment",
+          "data": {
+            "summary": "steel patila on a gas burner, hand-held phone camera, kitchen"
+          },
+          "t_end": 10,
+          "confidence": 0.8
+        },
+        {
+          "t": 14,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "tea_leaves",
+            "form": "loose CTC tea",
+            "evidence": "spoon of tea added"
+          },
+          "confidence": 0.78
+        },
+        {
+          "t": 24,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "milk",
+            "form": "liquid",
+            "evidence": "milk poured from steel tumbler"
+          },
+          "confidence": 0.7
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 14000,
+        "output_tokens": 900,
+        "media_seconds": 38,
+        "cost_usd": 0.02
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w6_transcribe": {
+      "witness": "w6_transcribe",
+      "witness_version": "1",
+      "capture_id": "fx_chai_hinglish",
+      "model_id": "aws.transcribe.hi-IN",
+      "input": {},
+      "items": [
+        {
+          "t": 2.0,
+          "kind": "word",
+          "data": {
+            "word": "ek"
+          },
+          "t_end": 2.38,
+          "confidence": 0.9
+        },
+        {
+          "t": 2.38,
+          "kind": "word",
+          "data": {
+            "word": "cup"
+          },
+          "t_end": 2.75,
+          "confidence": 0.9
+        },
+        {
+          "t": 2.75,
+          "kind": "word",
+          "data": {
+            "word": "paani"
+          },
+          "t_end": 3.12,
+          "confidence": 0.9
+        },
+        {
+          "t": 3.12,
+          "kind": "word",
+          "data": {
+            "word": "daalo"
+          },
+          "t_end": 3.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 3.5,
+          "kind": "word",
+          "data": {
+            "word": "aur"
+          },
+          "t_end": 3.88,
+          "confidence": 0.9
+        },
+        {
+          "t": 3.88,
+          "kind": "word",
+          "data": {
+            "word": "gas"
+          },
+          "t_end": 4.25,
+          "confidence": 0.9
+        },
+        {
+          "t": 4.25,
+          "kind": "word",
+          "data": {
+            "word": "tez"
+          },
+          "t_end": 4.62,
+          "confidence": 0.9
+        },
+        {
+          "t": 4.62,
+          "kind": "word",
+          "data": {
+            "word": "rakho"
+          },
+          "t_end": 5.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 5.5,
+          "kind": "word",
+          "data": {
+            "word": "ek"
+          },
+          "t_end": 6.08,
+          "confidence": 0.9
+        },
+        {
+          "t": 6.08,
+          "kind": "word",
+          "data": {
+            "word": "inch"
+          },
+          "t_end": 6.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 6.67,
+          "kind": "word",
+          "data": {
+            "word": "adrak"
+          },
+          "t_end": 7.25,
+          "confidence": 0.9
+        },
+        {
+          "t": 7.25,
+          "kind": "word",
+          "data": {
+            "word": "kootke"
+          },
+          "t_end": 7.83,
+          "confidence": 0.55
+        },
+        {
+          "t": 7.83,
+          "kind": "word",
+          "data": {
+            "word": "daal"
+          },
+          "t_end": 8.42,
+          "confidence": 0.9
+        },
+        {
+          "t": 8.42,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 9.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 9.5,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 10.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 10.0,
+          "kind": "word",
+          "data": {
+            "word": "elaichi"
+          },
+          "t_end": 10.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 10.5,
+          "kind": "word",
+          "data": {
+            "word": "aur"
+          },
+          "t_end": 11.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 11.0,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 11.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 11.5,
+          "kind": "word",
+          "data": {
+            "word": "laung"
+          },
+          "t_end": 12.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 12.0,
+          "kind": "word",
+          "data": {
+            "word": "bhi"
+          },
+          "t_end": 12.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 12.5,
+          "kind": "word",
+          "data": {
+            "word": "daalo"
+          },
+          "t_end": 13.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 13.5,
+          "kind": "word",
+          "data": {
+            "word": "dedh"
+          },
+          "t_end": 14.25,
+          "confidence": 0.9
+        },
+        {
+          "t": 14.25,
+          "kind": "word",
+          "data": {
+            "word": "chamach"
+          },
+          "t_end": 15.0,
+          "confidence": 0.62
+        },
+        {
+          "t": 15.0,
+          "kind": "word",
+          "data": {
+            "word": "chai"
+          },
+          "t_end": 15.75,
+          "confidence": 0.9
+        },
+        {
+          "t": 15.75,
+          "kind": "word",
+          "data": {
+            "word": "patti"
+          },
+          "t_end": 16.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 16.5,
+          "kind": "word",
+          "data": {
+            "word": "daal"
+          },
+          "t_end": 17.25,
+          "confidence": 0.9
+        },
+        {
+          "t": 17.25,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 18.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 18.5,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 20.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 20.0,
+          "kind": "word",
+          "data": {
+            "word": "chammach"
+          },
+          "t_end": 21.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 21.5,
+          "kind": "word",
+          "data": {
+            "word": "cheeni"
+          },
+          "t_end": 23.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 23.5,
+          "kind": "word",
+          "data": {
+            "word": "ab"
+          },
+          "t_end": 24.2,
+          "confidence": 0.9
+        },
+        {
+          "t": 24.2,
+          "kind": "word",
+          "data": {
+            "word": "utna"
+          },
+          "t_end": 24.9,
+          "confidence": 0.8
+        },
+        {
+          "t": 24.9,
+          "kind": "word",
+          "data": {
+            "word": "hi"
+          },
+          "t_end": 25.6,
+          "confidence": 0.9
+        },
+        {
+          "t": 25.6,
+          "kind": "word",
+          "data": {
+            "word": "doodh"
+          },
+          "t_end": 26.3,
+          "confidence": 0.9
+        },
+        {
+          "t": 26.3,
+          "kind": "word",
+          "data": {
+            "word": "daalo"
+          },
+          "t_end": 27.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 27.5,
+          "kind": "word",
+          "data": {
+            "word": "ek"
+          },
+          "t_end": 28.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 28.0,
+          "kind": "word",
+          "data": {
+            "word": "ubaal"
+          },
+          "t_end": 28.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 28.5,
+          "kind": "word",
+          "data": {
+            "word": "aane"
+          },
+          "t_end": 29.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 29.0,
+          "kind": "word",
+          "data": {
+            "word": "do"
+          },
+          "t_end": 29.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 29.5,
+          "kind": "word",
+          "data": {
+            "word": "jab"
+          },
+          "t_end": 30.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 30.0,
+          "kind": "word",
+          "data": {
+            "word": "tak"
+          },
+          "t_end": 30.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 30.5,
+          "kind": "word",
+          "data": {
+            "word": "rang"
+          },
+          "t_end": 31.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 31.0,
+          "kind": "word",
+          "data": {
+            "word": "gehra"
+          },
+          "t_end": 31.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 31.5,
+          "kind": "word",
+          "data": {
+            "word": "na"
+          },
+          "t_end": 32.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 32.0,
+          "kind": "word",
+          "data": {
+            "word": "ho"
+          },
+          "t_end": 32.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 32.5,
+          "kind": "word",
+          "data": {
+            "word": "jaaye"
+          },
+          "t_end": 33.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 33.5,
+          "kind": "word",
+          "data": {
+            "word": "chhaan"
+          },
+          "t_end": 34.14,
+          "confidence": 0.58
+        },
+        {
+          "t": 34.14,
+          "kind": "word",
+          "data": {
+            "word": "lo"
+          },
+          "t_end": 34.79,
+          "confidence": 0.9
+        },
+        {
+          "t": 34.79,
+          "kind": "word",
+          "data": {
+            "word": "aur"
+          },
+          "t_end": 35.43,
+          "confidence": 0.9
+        },
+        {
+          "t": 35.43,
+          "kind": "word",
+          "data": {
+            "word": "garam"
+          },
+          "t_end": 36.07,
+          "confidence": 0.9
+        },
+        {
+          "t": 36.07,
+          "kind": "word",
+          "data": {
+            "word": "garam"
+          },
+          "t_end": 36.71,
+          "confidence": 0.9
+        },
+        {
+          "t": 36.71,
+          "kind": "word",
+          "data": {
+            "word": "serve"
+          },
+          "t_end": 37.36,
+          "confidence": 0.9
+        },
+        {
+          "t": 37.36,
+          "kind": "word",
+          "data": {
+            "word": "karo"
+          },
+          "t_end": 38.0,
+          "confidence": 0.9
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 38.0,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w7_geometry": {
+      "witness": "w7_geometry",
+      "witness_version": "1",
+      "capture_id": "fx_chai_hinglish",
+      "model_id": "andaaz-geometry-cpu",
+      "input": {},
+      "items": [
+        {
+          "t": 2,
+          "kind": "scale",
+          "data": {
+            "mm_per_px": 0.42,
+            "sigma_mm_per_px": 0.06,
+            "anchors_used": [
+              "steel_katori_rim"
+            ]
+          },
+          "confidence": 0.72
+        },
+        {
+          "t": 8,
+          "kind": "color",
+          "data": {
+            "lab": [
+              84.1,
+              1.8,
+              10.4
+            ],
+            "white_balance_gains": [
+              1.02,
+              1.0,
+              0.96
+            ],
+            "specular_fraction": 0.04,
+            "phase": "start"
+          },
+          "confidence": 0.6
+        },
+        {
+          "t": 24,
+          "kind": "container",
+          "data": {
+            "utensil_class": "patila",
+            "diameter_cm": 14.0,
+            "height_cm": 7.0,
+            "capacity_ml": 1000.0,
+            "fill_fraction": 0.48,
+            "fill_ml": 478.0,
+            "sigma_ml": 35.0
+          },
+          "confidence": 0.7
+        },
+        {
+          "t": 35,
+          "kind": "color",
+          "data": {
+            "lab": [
+              41.7,
+              13.2,
+              27.9
+            ],
+            "white_balance_gains": [
+              1.02,
+              1.0,
+              0.96
+            ],
+            "specular_fraction": 0.03,
+            "phase": "done"
+          },
+          "confidence": 0.65
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 0.0,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    }
+  }
+}

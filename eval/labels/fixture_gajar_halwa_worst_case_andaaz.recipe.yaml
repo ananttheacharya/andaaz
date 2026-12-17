@@ -1,0 +1,205 @@
+title: Mom's Gajar Halwa (shaky handheld, andaaz-heavy)
+dish_id: gajar_ka_halwa
+dish_hint: gajar ka halwa
+modality: video
+servings_base: 4
+gt_status: verified
+ground_truth_basis: authored scenario for synthetic fixture gajar_halwa_worst_case_andaaz
+ingredients:
+- catalog_ref: carrot
+  name: Carrot (grated)
+  raw_quantity: ek kilo gajar
+  g: 1000
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: grated
+  expected_coarseness: medium
+  expected_size_mm: 2.4
+  expect_nyquist_limited: false
+  essential: true
+  notes: W7 grain p50 2.4 mm, cut_class grated_fine, nyquist_limited false
+- catalog_ref: ghee
+  name: Ghee (split)
+  raw_quantity: do tablespoon at start + ek tablespoon at the end
+  g: null
+  ml: 45
+  count: null
+  range_g: null
+  range_ml:
+  - 40
+  - 50
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: 2 tbsp at start (t 5 s) + 1 tbsp near the end (t 200 s) = 3 tbsp total
+- catalog_ref: milk
+  name: Milk
+  raw_quantity: andaaz se doodh; lagbhag ek litre
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml:
+  - 750
+  - 1000
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: vague. Prior 750-1000 ml for 1 kg carrot. W7 measured ~880 ml (sigma 60) which is consistent
+- catalog_ref: sugar
+  name: Sugar
+  raw_quantity: mutthi bhar cheeni, then 'thoda sa cheeni'
+  g: null
+  ml: null
+  count: null
+  range_g:
+  - 120
+  - 200
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: 'CONFLICT: mom says ''thoda sa'' (~1-2 tbsp) at 130 s, but W7 pour at 134 s measures ~180 ml (sigma 20). Must raise a >2 sigma question to the mom. Do not average silently.'
+- catalog_ref: khoya
+  name: Khoya / mawa
+  raw_quantity: khoya ya mawa thoda sa
+  g: null
+  ml: null
+  count: null
+  range_g:
+  - 0
+  - 200
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: vague, optional
+- catalog_ref: cardamom
+  name: Green cardamom (crushed)
+  raw_quantity: chaar panch elaichi
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count:
+  - 4
+  - 5
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: crushed
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: ASR typo 'panch' for 'paanch'
+- catalog_ref: cashew
+  name: Cashew (unlabelled)
+  raw_quantity: null
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: SILENT addition at ~265 s, not spoken. Seen by W3 vision only. Should be added with a vision source.
+- catalog_ref: raisins
+  name: Raisins (unlabelled)
+  raw_quantity: null
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: SILENT addition at ~267 s, seen by W3 vision only
+steps:
+- index: 0
+  key: ghee_carrot_saute
+  summary: Ghee heated; grated carrot sauteed
+  t_start: 3
+  t_end: 20
+  done_cues: []
+- index: 1
+  key: milk_reduction
+  summary: Milk added; mixture cooked down
+  t_start: 20
+  t_end: 120
+  done_cues: []
+- index: 2
+  key: sugar_add
+  summary: Sugar added
+  t_start: 120
+  t_end: 140
+  done_cues: []
+- index: 3
+  key: khoya_cardamom_ghee
+  summary: Khoya and cardamom added; final tablespoon of ghee
+  t_start: 150
+  t_end: 210
+  done_cues: []
+- index: 4
+  key: silent_nuts_raisins
+  summary: Cashews and raisins added (not spoken)
+  t_start: 260
+  t_end: 275
+  done_cues: []
+- index: 5
+  key: finish_stir
+  summary: Stirred until thick
+  t_start: 280
+  t_end: 320
+  done_cues:
+  - mixture thickens
+notes: Shaky handheld video (W3 shake_level high, frames_usable 61%). W7 scale confidence 0.55.
+synthetic: true
+source:
+  type: manual
+  fixture: eval/fixtures/gajar_halwa_worst_case_andaaz.json

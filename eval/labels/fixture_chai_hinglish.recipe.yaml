@@ -1,0 +1,188 @@
+title: Mom's Masala Chai (2 cups, Hinglish)
+dish_id: masala_chai
+dish_hint: masala chai
+modality: video
+servings_base: 2
+gt_status: verified
+ground_truth_basis: authored scenario for synthetic fixture chai_hinglish
+ingredients:
+- catalog_ref: water
+  name: Water
+  raw_quantity: ek cup paani
+  g: null
+  ml: 240
+  count: null
+  range_g: null
+  range_ml:
+  - 200
+  - 260
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: 1 cup = 240 ml
+- catalog_ref: milk
+  name: Milk
+  raw_quantity: utna hi doodh
+  g: null
+  ml: 240
+  count: null
+  range_g: null
+  range_ml:
+  - 150
+  - 260
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: 'RELATIVE: ''utna hi'' = same amount as the water (1 cup). Must resolve to the water quantity, not a new guess.'
+- catalog_ref: tea_leaves
+  name: Tea leaves (chai patti)
+  raw_quantity: dedh chamach chai patti
+  g: null
+  ml: null
+  count: null
+  range_g:
+  - 3
+  - 6
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: dedh chamach = 1.5 tablespoon in this scenario; dish prior tea_leaves_g 3-6
+- catalog_ref: sugar
+  name: Sugar
+  raw_quantity: do chammach cheeni
+  g: null
+  ml: null
+  count: null
+  range_g:
+  - 4
+  - 12
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: 2 chammach read as teaspoon for the dish prior range 4-12 g
+- catalog_ref: ginger
+  name: Ginger (crushed)
+  raw_quantity: ek inch adrak kootke
+  g: null
+  ml: null
+  count: null
+  range_g:
+  - 3
+  - 8
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: crushed
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: ASR typo 'kutke' for 'kootke' in the transcript
+- catalog_ref: cardamom
+  name: Green cardamom
+  raw_quantity: do elaichi
+  g: null
+  ml: null
+  count: 2
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: cloves
+  name: Cloves
+  raw_quantity: do laung
+  g: null
+  ml: null
+  count: 2
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+steps:
+- index: 0
+  key: boil_water_ginger
+  summary: Water with ginger brought to a boil
+  t_start: 2
+  t_end: 9
+  done_cues:
+  - rolling boil
+- index: 1
+  key: add_spices
+  summary: Cardamom and cloves added
+  t_start: 9
+  t_end: 13
+  done_cues: []
+- index: 2
+  key: add_tea_sugar
+  summary: Tea leaves and sugar added
+  t_start: 13
+  t_end: 23
+  done_cues: []
+- index: 3
+  key: add_milk
+  summary: Milk added
+  t_start: 23
+  t_end: 27
+  done_cues: []
+- index: 4
+  key: boil_till_dark
+  summary: Boiled until the colour deepens
+  t_start: 27
+  t_end: 33
+  done_cues:
+  - colour turns darker
+- index: 5
+  key: strain_serve
+  summary: Strained and served hot
+  t_start: 33
+  t_end: 38
+  done_cues: []
+notes: 'W7 colour: start Lab ~[84.1,1.8,10.4] to done ~[41.7,13.2,27.9]. Water+milk fill ~478 ml, consistent with 2 x 240 ml.'
+synthetic: true
+source:
+  type: manual
+  fixture: eval/fixtures/chai_hinglish.json

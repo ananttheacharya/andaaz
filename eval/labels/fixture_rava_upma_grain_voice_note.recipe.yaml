@@ -1,0 +1,236 @@
+title: Rava Upma (voice note)
+dish_id: null
+dish_hint: rava upma (voice note)
+modality: audio_only
+servings_base: null
+gt_status: verified
+ground_truth_basis: authored scenario for synthetic fixture rava_upma_grain_voice_note
+ingredients:
+- catalog_ref: null
+  name: Rava (semolina), coarse
+  raw_quantity: ek katori mota rava
+  g: null
+  ml: 150
+  count: null
+  range_g: null
+  range_ml:
+  - 120
+  - 160
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: coarse
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: Coarse grain is a speech-only hint ('mota'). No W7 grain measurement exists in audio_only mode.
+- catalog_ref: water
+  name: Water
+  raw_quantity: teen katori paani
+  g: null
+  ml: 450
+  count: null
+  range_g: null
+  range_ml:
+  - 400
+  - 480
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: 3 katori x 150 ml
+- catalog_ref: salt
+  name: Salt
+  raw_quantity: sawa chammach namak
+  g: null
+  ml: null
+  count: null
+  range_g:
+  - 6
+  - 23
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: 'sawa = 1.25 units. chammach is ambiguous: 1.25 tsp is ~7.5 g and 1.25 tbsp is ~22.5 g. Ask the mom, do not guess.'
+- catalog_ref: asafoetida
+  name: Hing
+  raw_quantity: chutki bhar hing
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: chutki = pinch
+- catalog_ref: null
+  name: Mixed vegetables
+  raw_quantity: paune katori sabzi
+  g: null
+  ml: 113
+  count: null
+  range_g: null
+  range_ml:
+  - 90
+  - 130
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: 0.75 x 150 ml. Vegetables not named. Catalog gap
+- catalog_ref: green_chilli
+  name: Green chilli
+  raw_quantity: do hari mirch
+  g: null
+  ml: null
+  count: 2
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: ginger
+  name: Ginger (grated)
+  raw_quantity: adrak kaddu kas karke
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: grated
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: ASR splits 'kaddukas' into 'kaddu kas'
+- catalog_ref: mustard_seeds
+  name: Mustard seeds
+  raw_quantity: sarson ke daane
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: null
+  name: Urad dal
+  raw_quantity: urad dal
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: catalog gap
+- catalog_ref: ghee
+  name: Ghee
+  raw_quantity: upar se ek chammach ghee
+  g: null
+  ml: 5
+  count: null
+  range_g: null
+  range_ml:
+  - 5
+  - 15
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: one chammach of ghee; unit ambiguous
+steps:
+- index: 0
+  key: boil_water
+  summary: Water heated
+  t_start: 6
+  t_end: 10
+  done_cues: []
+- index: 1
+  key: vegetables_ginger
+  summary: Vegetables and grated ginger added
+  t_start: 20
+  t_end: 30
+  done_cues: []
+- index: 2
+  key: tadka
+  summary: Mustard seeds and urad dal tempered
+  t_start: 31
+  t_end: 36
+  done_cues:
+  - seeds splutter
+- index: 3
+  key: ghee_top
+  summary: Ghee added on top
+  t_start: 37
+  t_end: 42
+  done_cues: []
+- index: 4
+  key: add_rava
+  summary: Rava added slowly and stirred
+  t_start: 44
+  t_end: 50
+  done_cues:
+  - no lumps
+notes: Voice-note only. No W1/W3/W7. Expect open questions on 'chammach' units.
+synthetic: true
+source:
+  type: manual
+  fixture: eval/fixtures/rava_upma_grain_voice_note.json

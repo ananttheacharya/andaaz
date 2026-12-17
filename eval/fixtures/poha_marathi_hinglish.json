@@ -1,0 +1,558 @@
+{
+  "fixture_id": "poha_marathi_hinglish",
+  "synthetic": true,
+  "description": "Marathi-Hinglish breakfast. Multilingual catalog resolution (meeth=salt, mohari, shengdana, kothimbir) and chavinusar, which is not in the catalog, so it is to_taste.",
+  "modality": "video",
+  "capture_id": "fx_poha_marathi",
+  "duration_s": 52,
+  "dish_hint": "kanda poha (Marathi)",
+  "servings_hint": null,
+  "languages": [
+    "mr-IN",
+    "hi-IN"
+  ],
+  "witnesses": {
+    "w1_pegasus_segments": {
+      "witness": "w1_pegasus_segments",
+      "witness_version": "1",
+      "capture_id": "fx_poha_marathi",
+      "model_id": "us.twelvelabs.pegasus-1-5-v1:0",
+      "input": {},
+      "items": [
+        {
+          "t": 2,
+          "kind": "step_segment",
+          "data": {
+            "label": "rinse_poha",
+            "summary": "Poha rinsed and soaked"
+          },
+          "t_end": 6,
+          "confidence": 0.7
+        },
+        {
+          "t": 6,
+          "kind": "step_segment",
+          "data": {
+            "label": "chop_onion",
+            "summary": "Onion chopped finely"
+          },
+          "t_end": 11,
+          "confidence": 0.8
+        },
+        {
+          "t": 18,
+          "kind": "step_segment",
+          "data": {
+            "label": "tadka_mohari",
+            "summary": "Oil heated, mustard seeds spluttered"
+          },
+          "t_end": 24,
+          "confidence": 0.7
+        },
+        {
+          "t": 24,
+          "kind": "step_segment",
+          "data": {
+            "label": "saute_peanuts_onion",
+            "summary": "Peanuts and onion sauteed"
+          },
+          "t_end": 31,
+          "confidence": 0.65
+        },
+        {
+          "t": 31,
+          "kind": "step_segment",
+          "data": {
+            "label": "season",
+            "summary": "Seasoned with salt and sour powder"
+          },
+          "t_end": 40,
+          "confidence": 0.5
+        },
+        {
+          "t": 40,
+          "kind": "step_segment",
+          "data": {
+            "label": "garnish",
+            "summary": "Chopped coriander and lemon added"
+          },
+          "t_end": 52,
+          "confidence": 0.6
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 52,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w3_nova_video": {
+      "witness": "w3_nova_video",
+      "witness_version": "1",
+      "capture_id": "fx_poha_marathi",
+      "model_id": "us.amazon.nova-2-lite-v1:0",
+      "input": {},
+      "items": [
+        {
+          "t": 1,
+          "kind": "segment",
+          "data": {
+            "summary": "steel bowl of flattened rice, hand-held, home kitchen"
+          },
+          "t_end": 12,
+          "confidence": 0.75
+        },
+        {
+          "t": 2,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "poha",
+            "form": "thick flattened rice",
+            "evidence": "katori of poha"
+          },
+          "confidence": 0.8
+        },
+        {
+          "t": 19,
+          "kind": "ingredient_visual",
+          "data": {
+            "ingredient": "peanuts",
+            "form": "raw",
+            "evidence": "peanuts in the pan"
+          },
+          "confidence": 0.7
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 14000,
+        "output_tokens": 900,
+        "media_seconds": 52,
+        "cost_usd": 0.02
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w6_transcribe": {
+      "witness": "w6_transcribe",
+      "witness_version": "1",
+      "capture_id": "fx_poha_marathi",
+      "model_id": "aws.transcribe.hi-IN",
+      "input": {},
+      "items": [
+        {
+          "t": 2.0,
+          "kind": "word",
+          "data": {
+            "word": "don"
+          },
+          "t_end": 2.57,
+          "confidence": 0.9
+        },
+        {
+          "t": 2.57,
+          "kind": "word",
+          "data": {
+            "word": "katori"
+          },
+          "t_end": 3.14,
+          "confidence": 0.9
+        },
+        {
+          "t": 3.14,
+          "kind": "word",
+          "data": {
+            "word": "poha"
+          },
+          "t_end": 3.71,
+          "confidence": 0.9
+        },
+        {
+          "t": 3.71,
+          "kind": "word",
+          "data": {
+            "word": "ghya"
+          },
+          "t_end": 4.29,
+          "confidence": 0.9
+        },
+        {
+          "t": 4.29,
+          "kind": "word",
+          "data": {
+            "word": "pani"
+          },
+          "t_end": 4.86,
+          "confidence": 0.9
+        },
+        {
+          "t": 4.86,
+          "kind": "word",
+          "data": {
+            "word": "ghalun"
+          },
+          "t_end": 5.43,
+          "confidence": 0.9
+        },
+        {
+          "t": 5.43,
+          "kind": "word",
+          "data": {
+            "word": "dhuwa"
+          },
+          "t_end": 6.0,
+          "confidence": 0.55
+        },
+        {
+          "t": 6.0,
+          "kind": "word",
+          "data": {
+            "word": "ek"
+          },
+          "t_end": 6.83,
+          "confidence": 0.9
+        },
+        {
+          "t": 6.83,
+          "kind": "word",
+          "data": {
+            "word": "kanda"
+          },
+          "t_end": 7.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 7.67,
+          "kind": "word",
+          "data": {
+            "word": "finely"
+          },
+          "t_end": 8.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 8.5,
+          "kind": "word",
+          "data": {
+            "word": "chopped"
+          },
+          "t_end": 9.33,
+          "confidence": 0.9
+        },
+        {
+          "t": 9.33,
+          "kind": "word",
+          "data": {
+            "word": "karun"
+          },
+          "t_end": 10.17,
+          "confidence": 0.9
+        },
+        {
+          "t": 10.17,
+          "kind": "word",
+          "data": {
+            "word": "ghya"
+          },
+          "t_end": 11.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 12.0,
+          "kind": "word",
+          "data": {
+            "word": "halad"
+          },
+          "t_end": 13.25,
+          "confidence": 0.9
+        },
+        {
+          "t": 13.25,
+          "kind": "word",
+          "data": {
+            "word": "ek"
+          },
+          "t_end": 14.5,
+          "confidence": 0.9
+        },
+        {
+          "t": 14.5,
+          "kind": "word",
+          "data": {
+            "word": "chimut"
+          },
+          "t_end": 15.75,
+          "confidence": 0.9
+        },
+        {
+          "t": 15.75,
+          "kind": "word",
+          "data": {
+            "word": "daal"
+          },
+          "t_end": 17.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 18.0,
+          "kind": "word",
+          "data": {
+            "word": "tel"
+          },
+          "t_end": 18.86,
+          "confidence": 0.9
+        },
+        {
+          "t": 18.86,
+          "kind": "word",
+          "data": {
+            "word": "garam"
+          },
+          "t_end": 19.71,
+          "confidence": 0.9
+        },
+        {
+          "t": 19.71,
+          "kind": "word",
+          "data": {
+            "word": "karun"
+          },
+          "t_end": 20.57,
+          "confidence": 0.9
+        },
+        {
+          "t": 20.57,
+          "kind": "word",
+          "data": {
+            "word": "mohari"
+          },
+          "t_end": 21.43,
+          "confidence": 0.7
+        },
+        {
+          "t": 21.43,
+          "kind": "word",
+          "data": {
+            "word": "ghalun"
+          },
+          "t_end": 22.29,
+          "confidence": 0.9
+        },
+        {
+          "t": 22.29,
+          "kind": "word",
+          "data": {
+            "word": "phodni"
+          },
+          "t_end": 23.14,
+          "confidence": 0.65
+        },
+        {
+          "t": 23.14,
+          "kind": "word",
+          "data": {
+            "word": "karaychi"
+          },
+          "t_end": 24.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 24.0,
+          "kind": "word",
+          "data": {
+            "word": "shengdana"
+          },
+          "t_end": 26.33,
+          "confidence": 0.6
+        },
+        {
+          "t": 26.33,
+          "kind": "word",
+          "data": {
+            "word": "bhajun"
+          },
+          "t_end": 28.67,
+          "confidence": 0.9
+        },
+        {
+          "t": 28.67,
+          "kind": "word",
+          "data": {
+            "word": "ghya"
+          },
+          "t_end": 31.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 31.0,
+          "kind": "word",
+          "data": {
+            "word": "meeth"
+          },
+          "t_end": 33.25,
+          "confidence": 0.9
+        },
+        {
+          "t": 33.25,
+          "kind": "word",
+          "data": {
+            "word": "chavinusar"
+          },
+          "t_end": 35.5,
+          "confidence": 0.5
+        },
+        {
+          "t": 35.5,
+          "kind": "word",
+          "data": {
+            "word": "ek"
+          },
+          "t_end": 37.75,
+          "confidence": 0.9
+        },
+        {
+          "t": 37.75,
+          "kind": "word",
+          "data": {
+            "word": "chimut"
+          },
+          "t_end": 40.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 40.0,
+          "kind": "word",
+          "data": {
+            "word": "mirchi"
+          },
+          "t_end": 42.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 42.0,
+          "kind": "word",
+          "data": {
+            "word": "aur"
+          },
+          "t_end": 44.0,
+          "confidence": 0.9
+        },
+        {
+          "t": 44.0,
+          "kind": "word",
+          "data": {
+            "word": "kothimbir"
+          },
+          "t_end": 46.0,
+          "confidence": 0.5
+        },
+        {
+          "t": 46.0,
+          "kind": "word",
+          "data": {
+            "word": "thoda"
+          },
+          "t_end": 47.2,
+          "confidence": 0.9
+        },
+        {
+          "t": 47.2,
+          "kind": "word",
+          "data": {
+            "word": "lemon"
+          },
+          "t_end": 48.4,
+          "confidence": 0.9
+        },
+        {
+          "t": 48.4,
+          "kind": "word",
+          "data": {
+            "word": "pilo"
+          },
+          "t_end": 49.6,
+          "confidence": 0.9
+        },
+        {
+          "t": 49.6,
+          "kind": "word",
+          "data": {
+            "word": "upar"
+          },
+          "t_end": 50.8,
+          "confidence": 0.9
+        },
+        {
+          "t": 50.8,
+          "kind": "word",
+          "data": {
+            "word": "se"
+          },
+          "t_end": 52.0,
+          "confidence": 0.9
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 52,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    },
+    "w7_geometry": {
+      "witness": "w7_geometry",
+      "witness_version": "1",
+      "capture_id": "fx_poha_marathi",
+      "model_id": "andaaz-geometry-cpu",
+      "input": {},
+      "items": [
+        {
+          "t": 2,
+          "kind": "scale",
+          "data": {
+            "mm_per_px": 0.47,
+            "sigma_mm_per_px": 0.05,
+            "anchors_used": [
+              "steel_katori_rim"
+            ]
+          },
+          "confidence": 0.7
+        },
+        {
+          "t": 2,
+          "kind": "container",
+          "data": {
+            "utensil_class": "katori",
+            "diameter_cm": 10.0,
+            "height_cm": 4.5,
+            "capacity_ml": 150.0,
+            "fill_fraction": 1.0,
+            "fill_ml": 150.0,
+            "sigma_ml": 10.0
+          },
+          "confidence": 0.7
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "media_seconds": 0.0,
+        "cost_usd": 0.0
+      },
+      "created_at": "2026-12-17T00:00:00Z"
+    }
+  }
+}

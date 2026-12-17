@@ -1,0 +1,343 @@
+description: Wild in-the-wild cooking videos for Pass 0 and extraction eval. Metadata verified with yt-dlp; no media downloaded (see download_status).
+generated_on: '2026-12-17'
+discovery: yt-dlp ytsearch8 queries (flat), then yt-dlp --dump-json --no-download per candidate (45 checked, 19 selected).
+download_status: 'BLOCKED: yt-dlp --no-download metadata succeeded, but media downloads failed with HTTP 429 and then YouTube ''Sign in to confirm you''re not a bot''. Bypass not attempted. local_file is null for all entries.'
+caveats:
+- No video was watched. quality_notes and languages come from metadata (channel name, resolution, title, description) and must be checked after download.
+- Most selected channels are professional or studio channels, not handheld home-cook footage. Only the B and C entries were chosen partly for language or minimal style, and none is verified handheld.
+- Ground truth exists only for category A, and only as quantities written in the description (not verified against audio or video).
+counts:
+  total: 19
+  A_with_gt: 10
+  B_andaaz_worst_case: 5
+  C_unseen_or_minimal: 4
+  downloaded: 0
+videos:
+- id: wild_masala_chai_01
+  url: https://www.youtube.com/watch?v=F4ls0vVjp4A
+  title: How to Make Authentic Indian Masala Chai at Home
+  channel: From Ma's Kitchen
+  duration_s: 216
+  category: A_with_gt
+  languages:
+  - en-IN
+  dish_hint: masala chai
+  has_captions: true
+  quality_notes: professional-looking 4K landscape; channel name suggests home cook; style not visually verified
+  gt_status: description_extracted
+  label_file: eval/labels/wild_masala_chai_01.recipe.yaml
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_gajar_halwa_01
+  url: https://www.youtube.com/watch?v=D98FbtyBsgw
+  title: Gajar Ka Halwa Recipe | Homemade Carrot Halwa | Indian Dessert Recipe - Smita
+  channel: Get Curried
+  duration_s: 222
+  category: A_with_gt
+  languages:
+  - en-IN
+  dish_hint: gajar ka halwa
+  has_captions: true
+  quality_notes: professional studio channel (Get Curried); not handheld; visual check pending
+  gt_status: description_extracted
+  label_file: eval/labels/wild_gajar_halwa_01.recipe.yaml
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_poha_01
+  url: https://www.youtube.com/watch?v=1UE94oYBUfY
+  title: Poha Upma Recipe | Poha Recipe | Easy Breakfast Recipe
+  channel: Bhusanur.cooking
+  duration_s: 207
+  category: A_with_gt
+  languages:
+  - en-IN
+  dish_hint: kanda poha / poha upma
+  has_captions: true
+  quality_notes: home-kitchen channel per name; 1080p landscape; style not visually verified
+  gt_status: description_extracted
+  label_file: eval/labels/wild_poha_01.recipe.yaml
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_dal_tadka_01
+  url: https://www.youtube.com/watch?v=tmiGPrOiUQE
+  title: Punjabi Dal Tadka Dal | Fry Dhaba Style | पंजाबी दाल तड़का दाल फ़्राई ढाबा वाली | Kunal Kapur Recipe
+  channel: Kunal Kapur
+  duration_s: 98
+  category: A_with_gt
+  languages:
+  - hi-IN
+  - en-IN
+  dish_hint: dal tadka
+  has_captions: true
+  quality_notes: professional chef channel (Kunal Kapur); not handheld
+  gt_status: description_extracted
+  label_file: eval/labels/wild_dal_tadka_01.recipe.yaml
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_jeera_rice_01
+  url: https://www.youtube.com/watch?v=8IMIOEGoVQE
+  title: Jeera rice recipe | non sticky jeera rice in pressure cooker | quick & easy restaurant style
+  channel: Shruti's Cooking channel
+  duration_s: 83
+  category: A_with_gt
+  languages:
+  - en-IN
+  dish_hint: jeera rice
+  has_captions: false
+  quality_notes: short home-channel clip (83 s, 1080p landscape); style not visually verified
+  gt_status: description_extracted
+  label_file: eval/labels/wild_jeera_rice_01.recipe.yaml
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_upma_01
+  url: https://www.youtube.com/watch?v=NdfBxJzMuFY
+  title: Rava Upma Recipe/ Veg Rava Upma/ Breakfast Recipes
+  channel: Dindigul Food Court
+  duration_s: 180
+  category: A_with_gt
+  languages:
+  - en-IN
+  dish_hint: rava upma
+  has_captions: false
+  quality_notes: home-style channel (Dindigul Food Court); 1080p; style not visually verified
+  gt_status: description_extracted
+  label_file: eval/labels/wild_upma_01.recipe.yaml
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_khichdi_01
+  url: https://www.youtube.com/watch?v=5hIYdnIerJg
+  title: Simple and tasty Dal Khichadi recipe|Moong dal khichdi recipe|Dal khichdi recipe|
+  channel: Shri Mahalakshami Kitchen
+  duration_s: 200
+  category: A_with_gt
+  languages:
+  - en-IN
+  dish_hint: dal khichdi
+  has_captions: true
+  quality_notes: home-style channel (Shri Mahalakshami Kitchen); 1080p; style not visually verified; description units ambiguous
+  gt_status: needs_review
+  label_file: eval/labels/wild_khichdi_01.recipe.yaml
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_besan_chilla_01
+  url: https://www.youtube.com/watch?v=bI88-pPUEVk
+  title: Quick Besan Chilla Recipe | बेसन का चीला | Besan Suji Ka Cheela | सूजी और बेसन का झटपट नाश्ता
+  channel: Ashus Veg Delicacies
+  duration_s: 204
+  category: A_with_gt
+  languages:
+  - hi-IN
+  - en-IN
+  dish_hint: besan chilla
+  has_captions: true
+  quality_notes: home-style channel (Ashus Veg Delicacies); 4K landscape; style not visually verified; description list mixes batter and chutney
+  gt_status: needs_review
+  label_file: eval/labels/wild_besan_chilla_01.recipe.yaml
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_rasam_01
+  url: https://www.youtube.com/watch?v=wopajgM2tvk
+  title: 1 ಟಮಾಟೋ ಉಪಯೋಗಿಸಿ ಕೇವಲ 10 ನಿಮಿಷದಲ್ಲಿ ರಸ ಮಾಡಿ | Very Fast Rasam Recipe | Quick & Tasty Rasam Recipe
+  channel: Rekha Aduge
+  duration_s: 181
+  category: A_with_gt
+  languages:
+  - kn-IN
+  - en-IN
+  dish_hint: tomato rasam
+  has_captions: false
+  quality_notes: home channel (Rekha Aduge), Kannada narration; 720p landscape; style not visually verified
+  gt_status: description_extracted
+  label_file: eval/labels/wild_rasam_01.recipe.yaml
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_tilgul_01
+  url: https://www.youtube.com/watch?v=wPtXn18W2VE
+  title: पाक न करता व हाताला चटके न देता मऊसूद तिळगुळाचे लाडू | No syrup soft TilGul Ladoo Madhura
+  channel: MadhurasRecipe Marathi
+  duration_s: 437
+  category: A_with_gt
+  languages:
+  - mr-IN
+  - en-IN
+  dish_hint: til gul ladoo (no-syrup)
+  has_captions: true
+  quality_notes: vertical 1080x1920 (phone-style aspect); Marathi channel; chapter timestamps available; hand-held style not verified
+  gt_status: description_extracted
+  label_file: eval/labels/wild_tilgul_01.recipe.yaml
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_kannada_dal_fry_01
+  url: https://www.youtube.com/watch?v=WI2prwRQNms
+  title: (ಹೋಟೆಲ್ ಸ್ಟೈಲ್ ದಾಲ್ ಫ್ರೈ) Dal fry recipe Kannada | How to make dal for rice chapati | Maduva vidhana
+  channel: Veg Recipes of Karnataka
+  duration_s: 182
+  category: B_andaaz_worst_case
+  languages:
+  - kn-IN
+  - en-IN
+  dish_hint: dal fry
+  has_captions: true
+  quality_notes: Kannada narration with English subs; no ingredient list in description, so no ground truth; style not verified
+  gt_status: none
+  label_file: null
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_kannada_khichdi_01
+  url: https://www.youtube.com/watch?v=AGxFED_o7Po
+  title: Dal Khichdi in Kannada | ಬೆಳೆ ಕಿಚಡಿ | Moong Dal Khichdi Recipe in Kannada | Rekha Aduge
+  channel: Rekha Aduge
+  duration_s: 339
+  category: B_andaaz_worst_case
+  languages:
+  - kn-IN
+  dish_hint: dal khichdi (Kannada)
+  has_captions: true
+  quality_notes: Kannada narration, 720p; no ingredient list; style not verified
+  gt_status: none
+  label_file: null
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_tamil_rava_upma_01
+  url: https://www.youtube.com/watch?v=l7cVXR3O1qo
+  title: உப்புமா இப்படி செஞ்சா அடுத்து அடிக்கடி செய்வீங்க | Easy Rava Upma in Tamil | Easy breakfast recipes
+  channel: Tamil Food Corner
+  duration_s: 268
+  category: B_andaaz_worst_case
+  languages:
+  - ta-IN
+  dish_hint: rava upma (Tamil)
+  has_captions: true
+  quality_notes: Tamil narration; 1080p; description has no ingredient list; vague wording expected but not verified
+  gt_status: none
+  label_file: null
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_telugu_jeera_rice_01
+  url: https://www.youtube.com/watch?v=D6Eb5SmH7WU
+  title: '#JEERARICE| జీరా రైస్ | Cumin Rice Recipe In Just 5mins TELUGU | ఈజీ రెస్టారంట్ స్టైల్ జీరా రైస్'
+  channel: Vismai Food
+  duration_s: 84
+  category: B_andaaz_worst_case
+  languages:
+  - te-IN
+  dish_hint: jeera rice (Telugu)
+  has_captions: true
+  quality_notes: short Telugu clip (84 s), 1080p; no ingredient list; style not verified
+  gt_status: none
+  label_file: null
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_marathi_tilgul_01
+  url: https://www.youtube.com/watch?v=3nYPUxL9hj0
+  title: 1/2 kg tilache ladoo | Tilgul ladoo recipe | how to make Tilgul ladoo | easy til gud ladoo | Tilgul
+  channel: Sharad patil recipe marathi
+  duration_s: 166
+  category: B_andaaz_worst_case
+  languages:
+  - mr-IN
+  dish_hint: til gul ladoo (Marathi)
+  has_captions: true
+  quality_notes: Marathi narration; 2560x1440; description has no usable ingredient list; style not verified
+  gt_status: none
+  label_file: null
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_hostel_cheese_maggi_01
+  url: https://www.youtube.com/watch?v=7VksgzHc-F8
+  title: Cheese Maggi in Hostel – The Ultimate Late-Night Snack!
+  channel: Adarsh Panjikar
+  duration_s: 76
+  category: C_unseen_or_minimal
+  languages:
+  - en-IN
+  dish_hint: cheese maggi (hostel)
+  has_captions: true
+  quality_notes: 4K landscape vlog-style per title; no ingredient list in description; style not visually verified
+  gt_status: none
+  label_file: null
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_scrambled_eggs_01
+  url: https://www.youtube.com/watch?v=4bQCck_qO88
+  title: How to Make Creamy Scrambled Eggs | Yummy Ph
+  channel: YUMMY Ph
+  duration_s: 44
+  category: C_unseen_or_minimal
+  languages:
+  - en-US
+  dish_hint: scrambled eggs
+  has_captions: true
+  quality_notes: 44 s clip; no ingredient list; style not verified
+  gt_status: none
+  label_file: null
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_omelette_01
+  url: https://www.youtube.com/watch?v=ixpYIgHlU60
+  title: How To Make an Omelette
+  channel: Casual Cooking
+  duration_s: 90
+  category: C_unseen_or_minimal
+  languages:
+  - en-US
+  dish_hint: omelette
+  has_captions: true
+  quality_notes: 90 s clip; no ingredient list; affiliate-link description; style not verified
+  gt_status: none
+  label_file: null
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false
+- id: wild_aglio_olio_01
+  url: https://www.youtube.com/watch?v=mmE63IPiNp4
+  title: 'Spaghetti Aglio E Olio: 5 Ingredient Pasta Recipe!'
+  channel: Donal Skehan
+  duration_s: 331
+  category: C_unseen_or_minimal
+  languages:
+  - en
+  dish_hint: spaghetti aglio e olio
+  has_captions: true
+  quality_notes: professional chef channel (Donal Skehan); title says '5 ingredients' but the description lists none; not handheld
+  gt_status: none
+  label_file: null
+  local_file: null
+  modality: video
+  metadata_verified: true
+  download_verified: false

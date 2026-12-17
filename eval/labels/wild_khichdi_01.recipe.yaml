@@ -1,0 +1,214 @@
+title: Simple and tasty Dal Khichadi recipe | Moong dal khichdi recipe
+dish_id: null
+dish_hint: dal khichdi / moong dal khichdi
+modality: video
+source:
+  type: youtube
+  video_id: 5hIYdnIerJg
+  url: https://www.youtube.com/watch?v=5hIYdnIerJg
+servings_base: null
+gt_status: needs_review
+ground_truth_basis: video description text only (not verified against video or captions)
+ingredients:
+- catalog_ref: rice
+  name: Rice
+  raw_quantity: 1 cup
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: moong_dal
+  name: Mug dal (moong dal)
+  raw_quantity: 1/2 cup
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: salt
+  name: Salt
+  raw_quantity: 1 tbps
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: '''tbps'' as written; spelled ''Solt'' in description'
+- catalog_ref: mustard_seeds
+  name: Mustard seeds
+  raw_quantity: 1/2 tbps
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: cumin
+  name: Jira (cumin) seeds
+  raw_quantity: 1/2 tbps
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: garlic
+  name: Garlic
+  raw_quantity: 1 tbps
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: curry_leaves
+  name: Curry leaves
+  raw_quantity: 5 to 10
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count:
+  - 5
+  - 10
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: tomato
+  name: Tomato, chopped
+  raw_quantity: '1'
+  g: null
+  ml: null
+  count: 1
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: chopped
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: oil
+  name: Oil
+  raw_quantity: 3 tbps
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: red_chilli_powder
+  name: Chili powder
+  raw_quantity: 1 tbps
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: unusually large amount; verify
+- catalog_ref: turmeric
+  name: Turmeric
+  raw_quantity: 1 tbps
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: true
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: unusually large amount; verify
+steps: []
+notes: Quantities are as written; 'tbps' is ambiguous and several amounts look implausible. Flagged needs_review.

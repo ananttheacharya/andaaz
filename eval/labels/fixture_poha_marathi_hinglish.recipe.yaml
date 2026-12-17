@@ -1,0 +1,251 @@
+title: Kanda Poha (Marathi-Hinglish)
+dish_id: null
+dish_hint: kanda poha (Marathi)
+modality: video
+servings_base: null
+gt_status: verified
+ground_truth_basis: authored scenario for synthetic fixture poha_marathi_hinglish
+ingredients:
+- catalog_ref: null
+  name: Poha (flattened rice)
+  raw_quantity: don katori poha
+  g: null
+  ml: 300
+  count: null
+  range_g: null
+  range_ml:
+  - 250
+  - 320
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: '2 katori x 150 ml (W7 katori capacity). Catalog gap: poha'
+- catalog_ref: onion
+  name: Onion (finely chopped)
+  raw_quantity: ek kanda finely chopped karun
+  g: null
+  ml: null
+  count: 1
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: finely chopped
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: turmeric
+  name: Turmeric
+  raw_quantity: halad ek chimut
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: chimut = pinch
+- catalog_ref: oil
+  name: Oil
+  raw_quantity: tel garam karun
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: mustard_seeds
+  name: Mustard seeds
+  raw_quantity: mohari
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: 'ASR typo risk: ''mohari'''
+- catalog_ref: peanuts
+  name: Peanuts
+  raw_quantity: shengdana bhajun
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: ASR gives 'shengdana' ~ 'shingdana'
+- catalog_ref: salt
+  name: Salt
+  raw_quantity: meeth
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: Marathi 'meeth' = salt (catalog synonym mr)
+- catalog_ref: null
+  name: Chavinusar (sour seasoning)
+  raw_quantity: meeth chavinusar ek chimut
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: 'multilingual test: not in catalog, so catalog_ref null and to_taste. ASR gives ''chavinasar'''
+- catalog_ref: green_chilli
+  name: Green chilli
+  raw_quantity: mirchi
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: coriander_leaves
+  name: Coriander leaves
+  raw_quantity: kothimbir
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: ASR gives 'kothimbeer'
+- catalog_ref: null
+  name: Lemon
+  raw_quantity: thoda lemon pilo upar se
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  notes: not in catalog
+steps:
+- index: 0
+  key: rinse_poha
+  summary: Poha rinsed and soaked
+  t_start: 2
+  t_end: 6
+  done_cues: []
+- index: 1
+  key: chop_onion
+  summary: Onion finely chopped
+  t_start: 6
+  t_end: 11
+  done_cues: []
+- index: 2
+  key: tadka_mohari
+  summary: Oil heated; mustard seeds spluttered
+  t_start: 18
+  t_end: 24
+  done_cues:
+  - mustard seeds splutter
+- index: 3
+  key: saute_peanuts_onion
+  summary: Peanuts and onion sauteed
+  t_start: 24
+  t_end: 31
+  done_cues: []
+- index: 4
+  key: season
+  summary: Seasoned with salt and chavinusar
+  t_start: 31
+  t_end: 40
+  done_cues: []
+- index: 5
+  key: garnish
+  summary: Coriander and lemon added
+  t_start: 40
+  t_end: 52
+  done_cues: []
+notes: Dish not in the seeds (dish_id null). Tests catalog resolution for mr terms.
+synthetic: true
+source:
+  type: manual
+  fixture: eval/fixtures/poha_marathi_hinglish.json

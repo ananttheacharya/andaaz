@@ -1,0 +1,183 @@
+title: पाक न करता व हाताला चटके न देता मऊसूद तिळगुळाचे लाडू | No syrup soft Tilgul
+dish_id: til_gul
+dish_hint: til gul ladoo (no-syrup)
+modality: video
+source:
+  type: youtube
+  video_id: wPtXn18W2VE
+  url: https://www.youtube.com/watch?v=wPtXn18W2VE
+servings_base: null
+gt_status: description_extracted
+ground_truth_basis: video description text only (not verified against video or captions)
+ingredients:
+- catalog_ref: jaggery
+  name: Jaggery (gul)
+  raw_quantity: 1 cup / 100 gm
+  g: 100
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: sesame
+  name: White sesame seeds
+  raw_quantity: 1 cup / 150 gm
+  g: 150
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: peanuts
+  name: Peanuts
+  raw_quantity: 1/2 cup / 75 gm
+  g: 75
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: water
+  name: Water
+  raw_quantity: 1 tbsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: cardamom
+  name: Cardamom powder
+  raw_quantity: 1/2 tsp
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: null
+- catalog_ref: null
+  name: Nutmeg powder
+  raw_quantity: a pinch
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: true
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  notes: catalog gap; 'चिमूटभर'
+steps:
+- index: 0
+  key: double_boil_jaggery
+  summary: Double-boil jaggery with water until it melts or turns soft
+  t_start: 42
+  t_end: 70
+  done_cues:
+  - jaggery melts or turns soft
+- index: 1
+  key: roast_sesame
+  summary: Roast sesame seeds on low heat
+  t_start: 70
+  t_end: 111
+  done_cues: []
+- index: 2
+  key: roast_peanuts
+  summary: Roast peanuts
+  t_start: 111
+  t_end: 147
+  done_cues: []
+- index: 3
+  key: check_jaggery
+  summary: Check the jaggery
+  t_start: 147
+  t_end: 175
+  done_cues: []
+- index: 4
+  key: blend_peanuts_sesame
+  summary: Blend peanuts and sesame seeds
+  t_start: 175
+  t_end: 226
+  done_cues: []
+- index: 5
+  key: roast_mixture
+  summary: Roast the mixture together
+  t_start: 226
+  t_end: 272
+  done_cues: []
+- index: 6
+  key: add_cardamom_nutmeg
+  summary: Add cardamom and nutmeg powder
+  t_start: 272
+  t_end: 294
+  done_cues: []
+- index: 7
+  key: roll_ladoos
+  summary: Roll ladoos
+  t_start: 294
+  t_end: 353
+  done_cues: []
+- index: 8
+  key: serve
+  summary: Serve
+  t_start: 353
+  t_end: 368
+  done_cues: []
+- index: 9
+  key: taste
+  summary: Taste
+  t_start: 368
+  t_end: 437
+  done_cues: []
+notes: Steps are taken from the video's chapter timestamps. The Introduction chapter (00:00-00:42) is not a cooking step and is skipped. Chapter titles are kept as written (including the typo 'Rasting').

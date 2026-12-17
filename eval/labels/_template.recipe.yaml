@@ -1,0 +1,53 @@
+# Ground-truth recipe template. Copy to eval/labels/<slug>.recipe.yaml and fill in.
+#
+# Rules:
+#  - Quantities come from the source (the video description, a mom's answer, or a
+#    hand transcript). Never invent a number. If the source says "to taste" or gives
+#    no amount, use to_taste: true or amount_stated: false, not a guessed value.
+#  - Keep the amount as written in raw_quantity. Fill g / ml / count only when the
+#    source states them (or converts them explicitly).
+#  - catalog_ref must be an id from db/seeds/ingredients.yaml, or null when there is
+#    no match (the name is still kept, so catalog gaps stay visible).
+#  - dish_id must be an id from db/seeds/dishes.yaml, or null for an unseen dish.
+#    Put the spoken or written dish name in dish_hint.
+#  - gt_status: verified (checked by a person against the video or the cook),
+#    description_extracted (copied from a text source only), or needs_review
+#    (ambiguous units, mixed sections, or implausible amounts).
+
+dish_id: masala_chai          # or null if unseen
+dish_hint: masala chai        # free text; always fill in
+title: Mom's Masala Chai
+modality: video               # video | audio_only
+source:                       # optional; where the ground truth came from
+  type: youtube               # youtube | recording | manual
+  url: https://www.youtube.com/watch?v=VIDEO_ID
+servings_base: 2              # null if not stated
+gt_status: verified           # verified | description_extracted | needs_review
+ground_truth_basis: mom confirmed on video   # optional; one line
+ingredients:
+  - catalog_ref: sugar
+    name: Sugar
+    raw_quantity: 2 tsp       # verbatim from the source; null if none given
+    g: 10                     # optional nominal (only if the source states grams)
+    ml: 12                    # optional nominal
+    count: null              # optional nominal (whole items, e.g. cardamom pods)
+    range_g: [6, 15]          # optional accepted range
+    range_ml: null
+    range_count: null         # optional, e.g. [2, 4] for "2-4 green chillies"
+    to_taste: false
+    amount_stated: true       # false when the source gives no amount at all
+    ambiguous_unit: false     # true for odd units such as "tbps" or unclear "chammach"
+    expected_cut: null        # optional, e.g. grated, chopped
+    expected_coarseness: null # optional, e.g. fine, coarse
+    expected_size_mm: null    # optional
+    expect_nyquist_limited: false
+    essential: true           # false for garnish or optional items
+    notes: null               # optional free text
+steps:
+  - index: 0
+    key: boil_water
+    summary: Boil water with spices
+    t_start: 10               # seconds; null if the source has no timestamps
+    t_end: 80
+    done_cues: ["rolling boil"]
+notes: null                   # optional; anything a reviewer should know

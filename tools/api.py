@@ -22,7 +22,6 @@ from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 import httpx
-
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel

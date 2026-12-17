@@ -24,6 +24,12 @@ We need to take a shaky, odd-angle, code-mixed cooking video and get *everything
 
 The **per-language winner is chosen by our own bake-off** (spike s5 plus the Saaras and Deepgram runs) on mom's audio, scored by WER and CER. Public Indic benchmarks contradict each other.
 
+## Decision layer
+
+| Role | Pick | Why this one | Key facts (checked Dec 17 2026, community sources) |
+|---|---|---|---|
+| **Classifier between models**, plus live triage and gates | **Jev** (TypeSafe AI) | Not a generator. It answers typed questions (`choice`, `score`, `noul`) with **calibrated confidence**, several in parallel, in about 70–500 ms. That's cheaper and faster than using Astra or Nova as a router, and the confidence gives us a principled "escalate when unsure" rule. | Not in the Bedrock catalog. It's an HTTPS API with a Bearer key, **text input only**. Priced per input token, with free output; no published rate limits. A community benchmark reports 94.9% routing accuracy for Jev vs 93.8% for a Haiku classifier (one README, not independent). **Fallback: Nova 2 Lite forced-tool classifier.** See PLAN.md decision points J1–J7. |
+
 ## Considered and rejected
 - **Mistral Voxtral on Bedrock:** marked legacy, and audio input is reportedly refused.
 - **Nova 2 Sonic as an ASR:** it's speech-to-speech, not a transcription service. It stays a P2 option for live voice.
@@ -45,4 +51,8 @@ The **per-language winner is chosen by our own bake-off** (spike s5 plus the Saa
 - [Transcribe batch language ID](https://docs.aws.amazon.com/transcribe/latest/dg/lang-id-batch.html)
 - [JumpStart models](https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-foundation-models-latest.html)
 - [AgentCore regions](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-regions.html)
+- [Jev as an LLM router (AWS Builder)](https://builder.aws.com/content/3JoJL1whRdHoUerKMxjg23g2rNe/jev-as-an-llm-router-fast-typed-decisions-for-model-selection)
+- [Jev on AWS: decision layers (AWS Builder)](https://builder.aws.com/content/3K0rpiZCCJzqYrmxpWFuJtGotsx/jev-on-aws-building-fast-ai-decision-layers-with-aws)
+- [jev-bedrock action group (GitHub)](https://github.com/codaaiteam/jev-bedrock)
+- [Jev router benchmark (GitHub)](https://github.com/mkiem/int-model-router-gen-classifier)
 - [AgentCore WebSocket](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-websocket.md)

@@ -17,6 +17,7 @@ One page listing everything Andaaz is built with. The reasons behind the model c
 | Measurement: bowl size, fill volume, piece size | **SAM 3** + **Depth Anything 3** | SageMaker AI (custom container) |
 | Kitchen sounds (sizzle, boil, pressure-cooker whistle, chopping) | **YAMNet** | SageMaker container and on-device TFLite |
 | Voice out (Hinglish) | **Amazon Polly**, Kajal neural voice (en-IN/hi-IN) | Managed |
+| Classifier between models, and decision gates: tier routing, live event triage, the speak gate, voice intent | **Jev** (TypeSafe AI), typed `choice`/`score`/`noul` with calibrated confidence. Nova 2 Lite is the fallback classifier. | External API (not on Bedrock), called from Lambda/AgentCore. Key in Secrets Manager. |
 | Recipe search embeddings, P2 | **Titan Text Embeddings V2** | Amazon Bedrock |
 | Live speech-to-speech, P2 | Nova 2 Sonic | Amazon Bedrock |
 
@@ -30,7 +31,7 @@ One page listing everything Andaaz is built with. The reasons behind the model c
 | REST API | **Amazon API Gateway** (Cognito authorizer) + **AWS Lambda** (Python) |
 | Database | **Amazon Aurora PostgreSQL Serverless v2**: Data API, scale-to-zero, `pgvector`, `pg_trgm` |
 | Media and recipe files | **Amazon S3**, versioned |
-| Secrets | **AWS Secrets Manager** |
+| Secrets | **AWS Secrets Manager**: the Jev API key |
 | Monitoring and cost | **Amazon CloudWatch**, AgentCore Observability, a per-call cost ledger table, **AWS Budgets** |
 | Infrastructure as code | **AWS CDK** (Python), plus the AgentCore starter toolkit CLI |
 | Region | **us-east-1**, for everything |

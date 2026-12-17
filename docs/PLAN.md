@@ -1,4 +1,4 @@
-# Andaaz — Plan (v4, frozen Dec 17 2026)
+# Andaaz — Plan (v5, Dec 17 2026: adds the Jev decision layer)
 
 > AWS-native Deep Capture + Live perception companion. Source of truth for scope; change via PR.
 
@@ -18,6 +18,7 @@
 
 **Decisions so far.**
 - **All video analysis and transcription on AWS** (Bedrock, SageMaker AI and AWS Marketplace models). Agents run on Strands + AgentCore.
+- **Jev (TypeSafe AI) is the decision layer.** It classifies and gates, deciding which model to call, whether to escalate and whether to speak. It never sees video or audio and never generates text, so the AWS-only rule for video and transcription still holds.
 - No AWS account yet, so setup is Day 0. Don't use the `lear-deploy` profile.
 - Team of 3–4. Product name: **Andaaz**.
 
@@ -49,6 +50,32 @@
 - **Wispr Flow:** not on AWS, and the API is enterprise-gated.
 
 The **winner per language** is decided by a Day 0–1 bake-off on mom's own audio (WER/CER), because public Indic benchmarks are inconclusive.
+
+### Decision layer: routing, gating and classification
+
+| Role | Pick | Why | Facts |
+|---|---|---|---|
+| **Classifier between models, plus yes/no gates** | **Jev** (TypeSafe AI "System One" decision model) | Typed answers with **calibrated confidence**: `choice` (pick one option), `score` (ordered scale), `noul` (calibrated yes/no). Several questions go in one parallel call. Reported latency is about 70–500 ms, which costs much less than asking Astra "which model should handle this?". | **Not on Bedrock**: an external HTTPS API with a Bearer key (`jv_live_…`), and no InvokeModel/Converse. **Text only**: the input is a `state` string, so we pass it perception events and witness JSON, never frames. Priced per input token, with free output. The endpoint and schema differ between community sources (`jevai.info/v1/systemone` vs `jevtypesafeai.com/api/v1/decide`), so spike 8 checks them against the official docs. |
+
+**How we call it.**
+- A single `services/common/router.py` wraps Jev. The key lives in Secrets Manager and the client timeout is 800 ms.
+- Every Jev call has a **fallback**: on timeout, error or confidence below the floor, Nova 2 Lite answers the same question through a forced tool. If that also fails, a static rule applies (the strongest tier, or "don't speak").
+- Each decision is logged to the cost ledger (question, answer, confidence, latency, the model it chose) so routing accuracy and savings go into the eval.
+- In agents it's a Strands tool (`decide`) exposed through AgentCore Gateway. The Bedrock router calls it directly before Converse.
+
+**Where it decides.**
+
+| # | Decision point | Jev questions | Effect |
+|---|---|---|---|
+| J1 | **Bedrock tier router** (`bedrock.py`) for every non-pinned LLM call | `tier: choice[nova-lite, astra-low, astra-xhigh]`, `complexity: score` | Easy extractions and rewrites go to Nova 2 Lite; only hard reasoning pays Astra prices. Calls that need strict JSON-schema output (the graph, patches) stay pinned to Astra. |
+| J2 | **Live event triage** (on every on-device event) | `needs_cloud: noul`, `route: choice[local_only, nova_check, marengo_localise, astra_diagnose]` | Most POUR/STIR events are settled by local metrology and never leave the phone. Cloud calls drop, and so does latency. |
+| J3 | **Intervention gate** (before the policy speaks) | `speak: noul`, `severity: score[info, nudge, warn, stop]` | Runs on top of the hysteresis and cooldown rules, to cut false alarms. |
+| J4 | **Live voice question routing** | `intent: choice[step_nav, repeat_mom, quantity, substitution, diagnosis, chit_chat]` | Navigation and "repeat mom" are served from pre-synthesised Polly lines with no LLM call. Quantity questions go to catalog plus Nova. Diagnosis goes to Astra. |
+| J5 | **Capture: per-field escalation** in the orchestrator | `escalate: choice[accept, inspect_clip, second_opinion, measure, ask_mom]` | Picks the cheapest tool that will resolve a low-confidence field, instead of Astra looping over every tool. |
+| J6 | **Capture: ASR chunk → witness weighting** | `lang_mix: choice[hi, kn, hinglish, kanglish, en, other]`, `keyterm_dense: noul` | Sets the per-chunk fusion weights for Saaras, Deepgram and Transcribe. |
+| J7 | **Mom's answer classification** (Pass 4) | `answer_kind: choice[confirm, correct_value, correct_order, unsure]` | `confirm` and `unsure` skip the Astra JSON patch. |
+
+J1–J3 are **P0**, because they drive live latency and cost. J4 is P0 for live voice. J5–J7 are **P1**.
 
 ### Region
 
@@ -102,7 +129,8 @@ Live mode pays about 250 ms extra round trip from India, which is acceptable aga
    - `measure(t,object)`: W7.
    - `transcript_window`.
    - `catalog_lookup`, `convert`, `dish_priors`, `add_question`.
-5. It loops until every field is confident or has become a question.
+   - `decide`: Jev (J5 escalation, J6 ASR weighting).
+5. It loops until every field is confident or has become a question. P1: Jev J5 picks the next tool for each low-confidence field.
 
 **Pass 3: Verifier.** An independent agent that tries to falsify each claim using clip windows, e.g. "sugar before the milk reduced? check 05:10–06:20". It uses Pegasus and Nova, with Astra adjudicating. The critical extraction also runs twice for self-consistency, and the results are diffed. Disagreements turn into fixes or questions.
 
@@ -149,7 +177,7 @@ Live mode pays about 250 ms extra round trip from India, which is acceptable aga
 - **Doneness:** ΔE2000 against mom's done colour.
 - **Cut size** (P1).
 
-**Cloud tiers** (events only):
+**Cloud tiers** (events only, after **Jev triage J2** has decided an event needs the cloud and which tier to use):
 - **Nova 2 Lite** (about 1–2 s, a 3–5 s clip plus **mom's reference frame**): ingredient identity, action and doneness confirmation.
 - **Marengo** (P1): step localisation.
 - **Astra:** diagnosis, recovery advice and Q&A.
@@ -161,10 +189,10 @@ Live mode pays about 250 ms extra round trip from India, which is acceptable aga
   - **Doneness.**
   - **Order/missing.**
   - **Timing.**
-- Policy: severity levels, at least 6 s between interventions, a 20 s cooldown per check, hysteresis.
+- Policy: severity levels, at least 6 s between interventions, a 20 s cooldown per check, hysteresis, and the **Jev speak gate (J3)** as a final check.
 
 **Live runtime** (AgentCore Runtime WebSocket, Cognito JWT; binary payloads chunked to 28 KB or less; reconnects when the 60-minute stream limit hits):
-- Transcribe streaming for voice commands and questions.
+- Transcribe streaming for voice commands and questions, with **Jev intent routing (J4)**.
 - Polly Kajal for Hinglish speech. Step lines are pre-synthesised.
 - A Strands agent on Astra for Q&A and judgments, with Gateway tools and Memory (calibrated utensils, preferences, past mistakes).
 - Stretch: Nova 2 Sonic speech-to-speech.
@@ -179,8 +207,9 @@ Live mode pays about 250 ms extra round trip from India, which is acceptable aga
 - Step Functions plus EventBridge for the capture pipeline.
 - AgentCore Runtime (capture-orchestrator, verifier, live-companion), Gateway, Memory and Observability.
 - Bedrock: Pegasus, Marengo, Nova 2 Lite, Astra, BDA.
+- Jev (external decision API, via `router.py`); its key is in Secrets Manager.
 - SageMaker AI: Saaras, Deepgram, the geometry container.
-- Transcribe, Polly, CloudWatch, Budgets.
+- Transcribe, Polly, CloudWatch, Budgets, Secrets Manager.
 
 **Aurora PostgreSQL Serverless v2** (Data API, scale-to-0, pgvector):
 - **Identity and family:** users, families, family_members.
@@ -201,7 +230,7 @@ README.md · docs/{architecture, model-selection, recipe-graph-spec, capture-eng
 schemas/                 JSON Schemas + codegen
 infra/                   AWS CDK (Python): Cognito, S3, Aurora, API GW+Lambda, Step Functions, SageMaker endpoints (+auto-teardown), IAM, Budgets; AgentCore via starter toolkit
 db/                      migrations/*.sql · seeds/*.yaml
-services/common/         bedrock.py (Converse/Invoke router: Pegasus, Nova, Astra, Marengo; forced-tool JSON for Nova; retries; token+$ ledger; 272K guard), sagemaker.py, db.py, assets.py, quantities.py
+services/common/         bedrock.py (Converse/Invoke router: Pegasus, Nova, Astra, Marengo; forced-tool JSON for Nova; retries; token+$ ledger; 272K guard), router.py (Jev decisions J1–J7, Nova fallback, decision ledger), sagemaker.py, db.py, assets.py, quantities.py
 services/capture/        preprocess, w1_pegasus_segments, w2_pegasus_recipe, w3_nova_video, w4_saaras, w5_deepgram, w6_transcribe, w7_geometry, w8_marengo, w9_bda, persist
 services/agents/capture_orchestrator/   orchestrator + verifier + clarify (Strands)
 services/agents/live_companion/         ws app, fusion, state_machine, evaluators, policy, speech
@@ -218,10 +247,12 @@ tools/cli.py             ingest | replay | eval | seed | endpoints up/down
 - **P0:**
   - W0, W1, W2 and W6 (Transcribe), the orchestrator and the mom-question loop, producing a valid Recipe Graph.
   - Live step tracking, bowl metrology with the portion check, doneness, voice.
+  - Jev router: J1 tier routing, J2 event triage, J3 speak gate, J4 voice intent.
 - **P1:**
   - W3, W4, W5, W7 and W8.
   - Verifier and self-consistency.
   - BDA, cut-size check, YAMNet, YouTube import, Memory.
+  - Jev J5–J7 in capture.
 - **P2:**
   - Custom Indian-kitchen detector (trained on SageMaker, exported to TFLite).
   - Nova 2 Sonic voice.
@@ -235,6 +266,7 @@ tools/cli.py             ingest | replay | eval | seed | endpoints up/down
   - Budgets alerts at $50, $150 and $250, and the credits form.
   - Bedrock access: Pegasus 1.5, Marengo 3.0, Nova 2 Lite, Astra.
   - **Marketplace subscriptions:** Sarvam Saaras, Deepgram Nova-3.
+  - **Jev API key**, stored in Secrets Manager (`andaaz/jev`).
   - **SageMaker endpoint quota requests:** ml.g6e.xlarge, ml.g6.2xlarge, ml.g6.xlarge.
   - Repo init and CDK skeleton (Cognito, S3, Aurora).
 - **Spikes:**
@@ -245,6 +277,7 @@ tools/cli.py             ingest | replay | eval | seed | endpoints up/down
   5. Strands + Astra tool calling.
   6. AgentCore WebSocket with a Cognito JWT.
   7. ARCore raw depth on the team's phones.
+  8. Jev: confirm the endpoint and schema against the official docs, then run J1/J2 on 50 hand-labelled prompts and events. Measure latency p50/p95, accuracy against labels, and calibration (is low confidence actually wrong?). Pick the confidence floor.
 - **Freeze schemas v1.**
 - **Data (critical path):**
   - Moms record chai plus the hero dish (one Hindi, one Kannada).
@@ -254,8 +287,8 @@ tools/cli.py             ingest | replay | eval | seed | endpoints up/down
 **Dec 18**
 - **A:** P0 capture end to end on chai, then the hero dish.
 - **B:** perception SDK, recorder, metrology v1 against ground truth.
-- **C:** live runtime, state machine, policy, speech, replay.
-- **D:** API, seeds, eval scorers.
+- **C:** live runtime, state machine, policy, speech, replay, Jev J2–J4.
+- **D:** API, seeds, eval scorers, `router.py` + J1 with a decision ledger.
 
 **Dec 19**
 - **A:** P1 witnesses, verifier, clarify loop.
@@ -279,6 +312,7 @@ tools/cli.py             ingest | replay | eval | seed | endpoints up/down
 - State machine and policy.
 - Schema round-trip.
 - Bedrock router with recorded fixtures.
+- Jev router: fallback path (timeout → Nova → static rule) and confidence-floor logic, with recorded fixtures.
 - `cdk synth`.
 
 **Capture accuracy against mom-verified ground truth** (3–4 videos):
@@ -288,6 +322,12 @@ tools/cli.py             ingest | replay | eval | seed | endpoints up/down
 - Cue recall.
 
 **Ablation table:** Pegasus-only → + Nova → + ASR ensemble → + geometry → + verifier → + mom answers.
+
+**Routing (Jev):**
+- J1/J2 routing accuracy against hand labels ≥ 90%, compared with a Nova-as-classifier baseline.
+- LLM $ and live cloud calls per session, with and without Jev.
+- Live false alarms with and without the J3 gate.
+- Jev p95 latency ≤ 500 ms.
 
 **ASR:** WER and CER per witness and for the fused output, for each language.
 
@@ -315,3 +355,7 @@ tools/cli.py             ingest | replay | eval | seed | endpoints up/down
 - **Pegasus audio understanding is undocumented.** The ASR ensemble covers speech either way; the spike confirms it.
 - **Scope is large for 3.5 days.** P0 has a single owner per workstream; P1 and P2 only start once P0 is green.
 - **Recordings late.** Collect them today.
+- **Jev is outside AWS.** It's an external dependency with community-sourced docs, unpublished limits and no Bedrock credits.
+  - Every call has a Nova 2 Lite fallback plus a static rule, so an outage degrades cost and latency, not correctness.
+  - It only sees text state, never mom's video or audio.
+  - In the writeup, present it as a decision layer *on top of* AWS. All perception, transcription and generation stays on Bedrock and SageMaker.

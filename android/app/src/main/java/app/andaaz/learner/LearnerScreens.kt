@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -79,7 +80,7 @@ fun FamilyRecipesScreen(recipes: List<Recipe>, onOpen: (Recipe) -> Unit) {
                     Spacer(Modifier.width(16.dp))
                     Column {
                         Text(r.titleNative ?: r.title, style = MaterialTheme.typography.titleLarge, color = AndaazColors.Text)
-                        Text(stringResource(R.string.learner_steps, r.steps.size), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+                        Text(pluralStringResource(R.plurals.learner_steps, r.steps.size, r.steps.size), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
                     }
                 }
                 HorizontalDivider(color = AndaazColors.Line)
@@ -110,7 +111,7 @@ fun ClassicRecipeScreen(base: Recipe, repository: AndaazRepository, onCook: (Rec
                 FramePicture(recipe.finalPhoto, Modifier.fillMaxWidth().height(200.dp), corner = 24.dp)
                 Spacer(Modifier.height(18.dp))
                 Text(recipe.titleNative ?: recipe.title, style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
-                Text("${stringResource(R.string.learner_title)} · ${stringResource(R.string.learner_steps, recipe.steps.size)}",
+                Text("${stringResource(R.string.learner_title)} · ${pluralStringResource(R.plurals.learner_steps, recipe.steps.size, recipe.steps.size)}",
                     style = MaterialTheme.typography.titleMedium, color = AndaazColors.Sub)
                 Spacer(Modifier.height(18.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -196,6 +197,7 @@ fun GetReadyScreen(recipe: Recipe, speaker: Speaker, onStart: () -> Unit) {
                     }
                     Spacer(Modifier.width(14.dp))
                     Text(ing.name, style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
                     Text(ing.amount.orEmpty(), style = MaterialTheme.typography.titleMedium, color = AndaazColors.Sub)
                 }
                 HorizontalDivider(color = AndaazColors.Line)

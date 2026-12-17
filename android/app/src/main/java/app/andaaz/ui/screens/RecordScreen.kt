@@ -188,11 +188,13 @@ fun RecordScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                 val pauseLabel = stringResource(if (paused) R.string.resume else R.string.pause)
                 Column(Modifier.width(96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        Modifier.size(60.dp).clip(CircleShape).background(AndaazColors.Surf)
-                            .clickable(enabled = started) { if (paused) camera.resume() else camera.pause(); paused = !paused },
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, pauseLabel, tint = AndaazColors.Text, modifier = Modifier.size(30.dp)) }
+                    Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) { // same height as the stop ring, so labels line up
+                        Box(
+                            Modifier.size(60.dp).clip(CircleShape).background(AndaazColors.Surf)
+                                .clickable(enabled = started) { if (paused) camera.resume() else camera.pause(); paused = !paused },
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(if (paused) Icons.Filled.PlayArrow else Icons.Filled.Pause, pauseLabel, tint = AndaazColors.Text, modifier = Modifier.size(30.dp)) }
+                    }
                     Spacer(Modifier.height(6.dp))
                     Text(pauseLabel, style = MaterialTheme.typography.labelMedium, color = AndaazColors.Sub)
                 }

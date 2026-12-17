@@ -3,6 +3,7 @@ package app.andaaz.learner
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -36,7 +37,8 @@ class LearnerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Dark theme on any system setting: light status-bar icons.
+        enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             AndaazTheme {
                 Surface(Modifier.fillMaxSize().safeDrawingPadding()) { CookApp(repository) }
@@ -57,7 +59,7 @@ private fun CookApp(repository: HttpRepository) {
 
     NavHost(nav, startDestination = "list") {
         composable("list") {
-            FamilyRecipesScreen(recipes.filter { it.status == RecipeStatus.Ready }, onOpen = { nav.navigate("recipe/${it.id}") })
+            FamilyRecipesScreen(recipes.filter { it.status != RecipeStatus.Processing }, onOpen = { nav.navigate("recipe/${it.id}") })
         }
         composable("recipe/{id}") { entry ->
             val recipe = recipes.firstOrNull { it.id == entry.arguments?.getString("id") } ?: return@composable

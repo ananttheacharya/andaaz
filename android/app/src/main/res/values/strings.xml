@@ -82,7 +82,10 @@
     <string name="learner_app_name">Andaaz Cook</string>
     <string name="learner_title">From Mom</string>
     <string name="learner_empty">No recipes yet. When Mom records one, it shows up here.</string>
-    <string name="learner_steps">%1$d steps</string>
+    <plurals name="learner_steps">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
     <string name="servings">Servings</string>
     <string name="fewer_servings">Fewer servings</string>
     <string name="more_servings">More servings</string>

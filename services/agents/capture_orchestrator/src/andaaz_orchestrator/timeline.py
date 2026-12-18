@@ -211,6 +211,7 @@ class ColorSample(BaseModel):
     phase: str | None = None
     confidence: float = 0.5
     source: str = "w7_geometry"
+    white_balance: str | None = None  # "surround" | "self" (W7 white_balance_reference); None = not reported
 
 
 class EquipmentObs(BaseModel):
@@ -888,7 +889,8 @@ def _geometry_items(
             lab = data.get("lab")
             if isinstance(lab, list | tuple) and len(lab) == 3 and all(_f(v) is not None for v in lab):
                 tl.colors.append(ColorSample(t=item.t, lab=[float(v) for v in lab], phase=data.get("phase"),
-                                             confidence=conf, source=name))
+                                             confidence=conf, source=name,
+                                             white_balance=data.get("white_balance_reference")))
         elif kind == "container":
             utensil_class = str(data.get("utensil_class") or "").strip().lower()
             fill = _f(data.get("fill_ml"))

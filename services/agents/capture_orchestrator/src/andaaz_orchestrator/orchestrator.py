@@ -707,12 +707,16 @@ class _DeterministicBuilder:
                 owner = max(before, key=lambda s: s.t.end) if before else None  # type: ignore[union-attr,return-value]
             if owner is None:
                 continue
-            done = owner.done_when or DoneWhen()
-            done.color_ref_lab = [round(float(v), 2) for v in sample.lab]
-            owner.done_when = done
+            # The learner compares against surround-balanced colour (AGENTS.md contract log); a self-balanced
+            # sample washes out the food's hue, so it stays evidence only and never becomes the reference.
+            if sample.white_balance != "self":
+                done = owner.done_when or DoneWhen()
+                done.color_ref_lab = [round(float(v), 2) for v in sample.lab]
+                owner.done_when = done
             owner.evidence = [*(owner.evidence or []), Evidence(
                 witness=sample.source, t=max(0.0, sample.t), confidence=sample.confidence,
-                detail={"w7_kind": "color", "phase": phase, "lab": sample.lab})]
+                detail={"w7_kind": "color", "phase": phase, "lab": sample.lab,
+                        "white_balance": sample.white_balance})]
 
     def _placeholder_step(self) -> list[Step]:
         return [Step(

@@ -237,3 +237,26 @@ def test_devanagari_transcript(catalog, settings):
     assert ing(graph, "water").quantity.ml == pytest.approx(240, rel=0.1)
     assert ing(graph, "sugar").quantity.unit == "chammach"
     assert ing(graph, "salt").quantity.to_taste is True
+
+
+def test_self_balanced_colour_is_never_the_doneness_reference(catalog, settings, fixtures):
+    """AGENTS.md contract: the learner compares against surround-balanced colour only (PR #5)."""
+    import copy
+
+    fx = copy.deepcopy(fixtures["chai_hinglish"])
+
+    def mark_self(node: Any) -> None:
+        if isinstance(node, dict):
+            if node.get("kind") == "color" and isinstance(node.get("data"), dict):
+                node["data"]["white_balance_reference"] = "self"
+            for v in node.values():
+                mark_self(v)
+        elif isinstance(node, list):
+            for v in node:
+                mark_self(v)
+
+    mark_self(fx["witnesses"])
+    graph = build_recipe_graph(fx["witnesses"], catalog=catalog, settings=settings, dish_hint=fx.get("dish_hint"),
+                               servings_hint=fx.get("servings_hint"), languages=fx.get("languages"), offline=True)
+    assert not [c for s in graph.steps for c in s.checks or [] if c.kind == "doneness" and c.target.get("color_ref_lab")]
+    assert any((e.detail or {}).get("white_balance") == "self" for s in graph.steps for e in s.evidence or [])

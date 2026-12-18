@@ -1,0 +1,82 @@
+# AGENTS.md: read this before you start
+
+Two people build Andaaz at the same time, each with their own AI coding agent. This file is how the two agents know what the other side is doing. It is the single source: `CLAUDE.md` only points here, so any agent (Claude, Codex, Gemini, Cursor) reads the same thing.
+
+**Every agent working in this repo must:**
+1. `git pull` and read this whole file before starting a task.
+2. Update **your own side's** status block below when you start something, finish it, or change something the other side depends on.
+3. Commit changes to this file on their own, with the message `AGENTS.md: <what changed>`, and push them with your work. Edit only your own side's block, plus an entry in the contract log, so the two sides don't get merge conflicts here.
+4. Write anything the other side must act on under **Asks for the other side**, not just in chat.
+
+## Who owns what
+
+| Side | Person | Owns (edit freely) | Main dirs |
+|---|---|---|---|
+| **Learner side**: classic + live cooking, on-device camera checks (OpenCV) | Parth | everything the child sees and hears | `android/app/src/main/java/app/andaaz/learner/`, `.../live/`, `.../vision/`, `android/app/src/test/.../vision/` |
+| **Recipe-making side**: mom records, pipeline builds the recipe graph | teammate (put your name here) | capture, witnesses, orchestrator, metrology, mom's screens | `services/`, `tools/api.py` (capture routes), `android/.../capture/`, `android/.../ui/screens/` (mom), `db/`, `eval/` |
+
+Shared (change only with a note in the contract log): `schemas/`, `tools/api.py` recipe routes, `android/.../data/` (models and parsing), `docs/`.
+
+## The contract between the two sides
+
+The learner app reads one thing from the recipe side: the **Recipe Graph** (`schemas/recipe_graph.schema.json`), served by `GET /recipes` and `GET /recipes/{id}?servings=` in `tools/api.py` and parsed in `android/.../data/HttpRepository.kt`.
+
+The camera checks in live mode depend on these fields of a step's `checks[]`:
+
+| Field | Used for |
+|---|---|
+| `kind: "portion"`, `target.ml`, `tolerance.rel`, `target.ingredient` | Fill line in the learner's bowl. Shown only when `target.ml` fits the bowl the learner picked (150, 300 or 500 ml). |
+| `kind: "doneness"`, `target.color_ref_lab` (3 numbers, CIE Lab), `tolerance.delta_e` | "Looks like mom's colour" and "getting darker than mom's". |
+
+If you rename, remove or change the meaning of any of these, write it in the contract log first and tell the other side.
+
+### Contract log (newest first)
+- 2026-12-18, learner: `color_ref_lab` must be measured with surround white balance (`andaaz_metrology.color.mean_lab(..., reference_mask=surround_reference_mask(...))`, PR #5). Recipes measured the old way give wrong doneness matches. **Recipe side: re-measure existing recipes.**
+
+## Rules both sides keep
+- **Mom-side UX** (`docs/mom-ux.md`, branch `claude/mom-ux-spec`): mom only records and talks. No ml, no settings on her side, and the level indicator is a guide only. The learner side may show ml and ask about the bowl, but mom's side never does.
+- **Never push to `main`.** Work on a branch and open a PR.
+- Never commit secrets (`~/.gradle/gradle.properties` holds the API keys) or `android/gradle/gradle-daemon-jvm.properties`.
+- AWS: one project in the selected Region (Sydney, `ap-southeast-2`); see `docs/aws-setup.md`.
+
+## Build and test
+- Python: `PYTHONUTF8=1 uv run pytest tools services -q -p no:warnings`
+- API: `uv run uvicorn tools.api:app --host 127.0.0.1 --port 8000`, and for a phone over USB, `adb reverse tcp:8000 tcp:8000`
+- Android, from `android/`: `./gradlew :app:testDebugUnitTest` (vision tests run on the JVM with desktop OpenCV) and `./gradlew :app:installDebug`
+- The app has two launcher icons: **Andaaz** (mom) and the **learner** icon. They are one package, `app.andaaz`.
+
+## Branches and PRs
+| Branch | PR | What | Side |
+|---|---|---|---|
+| `claude/mom-ux-spec` | #1 | Mom UX spec, schema and API changes | recipe |
+| `claude/ui-themes-and-test-report` | #2 | Test report, UI theme mockups | both |
+| `claude/studio-and-learner` | #3 | Android app: mom + learner, winter theme, scaled recipes | both |
+| `claude/stoic-davinci-jivqza` | #4 | OpenCV checks in live mode (superseded by #5) | learner |
+| `claude/brave-noether-ozky3w` | #5 | #4 + surround white balance + bowl sizes, ripple detection | learner |
+| `visual` | none | Plan v5 docs (Jev model routing) | recipe |
+
+They stack: #1 ← #3 ← #4 ← #5. Merge them in that order.
+
+## Status
+
+### Learner side (Parth)
+_Updated 2026-12-18_
+- **Done:** classic and live cooking; scaled step text; winter theme; OpenCV camera checks (rim, doneness colour, frame quality).
+- **Now:** making the fill level reliable on real phones:
+  - The learner picks the bowl size once ("Small katori / Medium bowl / Big bowl").
+  - Edges are found with a threshold set from the bowl's own interior, and must run along the surface.
+  - Clear water is found from its ripples while pouring.
+  - The last reading is held while the bowl is still.
+- **Next:** test on a real phone; calibrate the bowl's shape from its empty floor ring; Hindi spoken lines.
+- **Known limits:** bowl sizes are typical values, not measured. Clear water is only seen while it moves, then held.
+
+### Recipe-making side (teammate)
+_Not filled in yet: your agent should write what you're on here._
+- **Done:**
+- **Now:**
+- **Next:**
+
+## Asks for the other side
+- **To recipe side:** re-measure `color_ref_lab` with surround white balance (see contract log).
+- **To recipe side:** mom's quick questions currently show ml (e.g. "¼ cup (~63.2 ml) of milk"). That breaks the mom-UX rule, and it comes from the pipeline's question text.
+- **To learner side:** _(none yet)_

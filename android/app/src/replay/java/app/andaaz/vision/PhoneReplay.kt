@@ -12,10 +12,14 @@ import java.util.Locale
 
 /** Cropped OnePlus frames, including the old UI. Compare with hand-read boundary positions, never its chip. */
 object PhoneReplay {
-    fun verify(read: (String) -> ByteArray): String {
+    fun recipe(): Recipe {
         val step = Step("milk", "Add milk", null, checks = listOf(
             Check("milk", "portion", "warn", "milk", "63 ml", targetMl = 63.2, rel = 0.4)))
-        val recipe = Recipe("r", "Tea", null, 1, null, listOf(Ingredient("milk", "Milk", null)), listOf(step), RecipeStatus.Ready)
+        return Recipe("r", "Tea", null, 1, null, listOf(Ingredient("milk", "Milk", null)), listOf(step), RecipeStatus.Ready)
+    }
+
+    fun verify(read: (String) -> ByteArray): String {
+        val recipe = recipe()
         val timings = mutableListOf<Long>()
         fun replay(names: List<String>): List<VisionEngine.Output> {
             val engine = VisionEngine(recipe)

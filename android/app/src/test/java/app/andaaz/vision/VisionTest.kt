@@ -433,6 +433,19 @@ class VisionTest {
         } finally { empty.release(); filled.release(); engine.release() }
     }
 
+    @Test fun movingTheBowlAwayCancelsQueuedConfirmation() {
+        val engine = VisionEngine(recipe(milkStep()))
+        val full = Scenes.katori(0.57, elevDeg = 35.0).first
+        val counter = Scenes.counter()
+        try {
+            val start = (0..5).map { engine.process(full, it * 250L, 0) }
+            assertTrue(start.last().overlay!!.fillOk)
+            val gone = (6..12).map { engine.process(counter, it * 250L, 0) }
+            assertNull(gone.last().overlay?.nowOval)
+            assertTrue(gone.flatMap { it.resolved }.any { it.endsWith("_ok") })
+        } finally { engine.release(); full.release(); counter.release() }
+    }
+
     @Test fun shortGlareHoldsWithoutNewSpeechAndPauseForgetsTheBowl() {
         val engine = VisionEngine(recipe(milkStep()))
         val frame = Scenes.katori(0.58).first

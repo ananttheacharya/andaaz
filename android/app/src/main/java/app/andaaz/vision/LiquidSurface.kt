@@ -14,17 +14,22 @@ internal class LiquidSurface {
     private var colour = ByteArray(0)
     private var gray = ByteArray(0)
 
+    private var referenceFrames = 0
+    private var referenceLight = 0.0
     private var poolChanged = false
+    var needsMotion = false
+        private set
     var returnedToStart = false
         private set
 
     fun reset() {
         reference = null
+        referenceFrames = 0
         poolChanged = false
         returnedToStart = false
     }
 
-    fun height(bgr: Mat, mono: Mat, rim: Ellipse, bowl: BowlPrior, motion: RippleMap?, previous: Double?): Double? {
+    fun height(bgr: Mat, mono: Mat, rim: Ellipse, bowl: BowlPrior, motion: RippleMap?, previous: Double?, brightness: Double): Double? {
         val width = mono.cols()
         val height = mono.rows()
         if (gray.size != width * height) {
@@ -35,7 +40,15 @@ internal class LiquidSurface {
         mono.get(0, 0, gray)
         bgr.get(0, 0, colour)
         // A fixed phone gives us the actual wall reflections. A changed viewpoint requires a new reference.
-        val base = reference ?: gray.copyOf().also { reference = it }
+        // Let automatic exposure settle after placing or moving the bowl. Motion alone needs a steady baseline.
+        referenceFrames++
+        if (referenceFrames <= 3) {
+            reference = gray.copyOf()
+            referenceLight = brightness
+        }
+        // Cancel uniform exposure changes. Local shadows still need a changed waterline or ripple boundary.
+        val gain = (brightness / referenceLight).coerceIn(0.6, 1.6)
+        val base = requireNotNull(reference)
         val (dx, dy) = rim.down
         val reach = (rim.a * 0.03).coerceIn(2.0, 6.0)
         fun pixel(x: Double, y: Double): Int {
@@ -44,7 +57,8 @@ internal class LiquidSurface {
             return if (col in 0 until width && row in 0 until height) row * width + col else -1
         }
         fun light(p: Int) = gray[p].toInt() and 255
-        fun change(p: Int) = abs(light(p) - (base[p].toInt() and 255))
+        fun original(p: Int) = ((base[p].toInt() and 255) * gain).roundToInt().coerceAtMost(255)
+        fun change(p: Int) = abs(light(p) - original(p))
         fun channel(p: Int, c: Int) = colour[3 * p + c].toInt() and 255
         fun chroma(p: Int): Int {
             val b = channel(p, 0); val g = channel(p, 1); val r = channel(p, 2)
@@ -106,7 +120,9 @@ internal class LiquidSurface {
                 val delta = change(inside)
                 if (delta > 10 || change(deep) > 14) changed++
                 val excess = abs(edge) - 0.5 * abs(light(outside) - light(wall))
-                if (excess > 5 && delta + change(outside) > 10) {
+                // A passing hand can darken a fixed reflection without moving it. Require new local contrast.
+                val oldEdge = original(inside) - original(outside)
+                if (excess > 5 && abs(edge - oldEdge) > 6 && delta + change(outside) > 10) {
                     water += minOf(1.0, excess / 15.0)
                 }
                 if (motion != null) {
@@ -122,15 +138,17 @@ internal class LiquidSurface {
             // The floor seen through water is often its strongest edge. Prefer the first supported step from above.
             // With a stationary bowl, a big downward jump on clear water is usually the refracted floor.
             // Reacquire after a tilt or removal instead of following that second ring.
-            val plausibleWater = volume >= 0.21 && (previous == null || h >= previous - 0.06)
+            val plausibleWater = referenceFrames > 3 && volume >= 0.21 &&
+                if (previous == null) h <= 0.73 else h in (previous - 0.06)..(previous + 0.20)
             val score = when {
                 solid >= 0.44 -> 2.0 + solid
-                plausibleWater && flow >= 0.42 -> 1.0 + flow
+                plausibleWater && flow >= (if (previous == null) 0.55 else 0.42) -> 1.0 + flow
                 plausibleWater && changed >= seen * 0.42 && refracted >= 0.24 -> refracted + h * 0.65
                 else -> continue
             }
             if (score > best) { best = score; result = h }
         }
+        needsMotion = best < 2.0
         return result
     }
 }

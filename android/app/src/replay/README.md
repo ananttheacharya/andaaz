@@ -22,6 +22,6 @@ The Android test logs engine time under `FillReplay`. This excludes image decode
 
 ## Live check
 
-On a debug build only, create `cache/fill-trace/enabled` in the app sandbox with `adb shell run-as app.andaaz` to opt in. The analyzer keeps up to 240 JPEGs and corresponding CSV rows in that private directory. Each row records elapsed milliseconds, target and observed capacity fractions, match state, status and analysis time. Remove the marker after the trial. Keep camera files private.
+On a debug build only, create `cache/fill-trace/enabled` in the app sandbox with `adb shell run-as app.andaaz` to opt in. The analyzer keeps up to 240 JPEGs and corresponding CSV rows in that private directory. Each row records elapsed milliseconds, target and observed capacity fractions, match state, status and analysis time. For numeric logs without images, use a marker named `metrics` instead of `enabled`. Remove the marker after the trial. Keep camera files private.
 
 With the phone still and the whole bowl and its foot visible, open learner → Masala chai → Live → step 13 at the original servings. Start empty, pause after 45 ml, bring the total to 63 ml and then to 90 ml. Hold each level for several seconds. Expect no live line, a shortfall, a green match, then an overfill warning. Repeat with clear and opaque liquid. For a 63.2 ml target the ±15% band spans 53.7–72.7 ml. Check that neither stroke crosses the front wall. Use a measured pour to assess absolute accuracy.

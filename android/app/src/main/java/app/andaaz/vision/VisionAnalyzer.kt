@@ -44,10 +44,13 @@ class VisionAnalyzer(
     private fun trace(image: Mat, out: VisionEngine.Output, now: Long) {
         val dir = debugDir ?: return
         val o = out.overlay ?: return
-        if (o.kind != "fill_line" || !File(dir, "enabled").isFile) return
+        if (o.kind != "fill_line") return
+        val capture = File(dir, "enabled").isFile
+        if (!capture && !File(dir, "metrics").isFile) return
         val index = frame++ % 240
         val row = listOf(now, o.fillTargetFrac, o.fillNowFrac, o.fillOk, out.status, SystemClock.elapsedRealtime() - now)
         Log.d(TAG, "fill $index " + row.joinToString(","))
+        if (!capture) return
         Imgcodecs.imwrite(File(dir, "$index.jpg").path, image)
         File(dir, "$index.csv").writeText(row.joinToString(","))
     }

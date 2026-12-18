@@ -30,7 +30,7 @@ data class BowlPrior(val name: String, val capacityMl: Double, val baseRatio: Do
             // Rounded walls inflate the fitted foot and shorten the fitted depth. Compare total front extent too.
             val extent = 2 * depth * 0.866 + base * 0.5
             return when {
-                base in 0.57..0.84 && depth in 0.26..0.41 && extent in 0.85..1.06 -> SHALLOW
+                base in 0.53..0.84 && depth in 0.26..0.43 && extent in 0.85..1.06 -> SHALLOW
                 // Within a few pixels of the standard shape, avoid cubing small rim-fit errors.
                 base in 0.69..0.81 && depth in 0.41..0.49 -> KATORI
                 depth < 0.22 -> KATORI // A shadow or a reflection can truncate the base. Wait for a clearer view.

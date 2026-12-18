@@ -106,8 +106,16 @@ class VisionEngine(private val recipe: Recipe) {
         val q = FrameQuality.measure(gray, prev)
         previous = gray
         try {
-            if (mode is Mode.Portion && tMs != stepStartMs) trackRipples(gray, prev, q)
-            return measure(bgr, gray, q, step, tMs)
+            if (mode is Mode.Portion && anchor != null && q.issue == null) trackRipples(gray, prev, q)
+            val out = measure(bgr, gray, q, step, tMs)
+            val portion = mode as? Mode.Portion
+            // Losing a bowl also invalidates queued guidance, even if the voice gate was waiting for silence.
+            if (portion != null && out.overlay?.fillNowFrac == null && open.isNotEmpty()) {
+                val resolved = out.resolved.toMutableList()
+                for (suffix in listOf("_ok", "_more", "_less")) close(resolved, portion.check.id + suffix)
+                return out.copy(resolved = resolved)
+            }
+            return out
         } finally { prev?.release() }
     }
 
@@ -115,7 +123,12 @@ class VisionEngine(private val recipe: Recipe) {
     private fun trackRipples(gray: Mat, prev: Mat?, q: Quality) {
         if (prev == null || prev.size() != gray.size() || q.motion > STEADY_MOTION) { ripple?.release(); ripple = null; return }
         val d = Mat(); val f = Mat()
-        Core.absdiff(gray, prev, d)
+        // Exposure changes move even a stationary wall. Compensate global gain before estimating ripple density.
+        val gain = (q.brightness * 255 / Core.mean(prev).`val`[0].coerceAtLeast(1.0)).coerceIn(0.6, 1.6)
+        if (abs(gain - 1) > 0.05) {
+            prev.convertTo(d, CvType.CV_8U, gain)
+            Core.absdiff(gray, d, d)
+        } else Core.absdiff(gray, prev, d)
         d.convertTo(f, CvType.CV_32F)
         Imgproc.GaussianBlur(f, f, Size(5.0, 5.0), 1.5)
         val r = ripple ?: Mat.zeros(gray.size(), CvType.CV_32F).also { ripple = it }
@@ -159,6 +172,15 @@ class VisionEngine(private val recipe: Recipe) {
             }
             return Output(q, null, null, ivs, resolved, "Looking for ${if (mode is Mode.Portion) "the katori" else "the pan"}")
         }
+        if (mode is Mode.Portion && (detected == null || !detected.near(rim, 0.16, 0.15))) {
+            // The tracker may keep its ellipse through a hand. Don't let that extend an absent bowl forever.
+            if (tMs - lastRimSeenMs <= 750) {
+                lastGood?.let { return it.copy(interventions = emptyList(), resolved = emptyList()) }
+            }
+            resetBowl()
+            tracker.reset()
+            return Output(q, null, null, ivs, resolved, "Looking for the katori")
+        }
         lastRimSeenMs = tMs
         close(resolved, frameId)
 
@@ -170,11 +192,10 @@ class VisionEngine(private val recipe: Recipe) {
                 // A cup across one side shrinks a fitted ellipse. Keep the opening fixed while the far edge stays put.
                 if (fixed != null && (!rim.near(fixed, 0.16, 0.15) || abs(rim.b - fixed.b) > fixed.b * 0.12 ||
                         abs(rim.cy - fixed.cy) > fixed.a * 0.05 || abs(rim.angleDeg - fixed.angleDeg) > 7)) resetBowl()
-                if (anchor == null) anchor = rim
-                if (detected == null || !detected.near(rim, 0.16, 0.15)) {
-                    return lastGood?.copy(interventions = emptyList(), resolved = emptyList())
-                        ?: Output(q, null, null, ivs, resolved, "Looking for the katori")
-                }
+                // Re-centre after a hand lets go of the bowl. A single bad fit must not change an active pour.
+                if (fixed != null && heldH == null && detected != null && detected.near(rim, 0.02, 0.02) &&
+                    !detected.near(fixed, 0.055, 0.055)) resetBowl()
+                if (anchor == null) anchor = detected ?: rim
                 portion(bgr, gray, anchor!!, m, step, tMs, w, h, q, ivs, resolved).also { lastGood = it }
             }
             Mode.None -> Output(q, rim, null, ivs, resolved, null)
@@ -221,15 +242,18 @@ class VisionEngine(private val recipe: Recipe) {
 
     private fun portion(bgr: Mat, gray: Mat, rim: Ellipse, m: Mode.Portion, step: Step, tMs: Long, w: Int, h: Int,
                         q: Quality, ivs: MutableList<Intervention>, resolved: MutableList<String>): Output {
-        // Bound the startup work even if the foot is hidden. Freeze the median before confirming any amount.
-        if (shapes.size < SHAPE_FRAMES && shapeAttempts < 6) {
+        // Hands at placement can hide the foot. Recheck an unfamiliar shape after the hand moves away.
+        if (shapeAttempts < SHAPE_ATTEMPTS && shapes.size < 6) {
             shapeAttempts++
-            FillLevel.measureShape(gray, rim)?.let { shapes += it }
-            if (shapes.size == SHAPE_FRAMES) {
-                val k = shapes.map { it.baseRatio }.sorted()[shapes.size / 2]
-                val d = shapes.map { it.depthRatio }.sorted()[shapes.size / 2]
-                val measured = BowlPrior.forProfile(k, d)
-                if (measured != prior) { prior = measured; fills.clear(); heldH = null }
+            if (shapeAttempts <= SHAPE_FRAMES || shapeAttempts % 2 == 0) {
+                FillLevel.measureShape(gray, rim)?.let { shapes += it }
+                if (shapes.size >= SHAPE_FRAMES) {
+                    val k = shapes.map { it.baseRatio }.sorted()[shapes.size / 2]
+                    val d = shapes.map { it.depthRatio }.sorted()[shapes.size / 2]
+                    val measured = BowlPrior.forProfile(k, d)
+                    if (measured != prior) { prior = measured; fills.clear(); heldH = null }
+                    if (prior == BowlPrior.SHALLOW || prior == BowlPrior.KATORI) shapeAttempts = SHAPE_ATTEMPTS
+                }
             }
         }
         val targetFrac = m.check.targetMl!! / prior.capacityMl
@@ -237,7 +261,11 @@ class VisionEngine(private val recipe: Recipe) {
         if (targetFrac > 0.95) return Output(q, rim, null, ivs, resolved, "Use a larger bowl")
         val targetH = FillLevel.heightForVolume(targetFrac, prior)
         val ripples = ripple?.let { FillLevel.ripples(it, rim) }
-        val found = liquid.height(bgr, gray, rim, prior, ripples, heldH)
+        // A lifted or tilted bowl also bends reflections. Don't initialise a water track until it settles.
+        val found = if (heldH == null && q.motion > STEADY_MOTION) {
+            fills.clear()
+            null
+        } else liquid.height(bgr, gray, rim, prior, ripples, heldH, q.brightness)
         if (liquid.returnedToStart) {
             heldH = null
             fills.clear()
@@ -248,11 +276,14 @@ class VisionEngine(private val recipe: Recipe) {
         if (found != null && fills.isNotEmpty() && tMs - fills.last().first > 750) fills.clear()
         if (found != null) fills.addLast(tMs to FillLevel.volumeFrac(found, prior))
         val recent = fills.takeLast(3).map { it.second }.sorted()
-        val fresh = shapeAttempts >= SHAPE_FRAMES && found != null && recent.size >= 2 && recent.last() - recent.first() <= 0.15
+        // A shadow crossing steel can give a couple of weak water edges. Require one more vote for clear liquid.
+        val votes = if (heldH == null && liquid.needsMotion) 3 else 2
+        val fresh = shapeAttempts >= SHAPE_FRAMES && found != null && recent.size >= votes && recent.last() - recent.first() <= 0.15
         if (fresh) {
             val current = FillLevel.heightForVolume(recent[recent.size / 2], prior)
             // Suppress sub-pixel measurement chatter without delaying an actual pour.
-            if (heldH == null || abs(current - heldH!!) > 0.012) heldH = current
+            val previousHeight = heldH
+            if (previousHeight == null || abs(current - previousHeight) > 0.012) heldH = current
             heldMs = tMs
         } else if (heldH != null && tMs - heldMs > STILL_HOLD_MS) {
             heldH = null
@@ -339,7 +370,8 @@ class VisionEngine(private val recipe: Recipe) {
         const val NO_RIM_MS = 6_000L
         const val COLOUR_EVERY_MS = 1_000L // doneness samples once a second, smoothed over 5
         const val STABLE_MS = 2_500L       // a fill level unchanged this long means pouring has stopped
-        const val SHAPE_FRAMES = 3         // base-ring readings per step before the bowl's shape is fixed
+        const val SHAPE_ATTEMPTS = 10     // cap retries when the bowl foot is hidden
+        const val SHAPE_FRAMES = 3         // minimum readings before using a measured profile
         const val EMPTY_FRAC = 0.16        // readings below this share of the bowl are its floor, not contents
         const val MIN_FILL = 0.25          // smallest share of the bowl shown as a fill line
         const val HOLD_MS = 1_500L         // longer camera gaps may mean a different bowl

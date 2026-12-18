@@ -62,6 +62,7 @@ They stack: #1 ← #3 ← #4 ← #5. Merge them in that order.
 
 ### Learner side (Parth)
 _Updated 2026-12-18_
+- **In progress:** comparing live fill estimates against tared water weights on the OnePlus 9R.
 - **Done:** classic and live cooking, scaled step text, winter theme, OpenCV rim and colour checks, and clipped target and live fill arcs. The learner detects coloured liquid and tracks clear pours using motion and reflection changes. No manual picker.
 - **Now:** PR #5 is installed on the OnePlus 9R. All 42 JVM tests and both Android tests passed. The 160-frame replay on the phone took 14 ms median, 79 ms p95 and 226 ms max for the engine. The private 213-frame trial stayed local. Its replay after the exposure fix showed no level in the 58 empty and tilted frames. See `android/app/src/replay/README.md`.
 - **Next:** check a measured 45 → 63 → 90 ml pour on Masala chai step 13, try real milk, oil and dal, and run a longer thermal test. Hindi spoken lines remain open.

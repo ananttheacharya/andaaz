@@ -62,11 +62,9 @@ They stack: #1 ← #3 ← #4 ← #5. Merge them in that order.
 
 ### Learner side (Parth)
 _Updated 2026-12-18_
-- **In progress:** comparing live fill estimates against tared water weights on the OnePlus 9R.
-- **Done:** classic and live cooking, scaled step text, winter theme, OpenCV rim and colour checks, and clipped target and live fill arcs. The learner detects coloured liquid and tracks clear pours using motion and reflection changes. No manual picker.
-- **Now:** PR #5 is installed on the OnePlus 9R. All 42 JVM tests and both Android tests passed. The 160-frame replay on the phone took 14 ms median, 79 ms p95 and 226 ms max for the engine. The private 213-frame trial stayed local. Its replay after the exposure fix showed no level in the 58 empty and tilted frames. See `android/app/src/replay/README.md`.
-- **Next:** check a measured 45 → 63 → 90 ml pour on Masala chai step 13, try real milk, oil and dal, and run a longer thermal test. Hindi spoken lines remain open.
-- **Known limits:** the phone has no metric depth stream. Matching shallow bowls use the measured 10 cm opening, 6.5 cm base and 3.6 cm depth. Other shapes use an assumed 8.2 cm opening. Same-shaped bowls at different scales remain ambiguous. Start with a still, empty bowl for clear water. The ±15% band is a decision threshold. The actual accuracy is unverified.
+- **Done:** classic and live cooking, scaled step text, winter theme, OpenCV rim and colour checks, clipped fill arcs, no manual picker. Fill level is calibrated on a weighed pour (OnePlus 9R, 10 × 6.5 × 3.6 cm steel katori, blue water, 20–176 g): once still, it reads within ~10% from 41 to 176 ml on that setup. The over-pour warning waits for a steady level.
+- **Next:** ARCore depth (confirmed working on the OnePlus 9R) to measure each bowl's real size and inside curve, so any bowl reads right; test it on the scale with 2–3 bowls. Hindi spoken lines.
+- **Known limits:** every bowl is treated as the weighed katori's size until ARCore lands, so other bowls are off, sometimes a lot. Accuracy also depends on camera angle: an earlier pour at a lower angle read 45 g as 54–58 ml. While pouring, readings lead the scale, so "mom's amount" can show a few ml early. A steel rim against a white wall at a low angle may not be found: look down more steeply. Clear water still needs an empty, still bowl at the start.
 
 ### Recipe-making side (teammate)
 _Not filled in yet: your agent should write what you're on here._

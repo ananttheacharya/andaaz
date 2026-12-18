@@ -1,5 +1,6 @@
 package app.andaaz.learner
 
+import app.andaaz.ui.components.ChaiCup
 import android.graphics.Paint
 import android.os.SystemClock
 import androidx.camera.view.PreviewView
@@ -203,17 +204,16 @@ private fun StepCard(live: LiveCook) {
         }
         val limit = step.maxS ?: step.expectedS
         if (limit != null) {
-            // Timer: fills over mom's time range; red once past it.
+            // Timer: a chai cup that fills over mom's time range; ember and steaming harder once past it.
             val frac = (live.stepElapsedMs / (limit * 1000)).toFloat()
-            Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(AndaazColors.Line)) {
-                Box(Modifier.fillMaxWidth(frac.coerceIn(0f, 1f)).height(6.dp).clip(CircleShape)
-                    .background(if (frac > 1f) AndaazColors.Rec else AndaazColors.Pri))
-            }
-            Spacer(Modifier.height(6.dp))
-            Row {
-                Text(clock(live.stepElapsedMs), style = MaterialTheme.typography.labelMedium, color = AndaazColors.Text, modifier = Modifier.weight(1f))
-                Text(stringResource(R.string.mom_time, approx(step.expectedS ?: limit).removePrefix("~")), style = MaterialTheme.typography.labelMedium, color = AndaazColors.Sub)
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ChaiCup(frac, Modifier.size(52.dp, 58.dp))
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text(clock(live.stepElapsedMs), style = MaterialTheme.typography.titleLarge, color = if (frac > 1f) AndaazColors.Rec else AndaazColors.Text)
+                    Text(stringResource(R.string.mom_time, approx(step.expectedS ?: limit).removePrefix("~")), style = MaterialTheme.typography.labelMedium, color = AndaazColors.Sub)
+                }
             }
         }
     }

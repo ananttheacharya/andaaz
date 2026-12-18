@@ -1,5 +1,7 @@
 package app.andaaz.learner
 
+import app.andaaz.ui.components.Steam
+import app.andaaz.ui.components.rajai
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,8 +66,9 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun FamilyRecipesScreen(recipes: List<Recipe>, onOpen: (Recipe) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 20.dp)) {
+    Column(Modifier.fillMaxSize().rajai().padding(horizontal = 22.dp, vertical = 20.dp)) {
         Text(stringResource(R.string.learner_title), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
+        Text(stringResource(R.string.learner_sub), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
         Spacer(Modifier.height(12.dp))
         if (recipes.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -211,8 +214,9 @@ fun GetReadyScreen(recipe: Recipe, speaker: Speaker, onStart: () -> Unit) {
 
 @Composable
 fun DoneScreen(recipe: Recipe, cookedMs: Long, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().rajai().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
+        Steam(Modifier.size(140.dp, 80.dp))
         FramePicture(recipe.finalPhoto, Modifier.size(220.dp), corner = 110.dp)
         Spacer(Modifier.height(28.dp))
         Text(stringResource(R.string.well_done), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)

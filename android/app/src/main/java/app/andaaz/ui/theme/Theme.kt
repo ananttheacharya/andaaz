@@ -10,21 +10,25 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** "Studio" (docs/design/ui-themes.pdf, theme 1): a dark recording-studio look; saffron means "press here". */
+/** "Studio" (docs/design/ui-themes.pdf, theme 1) in its winter version: a winter-night blue-black, saffron means "press here",
+ * ember for recording, fog grey-blue for secondary text. */
 object AndaazColors {
-    val Bg = Color(0xFF18181B)
-    val Surf = Color(0xFF2A2A30)
-    val Line = Color(0xFF3A3A41)
+    val Bg = Color(0xFF141822)
+    val Surf = Color(0xFF232838)
+    val Line = Color(0xFF2C3242)
     val Text = Color(0xFFF4F2EE)
-    val Sub = Color(0xFFB4B0A8)
+    val Sub = Color(0xFFAEB7C8)
     val Pri = Color(0xFFFFB020)
     val OnPri = Color(0xFF231A00)
-    val Rec = Color(0xFFFF4D3D)
-    val Chip = Color(0xFF3A2E12)
+    val Rec = Color(0xFFE2532D)
+    val Chip = Color(0xFF2B2414)
     val OnChip = Color(0xFFFFC857)
     val Cam = Color(0xFF3B3027)
     val Ok = Color(0xFF4ADE80)
-    val Idle = Color(0xFF55555D)
+    val Idle = Color(0xFF586074)
+    val Fog = Color(0xFFC9D2E3) // steam
+    val Chai = Color(0xFFD9A15A) // the chai-cup timer
+    val Stitch = Color(0xFF222838) // rajai pattern
     val Ov = Color(0xFFFFB020) // overlays drawn on the camera view
 }
 

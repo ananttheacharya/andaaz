@@ -1,5 +1,6 @@
 package app.andaaz.ui.screens
 
+import app.andaaz.ui.components.Steam
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -143,6 +144,7 @@ private fun FinalPhoto(prompt: String, onTaken: (File) -> Unit, onSkip: () -> Un
 private fun Saved(onDone: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
+        Steam(Modifier.size(100.dp, 64.dp))
         Box(Modifier.size(120.dp).clip(CircleShape).background(AndaazColors.Chip), contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.Check, null, tint = AndaazColors.OnChip, modifier = Modifier.size(64.dp))
         }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_title">आपकी रेसिपी</string>
+    <string name="home_sub">चाय का मौसम। आज क्या बना रही हैं?</string>
     <string name="home_record">रेसिपी रिकॉर्ड करें</string>
     <string name="home_empty">अभी कुछ रिकॉर्ड नहीं हुआ। बटन दबाइए और हमेशा की तरह खाना बनाइए।</string>
     <string name="home_questions">%1$d छोटे सवाल</string>

@@ -1,5 +1,6 @@
 package app.andaaz.ui.screens
 
+import app.andaaz.ui.components.rajai
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,8 +44,9 @@ fun HomeScreen(
     onPasteLink: () -> Unit,
     onOpen: (Recipe) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 20.dp)) {
+    Column(Modifier.fillMaxSize().rajai().padding(horizontal = 22.dp, vertical = 20.dp)) {
         Text(stringResource(R.string.home_title), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
+        Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
         Spacer(Modifier.height(12.dp))
         if (recipes.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {

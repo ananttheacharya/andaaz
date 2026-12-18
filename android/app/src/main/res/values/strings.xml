@@ -4,6 +4,7 @@
 
     <!-- Home -->
     <string name="home_title">Your recipes</string>
+    <string name="home_sub">Chai weather. What are you cooking today?</string>
     <string name="home_record">Record a recipe</string>
     <string name="home_empty">Nothing recorded yet. Tap the button and cook as you always do.</string>
     <string name="home_questions">%1$d quick questions</string>
@@ -81,6 +82,7 @@
     <!-- Learner side (Andaaz Cook) -->
     <string name="learner_app_name">Andaaz Cook</string>
     <string name="learner_title">From Mom</string>
+    <string name="learner_sub">Chai weather. Pick something Mom made.</string>
     <string name="learner_empty">No recipes yet. When Mom records one, it shows up here.</string>
     <plurals name="learner_steps">
         <item quantity="one">%1$d step</item>
@@ -106,7 +108,7 @@
     <string name="listening_hint">Say next, back, repeat or show me mom</string>
     <string name="illustration">Illustration</string>
     <string name="well_done">Well done!</string>
-    <string name="cooked_in">Cooked in %1$s</string>
+    <string name="cooked_in">Cooked in %1$s, just right for a cold evening.</string>
     <string name="back_to_recipes">Back to recipes</string>
     <string name="mom">Mom</string>
     <string name="permission_learner">Andaaz needs the camera and microphone to cook along with you.</string>

@@ -66,6 +66,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.andaaz.R
 import app.andaaz.capture.CameraController
+import app.andaaz.vision.ArBowlScanView
 import app.andaaz.data.Recipe
 import app.andaaz.live.Command
 import app.andaaz.live.Intervention
@@ -125,6 +126,19 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     }
     LaunchedEffect(live.index) { visionOverlay = null; visionStatus = null }
 
+    // A fill step first measures its empty bowl in 3D (ARCore depth, ArBowlScanView), which needs the camera to
+    // itself; then CameraX and the checks above take over. Phones without depth keep the assumed katori.
+    val canScan = remember { engine != null && ArBowlScanView.available(context) }
+    var scanning by remember { mutableStateOf(false) }
+    var scanStatus by remember { mutableStateOf<String?>(null) }
+    val scannedSteps = remember { mutableSetOf<String>() }
+    LaunchedEffect(live.index) {
+        val s = live.step
+        if (canScan && engine!!.modeFor(s) is VisionEngine.Mode.Portion && scannedSteps.add(s.id)) {
+            camera.release(); scanStatus = null; scanning = true
+        }
+    }
+
     DisposableEffect(Unit) { onDispose { camera.release(); analyzer?.close(); voice.cancel(); speaker.stop() } }
     LaunchedEffect(Unit) { live.start(now()); while (true) { delay(1_000); live.tick(now(), userSpeaking) } }
     LaunchedEffect(live.finished) { if (live.finished) { delay(2_500); onFinished(live.totalMs) } }
@@ -166,9 +180,18 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     val step = live.step
     val active = live.active
     Box(Modifier.fillMaxSize().background(AndaazColors.Cam)) {
-        AndroidView(factory = { ctx ->
+        if (scanning) {
+            val scanId = step.id
+            AndroidView(factory = { ctx ->
+                ArBowlScanView(ctx, onStatus = { scanStatus = it }, onDone = { bowl ->
+                    bowl?.let { engine?.useBowl(scanId, it) }
+                    scanning = false
+                }).also { v -> if (!v.start()) v.post { scanning = false } }
+            }, onRelease = { it.stop() }, modifier = Modifier.fillMaxSize())
+        } else AndroidView(factory = { ctx ->
             PreviewView(ctx).also { view ->
-                if (analyzer != null) view.post { camera.bindLive(owner, view, analyzer, analyzer.executor) } else camera.bindPhoto(owner, view)
+                if (analyzer != null) view.post { if (!scanning) camera.bindLive(owner, view, analyzer, analyzer.executor) }
+                else camera.bindPhoto(owner, view)
             }
         }, modifier = Modifier.fillMaxSize())
         visionOverlay?.let { OverlayLayer(it) }
@@ -176,7 +199,11 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
         if (active?.severity == Severity.Urgent) Box(Modifier.fillMaxSize().border(6.dp, AndaazColors.Rec))
 
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            StepCard(live, cameraStatus = if (analyzer == null) null else visionStatus ?: stringResource(R.string.camera_on))
+            StepCard(live, cameraStatus = when {
+                analyzer == null -> null
+                scanning -> scanStatus ?: "Measuring the katori"
+                else -> visionStatus ?: stringResource(R.string.camera_on)
+            })
             Spacer(Modifier.height(6.dp))
             // Mom inset: her reference for this step; tap (or "show me mom") plays her clip.
             Box(Modifier.align(Alignment.End)) {

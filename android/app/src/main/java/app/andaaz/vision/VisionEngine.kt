@@ -31,6 +31,7 @@ import kotlin.math.roundToInt
 class VisionEngine(private val recipe: Recipe) {
     /** The bowl's shape: a standard katori until the bowl's own base has been measured (see [FillLevel.measureShape]). */
     private var prior = BowlPrior.SHALLOW   // the weighed demo katori; other bowls count as this size until measured
+    @Volatile private var scanned: Pair<String, BowlPrior>? = null // a step's bowl, measured in 3D (ArBowlScanView)
     private val shapes = ArrayList<BowlPrior>()
     data class Output(
         val quality: Quality,
@@ -91,9 +92,15 @@ class VisionEngine(private val recipe: Recipe) {
      */
     fun fits(ml: Double?, bowl: BowlPrior): Boolean = ml != null && ml >= bowl.capacityMl * MIN_FILL && ml <= bowl.capacityMl * 0.95
 
+    /** The bowl for [stepId], measured with depth: it replaces the assumed katori and the 2D shape guess. */
+    fun useBowl(stepId: String, bowl: BowlPrior) { scanned = stepId to bowl }
+
+    private fun scannedBowl() = scanned?.takeIf { it.first == stepId }?.second
+
     fun process(bgr: Mat, tMs: Long, stepIndex: Int): Output {
         val step = recipe.steps[stepIndex]
         if (step.id != stepId) startStep(step, tMs)
+        scannedBowl()?.let { if (prior !== it) { prior = it; shapeAttempts = SHAPE_ATTEMPTS; fills.clear(); heldH = null } }
         if (mode is Mode.Portion && (tMs - lastFrameMs > HOLD_MS || previous?.size() != bgr.size())) {
             resetBowl()
             tracker.reset()
@@ -236,7 +243,8 @@ class VisionEngine(private val recipe: Recipe) {
     private fun resetBowl() {
         fills.clear()
         heldH = null; ripple?.release(); ripple = null
-        prior = BowlPrior.SHALLOW; shapes.clear(); shapeAttempts = 0
+        val bowl = scannedBowl()
+        prior = bowl ?: BowlPrior.SHALLOW; shapes.clear(); shapeAttempts = if (bowl != null) SHAPE_ATTEMPTS else 0
         anchor = null; lastGood = null; liquid.reset()
     }
 

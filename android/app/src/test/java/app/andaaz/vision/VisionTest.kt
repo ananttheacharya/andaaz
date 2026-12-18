@@ -465,6 +465,18 @@ class VisionTest {
         } finally { engine.release(); frame.release(); glare.release(); empty.release() }
     }
 
+    @Test fun aScannedBowlSetsTheTargetLine() {
+        val engine = VisionEngine(recipe(milkStep()))
+        val frame = Scenes.katori(null, elevDeg = 35.0).first
+        try {
+            engine.useBowl("s2", BowlPrior("scanned", 250.0, 0.6, 0.4))
+            val out = (0..3).map { engine.process(frame, it * 250L, 0) }.last()
+            assertEquals(75.0 / 250.0, out.overlay!!.fillTargetFrac!!.toDouble(), 1e-3)
+            engine.useBowl("another step", BowlPrior("scanned", 500.0, 0.6, 0.4)) // not this step's bowl
+            assertEquals(75.0 / 250.0, engine.process(frame, 1_250L, 0).overlay!!.fillTargetFrac!!.toDouble(), 1e-3)
+        } finally { frame.release(); engine.release() }
+    }
+
     @Test fun shallowKatoriMatchesTheWeighedPour() {
         // (grams on the scale, ml the phone showed through the plain 10 × 6.5 × 3.6 cm frustum), 18 Dec 2026.
         val frustum = BowlPrior.ofShape(0.65, 0.36, 5.0).capacityMl

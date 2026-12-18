@@ -38,8 +38,11 @@ class VisionTest {
         assertEquals(0.0, ciede2000(Lab(61.0, 10.0, 20.0), Lab(61.0, 10.0, 20.0)), 1e-9)
     }
 
-    /** Expected values are andaaz_metrology.color.mean_lab on the same patches (computed with the Python package). */
-    @Test fun panColourMatchesThePipelinesMeanLab() {
+    /**
+     * Legacy "self" mode (no reference ring): expected values are andaaz_metrology.color.mean_lab on the same
+     * patches with `reference_mask=None` (computed with the Python package). A uniform patch loses all its colour.
+     */
+    @Test fun panColourMatchesThePipelinesSelfBalancedMeanLab() {
         val cases = listOf(
             Scalar(40.0, 120.0, 230.0) to Lab(53.748, -6.328, 36.531),
             Scalar(30.0, 60.0, 120.0) to Lab(29.23, -3.234, 13.562),
@@ -53,6 +56,73 @@ class VisionTest {
             val got = PanColor.measure(img, mask)!!
             assertTrue("$bgr: $got vs $want", ciede2000(got, want) < 0.5)
         }
+    }
+
+    /**
+     * A pan on a neutral grey counter, drawn exactly as `_pan_scene` in services/ml/metrology/tests/test_metrology.py,
+     * plain or under a warm (tungsten-ish) cast: every colour is pre-multiplied by (B 0.8, G 1.0, R 1.1).
+     */
+    private fun parityPan(counter: Scalar, wall: Scalar, food: Scalar, rimColour: Scalar): Pair<Mat, Ellipse> {
+        val m = Mat(240, 320, CvType.CV_8UC3, counter)
+        val c = Point(160.0, 120.0)
+        Imgproc.ellipse(m, c, Size(80.0, 48.0), 0.0, 0.0, 360.0, wall, -1)
+        Imgproc.ellipse(m, c, Size(72.0, 43.0), 0.0, 0.0, 360.0, food, -1)
+        Imgproc.ellipse(m, c, Size(80.0, 48.0), 0.0, 0.0, 360.0, rimColour, 3)
+        return m to Ellipse(160.0, 120.0, 80.0, 48.0, 0.0)
+    }
+
+    private fun neutralPan(food: Scalar) = parityPan(Scalar(170.0, 170.0, 170.0), Scalar(60.0, 60.0, 60.0), food, Scalar(215.0, 215.0, 215.0))
+    private fun warmPan(food: Scalar) = parityPan(Scalar(136.0, 170.0, 187.0), Scalar(48.0, 60.0, 66.0), food, Scalar(172.0, 215.0, 237.0))
+
+    /**
+     * Surround-referenced white balance, as mom's `color_ref_lab` is now measured: expected values are
+     * mean_lab(img, interior, reference_mask=surround_reference_mask(img, 160, 120, 80, 48)) from the Python package.
+     */
+    @Test fun panColourMatchesThePipelinesSurroundMeanLab() {
+        val cases = listOf(
+            neutralPan(Scalar(40.0, 120.0, 230.0)) to Lab(61.853, 37.688, 59.219),   // carrot
+            neutralPan(Scalar(45.0, 60.0, 170.0)) to Lab(41.122, 44.237, 33.156),    // halwa
+            neutralPan(Scalar(90.0, 140.0, 60.0)) to Lab(52.315, -36.469, 19.688),   // green
+            warmPan(Scalar(32.0, 120.0, 253.0)) to Lab(59.904, 36.5, 57.781),
+            warmPan(Scalar(36.0, 60.0, 187.0)) to Lab(39.688, 42.906, 32.406),
+            warmPan(Scalar(72.0, 140.0, 66.0)) to Lab(50.565, -35.359, 19.0),
+        )
+        for ((scene, want) in cases) {
+            val (img, rim) = scene
+            assertNotNull("ring should be usable", PanColor.surround(img, rim)?.also { it.release() })
+            val got = PanColor.measure(img, rim)!!
+            assertTrue("$got vs $want", ciede2000(got, want) < 0.5)
+        }
+    }
+
+    private fun hue(c: Lab) = Math.toDegrees(kotlin.math.atan2(c.b, c.a)).let { if (it < 0) it + 360 else it }
+
+    @Test fun orangeCarrotAndRedBrownHalwaStayApartUnderAWarmLight() {
+        val (carrotImg, rim) = warmPan(Scalar(32.0, 120.0, 253.0))
+        val (halwaImg, _) = warmPan(Scalar(36.0, 60.0, 187.0))
+        val carrot = PanColor.measure(carrotImg, rim)!!
+        val halwa = PanColor.measure(halwaImg, rim)!!
+        // True colours (no cast): carrot Lab(61.86, 37.69, 59.22) hue ~57.5 deg, halwa Lab(41.12, 44.23, 33.16) hue ~36.9 deg, dE00 ~25.
+        assertEquals(57.5, hue(carrot), 3.0)
+        assertEquals(36.9, hue(halwa), 3.0)
+        assertEquals(25.06, ciede2000(carrot, halwa), 1.5)
+
+        // Gray-world over the food itself (the old way) pushes both toward grey: carrot loses its red entirely.
+        fun interior(img: Mat): Lab {
+            val mask = Mat.zeros(img.size(), CvType.CV_8UC1)
+            Imgproc.ellipse(mask, Point(160.0, 120.0), Size(60.0, 36.0), 0.0, 0.0, 360.0, Scalar(255.0), -1)
+            return PanColor.measure(img, mask)!!
+        }
+        val carrotSelf = interior(carrotImg); val halwaSelf = interior(halwaImg)
+        assertTrue("self carrot a* = ${carrotSelf.a}", carrotSelf.a < 0)
+        assertTrue(ciede2000(carrotSelf, halwaSelf) < 20.0)
+    }
+
+    @Test fun aPanFillingTheFrameHasNoSurroundAndFallsBackToTheFood() {
+        val (img, _) = neutralPan(Scalar(45.0, 60.0, 170.0))
+        val huge = Ellipse(160.0, 120.0, 300.0, 200.0, 0.0)
+        assertNull(PanColor.surround(img, huge))
+        assertNotNull(PanColor.measure(img, Ellipse(160.0, 120.0, 150.0, 100.0, 0.0)))
     }
 
     // --- frame quality ------------------------------------------------------------------------------

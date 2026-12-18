@@ -8,7 +8,7 @@ import math
 import cv2
 import numpy as np
 
-from andaaz_metrology.color import doneness_progress, mean_lab
+from andaaz_metrology.color import doneness_progress, mean_lab, surround_reference_mask
 from andaaz_metrology.ellipse import EllipseParams, detect_rim_ellipse, fit_ellipse_ransac
 from andaaz_metrology.grain import estimate_grain_or_cut_size
 from andaaz_metrology.plane import transfer_scale_by_depth
@@ -365,13 +365,25 @@ def measure_request(
         elif req.bbox_xyxy is not None:
             color_mask = _bbox_mask(img.shape[:2], req.bbox_xyxy)
 
-        lab, gains, spec_frac = mean_lab(img, mask=color_mask)
+        # White balance from the counter around the pan, not from the food: gray-world over the food
+        # itself erases its hue. Falls back to the food region when the ring is not usable.
+        reference_mask: np.ndarray | None = None
+        if rim_ellipse is not None:
+            reference_mask = surround_reference_mask(
+                img, rim_ellipse.cx, rim_ellipse.cy, rim_ellipse.a, rim_ellipse.b,
+                math.degrees(rim_ellipse.angle_rad),
+            )
+        if reference_mask is None:
+            warnings.append("No usable surround around the pan; colour white-balanced over the food itself.")
+
+        lab, gains, spec_frac = mean_lab(img, mask=color_mask, reference_mask=reference_mask)
         prog = None
         if req.start_lab is not None and req.done_lab is not None:
             prog = doneness_progress(lab, req.start_lab, req.done_lab)
         color_est = ColorEstimate(
             lab=lab,
             white_balance_gains=gains,
+            white_balance_reference="surround" if reference_mask is not None else "self",
             specular_fraction=spec_frac,
             doneness_progress=prog,
         )

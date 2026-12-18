@@ -57,7 +57,7 @@ Everything goes through `LiveCook.receive`/`resolve`, so the existing gate (6 s 
 **Known limits:**
 - The katori is assumed standard (150 ml); a bigger bowl reads as fuller. "Teach me your bowls" is not built.
 - Above ~80 % of the katori's depth the surface can't be told from the rim's lip and is not read.
-- Mom's reference colour is gray-world balanced over the food itself (the pipeline's `mean_lab`), which pulls the food's hue toward grey; the phone matches it for comparability. Fixing it needs the capture side changed too.
+- Colour is white-balanced from the counter around the pan (a ring 1.15–1.6 × the rim, clipped to the frame, glare left out), on both mom's capture (`mean_lab(..., reference_mask=surround_reference_mask(...))`) and the phone (`PanColor`), so hue survives: orange carrot and red-brown halwa under a warm light stay ~25 ΔE00 apart. This assumes the surround is roughly neutral (steel, grey or white counter); a strongly coloured counter, or mom's and the learner's counters differing a lot, shifts both readings. When the ring is unusable (pan fills the frame) both fall back to gray-world over the food, which greys the hue; the pipeline records which it used in `white_balance_reference`. Recipes captured before this change carry a `color_ref_lab` measured the old way and should be re-captured or re-measured.
 - Status and spoken lines from the camera are English, like the rest of `LiveCook`.
 - The debug APK carries OpenCV for arm64 and x86_64 (about 100 MB); drop x86_64 for a release build.
 

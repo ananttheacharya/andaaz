@@ -19,6 +19,7 @@ from andaaz_metrology.color import (
     doneness_progress,
     gray_world_white_balance,
     mean_lab,
+    surround_reference_mask,
 )
 from andaaz_metrology.ellipse import (
     EllipseParams,
@@ -461,6 +462,116 @@ def test_ciede2000_sharma_2005_and_specular_color_doneness() -> None:
     assert browning_rate([start, mid, done], [0.0, 60.0, 120.0]) > 5.0
 
 
+# --- surround-referenced white balance -----------------------------------------------------------
+# A pan seen from above on a neutral grey counter. The same frame is drawn on the phone
+# (android/.../VisionTest.kt, panColourMatchesThePipelinesSurroundMeanLab); keep the two in step.
+_PAN_W, _PAN_H = 320, 240
+_PAN_CX, _PAN_CY, _PAN_A, _PAN_B = 160, 120, 80, 48
+_COUNTER = (170, 170, 170)
+_WARM = (0.8, 1.0, 1.1)  # tungsten-ish cast on B, G, R; the carrot's red stays below 255
+_CARROT = (40, 120, 230)  # raw grated carrot, orange
+_HALWA = (45, 60, 170)  # gajar halwa, red-brown
+_GREEN = (90, 140, 60)
+
+
+def _lit(bgr: tuple[int, int, int], light: tuple[float, float, float]) -> tuple[int, int, int]:
+    return tuple(int(min(255, round(c * k))) for c, k in zip(bgr, light, strict=True))  # type: ignore[return-value]
+
+
+def _pan_scene(food: tuple[int, int, int], light: tuple[float, float, float] = (1.0, 1.0, 1.0)) -> np.ndarray:
+    img = np.full((_PAN_H, _PAN_W, 3), _lit(_COUNTER, light), dtype=np.uint8)
+    c = (_PAN_CX, _PAN_CY)
+    cv2.ellipse(img, c, (_PAN_A, _PAN_B), 0, 0, 360, _lit((60, 60, 60), light), -1)  # wall
+    cv2.ellipse(img, c, (72, 43), 0, 0, 360, _lit(food, light), -1)  # contents
+    cv2.ellipse(img, c, (_PAN_A, _PAN_B), 0, 0, 360, _lit((215, 215, 215), light), 3)  # rim
+    return img
+
+
+def _pan_interior() -> np.ndarray:
+    m = np.zeros((_PAN_H, _PAN_W), dtype=np.uint8)
+    cv2.ellipse(m, (_PAN_CX, _PAN_CY), (60, 36), 0, 0, 360, 255, -1)  # rim x 0.75, as measure.py
+    return m
+
+
+def _true_lab(bgr: tuple[int, int, int]) -> list[float]:
+    px = np.array([[bgr]], dtype=np.float32) / 255.0
+    return [float(v) for v in cv2.cvtColor(px, cv2.COLOR_BGR2Lab)[0, 0]]
+
+
+def _pan_lab(img: np.ndarray, mode: str) -> list[float]:
+    ref = None
+    if mode == "surround":
+        ref = surround_reference_mask(img, _PAN_CX, _PAN_CY, _PAN_A, _PAN_B)
+        assert ref is not None
+    return mean_lab(img, _pan_interior(), reference_mask=ref)[0]
+
+
+def _hue_deg(lab: list[float]) -> float:
+    return math.degrees(math.atan2(lab[2], lab[1])) % 360.0
+
+
+def test_surround_white_balance_keeps_the_foods_hue() -> None:
+    # Gray-world over the food itself erases a uniform food's colour entirely; the surround keeps it.
+    green = _pan_scene(_GREEN)
+    self_green = _pan_lab(green, "self")
+    assert abs(self_green[1]) < 0.1 and abs(self_green[2]) < 0.1
+    assert ciede2000(_pan_lab(green, "surround"), _true_lab(_GREEN)) < 0.5
+
+    # Under neutral light the surround mode returns the food's true colour.
+    for food in (_CARROT, _HALWA):
+        assert ciede2000(_pan_lab(_pan_scene(food), "surround"), _true_lab(food)) < 0.5
+
+    # Raw orange carrot vs red-brown halwa under a warm light cast.
+    true_de = ciede2000(_true_lab(_CARROT), _true_lab(_HALWA))  # ~25
+    carrot = {m: _pan_lab(_pan_scene(_CARROT, _WARM), m) for m in ("self", "surround")}
+    halwa = {m: _pan_lab(_pan_scene(_HALWA, _WARM), m) for m in ("self", "surround")}
+    # Surround: the cast is removed, colours land within ~2.5 dE00 of the truth, and the hue gap survives.
+    for got, food in ((carrot["surround"], _CARROT), (halwa["surround"], _HALWA)):
+        assert ciede2000(got, _true_lab(food)) < 2.5
+        assert abs(_hue_deg(got) - _hue_deg(_true_lab(food))) < 3.0
+    assert abs(ciede2000(carrot["surround"], halwa["surround"]) - true_de) < 1.5
+    # Self: both are pushed toward grey (carrot loses its red entirely), so they look far closer than they are.
+    assert carrot["self"][1] < 0.0 < carrot["surround"][1] - 30.0
+    assert ciede2000(carrot["self"], halwa["self"]) < true_de - 5.0
+
+    # Steel glare in the ring is excluded from the reference.
+    glare = _pan_scene(_HALWA)
+    glare[150:200, 250:310] = (255, 255, 255)
+    assert ciede2000(_pan_lab(glare, "surround"), _true_lab(_HALWA)) < 0.5
+
+
+def test_surround_reference_mask_is_clipped_and_falls_back_when_unusable() -> None:
+    img = _pan_scene(_HALWA)
+    ring = surround_reference_mask(img, _PAN_CX, _PAN_CY, _PAN_A, _PAN_B)
+    assert ring is not None and ring.shape == img.shape[:2]
+    full = math.pi * _PAN_A * _PAN_B * (1.6**2 - 1.15**2)
+    assert 0.9 * full < np.count_nonzero(ring) < 1.1 * full
+    assert ring[_PAN_CY, _PAN_CX] == 0  # nothing of the pan itself
+    # A pan near the edge: the ring is clipped to the frame but still usable.
+    edge = surround_reference_mask(img, 20, _PAN_CY, _PAN_A, _PAN_B)
+    assert edge is not None and np.count_nonzero(edge) < np.count_nonzero(ring)
+    # A pan that fills the frame leaves no surround.
+    assert surround_reference_mask(img, _PAN_CX, _PAN_CY, 300, 200) is None
+
+
+def test_measure_request_colour_uses_the_surround() -> None:
+    img = _pan_scene(_HALWA, _WARM)
+    req = GeometryRequest(image_b64=encode_image_b64(img, ext=".png"), task="color",
+                          bbox_xyxy=[70, 62, 250, 178])
+    resp = measure_request(req)
+    assert resp.color is not None
+    assert resp.color.white_balance_reference == "surround"
+    assert ciede2000(resp.color.lab, _true_lab(_HALWA)) < 3.0
+
+    # Pan filling the frame: falls back to gray-world over the food and says so.
+    crop = img[85:155, 115:205]
+    resp = measure_request(GeometryRequest(image_b64=encode_image_b64(crop, ext=".png"), task="color",
+                                           roi_bbox_xyxy=[10, 10, 80, 60]))
+    assert resp.color is not None
+    assert resp.color.white_balance_reference == "self"
+    assert any("surround" in w for w in resp.warnings)
+
+
 def test_measure_request_and_geometry_container_fastapi(monkeypatch: pytest.MonkeyPatch) -> None:
     app_path = REPO_ROOT / "services" / "ml" / "geometry_container" / "app.py"
     spec = importlib.util.spec_from_file_location("geometry_container_app", str(app_path))
@@ -497,6 +608,7 @@ def test_measure_request_and_geometry_container_fastapi(monkeypatch: pytest.Monk
     assert direct_resp.hand_volume is not None
     assert direct_resp.grain is not None
     assert direct_resp.color is not None
+    assert direct_resp.color.white_balance_reference == "surround"
 
     # Auth off -> 200.
     inv_open = client.post("/invocations", json=req.model_dump())

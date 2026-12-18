@@ -82,40 +82,72 @@ fun ciede2000(x: Lab, y: Lab, kL: Double = 1.0, kC: Double = 1.0, kH: Double = 1
 
 /**
  * Mean colour of the pan's contents, measured exactly the way the capture pipeline measured mom's
- * `done_when.color_ref_lab` (andaaz_metrology.color.mean_lab on the rim interior shrunk to 0.75), so the
- * two numbers are comparable: specular highlights masked out, gray-world gains from the same region
- * clamped to 0.6..1.6, then float L*a*b*.
+ * `done_when.color_ref_lab` (andaaz_metrology.color.mean_lab on the rim interior shrunk to 0.75, with
+ * `reference_mask = surround_reference_mask(...)`), so the two numbers are comparable.
  *
- * Known weakness, kept on purpose for parity with mom's reference: gray-world over the food itself pulls
- * its hue toward grey (orange halwa loses most of its a* and b*). Fixing it needs the capture side changed too.
+ * White balance comes from the counter around the pan: a ring from 1.15 to 1.6 times the rim ellipse,
+ * clipped to the frame, specular pixels left out. Its gray-world gains (clamped to 0.6..1.6) are applied to
+ * the pan interior, specular highlights there are masked out, then the mean float L*a*b* is taken. This
+ * removes the light's cast and keeps the food's own hue (orange carrot vs red-brown halwa).
+ *
+ * When too little of the ring is usable (pan filling the frame, ring off-screen or blown out) it falls back
+ * to gray-world over the food itself, as the pipeline does; that mode pulls the food's hue toward grey.
  */
 object PanColor {
     const val SHRINK = 0.75
+    const val SURROUND_INNER = 1.15
+    const val SURROUND_OUTER = 1.6
+    const val SURROUND_MIN_PX = 400
+    const val SURROUND_MIN_FRACTION = 0.15
 
     fun measure(bgr: Mat, rim: Ellipse): Lab? {
         val roi = Mat.zeros(bgr.size(), CvType.CV_8UC1)
-        Imgproc.ellipse(roi, Point(rim.cx, rim.cy), Size(rim.a * SHRINK, rim.b * SHRINK), rim.angleDeg, 0.0, 360.0, Scalar(255.0), -1)
+        drawEllipse(roi, rim, SHRINK, 255.0)
+        val ring = surround(bgr, rim)
         try {
-            return measure(bgr, roi)
+            return measure(bgr, roi, ring)
         } finally {
-            roi.release()
+            roi.release(); ring?.release()
         }
     }
 
-    /** Mean L*a*b* over the non-zero pixels of [roi] (8-bit mask), or null when nothing usable is in it. */
-    fun measure(bgr: Mat, roi: Mat): Lab? {
+    /**
+     * The white-balance reference ring around [rim] (8-bit mask, specular pixels removed), or null when
+     * fewer than max(400 px, 15 % of the ring's full area) are usable. Port of surround_reference_mask.
+     */
+    fun surround(bgr: Mat, rim: Ellipse): Mat? {
+        val ring = Mat.zeros(bgr.size(), CvType.CV_8UC1)
+        drawEllipse(ring, rim, SURROUND_OUTER, 255.0)
+        drawEllipse(ring, rim, SURROUND_INNER, 0.0)
+        val spec = specular(bgr)
+        ring.setTo(Scalar(0.0), spec)
+        spec.release()
+        val fullArea = Math.PI * rim.a * rim.b * (SURROUND_OUTER * SURROUND_OUTER - SURROUND_INNER * SURROUND_INNER)
+        if (Core.countNonZero(ring) < maxOf(SURROUND_MIN_PX.toDouble(), SURROUND_MIN_FRACTION * fullArea)) {
+            ring.release()
+            return null
+        }
+        return ring
+    }
+
+    /**
+     * Mean L*a*b* over the non-zero pixels of [roi] (8-bit mask), or null when nothing usable is in it.
+     * Gains come from the non-specular pixels of [reference] when given ("surround"), else from [roi] ("self").
+     */
+    fun measure(bgr: Mat, roi: Mat, reference: Mat? = null): Lab? {
         if (Core.countNonZero(roi) < 50) return null
-        val hsv = Mat(); val spec = Mat(); val notSpec = Mat(); val valid = Mat()
+        val spec = specular(bgr); val notSpec = Mat(); val valid = Mat(); val refValid = Mat()
         val f = Mat(); val lab = Mat()
         try {
-            Imgproc.cvtColor(bgr, hsv, Imgproc.COLOR_BGR2HSV)
-            // Specular: V >= 245 and S <= 30.
-            Core.inRange(hsv, Scalar(0.0, 0.0, 245.0), Scalar(180.0, 30.0, 255.0), spec)
             Core.bitwise_not(spec, notSpec)
             Core.bitwise_and(roi, notSpec, valid)
             val use = if (Core.countNonZero(valid) > 0) valid else roi
 
-            val means = Core.mean(bgr, use).`val`
+            val gainsFrom = if (reference != null && Core.countNonZero(reference) > 0) {
+                Core.bitwise_and(reference, notSpec, refValid)
+                if (Core.countNonZero(refValid) > 0) refValid else reference
+            } else use
+            val means = Core.mean(bgr, gainsFrom).`val`
             val gray = (means[0] + means[1] + means[2]) / 3
             val gains = DoubleArray(3) { c -> if (gray < 1e-6) 1.0 else (gray / maxOf(means[c], 1e-6)).coerceIn(0.6, 1.6) }
 
@@ -130,7 +162,23 @@ object PanColor {
             val m = Core.mean(lab, use).`val`
             return Lab(m[0], m[1], m[2])
         } finally {
-            listOf(hsv, spec, notSpec, valid, f, lab).forEach(Mat::release)
+            listOf(spec, notSpec, valid, refValid, f, lab).forEach(Mat::release)
         }
+    }
+
+    /** Specular highlights: V >= 245 and S <= 30. */
+    private fun specular(bgr: Mat): Mat {
+        val hsv = Mat(); val spec = Mat()
+        Imgproc.cvtColor(bgr, hsv, Imgproc.COLOR_BGR2HSV)
+        Core.inRange(hsv, Scalar(0.0, 0.0, 245.0), Scalar(180.0, 30.0, 255.0), spec)
+        hsv.release()
+        return spec
+    }
+
+    /** Filled ellipse at [k] times [rim]; centre and axes rounded half-to-even like the pipeline's int(round(x)). */
+    private fun drawEllipse(mask: Mat, rim: Ellipse, k: Double, value: Double) {
+        Imgproc.ellipse(mask, Point(Math.rint(rim.cx), Math.rint(rim.cy)),
+            Size(maxOf(2.0, Math.rint(rim.a * k)), maxOf(2.0, Math.rint(rim.b * k))),
+            rim.angleDeg, 0.0, 360.0, Scalar(value), -1)
     }
 }

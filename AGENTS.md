@@ -61,6 +61,7 @@ They stack: #1 ← #3 ← #4 ← #5. Merge them in that order.
 
 ### Learner side (Parth)
 _Updated 2026-12-18_
+- **In progress:** checking fill detection and visible arcs against the OnePlus recording, empty steel and dyed-water frames on PR #5.
 - **Done:** classic and live cooking; scaled step text; winter theme; OpenCV camera checks (rim, doneness colour, frame quality).
 - **Now:** fill level is working on a real phone (OnePlus 9R, Masala chai step 13, coloured liquid):
   - There's no bowl picker: the app measures the bowl's shape itself from its base and sides on the first frames of a step.

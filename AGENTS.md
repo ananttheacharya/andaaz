@@ -31,6 +31,7 @@ The camera checks in live mode depend on these fields of a step's `checks[]`:
 If you rename, remove or change the meaning of any of these, write it in the contract log first and tell the other side.
 
 ### Contract log (newest first)
+- 2026-12-18, learner: no graph changes. The live fill check uses the tighter of `tolerance.rel` and ±15% for a match. The recipe can still request a narrower band.
 - 2026-12-18, learner: `color_ref_lab` must be measured with surround white balance (`andaaz_metrology.color.mean_lab(..., reference_mask=surround_reference_mask(...))`, PR #5). Recipes measured the old way give wrong doneness matches. **Recipe side: re-measure existing recipes.**
 
 ## Rules both sides keep
@@ -61,16 +62,10 @@ They stack: #1 ← #3 ← #4 ← #5. Merge them in that order.
 
 ### Learner side (Parth)
 _Updated 2026-12-18_
-- **In progress:** checking fill detection and visible arcs against the OnePlus recording, empty steel and dyed-water frames on PR #5.
-- **Done:** classic and live cooking; scaled step text; winter theme; OpenCV camera checks (rim, doneness colour, frame quality).
-- **Now:** fill level is working on a real phone (OnePlus 9R, Masala chai step 13, coloured liquid):
-  - There's no bowl picker: the app measures the bowl's shape itself from its base and sides on the first frames of a step.
-  - The edge threshold comes from the bowl's own interior, and edges must run along the surface.
-  - The rim's inner lip is ignored.
-  - Clear water is found from its ripples while pouring.
-  - The last reading is held while the bowl is still.
-- **Next:** check accuracy against a measured pour; draw only the visible part of the fill lines; Hindi spoken lines.
-- **Known limits:** with no depth sensor, the rim is assumed to be a standard katori's (8.2 cm across), so ml is right for katoris and only a rough figure for other bowls. Clear water is only seen while it moves, then held.
+- **Done:** classic and live cooking, scaled step text, winter theme, OpenCV rim and colour checks, and clipped target and live fill arcs. The learner detects coloured liquid and tracks clear pours using motion and reflection changes. No manual picker.
+- **Now:** PR #5 is installed on the OnePlus 9R. All 42 JVM tests and both Android tests passed. The 160-frame replay on the phone took 14 ms median, 79 ms p95 and 226 ms max for the engine. The private 213-frame trial stayed local. Its replay after the exposure fix showed no level in the 58 empty and tilted frames. See `android/app/src/replay/README.md`.
+- **Next:** check a measured 45 → 63 → 90 ml pour on Masala chai step 13, try real milk, oil and dal, and run a longer thermal test. Hindi spoken lines remain open.
+- **Known limits:** the phone has no metric depth stream. Matching shallow bowls use the measured 10 cm opening, 6.5 cm base and 3.6 cm depth. Other shapes use an assumed 8.2 cm opening. Same-shaped bowls at different scales remain ambiguous. Start with a still, empty bowl for clear water. The ±15% band is a decision threshold. The actual accuracy is unverified.
 
 ### Recipe-making side (teammate)
 _Not filled in yet: your agent should write what you're on here._

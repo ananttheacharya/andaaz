@@ -28,6 +28,39 @@ uv run uvicorn tools.api:app --host 127.0.0.1 --port 8000
 - Ways in (Home): **Record a recipe**, **Choose a video** (system photo picker), **Paste a link** (clipboard, no typing), and **Share → Andaaz** from YouTube/Instagram/Chrome/gallery. Links go to `POST /captures {source_url}`: video hosts (YouTube, Instagram, Facebook, Vimeo, `.mp4`) run the video pipeline via yt-dlp; any other link is read as a recipe web page (schema.org Recipe JSON-LD, else page text) and built from text. The server refuses non-public addresses.
 - Not built yet: deploy on AWS (API Gateway/Lambda, S3, DynamoDB), Cognito login, "something is wrong", answer audio upload, question frames/clips.
 
+## Camera checks in live mode (OpenCV, on the phone), 2026-12-18
+
+Learner live mode now watches the pan with OpenCV on the phone (`app/src/main/java/app/andaaz/vision/`). The step's compiled checks decide what runs:
+
+| Step has | What the camera does | What the learner sees and hears |
+|---|---|---|
+| `portion` with an ml target that fits a katori (≤ 142 ml) | Finds the katori rim, reads the liquid surface, compares with mom's amount | Rim, a dashed fill line where mom's amount reaches, the live surface (green when within tolerance). "That's more milk than mom used…" (warn) when over; "Thoda aur…" (nudge) once pouring stops short |
+| `doneness` with `color_ref_lab` | Tracks the pan rim, measures the contents' colour once a second (CIEDE2000 to mom's) | Swatch: your colour, mom's, a 5-dot match. "That looks like mom's colour…" (never before 40 % of mom's time); "It's getting darker than mom's. Take it off the heat now." (warn) |
+| either | Frame quality: dark, glare, phone shaking (phase correlation), blurry or fogged lens; pan or katori out of view for 6 s | One nudge each ("I can't see the pan…", "Wipe the lens…"); closes silently once fixed |
+
+Everything goes through `LiveCook.receive`/`resolve`, so the existing gate (6 s spacing, 20 s per check, 3 per step, quiet mode) still decides what is spoken. Steps without these checks leave the camera alone. If OpenCV can't load, the chip reads "Timers and steps only" as before.
+
+| File | Role |
+|---|---|
+| `VisionEngine.kt` | Per step: mode from the checks, quality gate, rim tracking, the checks, overlays and interventions. Pure Kotlin + OpenCV, no Android classes |
+| `RimFinder.kt` | Canny, contour and sub-arc ellipse fits, refit on nearby edges, perimeter support; outermost concentric rim; `RimTracker` |
+| `FillLevel.kt` | Monocular fill from the surface ellipse's size and drop below the rim (katori shape prior from `andaaz_metrology.volume.UTENSIL_PRIORS`), found by a size × drop search |
+| `LabColor.kt` | `PanColor`: the pipeline's `mean_lab` ported exactly, so readings compare with mom's `color_ref_lab`; `ciede2000` |
+| `Doneness.kt` | Progress to mom's colour, smoothed, time-gated, past-done |
+| `FrameQuality.kt` | Laplacian sharpness, exposure, glare, global shift |
+| `VisionAnalyzer.kt` | CameraX `ImageAnalysis` (RGBA, cropped to the preview's view port, upright, 480 px wide, 4 fps) on its own thread |
+
+**Tests** (`app/src/test/.../vision/VisionTest.kt`, 17): run on the JVM with the desktop build of the same OpenCV (`org.openpnp:opencv:4.9.0-0`) on synthetic frames drawn from an explicit 3D projection (`Scenes.kt`). Includes parity with the Python `mean_lab` and Sharma's CIEDE2000 pairs. Fill accuracy on those frames: within 8 % of capacity at 40–55° elevation, 12 % near top-down.
+
+**Not verified yet:** nothing has run on a phone or emulator (no KVM in the build container). Check on a real phone first: frame conversion and rotation in `VisionAnalyzer.toBgr`, overlay alignment with the preview, thresholds on real light and steam, and the fill reading on a real steel katori (the rim's rolled lip and reflections are the likely trouble).
+
+**Known limits:**
+- The katori is assumed standard (150 ml); a bigger bowl reads as fuller. "Teach me your bowls" is not built.
+- Above ~80 % of the katori's depth the surface can't be told from the rim's lip and is not read.
+- Mom's reference colour is gray-world balanced over the food itself (the pipeline's `mean_lab`), which pulls the food's hue toward grey; the phone matches it for comparability. Fixing it needs the capture side changed too.
+- Status and spoken lines from the camera are English, like the rest of `LiveCook`.
+- The debug APK carries OpenCV for arm64 and x86_64 (about 100 MB); drop x86_64 for a release build.
+
 ## What the app is
 
 Mom's side only, per `docs/mom-ux.md` (in PR #1, branch `claude/mom-ux-spec`, not merged into this branch). Principle: mom only records and talks. No settings, no ml/grams, no progress or cost, big targets, every prompt spoken in her language. English + Hindi strings; follows the phone's language.

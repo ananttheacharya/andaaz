@@ -5,9 +5,13 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCaseGroup
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.AudioStats
 import androidx.camera.video.FallbackStrategy
@@ -22,10 +26,11 @@ import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import java.io.File
+import java.util.concurrent.Executor
 
 /**
- * CameraX wrapper for mom's side: full-quality local video (uploaded after she stops) and one
- * final-dish photo. Recording time is tracked excluding pauses, so prompt windows line up with
+ * CameraX wrapper. Mom's side: full-quality local video (uploaded after she stops) and one
+ * final-dish photo. Learner's side: preview plus analysis frames for the camera checks ([bindLive]). Recording time is tracked excluding pauses, so prompt windows line up with
  * the video timeline the capture pipeline sees.
  */
 class CameraController(private val context: Context) {
@@ -37,6 +42,37 @@ class CameraController(private val context: Context) {
     private var startedAt = 0L
     private var pausedAt = 0L
     private var pausedTotal = 0L
+
+    /**
+     * Live cooking: preview plus a frame stream for the camera checks. Both use the preview's view port,
+     * so each analysis frame is cropped to exactly what the learner sees and overlays line up with it.
+     */
+    fun bindLive(owner: LifecycleOwner, view: PreviewView, analyzer: ImageAnalysis.Analyzer, executor: Executor) {
+        val future = ProcessCameraProvider.getInstance(context)
+        future.addListener({
+            val p = future.get().also { provider = it }
+            val preview = Preview.Builder().build().also { it.setSurfaceProvider(view.surfaceProvider) }
+            val analysis = ImageAnalysis.Builder()
+                .setResolutionSelector(
+                    ResolutionSelector.Builder()
+                        .setResolutionStrategy(ResolutionStrategy(android.util.Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                        .build(),
+                )
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                .build()
+                .also { it.setAnalyzer(executor, analyzer) }
+            p.unbindAll()
+            // The view port exists once the view is laid out; bindLive is called from view.post for that.
+            val port = view.viewPort
+            if (port != null) {
+                p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA,
+                    UseCaseGroup.Builder().setViewPort(port).addUseCase(preview).addUseCase(analysis).build())
+            } else {
+                p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+            }
+        }, ContextCompat.getMainExecutor(context))
+    }
 
     fun bindVideo(owner: LifecycleOwner, view: PreviewView) = bind(owner, view, video = true)
     fun bindPhoto(owner: LifecycleOwner, view: PreviewView) = bind(owner, view, video = false)

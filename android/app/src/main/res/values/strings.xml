@@ -112,4 +112,5 @@
     <string name="back_to_recipes">Back to recipes</string>
     <string name="mom">Mom</string>
     <string name="permission_learner">Andaaz needs the camera and microphone to cook along with you.</string>
+    <string name="camera_on">Camera checks on</string>
 </resources>

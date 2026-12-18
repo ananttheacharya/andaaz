@@ -44,7 +44,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -72,6 +75,9 @@ import app.andaaz.ui.components.ClipDialog
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.QuietButton
 import app.andaaz.ui.theme.AndaazColors
+import app.andaaz.vision.OvalN
+import app.andaaz.vision.VisionAnalyzer
+import app.andaaz.vision.VisionEngine
 import app.andaaz.voice.Speaker
 import app.andaaz.voice.VoiceInput
 import kotlinx.coroutines.delay
@@ -96,7 +102,24 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     }
     fun now() = SystemClock.elapsedRealtime()
 
-    DisposableEffect(Unit) { onDispose { camera.release(); voice.cancel(); speaker.stop() } }
+    // Camera checks (app.andaaz.vision): OpenCV on the phone. Without it live mode still runs, on timers and steps.
+    var visionOverlay by remember { mutableStateOf<Overlay?>(null) }
+    var visionStatus by remember { mutableStateOf<String?>(null) }
+    val analyzer = remember {
+        if (!VisionAnalyzer.loadOpenCv()) null
+        else VisionAnalyzer(
+            VisionEngine(recipe), stepIndex = { live.index }, paused = { live.paused != null || live.finished },
+            onOutput = { out ->
+                visionOverlay = out.overlay
+                visionStatus = out.status
+                out.interventions.forEach(live::receive)
+                out.resolved.forEach(live::resolve)
+            },
+        )
+    }
+    LaunchedEffect(live.index) { visionOverlay = null; visionStatus = null }
+
+    DisposableEffect(Unit) { onDispose { camera.release(); analyzer?.close(); voice.cancel(); speaker.stop() } }
     LaunchedEffect(Unit) { live.start(now()); while (true) { delay(1_000); live.tick(now(), userSpeaking) } }
     LaunchedEffect(live.finished) { if (live.finished) { delay(2_500); onFinished(live.totalMs) } }
 
@@ -137,12 +160,17 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     val step = live.step
     val active = live.active
     Box(Modifier.fillMaxSize().background(AndaazColors.Cam)) {
-        AndroidView(factory = { ctx -> PreviewView(ctx).also { camera.bindPhoto(owner, it) } }, modifier = Modifier.fillMaxSize())
+        AndroidView(factory = { ctx ->
+            PreviewView(ctx).also { view ->
+                if (analyzer != null) view.post { camera.bindLive(owner, view, analyzer, analyzer.executor) } else camera.bindPhoto(owner, view)
+            }
+        }, modifier = Modifier.fillMaxSize())
+        visionOverlay?.let { OverlayLayer(it) }
         active?.overlay?.let { OverlayLayer(it) }
         if (active?.severity == Severity.Urgent) Box(Modifier.fillMaxSize().border(6.dp, AndaazColors.Rec))
 
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            StepCard(live)
+            StepCard(live, cameraStatus = if (analyzer == null) null else visionStatus ?: stringResource(R.string.camera_on))
             Spacer(Modifier.height(10.dp))
             // Mom inset: her reference for this step; tap (or "show me mom") plays her clip.
             Box(Modifier.align(Alignment.End)) {
@@ -188,14 +216,14 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
 }
 
 @Composable
-private fun StepCard(live: LiveCook) {
+private fun StepCard(live: LiveCook, cameraStatus: String?) {
     val step = live.step
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(AndaazColors.Bg.copy(alpha = 0.9f)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.step_of, live.index + 1, live.steps.size), style = MaterialTheme.typography.labelMedium,
                 color = AndaazColors.Sub, modifier = Modifier.weight(1f))
             step.heat?.takeIf { it in setOf("low", "medium", "high") }?.let { Chip(stringResource(R.string.flame, it.replaceFirstChar(Char::uppercase))) }
-            Chip(stringResource(R.string.on_device), container = AndaazColors.Surf, content = AndaazColors.Sub)
+            Chip(cameraStatus ?: stringResource(R.string.on_device), container = AndaazColors.Surf, content = AndaazColors.Sub)
         }
         Spacer(Modifier.height(6.dp))
         Text(step.title ?: step.instruction, style = MaterialTheme.typography.titleLarge, color = AndaazColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -276,7 +304,7 @@ private fun Controls(live: LiveCook, heard: String, onCommand: (Command) -> Unit
     }
 }
 
-/** Draws an overlay on its tracked object (docs/learner-ux.md §4). Only server/camera checks send these. */
+/** Draws an overlay on its tracked object (docs/learner-ux.md §4): camera checks draw on the rim itself. */
 @Composable
 private fun OverlayLayer(o: Overlay) {
     Canvas(Modifier.fillMaxSize()) {
@@ -284,8 +312,13 @@ private fun OverlayLayer(o: Overlay) {
         val w = (o.right - o.left) * size.width; val h = (o.bottom - o.top) * size.height
         val dash = PathEffect.dashPathEffect(floatArrayOf(18f, 12f))
         val stroke = 3.dp.toPx()
-        when (o.kind) {
-            "fill_line" -> {
+        when {
+            o.kind == "fill_line" && o.rim != null -> {
+                oval(o.rim, AndaazColors.Ov.copy(alpha = 0.6f), Stroke(stroke * 0.7f))
+                o.targetOval?.let { oval(it, AndaazColors.Ov, Stroke(stroke, pathEffect = dash)) }  // mom's amount
+                o.nowOval?.let { oval(it, if (o.fillOk) AndaazColors.Ok else AndaazColors.Text, Stroke(stroke * 1.5f)) }
+            }
+            o.kind == "fill_line" -> {
                 drawOval(AndaazColors.Ov, Offset(l, t), Size(w, h * 0.22f), style = Stroke(stroke)) // rim
                 o.fillTargetFrac?.let { f ->
                     val y = t + h - h * f
@@ -297,14 +330,36 @@ private fun OverlayLayer(o: Overlay) {
                     drawLine(if (ok) AndaazColors.Ok else AndaazColors.Text, Offset(l, y), Offset(l + w, y), strokeWidth = stroke * 1.5f)
                 }
             }
+            o.kind == "swatch" -> {
+                o.rim?.let { oval(it, AndaazColors.Ov.copy(alpha = 0.6f), Stroke(stroke * 0.7f)) }
+                // Two chips over the pan, yours and mom's at "done", and a 5-dot match meter.
+                val r = 16.dp.toPx()
+                val cx = (l + w - r * 3).coerceAtMost(size.width - r * 3); val cy = (t - r * 2).coerceAtLeast(r * 2)
+                o.swatchYours?.let { drawCircle(Color(it), r, Offset(cx, cy)) }
+                drawCircle(AndaazColors.Text, r, Offset(cx, cy), style = Stroke(2.dp.toPx()))
+                o.swatchMom?.let { drawCircle(Color(it), r, Offset(cx + r * 2.4f, cy)) }
+                drawCircle(AndaazColors.Ov, r, Offset(cx + r * 2.4f, cy), style = Stroke(2.dp.toPx()))
+                o.match?.let { m ->
+                    val lit = Math.round(m.coerceIn(0f, 1f) * 5)
+                    for (i in 0 until 5) drawCircle(if (i < lit) AndaazColors.Ok else AndaazColors.Idle, 4.dp.toPx(),
+                        Offset(cx - r + i * 10.dp.toPx(), cy + r + 10.dp.toPx()))
+                }
+            }
             else -> drawRoundRect(AndaazColors.Ov, Offset(l, t), Size(w, h), style = Stroke(stroke, pathEffect = dash))
         }
         o.label?.let { label ->
-            drawContext.canvas.nativeCanvas.drawText(label, l, t - 10.dp.toPx(), Paint().apply {
+            drawContext.canvas.nativeCanvas.drawText(label, l, (t - 10.dp.toPx()).coerceAtLeast(18.dp.toPx()), Paint().apply {
                 color = AndaazColors.Ov.toArgb(); textSize = 16.dp.toPx(); isAntiAlias = true; isFakeBoldText = true
             })
         }
     }
+}
+
+/** An ellipse in frame-normalised coordinates (x by width, y by height, radii by width), rotated about its centre. */
+private fun DrawScope.oval(o: OvalN, color: Color, style: Stroke) {
+    val cx = (o.cx * size.width).toFloat(); val cy = (o.cy * size.height).toFloat()
+    val rx = (o.rx * size.width).toFloat(); val ry = (o.ry * size.width).toFloat()
+    rotate(o.angleDeg.toFloat(), Offset(cx, cy)) { drawOval(color, Offset(cx - rx, cy - ry), Size(2 * rx, 2 * ry), style = style) }
 }
 
 private fun clock(ms: Long): String { val s = ms / 1000; return "%d:%02d".format(s / 60, s % 60) }

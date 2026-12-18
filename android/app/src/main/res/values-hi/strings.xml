@@ -69,4 +69,5 @@
     <string name="home_link_short">लिंक</string>
     <string name="answer_out_loud">बस बोलकर जवाब दीजिए</string>
     <string name="hold_and_answer">दबाकर जवाब दीजिए</string>
+    <string name="camera_on">कैमरा देख रहा है</string>
 </resources>

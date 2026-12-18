@@ -40,7 +40,10 @@ data class Intervention(
     val overlay: Overlay? = null,
     val expectsResponse: Boolean = false,
     val tier: String = "deterministic",
-)
+    val speakInfo: Boolean = false,
+) {
+    val spoken get() = severity != Severity.Info || speakInfo
+}
 
 enum class Command { Next, Back, Repeat, Pause, Resume, PlayMom, ShowReference, Quiet, Help, End }
 
@@ -95,6 +98,7 @@ class InterventionGate(
     }
 
     fun offer(iv: Intervention) { queue += iv }
+    fun cancel(checkId: String) { queue.removeAll { it.checkId == checkId } }
 
     /** A step line or answer was spoken: it counts toward the 6 s spacing. */
     fun spoke(nowMs: Long) { lastSpokeAt = nowMs }
@@ -104,20 +108,20 @@ class InterventionGate(
         queue.removeAll { (it.stepId != currentStepId && it.severity != Severity.Urgent) || it.checkId in resolved }
         val iv = queue.maxByOrNull { it.severity.ordinal } ?: return null
         if (iv.severity == Severity.Urgent) return take(iv, nowMs)
-        if (iv.severity != Severity.Info) {
+        if (iv.spoken) {
             if (quiet) { queue.remove(iv); return null }
             if (userSpeaking || nowMs - lastSpokeAt < minGapMs) return null
             if ((perStep[iv.stepId] ?: 0) >= maxPerStep) { queue.remove(iv); return null }
         }
         lastByCheck[iv.checkId]?.let { if (nowMs - it < checkCooldownMs) { queue.remove(iv); return null } }
-        if (iv.severity != Severity.Info) perStep[iv.stepId] = (perStep[iv.stepId] ?: 0) + 1
+        if (iv.spoken) perStep[iv.stepId] = (perStep[iv.stepId] ?: 0) + 1
         return take(iv, nowMs)
     }
 
     private fun take(iv: Intervention, nowMs: Long): Intervention {
         queue.remove(iv)
         lastByCheck[iv.checkId] = nowMs
-        if (iv.severity != Severity.Info) lastSpokeAt = nowMs
+        if (iv.spoken) lastSpokeAt = nowMs
         return iv
     }
 }

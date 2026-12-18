@@ -4,6 +4,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import app.andaaz.BuildConfig
+import java.io.File
+import org.opencv.imgcodecs.Imgcodecs
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import org.opencv.android.OpenCVLoader
@@ -27,6 +30,7 @@ class VisionAnalyzer(
     private val stepIndex: () -> Int,
     private val paused: () -> Boolean,
     private val onOutput: (VisionEngine.Output) -> Unit,
+    private val debugDir: File? = null,
     private val periodMs: Long = 250,
     private val maxWidth: Int = 480,
 ) : ImageAnalysis.Analyzer {
@@ -34,14 +38,33 @@ class VisionAnalyzer(
     private val main = Handler(Looper.getMainLooper())
     private var last = 0L
 
+    private var frame = 0
+
+    // Explicit local opt-in via run-as. Bound the cache to one minute and never record other steps.
+    private fun trace(image: Mat, out: VisionEngine.Output, now: Long) {
+        val dir = debugDir ?: return
+        val o = out.overlay ?: return
+        if (o.kind != "fill_line" || !File(dir, "enabled").isFile) return
+        val index = frame++ % 240
+        val row = listOf(now, o.fillTargetFrac, o.fillNowFrac, o.fillOk, out.status, SystemClock.elapsedRealtime() - now)
+        Log.d(TAG, "fill $index " + row.joinToString(","))
+        Imgcodecs.imwrite(File(dir, "$index.jpg").path, image)
+        File(dir, "$index.csv").writeText(row.joinToString(","))
+    }
+
     override fun analyze(image: ImageProxy) {
         try {
             val now = SystemClock.elapsedRealtime()
             if (now - last < periodMs || paused()) return
             last = now
             val bgr = toBgr(image, maxWidth)
-            val out = try { engine.process(bgr, now, stepIndex()) } finally { bgr.release() }
-            main.post { onOutput(out) }
+            val step = stepIndex()
+            val out = try {
+                engine.process(bgr, now, step).also {
+                    if (BuildConfig.DEBUG) runCatching { trace(bgr, it, now) }
+                }
+            } finally { bgr.release() }
+            main.post { if (step == stepIndex() && !paused()) onOutput(out) }
         } catch (e: Exception) {
             Log.w(TAG, "frame skipped", e) // one bad frame never stops live mode
         } finally {

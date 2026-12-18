@@ -22,9 +22,25 @@ data class BowlPrior(val name: String, val capacityMl: Double, val baseRatio: Do
         // makes the default shape hold 150 ml); upgrade with metric depth (ARCore) to read the size of any bowl.
         const val STD_RIM_CM = 4.1
 
-        /** A bowl of the measured shape with a standard katori's rim: its capacity follows from the frustum. */
-        fun ofShape(baseRatio: Double, depthRatio: Double): BowlPrior {
-            val r = STD_RIM_CM; val depth = 2 * depthRatio * r
+        // Measured inside dimensions (cm) of the shallow steel katori: 10 rim, 6.5 foot, 3.6 deep.
+        val SHALLOW = ofShape(0.65, 0.36, 5.0)
+
+        /** Use the closest known profile only for a compatible silhouette. Scale twins need metric depth. */
+        fun forProfile(base: Double, depth: Double): BowlPrior {
+            // Rounded walls inflate the fitted foot and shorten the fitted depth. Compare total front extent too.
+            val extent = 2 * depth * 0.866 + base * 0.5
+            return when {
+                base in 0.57..0.84 && depth in 0.26..0.41 && extent in 0.85..1.06 -> SHALLOW
+                // Within a few pixels of the standard shape, avoid cubing small rim-fit errors.
+                base in 0.69..0.81 && depth in 0.41..0.49 -> KATORI
+                depth < 0.22 -> KATORI // A shadow or a reflection can truncate the base. Wait for a clearer view.
+                else -> ofShape(base, depth)
+            }
+        }
+
+        /** Capacity of the measured frustum, assuming a standard rim when scale is unknown. */
+        fun ofShape(baseRatio: Double, depthRatio: Double, radiusCm: Double = STD_RIM_CM): BowlPrior {
+            val r = radiusCm; val depth = 2 * depthRatio * r
             val ml = Math.PI * depth / 3 * r * r * (1 + baseRatio + baseRatio * baseRatio)
             return BowlPrior("bowl", ml, baseRatio, depthRatio)
         }
@@ -194,6 +210,7 @@ object FillLevel {
         val step = maxOf(1.0, rim.a / 100)
         var best: Pair<Double, Double>? = null
         var bestSup = minSupport
+        // A coarse grid is sufficient for choosing a profile. Subpixel refinement needs a calibrated silhouette.
         var k = 0.45
         while (k <= 0.95 + 1e-9) {
             var dor = 0.25 // depth over rim radius
@@ -202,9 +219,9 @@ object FillLevel {
                 val e = Ellipse(rim.cx + drop * dx, rim.cy + drop * dy, rim.a * k, rim.b * k, rim.angleDeg)
                 val sup = frontSupport(e, rim, grad, thr, dx, dy)
                 if (sup > bestSup) { bestSup = sup; best = k to dor }
-                dor += step / (rim.a * cosT)
+                dor += 2 * step / (rim.a * cosT)
             }
-            k += 0.01
+            k += 0.02
         }
         // A best fit on the edge of the search is a different edge (the rim's own, the counter's), not the base.
         return best?.takeIf { (kk, dor) -> kk in 0.47..0.93 && dor in 0.28..1.25 }?.let { (kk, dor) -> BowlPrior.ofShape(kk, dor / 2) }
@@ -215,22 +232,25 @@ object FillLevel {
      * outline from the rim's ends down to the base's ends). The sides pin the base's size, which the front arc
      * alone barely does on a shallow bowl, where only its bottom shows.
      */
-    private fun frontSupport(e: Ellipse, rim: Ellipse, grad: GradMap, thr: Double, dx: Double, dy: Double, samples: Int = 72): Double {
+    private fun frontSupport(e: Ellipse, rim: Ellipse, grad: GradMap, thr: Double, dx: Double, dy: Double): Double {
         var seen = 0; var hit = 0
-        val r = Math.toRadians(e.angleDeg); val cr = kotlin.math.cos(r); val sr = kotlin.math.sin(r)
-        for (i in 0 until samples) {
-            val t = 2 * Math.PI * i / samples
-            val (x, y) = e.point(t)
-            if ((x - e.cx) * dx + (y - e.cy) * dy <= 0) continue          // back half: behind the bowl
-            if (!grad.inFrame(x, y) || RimFinder.radial(rim, x, y) < 1.05) continue // inside the rim's outline
+        // All hypotheses share the same axes. Evaluate only the front semicircle in rim coordinates.
+        val drop = (e.cx - rim.cx) * dx + (e.cy - rim.cy) * dy
+        for (i in 1 until 36) {
+            val u = ARC_COS[i]; val v = ARC_SIN[i]
+            val x = e.cx + dy * e.a * u + dx * e.b * v
+            val y = e.cy - dx * e.a * u + dy * e.b * v
+            val ru = u * e.a / rim.a; val rv = (drop + e.b * v) / rim.b
+            if (!grad.inFrame(x, y) || ru * ru + rv * rv < 1.05 * 1.05) continue
             seen++
-            val nu = e.b * kotlin.math.cos(t); val nv = e.a * kotlin.math.sin(t)
+            val nu = e.b * u; val nv = e.a * v
             val len = sqrt(nu * nu + nv * nv)
-            if (grad.across(x, y, (nu * cr - nv * sr) / len, (nu * sr + nv * cr) / len, thr)) hit++
+            if (grad.across(x, y, (nu * dy + nv * dx) / len, (-nu * dx + nv * dy) / len, thr)) hit++
         }
         if (seen < 4) return 0.0
-        for (t in listOf(0.0, Math.PI)) {
-            val (x0, y0) = rim.point(t); val (x1, y1) = e.point(t)
+        for (side in -1..1 step 2) {
+            val x0 = rim.cx + side * dy * rim.a; val y0 = rim.cy - side * dx * rim.a
+            val x1 = e.cx + side * dy * e.a; val y1 = e.cy - side * dx * e.a
             val len = kotlin.math.hypot(x1 - x0, y1 - y0)
             if (len < 3) return 0.0
             val nx = -(y1 - y0) / len; val ny = (x1 - x0) / len
@@ -247,7 +267,8 @@ object FillLevel {
 
     const val RIPPLE_LEVEL = 6.0 // grey levels of change, after decay, that count as "moved"
 
-    private fun angleGap(x: Double, y: Double): Double { var d = (x - y) % 180; if (d > 90) d -= 180; if (d < -90) d += 180; return d }
+    private val ARC_COS = DoubleArray(36) { kotlin.math.cos(it * Math.PI / 36) }
+    private val ARC_SIN = DoubleArray(36) { kotlin.math.sin(it * Math.PI / 36) }
 }
 
 /**

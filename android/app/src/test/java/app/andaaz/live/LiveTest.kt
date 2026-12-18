@@ -31,6 +31,21 @@ class LiveTest {
         assertFalse(g.observe("c", true))
     }
 
+    @Test fun fillConfirmationRespectsQuietModeAndResolution() {
+        val gate = InterventionGate()
+        val match = iv("milk_ok", Severity.Info).copy(speakInfo = true)
+        gate.quiet = true
+        gate.offer(match)
+        assertNull(gate.next(0L, "s1", false))
+        gate.quiet = false
+        gate.offer(match)
+        assertNull(gate.next(1000L, "s1", true))
+        gate.cancel(match.checkId)
+        assertNull(gate.next(2000L, "s1", false))
+        gate.offer(match)
+        assertTrue(gate.next(3000L, "s1", false)!!.spoken)
+    }
+
     @Test fun spacingCooldownAndPerStepCap() {
         val g = InterventionGate()
         g.offer(iv("a", Severity.Nudge)); assertEquals("a", g.next(0, "s1", false)?.id)

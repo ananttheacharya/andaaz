@@ -394,6 +394,63 @@ class VisionTest {
         assertTrue(ivs.none { it.checkId.endsWith("_ok") })
     }
 
+    @Test fun shallowKatoriDistinguishesShortTargetAndExcessDespiteWideRecipeTolerance() {
+        val step = Step("s", "Add milk", null, checks = listOf(
+            Check("milk", "portion", "warn", "milk", "63 ml", targetMl = 63.2, rel = 0.4)))
+        // Independent frustum heights for roughly 45, 63 and 88 ml in a 10 x 6.5 x 3.6 cm bowl.
+        for ((height, action) in listOf(0.32 to "more", 0.42 to "ok", 0.55 to "less")) {
+            val engine = VisionEngine(recipe(step))
+            val calls = mutableListOf<String>()
+            val liquid = when (action) {
+                "more" -> Scalar(40.0, 165.0, 220.0)  // golden oil
+                "less" -> Scalar(36.0, 110.0, 174.0)  // dal
+                else -> Scalar(230.0, 235.0, 240.0)
+            }
+            val frame = Scenes.katori(height, 35.0, liquid = liquid, baseRatio = 0.65, depthRatio = 0.36).first
+            try {
+                repeat(15) { i ->
+                    val out = engine.process(frame, 345_000L + 250L * i, 0)
+                    calls += out.interventions.map { it.checkId }
+                    if (i == 14) assertEquals("h=$height", action == "ok", out.overlay!!.fillOk)
+                }
+                assertEquals("h=$height", listOf("milk_$action"), calls)
+            } finally { frame.release(); engine.release() }
+        }
+    }
+
+    @Test fun aReturnedEmptyBowlClearsTheMatchAndAnyPendingSpeech() {
+        val engine = VisionEngine(recipe(milkStep()))
+        val empty = Scenes.katori(null, elevDeg = 35.0).first
+        val filled = Scenes.katori(0.57, elevDeg = 35.0).first
+        try {
+            repeat(5) { engine.process(empty, it * 250L, 0) }
+            val matches = (5..12).map { engine.process(filled, it * 250L, 0) }
+            assertTrue(matches.last().toString(), matches.last().overlay!!.fillOk)
+            val drained = engine.process(empty, 3250L, 0)
+            assertNull(drained.overlay?.nowOval)
+            assertTrue(drained.resolved.any { it.endsWith("_ok") })
+            assertTrue(drained.interventions.isEmpty())
+        } finally { empty.release(); filled.release(); engine.release() }
+    }
+
+    @Test fun shortGlareHoldsWithoutNewSpeechAndPauseForgetsTheBowl() {
+        val engine = VisionEngine(recipe(milkStep()))
+        val frame = Scenes.katori(0.58).first
+        val glare = Mat(frame.size(), frame.type(), Scalar.all(255.0))
+        val empty = Scenes.katori(null).first
+        try {
+            repeat(6) { engine.process(frame, 250L * it, 0) }
+            val held = engine.process(glare, 1500L, 0)
+            assertNotNull(held.overlay?.nowOval)
+            assertTrue(held.interventions.isEmpty())
+            repeat(6) {
+                val after = engine.process(empty, 30_000L + 250L * it, 0)
+                assertNull(after.overlay?.nowOval)
+                assertTrue(after.interventions.isEmpty())
+            }
+        } finally { engine.release(); frame.release(); glare.release(); empty.release() }
+    }
+
     @Test fun teaspoonAmountsGetNoFillLine() {
         // 20 ml in a katori is a film on the floor: an empty katori would read as "mom's amount".
         val step = Step("s4", "Add 4 tsp oil.", null,

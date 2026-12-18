@@ -45,10 +45,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
@@ -108,9 +111,10 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     var visionOverlay by remember { mutableStateOf<Overlay?>(null) }
     var visionStatus by remember { mutableStateOf<String?>(null) }
     val engine = remember { if (VisionAnalyzer.loadOpenCv()) VisionEngine(recipe) else null }
+    val cache = LocalContext.current.cacheDir
     val analyzer = remember {
         engine?.let { VisionAnalyzer(
-            it, stepIndex = { live.index }, paused = { live.paused != null || live.finished },
+            it, debugDir = java.io.File(cache, "fill-trace"), stepIndex = { live.index }, paused = { live.paused != null || live.finished },
             onOutput = { out ->
                 visionOverlay = out.overlay
                 visionStatus = out.status
@@ -319,8 +323,7 @@ private fun OverlayLayer(o: Overlay) {
         when {
             o.kind == "fill_line" && o.rim != null -> {
                 oval(o.rim, AndaazColors.Ov.copy(alpha = 0.6f), Stroke(stroke * 0.7f))
-                o.targetOval?.let { oval(it, AndaazColors.Ov, Stroke(stroke, pathEffect = dash)) }  // mom's amount
-                o.nowOval?.let { oval(it, if (o.fillOk) AndaazColors.Ok else AndaazColors.Text, Stroke(stroke * 1.5f)) }
+                drawFillArcs(o, stroke, dash)
             }
             o.kind == "fill_line" -> {
                 drawOval(AndaazColors.Ov, Offset(l, t), Size(w, h * 0.22f), style = Stroke(stroke)) // rim
@@ -355,6 +358,25 @@ private fun OverlayLayer(o: Overlay) {
             drawContext.canvas.nativeCanvas.drawText(label, l, (t - 10.dp.toPx()).coerceAtLeast(18.dp.toPx()), Paint().apply {
                 color = AndaazColors.Ov.toArgb(); textSize = 16.dp.toPx(); isAntiAlias = true; isFakeBoldText = true
             })
+        }
+    }
+}
+
+internal fun DrawScope.drawFillArcs(o: Overlay, stroke: Float, dash: PathEffect) {
+    // Rotate the clip with the rim. Both water planes share its axes, even on a tilted phone.
+    val rim = o.rim ?: return
+    val centre = Offset((rim.cx * size.width).toFloat(), (rim.cy * size.height).toFloat())
+    val rx = (rim.rx * size.width).toFloat()
+    val ry = (rim.ry * size.width).toFloat()
+    rotate(rim.angleDeg.toFloat(), centre) {
+        val opening = Path().apply {
+            addOval(Rect(centre.x - rx, centre.y - ry, centre.x + rx, centre.y + ry))
+        }
+        clipPath(opening) {
+            rotate(-rim.angleDeg.toFloat(), centre) {
+                o.targetOval?.let { oval(it, AndaazColors.Ov, Stroke(stroke, pathEffect = dash)) }
+                o.nowOval?.let { oval(it, if (o.fillOk) AndaazColors.Ok else AndaazColors.Text, Stroke(stroke * 1.5f)) }
+            }
         }
     }
 }

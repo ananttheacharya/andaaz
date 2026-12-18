@@ -52,15 +52,19 @@ class LiveCook(private val recipe: Recipe, private val say: (String) -> Unit) {
         if (active == null) gate.next(nowMs, step.id, userSpeaking, resolved)?.let { iv ->
             active = iv
             activeSince = nowMs
-            if (iv.severity != Severity.Info) say(iv.text)
+            if (iv.spoken) say(iv.text)
         }
     }
 
     /** An intervention from the server stream (Nova/Astra tiers, camera checks). */
-    fun receive(iv: Intervention) = gate.offer(iv)
+    fun receive(iv: Intervention) {
+        resolved.remove(iv.checkId)
+        gate.offer(iv)
+    }
 
     /** intervention.resolved: the user fixed it; close without speaking. */
     fun resolve(checkId: String) {
+        gate.cancel(checkId)
         resolved += checkId
         if (active?.checkId == checkId) { resolvedId = active?.id; active = null }
     }

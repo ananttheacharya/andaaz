@@ -13,6 +13,7 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Emulator default reaches the PC's localhost; for a phone: -Pandaaz.api=http://<pc-lan-ip>:8000
         // OpenCV ships native code per ABI: phones (arm64) and the emulator (x86_64) only, to keep the APK small.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
@@ -31,6 +32,12 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    // Run the same phone-frame regression on desktop OpenCV and the device's native library.
+    sourceSets.getByName("test").kotlin.directories.add("src/replay/java")
+    sourceSets.getByName("androidTest").apply {
+        kotlin.directories.add("src/replay/java")
+        assets.directories.add("src/test/resources")
     }
 }
 
@@ -66,4 +73,6 @@ dependencies {
     implementation(libs.opencv)
     testImplementation(libs.junit)
     testImplementation(libs.opencv.desktop)
+    androidTestImplementation("androidx.test:runner:1.5.2")
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
 }

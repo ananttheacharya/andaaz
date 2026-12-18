@@ -80,7 +80,15 @@ class RimFinder(
                 // Refit on every edge point near this hypothesis, from any contour, twice, tightening the band.
                 var e = first
                 for (band in doubleArrayOf(INLIER_PX, INLIER_PX * 0.6)) {
-                    val near = allPoints.filter { distance(e, it) <= band }
+                    // Hoist the rotation out of the point loop. Refitting uses the same radial error as distance().
+                    val r = Math.toRadians(e.angleDeg)
+                    val c = cos(r); val s = sin(r)
+                    val near = allPoints.filter {
+                        val dx = it.x - e.cx; val dy = it.y - e.cy
+                        val u = (dx * c + dy * s) / e.a
+                        val v = (dy * c - dx * s) / e.b
+                        abs(sqrt(u * u + v * v) - 1) * e.b <= band
+                    }
                     e = (if (near.size >= 20) fit(near) else null)?.takeIf(::plausible) ?: e
                 }
                 val support = support(e, map)
@@ -101,6 +109,12 @@ class RimFinder(
                 it.support >= 0.6 }.maxByOrNull { it.ellipse.a } ?: return best
             best = outer
         }
+    }
+
+    /** Fast path for a propped phone. Refit when a majority of the original rim no longer has edges. */
+    fun stillVisible(gray: Mat, rim: Ellipse): Boolean {
+        val edges = edges(gray)
+        return try { support(rim, EdgeMap.of(edges)) >= 0.58 } finally { edges.release() }
     }
 
     /** The whole contour, plus overlapping thirds and halves of it when it is long enough to have them. */
@@ -166,7 +180,9 @@ class RimFinder(
 
         private fun median(gray: Mat): Double {
             val hist = Mat()
-            Imgproc.calcHist(listOf(gray), MatOfInt(0), Mat(), hist, MatOfInt(256), MatOfFloat(0f, 256f))
+            val channel = MatOfInt(0); val mask = Mat(); val bins = MatOfInt(256); val range = MatOfFloat(0f, 256f)
+            try { Imgproc.calcHist(listOf(gray), channel, mask, hist, bins, range) }
+            finally { channel.release(); mask.release(); bins.release(); range.release() }
             val counts = FloatArray(256).also { hist.get(0, 0, it) }
             hist.release()
             val half = gray.total() / 2.0

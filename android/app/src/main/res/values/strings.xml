@@ -80,7 +80,13 @@
     <string name="hold_and_answer">Hold and answer</string>
 
     <!-- Learner side (Andaaz Cook) -->
-    <string name="learner_app_name">Andaaz Cook</string>
+    <string name="welcome_sub">Mom\'s cooking, kept the way she makes it.</string>
+    <string name="welcome_record">Record a recipe</string>
+    <string name="welcome_record_sub">Just cook and talk. The phone does the rest.</string>
+    <string name="welcome_cook">Cook a recipe</string>
+    <string name="welcome_cook_sub">Follow a family recipe, step by step.</string>
+    <string name="switch_to_cook">Cook a recipe instead</string>
+    <string name="switch_to_record">Record a recipe instead</string>
     <string name="learner_title">From Mom</string>
     <string name="learner_sub">Chai weather. Pick something Mom made.</string>
     <string name="learner_empty">No recipes yet. When Mom records one, it shows up here.</string>

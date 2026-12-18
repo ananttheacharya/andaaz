@@ -70,4 +70,11 @@
     <string name="answer_out_loud">बस बोलकर जवाब दीजिए</string>
     <string name="hold_and_answer">दबाकर जवाब दीजिए</string>
     <string name="camera_on">कैमरा देख रहा है</string>
+    <string name="welcome_sub">माँ का खाना, उन्हीं के अंदाज़ में।</string>
+    <string name="welcome_record">रेसिपी रिकॉर्ड करें</string>
+    <string name="welcome_record_sub">बस खाना बनाइए और बोलिए। बाकी फ़ोन कर लेगा।</string>
+    <string name="welcome_cook">रेसिपी बनाएँ</string>
+    <string name="welcome_cook_sub">घर की रेसिपी, एक-एक कदम।</string>
+    <string name="switch_to_cook">इसके बजाय रेसिपी बनाएँ</string>
+    <string name="switch_to_record">इसके बजाय रेसिपी रिकॉर्ड करें</string>
 </resources>

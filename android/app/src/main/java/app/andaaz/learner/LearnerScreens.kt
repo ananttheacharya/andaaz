@@ -59,24 +59,23 @@ import app.andaaz.ui.components.Chip
 import app.andaaz.ui.components.ClipDialog
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.QuietButton
+import app.andaaz.ui.components.TextAction
 import app.andaaz.ui.screens.LevelGuide
 import app.andaaz.ui.theme.AndaazColors
 import app.andaaz.voice.Speaker
 import kotlinx.coroutines.delay
 
 @Composable
-fun FamilyRecipesScreen(recipes: List<Recipe>, onOpen: (Recipe) -> Unit) {
+fun FamilyRecipesScreen(recipes: List<Recipe>, onOpen: (Recipe) -> Unit, onSwitch: () -> Unit) {
     Column(Modifier.fillMaxSize().rajai().padding(horizontal = 22.dp, vertical = 20.dp)) {
         Text(stringResource(R.string.learner_title), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
         Text(stringResource(R.string.learner_sub), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
         Spacer(Modifier.height(12.dp))
         if (recipes.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.learner_empty), style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Sub, textAlign = TextAlign.Center)
             }
-            return
-        }
-        LazyColumn {
+        } else LazyColumn(Modifier.weight(1f)) {
             items(recipes, key = { it.id }) { r ->
                 Row(Modifier.fillMaxWidth().clickable { onOpen(r) }.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     FramePicture(r.finalPhoto, Modifier.size(62.dp), corner = 14.dp)
@@ -89,6 +88,7 @@ fun FamilyRecipesScreen(recipes: List<Recipe>, onOpen: (Recipe) -> Unit) {
                 HorizontalDivider(color = AndaazColors.Line)
             }
         }
+        TextAction(stringResource(R.string.switch_to_record), onSwitch, Modifier.align(Alignment.CenterHorizontally))
     }
 }
 

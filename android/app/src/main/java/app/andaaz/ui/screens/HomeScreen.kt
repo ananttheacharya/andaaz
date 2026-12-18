@@ -34,6 +34,7 @@ import app.andaaz.ui.components.Chip
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.QuietButton
 import app.andaaz.ui.components.RecordRing
+import app.andaaz.ui.components.TextAction
 import app.andaaz.ui.theme.AndaazColors
 
 @Composable
@@ -43,6 +44,7 @@ fun HomeScreen(
     onChooseVideo: () -> Unit,
     onPasteLink: () -> Unit,
     onOpen: (Recipe) -> Unit,
+    onSwitch: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().rajai().padding(horizontal = 22.dp, vertical = 20.dp)) {
         Text(stringResource(R.string.home_title), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
@@ -71,6 +73,8 @@ fun HomeScreen(
                 QuietButton(stringResource(R.string.home_video_short), onChooseVideo, icon = Icons.Filled.VideoLibrary)
                 QuietButton(stringResource(R.string.home_link_short), onPasteLink, icon = Icons.Filled.Link)
             }
+            Spacer(Modifier.height(6.dp))
+            TextAction(stringResource(R.string.switch_to_cook), onSwitch)
         }
     }
 }

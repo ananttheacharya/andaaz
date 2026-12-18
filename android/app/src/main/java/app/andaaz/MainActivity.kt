@@ -44,6 +44,8 @@ import app.andaaz.ui.screens.copyVideo
 import app.andaaz.ui.screens.findLink
 import app.andaaz.ui.screens.RecipeCardScreen
 import app.andaaz.ui.screens.RecordScreen
+import app.andaaz.ui.screens.WelcomeScreen
+import app.andaaz.learner.CookApp
 import app.andaaz.ui.theme.AndaazTheme
 import app.andaaz.voice.rememberSpeaker
 import app.andaaz.voice.rememberVoiceInput
@@ -63,7 +65,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             AndaazTheme {
-                Surface(Modifier.fillMaxSize().safeDrawingPadding()) { MomApp(repository, intent) }
+                Surface(Modifier.fillMaxSize().safeDrawingPadding()) { AndaazApp(repository, intent) }
             }
         }
     }
@@ -85,9 +87,23 @@ private object Routes {
     fun recipe(id: String) = "recipe/$id"
 }
 
+/** One app, two sides: mom records, the learner cooks. The phone remembers its side; a share always means recording. */
+@Composable
+fun AndaazApp(repository: AndaazRepository, shared: Intent?) {
+    val context = LocalContext.current
+    val prefs = remember { Prefs(context) }
+    var side by remember { mutableStateOf(if (shared?.action == Intent.ACTION_SEND) Prefs.RECORD else prefs.side) }
+    fun pick(s: String) { prefs.side = s; side = s }
+    when (side) {
+        null -> WelcomeScreen(::pick)
+        Prefs.COOK -> CookApp(repository, onSwitch = { pick(Prefs.RECORD) })
+        else -> MomApp(repository, shared, onSwitch = { pick(Prefs.COOK) })
+    }
+}
+
 /** Mom's side: Home → Heads-up → Record → Finish (dish, servings, photo) → Saved; later Questions → Recipe card. */
 @Composable
-fun MomApp(repository: AndaazRepository, shared: Intent?) {
+fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) {
     val nav = rememberNavController()
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
@@ -128,6 +144,7 @@ fun MomApp(repository: AndaazRepository, shared: Intent?) {
                 onOpen = { r ->
                     nav.navigate(if (r.status == RecipeStatus.NeedsAnswers) Routes.questions(r.id) else Routes.recipe(r.id))
                 },
+                onSwitch = onSwitch,
             )
         }
         composable(Routes.HEADS_UP) {

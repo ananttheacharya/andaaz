@@ -283,6 +283,11 @@ def fmt_quantity(q: Quantity) -> str:
     return text
 
 
+def spoken_amount(q: Quantity) -> str:
+    """``fmt_quantity`` without the "(~240 ml)" / "(~7 g)" conversions: mom's questions never show ml (docs/mom-ux.md)."""
+    return re.sub(r" \(~[^)]*\)", "", fmt_quantity(q))
+
+
 def input_amount(q: Quantity, fraction: float) -> str:
     """The amount a step uses of an ingredient, as written in its instruction (``fmt_quantity`` of the share)."""
     if fraction < 0.999 and (q.ml or q.g or q.count):
@@ -925,7 +930,8 @@ class _DeterministicBuilder:
             at = format_time(plan.question_t)
             said = plan.question_quote
             q = plan.quantity
-            amount = fmt_quantity(q)
+            amount = spoken_amount(q)
+            amount_of = amount if re.fullmatch(r"[\d.½¼¾⅓⅔ ]+", amount) else f"{amount} of"  # "1 ginger", "1 cup of milk"
             reason = plan.question_reason or "low_confidence"
             if reason == "low_confidence" and plan.track.unknown and not any(
                     m.channel == "visual" for m in track.mentions):
@@ -946,8 +952,7 @@ class _DeterministicBuilder:
                 meas = next((c for e in track.events for c in e.cues if c.source in ("geometry", "hand_pour")), None)
                 meas_text = ""
                 if meas is not None and meas.ml:
-                    grams = f" (~{fmt_number(meas.ml * track.density)} g)" if track.density else ""
-                    meas_text = f"the camera measured about {fmt_number(meas.ml)} ml{grams}"
+                    meas_text = "the camera saw a different amount"  # mom-ux: no ml on her side
                 else:
                     meas_text = "the other witnesses disagree"
                 text = (f"At {at} you said '{said}', but {meas_text} of {name}. How much {name} did you actually add?"
@@ -955,12 +960,12 @@ class _DeterministicBuilder:
                 priority = 1 if sens == "high" else 2
                 native = self._native("conflict", native_word, at, said)
             elif reason == "prior_outlier":
-                text = f"{amount} of {name} is unusual for {dish_name}. Can you confirm how much you used?"
+                text = f"{amount_of} {name} is unusual for {dish_name}. Can you confirm how much you used?"
                 priority = 1 if sens == "high" else 2
                 native = self._native("confirm", native_word, at, said)
             elif reason == "ambiguous_unit":
-                text = (f"At {at} you said '{said}'. Was that a small teaspoon (about 5 ml) or a big "
-                        f"tablespoon (about 15 ml) of {name}?")
+                text = (f"At {at} you said '{said}'. Was that a small teaspoon or a big "
+                        f"tablespoon of {name}?")
                 priority = 2 if sens == "high" else (3 if sens == "medium" else 4)
                 native = self._native("spoon", native_word, at, said)
             elif reason == "vague_high_sensitivity":
@@ -976,7 +981,7 @@ class _DeterministicBuilder:
                 priority = {"high": 3, "medium": 4}.get(sens, 5)
                 native = self._native("missing", native_word, at, said)
             else:
-                text = f"We estimated {amount} of {name}. Is that about right?"
+                text = f"We estimated {amount_of} {name}. Is that about right?"
                 priority = 3 if sens == "high" else 4
                 native = self._native("confirm", native_word, at, said)
             self.questions.append(QuestionDraft(

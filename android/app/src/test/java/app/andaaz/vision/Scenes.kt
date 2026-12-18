@@ -56,7 +56,7 @@ object Scenes {
      * [scalePx] px, filled to height fraction [fill] with [liquid] (null fill = empty, the base shows).
      */
     fun katori(fill: Double?, elevDeg: Double = 50.0, scalePx: Double = 110.0, liquid: Scalar = Scalar(238.0, 242.0, 245.0),
-               baseRatio: Double = 0.75, depthRatio: Double = 0.45, seed: Long = 2): Pair<Mat, Ellipse> {
+               baseRatio: Double = 0.75, depthRatio: Double = 0.45, seed: Long = 2, ripple: Long? = null): Pair<Mat, Ellipse> {
         val m = counter(seed)
         val s = sin(Math.toRadians(elevDeg)); val k = cos(Math.toRadians(elevDeg))
         val depth = 2 * depthRatio
@@ -79,6 +79,17 @@ object Scenes {
         val inner = Mat(H, W, CvType.CV_8UC3, STEEL)
         if (fill == null) draw(inner, base, Scalar(135.0, 138.0, 142.0), -1)
         else draw(inner, ring(baseRatio + (1 - baseRatio) * fill, fill * depth), liquid, -1)
+        if (fill != null && ripple != null) {
+            // Ripples on the surface: speckle that changes from frame to frame, only where the liquid is.
+            val surf = Mat.zeros(H, W, CvType.CV_8UC1)
+            draw(surf, ring(baseRatio + (1 - baseRatio) * fill, fill * depth), Scalar(255.0), -1)
+            val n = Mat(H, W, CvType.CV_16SC3)
+            Core.setRNGSeed(ripple.toInt() + 1000)
+            Core.randn(n, 0.0, 28.0)
+            Imgproc.GaussianBlur(n, n, Size(5.0, 5.0), 1.5)
+            val f = Mat(); inner.convertTo(f, CvType.CV_16SC3); Core.add(f, n, f, surf); f.convertTo(inner, CvType.CV_8UC3)
+            surf.release(); n.release(); f.release()
+        }
         inner.copyTo(m, opening)
         // The rolled lip sits on the wall, outside the opening: liquid at the brim meets its inner edge.
         draw(m, rim.scaled((rim.a + 1.5) / rim.a), STEEL_RIM, 3)

@@ -1,7 +1,9 @@
 package app.andaaz.vision
 
 import org.opencv.core.Mat
+import org.opencv.imgproc.Imgproc
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
@@ -15,6 +17,11 @@ data class BowlPrior(val name: String, val capacityMl: Double, val baseRatio: Do
 
     companion object {
         val KATORI = BowlPrior("katori", capacityMl = 150.0, baseRatio = 0.75, depthRatio = 0.45)
+        // shortcut: typical steel bowls, not measured ones; calibrate from the empty bowl's floor ring when this is too rough.
+        val MEDIUM = BowlPrior("bowl", capacityMl = 300.0, baseRatio = 0.68, depthRatio = 0.40)
+        val BIG = BowlPrior("big bowl", capacityMl = 500.0, baseRatio = 0.62, depthRatio = 0.35)
+        /** What the learner picks from in live mode, small to big. */
+        val ALL = listOf(KATORI, MEDIUM, BIG)
     }
 }
 
@@ -78,28 +85,37 @@ object FillLevel {
      * merges with the rim's) this searches size × drop and keeps the hypothesis best supported by edges.
      * Only the part seen through the rim's opening counts, away from the rim and its inner lip. The two
      * cues stay independent, so [heightFrac] can still reject a surface on which they disagree.
+     *
+     * Support is the share of the visible arc where the image has an edge running *along* the ellipse
+     * (gradient across it, threshold set from this bowl's own interior, not the whole frame's brightness),
+     * or where [ripples] (what moved inside the bowl, see [ripples]) has moving contents inside and still wall outside. That second
+     * cue is what sees clear water: it has no edge of its own against steel, but it moves when poured into.
+     * A hypothesis close to [previous] needs only [minNear] support, so a reading that was there a moment
+     * ago survives a frame of glare.
      */
-    fun findSurface(gray: Mat, rim: Ellipse, prior: BowlPrior = BowlPrior.KATORI, minSupport: Double = 0.5): Ellipse? {
-        val edges = RimFinder().edges(gray)
-        val map = EdgeMap.of(edges)
-        edges.release()
-        return findSurface(map, rim, prior, minSupport)
+    fun findSurface(gray: Mat, rim: Ellipse, prior: BowlPrior = BowlPrior.KATORI, minSupport: Double = 0.5,
+                    ripples: RippleMap? = null, previous: Ellipse? = null, minNear: Double = 0.36): Ellipse? {
+        val grad = GradMap.of(gray)
+        return findSurface(grad, rim, prior, minSupport, ripples, previous, minNear)
     }
 
-    fun findSurface(map: EdgeMap, rim: Ellipse, prior: BowlPrior, minSupport: Double): Ellipse? {
+    fun findSurface(grad: GradMap, rim: Ellipse, prior: BowlPrior, minSupport: Double, ripples: RippleMap? = null,
+                    previous: Ellipse? = null, minNear: Double = minSupport): Ellipse? {
         val (dx, dy) = rim.down
         val cosT = sqrt((1 - rim.ratio * rim.ratio).coerceAtLeast(0.0))
         val maxDrop = prior.depthOverRadius * rim.a * cosT + 0.05 * rim.a
         val step = maxOf(1.0, rim.a / 100)
+        val thr = grad.threshold(rim, LIP)
         var best: Ellipse? = null
-        var bestSupport = minSupport
+        var bestScore = 0.0
         var k = prior.baseRatio - 0.08
         while (k <= MAX_SURFACE_RATIO + 1e-9) {
             var drop = -0.03 * rim.a
             while (drop <= maxDrop) {
                 val e = Ellipse(rim.cx + drop * dx, rim.cy + drop * dy, rim.a * k, rim.b * k, rim.angleDeg)
-                val sup = visibleSupport(e, rim, map)
-                if (sup > bestSupport) { bestSupport = sup; best = e }
+                val sup = visibleSupport(e, rim, grad, thr, ripples)
+                val need = if (previous != null && e.near(previous, 0.04, 0.04)) minNear else minSupport
+                if (sup >= need && sup > bestScore) { bestScore = sup; best = e }
                 drop += step
             }
             k += 0.01
@@ -108,16 +124,117 @@ object FillLevel {
     }
 
     /** Edge support over the part of [e] seen through the rim's opening, away from the rim itself. */
-    private fun visibleSupport(e: Ellipse, rim: Ellipse, map: EdgeMap, samples: Int = 96): Double {
+    private fun visibleSupport(e: Ellipse, rim: Ellipse, grad: GradMap, thr: Double, ripples: RippleMap?, samples: Int = 96): Double {
         var seen = 0; var hit = 0
+        val r = Math.toRadians(e.angleDeg); val cr = kotlin.math.cos(r); val sr = kotlin.math.sin(r)
         for (i in 0 until samples) {
-            val (x, y) = e.point(2 * Math.PI * i / samples)
-            if (!map.inFrame(x, y) || RimFinder.radial(rim, x, y) > LIP) continue
+            val t = 2 * Math.PI * i / samples
+            val (x, y) = e.point(t)
+            if (!grad.inFrame(x, y) || RimFinder.radial(rim, x, y) > LIP) continue
             seen++
-            if (map.near(x, y)) hit++
+            // Outward normal of the ellipse at t, in image axes.
+            val nu = e.b * kotlin.math.cos(t); val nv = e.a * kotlin.math.sin(t)
+            val len = sqrt(nu * nu + nv * nv)
+            val nx = (nu * cr - nv * sr) / len; val ny = (nu * sr + nv * cr) / len
+            if (grad.across(x, y, nx, ny, thr) || ripples?.boundary(x, y, nx, ny) == true) hit++
         }
         return if (seen < samples / 5) 0.0 else hit.toDouble() / seen
     }
 
+    /**
+     * Where the bowl's contents moved over the last few frames, as a density map: the surface of a liquid
+     * being poured or stirred, which clear water shows no other way. [energy] is a running, decaying per-pixel
+     * frame difference (CV_32F), [rim] limits it to the bowl's opening. Null when too little moved to trust.
+     */
+    fun ripples(energy: Mat, rim: Ellipse, level: Double = RIPPLE_LEVEL): RippleMap? {
+        val mask = Mat(); val opening = Mat.zeros(energy.size(), org.opencv.core.CvType.CV_8UC1); val density = Mat()
+        try {
+            Imgproc.threshold(energy, mask, level, 255.0, Imgproc.THRESH_BINARY)
+            mask.convertTo(mask, org.opencv.core.CvType.CV_8UC1)
+            Imgproc.ellipse(opening, org.opencv.core.Point(rim.cx, rim.cy), org.opencv.core.Size(rim.a * LIP, rim.b * LIP),
+                rim.angleDeg, 0.0, 360.0, org.opencv.core.Scalar(255.0), -1)
+            org.opencv.core.Core.bitwise_and(mask, opening, mask)
+            val area = Math.PI * rim.a * rim.b * LIP * LIP
+            if (org.opencv.core.Core.countNonZero(mask) < 0.04 * area) return null
+            // Ripples are speckled: the share of moved pixels around each point is what's steady.
+            mask.convertTo(density, org.opencv.core.CvType.CV_32F, 1.0 / 255)
+            val k = maxOf(5.0, (rim.a / 12).roundToInt() * 2 + 1.0)
+            Imgproc.blur(density, density, org.opencv.core.Size(k, k))
+            // Outside the opening nothing is known (the rim, the counter): never count it as "still".
+            org.opencv.core.Core.bitwise_not(opening, opening)
+            density.setTo(org.opencv.core.Scalar(-1.0), opening)
+            return RippleMap(FloatArray(energy.cols() * energy.rows()).also { density.get(0, 0, it) }, energy.cols(), energy.rows(), k / 2)
+        } finally { mask.release(); opening.release(); density.release() }
+    }
+
+    const val RIPPLE_LEVEL = 6.0 // grey levels of change, after decay, that count as "moved"
+
     private fun angleGap(x: Double, y: Double): Double { var d = (x - y) % 180; if (d > 90) d -= 180; if (d < -90) d += 180; return d }
+}
+
+/**
+ * Image gradients of one frame (blurred, Sobel), read as "is there an edge across direction (nx, ny) here".
+ * Unlike a binary Canny map with frame-wide thresholds, the threshold here comes from the bowl's own interior,
+ * so a dark liquid in a steel bowl on a bright counter still counts.
+ */
+class GradMap private constructor(private val gx: FloatArray, private val gy: FloatArray, val width: Int, val height: Int) {
+    fun inFrame(x: Double, y: Double) = x.toInt() in 1 until width - 1 && y.toInt() in 1 until height - 1
+
+    /** An edge across (nx, ny) within a pixel of (x, y): strong enough and mostly in that direction. */
+    fun across(x: Double, y: Double, nx: Double, ny: Double, thr: Double): Boolean {
+        for (o in -1..1) {
+            val xi = (x + o * nx).roundToInt(); val yi = (y + o * ny).roundToInt()
+            if (xi !in 0 until width || yi !in 0 until height) continue
+            val i = yi * width + xi
+            val gxv = gx[i].toDouble(); val gyv = gy[i].toDouble()
+            val along = abs(gxv * nx + gyv * ny)
+            if (along >= thr && along * along >= ALIGN2 * (gxv * gxv + gyv * gyv)) return true
+        }
+        return false
+    }
+
+    /** Edge threshold for this bowl: a multiple of the typical gradient inside its opening, never below [MIN]. */
+    fun threshold(rim: Ellipse, lip: Double): Double {
+        val mags = ArrayList<Double>()
+        val x0 = (rim.cx - rim.a).toInt().coerceAtLeast(0); val x1 = (rim.cx + rim.a).toInt().coerceAtMost(width - 1)
+        val y0 = (rim.cy - rim.a).toInt().coerceAtLeast(0); val y1 = (rim.cy + rim.a).toInt().coerceAtMost(height - 1)
+        for (y in y0..y1 step 3) for (x in x0..x1 step 3) {
+            if (RimFinder.radial(rim, x.toDouble(), y.toDouble()) > lip) continue
+            val i = y * width + x
+            mags += sqrt((gx[i] * gx[i] + gy[i] * gy[i]).toDouble())
+        }
+        if (mags.isEmpty()) return MIN
+        mags.sort()
+        return maxOf(MIN, 3.0 * mags[mags.size / 2], mags[(mags.size * 0.7).toInt()])
+    }
+
+    companion object {
+        const val MIN = 24.0      // Sobel units after a 5×5 blur: about a 10-level step in grey
+        const val ALIGN2 = 0.6    // cos² of the largest angle between the gradient and the ellipse normal (~39°)
+
+        fun of(gray: Mat): GradMap {
+            val blur = Mat(); val x = Mat(); val y = Mat()
+            try {
+                Imgproc.GaussianBlur(gray, blur, org.opencv.core.Size(5.0, 5.0), 1.2)
+                Imgproc.Sobel(blur, x, org.opencv.core.CvType.CV_32F, 1, 0)
+                Imgproc.Sobel(blur, y, org.opencv.core.CvType.CV_32F, 0, 1)
+                val n = gray.cols() * gray.rows()
+                return GradMap(FloatArray(n).also { x.get(0, 0, it) }, FloatArray(n).also { y.get(0, 0, it) }, gray.cols(), gray.rows())
+            } finally { blur.release(); x.release(); y.release() }
+        }
+    }
+}
+
+/** Share of moved pixels around each point (see [FillLevel.ripples]); [reach] is how far a boundary blurs, in px. */
+class RippleMap(private val d: FloatArray, val width: Int, val height: Int, private val reach: Double) {
+    private fun at(x: Double, y: Double): Float {
+        val xi = x.roundToInt(); val yi = y.roundToInt()
+        return if (xi in 0 until width && yi in 0 until height) d[yi * width + xi] else -1f
+    }
+
+    /** A boundary of the moving region at (x, y) facing (nx, ny): moving just inside, still just outside. */
+    fun boundary(x: Double, y: Double, nx: Double, ny: Double): Boolean {
+        val inside = at(x - reach * nx, y - reach * ny); val outside = at(x + reach * nx, y + reach * ny)
+        return inside >= 0.15f && outside >= 0f && outside * 3 <= inside
+    }
 }

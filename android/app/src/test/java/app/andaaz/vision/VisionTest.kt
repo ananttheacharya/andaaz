@@ -310,6 +310,42 @@ class VisionTest {
         assertNotNull(o.rim); assertNotNull(o.targetOval); assertNotNull(o.nowOval)
     }
 
+    private fun milkStep() = Step("s2", "Add 75 ml milk.", null,
+        checks = listOf(Check("s2_milk_portion", "portion", "warn", "milk", "75 ml", targetMl = 75.0, rel = 0.2)))
+
+    @Test fun clearWaterIsReadFromItsRipplesAndHeldOnceStill() {
+        // Liquid the colour of the steel: no edge at all, only the ripples of pouring show where it is.
+        val h = 0.55
+        val engine = VisionEngine(recipe(milkStep()))
+        var out: VisionEngine.Output? = null
+        for (i in 0..5) out = engine.process(Scenes.katori(h, liquid = Scenes.STEEL, ripple = i.toLong()).first, i * 250L, 0)
+        val got = out!!.overlay!!.fillNowFrac
+        assertNotNull("ripples gave no reading", got)
+        assertEquals(FillLevel.volumeFrac(h), got!!.toDouble(), 0.1)
+        // Pouring stops: the surface goes invisible again, the reading stays.
+        for (i in 6..12) out = engine.process(Scenes.katori(h, liquid = Scenes.STEEL).first, i * 250L, 0)
+        assertNotNull("still water lost its reading", out!!.overlay!!.fillNowFrac)
+    }
+
+    @Test fun clearWaterInAStillBowlIsNotInvented() {
+        val engine = VisionEngine(recipe(milkStep()))
+        var out: VisionEngine.Output? = null
+        for (i in 0..5) out = engine.process(Scenes.katori(0.55, liquid = Scenes.STEEL).first, i * 250L, 0)
+        assertNull(out!!.overlay!!.fillNowFrac)
+    }
+
+    @Test fun aBigShallowBowlReadsRightOncePicked() {
+        val big = BowlPrior.BIG
+        for (h in listOf(0.3, 0.6)) {
+            val engine = VisionEngine(recipe(milkStep())).apply { bowl = big }
+            var out: VisionEngine.Output? = null
+            for (i in 0..3) out = engine.process(Scenes.katori(h, baseRatio = big.baseRatio, depthRatio = big.depthRatio).first, i * 250L, 0)
+            val got = out!!.overlay!!.fillNowFrac
+            assertNotNull("h $h: no reading", got)
+            assertEquals("h $h", FillLevel.volumeFrac(h, big), got!!.toDouble(), 0.08)
+        }
+    }
+
     @Test fun engineAsksToMoveThePhoneWhenItCantSeeThePan() {
         val step = Step("s1", "Cook.", null,
             checks = listOf(Check("s1_doneness", "doneness", "nudge", null, null, colorRefLab = listOf(40.0, 5.0, 20.0), deltaE = 8.0)))

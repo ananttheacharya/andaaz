@@ -6,7 +6,11 @@ import app.andaaz.data.Step
 import app.andaaz.live.Intervention
 import app.andaaz.live.Overlay
 import app.andaaz.live.Severity
+import org.opencv.core.Core
+import org.opencv.core.CvType
 import org.opencv.core.Mat
+import org.opencv.core.Scalar
+import org.opencv.core.Size
 import org.opencv.imgproc.Imgproc
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -24,7 +28,10 @@ import kotlin.math.roundToInt
  *
  * Pure Kotlin + OpenCV, no Android classes, so it runs in JVM unit tests on synthetic frames.
  */
-class VisionEngine(private val recipe: Recipe, private val prior: BowlPrior = BowlPrior.KATORI) {
+class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATORI) {
+    /** The learner's bowl for fill lines; set from the UI thread, picked up on the next frame. */
+    @Volatile var bowl: BowlPrior = bowl
+    private var prior = bowl
     data class Output(
         val quality: Quality,
         val rim: Ellipse?,
@@ -55,6 +62,9 @@ class VisionEngine(private val recipe: Recipe, private val prior: BowlPrior = Bo
     private var issue: QualityIssue? = null
     private var lastRimSeenMs = 0L
     private val fills = ArrayDeque<Pair<Long, Double>>()
+    private var heldH: Double? = null       // last fill height read, as a share of the bowl's depth
+    private var heldMs = 0L
+    private var ripple: Mat? = null         // decaying per-pixel frame difference: where the contents move
     private var overStreak = 0
     private val offered = mutableSetOf<String>()
     private val open = mutableSetOf<String>()
@@ -73,12 +83,34 @@ class VisionEngine(private val recipe: Recipe, private val prior: BowlPrior = Bo
 
     fun process(bgr: Mat, tMs: Long, stepIndex: Int): Output {
         val step = recipe.steps[stepIndex]
+        val chosen = bowl
+        if (chosen != prior) { prior = chosen; stepId = null }
         if (step.id != stepId) startStep(step, tMs)
         val gray = Mat()
         Imgproc.cvtColor(bgr, gray, Imgproc.COLOR_BGR2GRAY)
-        val q = FrameQuality.measure(gray, previous)
-        previous?.release()
+        val prev = previous
+        val q = FrameQuality.measure(gray, prev)
         previous = gray
+        try {
+            if (mode is Mode.Portion) trackRipples(gray, prev, q)
+            return measure(bgr, gray, q, step, tMs)
+        } finally { prev?.release() }
+    }
+
+    /** Accumulates where the picture changed between steady frames; a moving phone changes everything, so it resets. */
+    private fun trackRipples(gray: Mat, prev: Mat?, q: Quality) {
+        if (prev == null || prev.size() != gray.size() || q.motion > STEADY_MOTION) { ripple?.release(); ripple = null; return }
+        val d = Mat(); val f = Mat()
+        Core.absdiff(gray, prev, d)
+        d.convertTo(f, CvType.CV_32F)
+        Imgproc.GaussianBlur(f, f, Size(5.0, 5.0), 1.5)
+        val r = ripple ?: Mat.zeros(gray.size(), CvType.CV_32F).also { ripple = it }
+        Core.multiply(r, Scalar(RIPPLE_DECAY), r)
+        Core.max(r, f, r)
+        d.release(); f.release()
+    }
+
+    private fun measure(bgr: Mat, gray: Mat, q: Quality, step: Step, tMs: Long): Output {
 
         val ivs = ArrayList<Intervention>()
         val resolved = ArrayList<String>()
@@ -100,6 +132,7 @@ class VisionEngine(private val recipe: Recipe, private val prior: BowlPrior = Bo
         val frameId = "${step.id}_frame"
         if (rim == null) {
             if (tMs - lastRimSeenMs > NO_RIM_MS) {
+                heldH = null // a bowl gone this long may come back as another bowl
                 val what = if (mode is Mode.Portion) "the katori" else "the pan"
                 offer(ivs, frameId, step, Severity.Nudge, "I can't see $what. Move the phone so it's in view.",
                     Overlay("frame_guide", 0.2f, 0.3f, 0.8f, 0.75f, label = what.removePrefix("the ").replaceFirstChar(Char::uppercase)))
@@ -151,8 +184,16 @@ class VisionEngine(private val recipe: Recipe, private val prior: BowlPrior = Bo
     private fun portion(gray: Mat, rim: Ellipse, m: Mode.Portion, step: Step, tMs: Long, w: Int, h: Int,
                         q: Quality, ivs: MutableList<Intervention>, resolved: MutableList<String>): Output {
         val targetH = FillLevel.heightForVolume(m.targetFrac, prior)
-        val surface = FillLevel.findSurface(gray, rim, prior)
-        val now = surface?.let { FillLevel.heightFrac(rim, it, prior) }?.let { FillLevel.volumeFrac(it, prior) }
+        val ripples = ripple?.let { FillLevel.ripples(it, rim) }
+        val last = heldH?.let { FillLevel.surfaceAt(rim, it, prior) }
+        val found = FillLevel.findSurface(gray, rim, prior, ripples = ripples, previous = last)
+        found?.let { FillLevel.heightFrac(rim, it, prior) }?.let { heldH = it; heldMs = tMs }
+        // A level only changes when something is poured in or out, and that moves the contents. So while the
+        // bowl is still, keep the last reading (clear water is often only seen while it ripples); drop it once
+        // things moved and nothing was read for a while.
+        if (found == null && heldH != null && ripples != null && tMs - heldMs > HOLD_MS) heldH = null
+        val surface = heldH?.let { FillLevel.surfaceAt(rim, it, prior) }
+        val now = heldH?.let { FillLevel.volumeFrac(it, prior) }
         if (now != null) fills.addLast(tMs to now)
         while (fills.isNotEmpty() && tMs - fills.first().first > STABLE_MS) fills.removeFirst()
 
@@ -200,6 +241,7 @@ class VisionEngine(private val recipe: Recipe, private val prior: BowlPrior = Bo
         issueStreak = 0; issue = null
         lastRimSeenMs = tMs
         fills.clear(); overStreak = 0
+        heldH = null; ripple?.release(); ripple = null
         open.clear(); offered.clear()
     }
 
@@ -216,7 +258,7 @@ class VisionEngine(private val recipe: Recipe, private val prior: BowlPrior = Bo
         if (open.remove(checkId)) { out += checkId; offered.remove(checkId) }
     }
 
-    fun release() { previous?.release(); previous = null }
+    fun release() { previous?.release(); previous = null; ripple?.release(); ripple = null }
 
     private fun bbox(e: Ellipse, w: Int, h: Int): FloatArray {
         val pts = (0 until 16).map { e.point(it * Math.PI / 8) }
@@ -231,5 +273,8 @@ class VisionEngine(private val recipe: Recipe, private val prior: BowlPrior = Bo
         const val NO_RIM_MS = 6_000L
         const val COLOUR_EVERY_MS = 1_000L // doneness samples once a second, smoothed over 5
         const val STABLE_MS = 2_500L       // a fill level unchanged this long means pouring has stopped
+        const val HOLD_MS = 1_500L         // keep a fill reading this long through moving, unreadable frames
+        const val STEADY_MOTION = 0.004    // global shift (share of width) under which frame differences are the contents moving
+        const val RIPPLE_DECAY = 0.8       // per analysis frame (4 fps): a ripple fades over about a second
     }
 }

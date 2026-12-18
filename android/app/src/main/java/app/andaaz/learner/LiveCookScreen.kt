@@ -1,5 +1,7 @@
 package app.andaaz.learner
 
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.saveable.rememberSaveable
 import app.andaaz.ui.components.ChaiCup
 import android.graphics.Paint
 import android.os.SystemClock
@@ -75,6 +77,7 @@ import app.andaaz.ui.components.ClipDialog
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.QuietButton
 import app.andaaz.ui.theme.AndaazColors
+import app.andaaz.vision.BowlPrior
 import app.andaaz.vision.OvalN
 import app.andaaz.vision.VisionAnalyzer
 import app.andaaz.vision.VisionEngine
@@ -105,17 +108,20 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     // Camera checks (app.andaaz.vision): OpenCV on the phone. Without it live mode still runs, on timers and steps.
     var visionOverlay by remember { mutableStateOf<Overlay?>(null) }
     var visionStatus by remember { mutableStateOf<String?>(null) }
+    val engine = remember { if (VisionAnalyzer.loadOpenCv()) VisionEngine(recipe) else null }
+    // The learner's bowl, asked once on the first step with a fill line: the camera can't tell its size.
+    var bowl by rememberSaveable { mutableStateOf<Int?>(null) }
+    LaunchedEffect(bowl) { bowl?.let { engine?.bowl = BowlPrior.ALL[it] } }
     val analyzer = remember {
-        if (!VisionAnalyzer.loadOpenCv()) null
-        else VisionAnalyzer(
-            VisionEngine(recipe), stepIndex = { live.index }, paused = { live.paused != null || live.finished },
+        engine?.let { VisionAnalyzer(
+            it, stepIndex = { live.index }, paused = { live.paused != null || live.finished },
             onOutput = { out ->
                 visionOverlay = out.overlay
                 visionStatus = out.status
                 out.interventions.forEach(live::receive)
                 out.resolved.forEach(live::resolve)
             },
-        )
+        ) }
     }
     LaunchedEffect(live.index) { visionOverlay = null; visionStatus = null }
 
@@ -171,6 +177,10 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
 
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             StepCard(live, cameraStatus = if (analyzer == null) null else visionStatus ?: stringResource(R.string.camera_on))
+            if (analyzer != null && step.checks.any { it.kind == "portion" && (it.targetMl ?: 0.0) > 0 }) {
+                Spacer(Modifier.height(8.dp))
+                BowlPicker(bowl ?: 0, asking = bowl == null) { bowl = it }
+            }
             Spacer(Modifier.height(10.dp))
             // Mom inset: her reference for this step; tap (or "show me mom") plays her clip.
             Box(Modifier.align(Alignment.End)) {
@@ -211,6 +221,22 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
                 onClose = { showMom = false; live.resume(now()) })
         } else {
             LaunchedEffect(Unit) { showMom = false } // a link recipe has no video of mom
+        }
+    }
+}
+
+/** Which bowl the learner pours into: its size sets where mom's amount sits. Tapped once, kept for the recipe. */
+@Composable
+private fun BowlPicker(selected: Int, asking: Boolean, onPick: (Int) -> Unit) {
+    val names = listOf(R.string.bowl_small, R.string.bowl_medium, R.string.bowl_big)
+    Row(Modifier.clip(RoundedCornerShape(18.dp)).background(AndaazColors.Bg.copy(alpha = 0.9f)).padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(if (asking) R.string.bowl_ask else R.string.bowl_label), style = MaterialTheme.typography.labelMedium,
+            color = AndaazColors.Sub, modifier = Modifier.padding(start = 6.dp))
+        names.forEachIndexed { i, name ->
+            val on = !asking && i == selected
+            Chip(stringResource(name), Modifier.clip(CircleShape).clickable { onPick(i) },
+                container = if (on) AndaazColors.Pri else AndaazColors.Surf, content = if (on) AndaazColors.OnPri else AndaazColors.Text)
         }
     }
 }

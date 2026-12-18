@@ -25,7 +25,7 @@ The camera checks in live mode depend on these fields of a step's `checks[]`:
 
 | Field | Used for |
 |---|---|
-| `kind: "portion"`, `target.ml`, `tolerance.rel`, `target.ingredient` | Fill line in the learner's bowl. Shown only when `target.ml` fits the bowl the learner picked (150, 300 or 500 ml). |
+| `kind: "portion"`, `target.ml`, `tolerance.rel`, `target.ingredient` | Fill line in the learner's bowl. Shown only for 25–95 % of a 150 ml katori (about 38–140 ml); smaller amounts are spoon-measured. If a step has both a portion and a doneness check, doneness wins. |
 | `kind: "doneness"`, `target.color_ref_lab` (3 numbers, CIE Lab), `tolerance.delta_e` | "Looks like mom's colour" and "getting darker than mom's". |
 
 If you rename, remove or change the meaning of any of these, write it in the contract log first and tell the other side.
@@ -52,7 +52,7 @@ If you rename, remove or change the meaning of any of these, write it in the con
 | `claude/ui-themes-and-test-report` | #2 | Test report, UI theme mockups | both |
 | `claude/studio-and-learner` | #3 | Android app: mom + learner, winter theme, scaled recipes | both |
 | `claude/stoic-davinci-jivqza` | #4 | OpenCV checks in live mode (superseded by #5) | learner |
-| `claude/brave-noether-ozky3w` | #5 | #4 + surround white balance + bowl sizes, ripple detection | learner |
+| `claude/brave-noether-ozky3w` | #5 | #4 + surround white balance, reliable fill level (auto bowl shape, ripples) | learner |
 | `visual` | none | Plan v5 docs (Jev model routing) | recipe |
 
 They stack: #1 ← #3 ← #4 ← #5. Merge them in that order.
@@ -62,13 +62,14 @@ They stack: #1 ← #3 ← #4 ← #5. Merge them in that order.
 ### Learner side (Parth)
 _Updated 2026-12-18_
 - **Done:** classic and live cooking; scaled step text; winter theme; OpenCV camera checks (rim, doneness colour, frame quality).
-- **Now:** making the fill level reliable on real phones:
-  - The learner picks the bowl size once ("Small katori / Medium bowl / Big bowl").
-  - Edges are found with a threshold set from the bowl's own interior, and must run along the surface.
+- **Now:** fill level is working on a real phone (OnePlus 9R, Masala chai step 13, coloured liquid):
+  - There's no bowl picker: the app measures the bowl's shape itself from its base and sides on the first frames of a step.
+  - The edge threshold comes from the bowl's own interior, and edges must run along the surface.
+  - The rim's inner lip is ignored.
   - Clear water is found from its ripples while pouring.
   - The last reading is held while the bowl is still.
-- **Next:** test on a real phone; calibrate the bowl's shape from its empty floor ring; Hindi spoken lines.
-- **Known limits:** bowl sizes are typical values, not measured. Clear water is only seen while it moves, then held.
+- **Next:** check accuracy against a measured pour; draw only the visible part of the fill lines; Hindi spoken lines.
+- **Known limits:** with no depth sensor, the rim is assumed to be a standard katori's (8.2 cm across), so ml is right for katoris and only a rough figure for other bowls. Clear water is only seen while it moves, then held.
 
 ### Recipe-making side (teammate)
 _Not filled in yet: your agent should write what you're on here._

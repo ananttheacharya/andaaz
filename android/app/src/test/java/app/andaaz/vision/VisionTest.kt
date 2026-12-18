@@ -219,6 +219,19 @@ class VisionTest {
         assertTrue("brim read as $v", v == null || v > 0.6)
     }
 
+    @Test fun aThickBrightLipIsNotReadAsAFullBowl() {
+        // A real steel katori's rolled lip shows as a bright band just inside the rim, a perfect ellipse with no drop.
+        val h = 0.5
+        val (frame, rimTrue) = Scenes.katori(h, liquid = Scalar(150.0, 95.0, 90.0)) // dark blue: a weak edge against steel
+        Scenes.draw(frame, rimTrue.scaled(0.92), Scenes.STEEL_RIM, 7)
+        val g = Scenes.gray(frame)
+        val finder = RimFinder()
+        val rim = finder.outermost(finder.find(g))!!.ellipse
+        val v = FillLevel.findSurface(g, rim)?.let { FillLevel.heightFrac(rim, it) }?.let { FillLevel.volumeFrac(it) }
+        assertNotNull("no surface", v)
+        assertEquals(FillLevel.volumeFrac(h), v!!, 0.12) // the band also pulls the rim fit in a little
+    }
+
     @Test fun anEmptyKatoriReadsAsAboutEmpty() {
         val (frame, _) = Scenes.katori(null)
         val g = Scenes.gray(frame)

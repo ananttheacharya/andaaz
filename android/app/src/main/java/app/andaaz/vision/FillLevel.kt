@@ -39,6 +39,7 @@ data class BowlPrior(val name: String, val capacityMl: Double, val baseRatio: Do
  */
 object FillLevel {
     const val MAX_SURFACE_RATIO = 0.95
+    const val MIN_DROP = 0.12 // share of the bowl's depth: fuller than ~88 % is not read (it is the rim's lip)
     private const val LIP = 0.94 // points this close to the rim belong to the rim and its inner lip
 
     /** Fill height as a fraction of the bowl's depth, 0..1, or null when the two cues disagree badly. */
@@ -108,9 +109,13 @@ object FillLevel {
         val thr = grad.threshold(rim, LIP)
         var best: Ellipse? = null
         var bestScore = 0.0
+        // The rim's own inner edge (a bright rolled lip against the dark inside) is a near-perfect ellipse just
+        // inside the rim with no drop: it out-scores any real surface. A surface that close to the brim is beyond
+        // what can be read anyway, so hypotheses must sit at least MIN_DROP of the full depth below the rim.
+        val minDrop = MIN_DROP * prior.depthOverRadius * rim.a * cosT
         var k = prior.baseRatio - 0.08
         while (k <= MAX_SURFACE_RATIO + 1e-9) {
-            var drop = -0.03 * rim.a
+            var drop = if (cosT < 0.3) -0.03 * rim.a else minDrop
             while (drop <= maxDrop) {
                 val e = Ellipse(rim.cx + drop * dx, rim.cy + drop * dy, rim.a * k, rim.b * k, rim.angleDeg)
                 val sup = visibleSupport(e, rim, grad, thr, ripples)

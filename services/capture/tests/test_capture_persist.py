@@ -32,7 +32,7 @@ def test_bundle_files_are_valid_and_equivalent(tmp_path: Path, graph: RecipeGrap
     assert document == graph.model_dump(mode="json", by_alias=True, exclude_none=True)
     assert validate_recipe_graph(document) == []
     assert "from" in document["edges"][0] and "from_" not in document["edges"][0]  # alias applied
-    assert "null" not in paths["graph.json"].read_text()  # exclude_none
+    assert "null" not in paths["graph.json"].read_text(encoding="utf-8")  # exclude_none
     assert "मम्मी" in paths["graph.json"].read_text(encoding="utf-8")  # unicode kept readable
 
     assert yaml.safe_load(paths["graph.yaml"].read_text(encoding="utf-8")) == document

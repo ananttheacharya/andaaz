@@ -17,11 +17,17 @@ data class BowlPrior(val name: String, val capacityMl: Double, val baseRatio: Do
 
     companion object {
         val KATORI = BowlPrior("katori", capacityMl = 150.0, baseRatio = 0.75, depthRatio = 0.45)
-        // shortcut: typical steel bowls, not measured ones; calibrate from the empty bowl's floor ring when this is too rough.
-        val MEDIUM = BowlPrior("bowl", capacityMl = 300.0, baseRatio = 0.68, depthRatio = 0.40)
-        val BIG = BowlPrior("big bowl", capacityMl = 500.0, baseRatio = 0.62, depthRatio = 0.35)
-        /** What the learner picks from in live mode, small to big. */
-        val ALL = listOf(KATORI, MEDIUM, BIG)
+
+        // shortcut: the camera has no scale, so the rim is taken as a standard katori's (8.2 cm across, which
+        // makes the default shape hold 150 ml); upgrade with metric depth (ARCore) to read the size of any bowl.
+        const val STD_RIM_CM = 4.1
+
+        /** A bowl of the measured shape with a standard katori's rim: its capacity follows from the frustum. */
+        fun ofShape(baseRatio: Double, depthRatio: Double): BowlPrior {
+            val r = STD_RIM_CM; val depth = 2 * depthRatio * r
+            val ml = Math.PI * depth / 3 * r * r * (1 + baseRatio + baseRatio * baseRatio)
+            return BowlPrior("bowl", ml, baseRatio, depthRatio)
+        }
     }
 }
 
@@ -170,6 +176,73 @@ object FillLevel {
             density.setTo(org.opencv.core.Scalar(-1.0), opening)
             return RippleMap(FloatArray(energy.cols() * energy.rows()).also { density.get(0, 0, it) }, energy.cols(), energy.rows(), k / 2)
         } finally { mask.release(); opening.release(); density.release() }
+    }
+
+    /**
+     * The bowl's own shape, from where its outside meets the counter: the base ring is the lowest ellipse of the
+     * bowl's silhouette, concentric with the rim and as flat as it, so the same size × drop search as for a
+     * surface finds it, scored only on its front arc below the rim (the back is hidden by the bowl). Its size
+     * gives the base ratio and its drop the depth, whatever is in the bowl. Null when the base can't be seen
+     * (looking straight down, or the bowl cut off by the frame).
+     */
+    fun measureShape(gray: Mat, rim: Ellipse, minSupport: Double = 0.55): BowlPrior? {
+        val cosT = sqrt((1 - rim.ratio * rim.ratio).coerceAtLeast(0.0))
+        if (cosT < 0.35) return null
+        val grad = GradMap.of(gray)
+        val thr = maxOf(GradMap.MIN, grad.threshold(rim, LIP))
+        val (dx, dy) = rim.down
+        val step = maxOf(1.0, rim.a / 100)
+        var best: Pair<Double, Double>? = null
+        var bestSup = minSupport
+        var k = 0.45
+        while (k <= 0.95 + 1e-9) {
+            var dor = 0.25 // depth over rim radius
+            while (dor <= 1.3 + 1e-9) {
+                val drop = dor * rim.a * cosT
+                val e = Ellipse(rim.cx + drop * dx, rim.cy + drop * dy, rim.a * k, rim.b * k, rim.angleDeg)
+                val sup = frontSupport(e, rim, grad, thr, dx, dy)
+                if (sup > bestSup) { bestSup = sup; best = k to dor }
+                dor += step / (rim.a * cosT)
+            }
+            k += 0.01
+        }
+        // A best fit on the edge of the search is a different edge (the rim's own, the counter's), not the base.
+        return best?.takeIf { (kk, dor) -> kk in 0.47..0.93 && dor in 0.28..1.25 }?.let { (kk, dor) -> BowlPrior.ofShape(kk, dor / 2) }
+    }
+
+    /**
+     * Support for [e] as the bowl's base: its front arc below the rim's outline, plus the bowl's two sides (the
+     * outline from the rim's ends down to the base's ends). The sides pin the base's size, which the front arc
+     * alone barely does on a shallow bowl, where only its bottom shows.
+     */
+    private fun frontSupport(e: Ellipse, rim: Ellipse, grad: GradMap, thr: Double, dx: Double, dy: Double, samples: Int = 72): Double {
+        var seen = 0; var hit = 0
+        val r = Math.toRadians(e.angleDeg); val cr = kotlin.math.cos(r); val sr = kotlin.math.sin(r)
+        for (i in 0 until samples) {
+            val t = 2 * Math.PI * i / samples
+            val (x, y) = e.point(t)
+            if ((x - e.cx) * dx + (y - e.cy) * dy <= 0) continue          // back half: behind the bowl
+            if (!grad.inFrame(x, y) || RimFinder.radial(rim, x, y) < 1.05) continue // inside the rim's outline
+            seen++
+            val nu = e.b * kotlin.math.cos(t); val nv = e.a * kotlin.math.sin(t)
+            val len = sqrt(nu * nu + nv * nv)
+            if (grad.across(x, y, (nu * cr - nv * sr) / len, (nu * sr + nv * cr) / len, thr)) hit++
+        }
+        if (seen < 4) return 0.0
+        for (t in listOf(0.0, Math.PI)) {
+            val (x0, y0) = rim.point(t); val (x1, y1) = e.point(t)
+            val len = kotlin.math.hypot(x1 - x0, y1 - y0)
+            if (len < 3) return 0.0
+            val nx = -(y1 - y0) / len; val ny = (x1 - x0) / len
+            for (j in 3..12) { // skip the top, where the side meets the rim's own edge
+                val f = j / 12.0
+                val x = x0 + f * (x1 - x0); val y = y0 + f * (y1 - y0)
+                if (!grad.inFrame(x, y)) continue
+                seen++
+                if (grad.across(x, y, nx, ny, thr)) hit++
+            }
+        }
+        return hit.toDouble() / seen
     }
 
     const val RIPPLE_LEVEL = 6.0 // grey levels of change, after decay, that count as "moved"

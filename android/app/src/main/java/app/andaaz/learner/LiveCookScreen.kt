@@ -1,10 +1,7 @@
 package app.andaaz.learner
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
-import androidx.compose.runtime.saveable.rememberSaveable
 import app.andaaz.ui.components.ChaiCup
 import android.graphics.Paint
 import android.os.SystemClock
@@ -80,7 +77,6 @@ import app.andaaz.ui.components.ClipDialog
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.QuietButton
 import app.andaaz.ui.theme.AndaazColors
-import app.andaaz.vision.BowlPrior
 import app.andaaz.vision.OvalN
 import app.andaaz.vision.VisionAnalyzer
 import app.andaaz.vision.VisionEngine
@@ -112,9 +108,6 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     var visionOverlay by remember { mutableStateOf<Overlay?>(null) }
     var visionStatus by remember { mutableStateOf<String?>(null) }
     val engine = remember { if (VisionAnalyzer.loadOpenCv()) VisionEngine(recipe) else null }
-    // The learner's bowl, asked once on the first step with a fill line: the camera can't tell its size.
-    var bowl by rememberSaveable { mutableStateOf<Int?>(null) }
-    LaunchedEffect(bowl) { bowl?.let { engine?.bowl = BowlPrior.ALL[it] } }
     val analyzer = remember {
         engine?.let { VisionAnalyzer(
             it, stepIndex = { live.index }, paused = { live.paused != null || live.finished },
@@ -180,10 +173,6 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
 
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             StepCard(live, cameraStatus = if (analyzer == null) null else visionStatus ?: stringResource(R.string.camera_on))
-            if (analyzer != null && step.checks.any { c -> c.kind == "portion" && BowlPrior.ALL.any { engine?.fits(c.targetMl, it) == true } }) {
-                Spacer(Modifier.height(6.dp))
-                BowlPicker(bowl ?: 0, asking = bowl == null) { bowl = it }
-            }
             Spacer(Modifier.height(6.dp))
             // Mom inset: her reference for this step; tap (or "show me mom") plays her clip.
             Box(Modifier.align(Alignment.End)) {
@@ -224,22 +213,6 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
                 onClose = { showMom = false; live.resume(now()) })
         } else {
             LaunchedEffect(Unit) { showMom = false } // a link recipe has no video of mom
-        }
-    }
-}
-
-/** Which bowl the learner pours into: its size sets where mom's amount sits. Tapped once, kept for the recipe. */
-@Composable
-private fun BowlPicker(selected: Int, asking: Boolean, onPick: (Int) -> Unit) {
-    val names = listOf(R.string.bowl_small, R.string.bowl_medium, R.string.bowl_big)
-    Row(Modifier.clip(CircleShape).background(AndaazColors.Bg.copy(alpha = 0.5f)).horizontalScroll(rememberScrollState()).padding(4.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (asking) Text(stringResource(R.string.bowl_ask), style = MaterialTheme.typography.labelMedium,
-            color = AndaazColors.Text, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp))
-        names.forEachIndexed { i, name ->
-            val on = !asking && i == selected
-            Chip(stringResource(name), Modifier.clip(CircleShape).clickable { onPick(i) },
-                container = if (on) AndaazColors.Pri else AndaazColors.Surf.copy(alpha = 0.6f), content = if (on) AndaazColors.OnPri else AndaazColors.Text)
         }
     }
 }

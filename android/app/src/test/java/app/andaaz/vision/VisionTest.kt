@@ -307,7 +307,7 @@ class VisionTest {
             checks = listOf(Check("s2_milk_portion", "portion", "warn", "milk", "75 ml", targetMl = 75.0, rel = 0.2)))
         val mode = VisionEngine(recipe(step)).modeFor(step)
         assertTrue(mode is VisionEngine.Mode.Portion)
-        val targetH = FillLevel.heightForVolume((mode as VisionEngine.Mode.Portion).targetFrac)
+        val targetH = FillLevel.heightForVolume(75.0 / BowlPrior.KATORI.capacityMl)
 
         val atTarget = VisionEngine(recipe(step))
         var ivs = (0..3).flatMap { atTarget.process(Scenes.katori(targetH, seed = it.toLong()).first, it * 400L, 0).interventions }
@@ -347,17 +347,41 @@ class VisionTest {
         assertNull(out!!.overlay!!.fillNowFrac)
     }
 
-    @Test fun aBigShallowBowlReadsRightOncePicked() {
-        val big = BowlPrior.BIG
+    @Test fun measuresTheBowlsShapeFromItsBase() {
+        // A phone propped beside the stove looks down at 25–45°; steeper, a shallow bowl's base hides behind it
+        // (then the katori default is kept, see aShapeThatCantBeSeenIsNotGuessed).
+        for ((k, d) in listOf(0.75 to 0.45, 0.62 to 0.35, 0.8 to 0.3)) for (elev in listOf(25.0, 40.0)) {
+            val (frame, _) = Scenes.katori(0.5, elevDeg = elev, baseRatio = k, depthRatio = d)
+            val g = Scenes.gray(frame)
+            val finder = RimFinder()
+            val rim = finder.outermost(finder.find(g))!!.ellipse
+            val shape = FillLevel.measureShape(g, rim)
+            assertNotNull("k $k d $d elev $elev: no base", shape)
+            assertEquals("base k $k d $d elev $elev", k, shape!!.baseRatio, 0.05)
+            assertEquals("depth k $k d $d elev $elev", d, shape.depthRatio, 0.05)
+        }
+    }
+
+    @Test fun aShapeThatCantBeSeenIsNotGuessed() {
+        // Looking down steeply at a shallow bowl: only a sliver of its base shows. No shape beats a wrong one.
+        val (frame, _) = Scenes.katori(0.5, elevDeg = 55.0, baseRatio = 0.62, depthRatio = 0.35)
+        val g = Scenes.gray(frame)
+        val finder = RimFinder()
+        val rim = finder.outermost(finder.find(g))!!.ellipse
+        val shape = FillLevel.measureShape(g, rim)
+        assertTrue("guessed $shape", shape == null || (abs(shape.baseRatio - 0.62) < 0.08 && abs(shape.depthRatio - 0.35) < 0.08))
+    }
+
+    @Test fun aShallowBowlReadsRightWithoutBeingTold() {
+        val (k, d) = 0.62 to 0.35
+        val bowl = BowlPrior.ofShape(k, d)
         for (h in listOf(0.3, 0.6)) {
-            val step = Step("s3", "Add 250 ml milk.", null,
-                checks = listOf(Check("s3_milk_portion", "portion", "warn", "milk", "250 ml", targetMl = 250.0, rel = 0.2)))
-            val engine = VisionEngine(recipe(step)).apply { bowl = big }
+            val engine = VisionEngine(recipe(milkStep()))
             var out: VisionEngine.Output? = null
-            for (i in 0..3) out = engine.process(Scenes.katori(h, baseRatio = big.baseRatio, depthRatio = big.depthRatio).first, i * 250L, 0)
+            for (i in 0..7) out = engine.process(Scenes.katori(h, elevDeg = 35.0, baseRatio = k, depthRatio = d).first, i * 250L, 0)
             val got = out!!.overlay!!.fillNowFrac
             assertNotNull("h $h: no reading", got)
-            assertEquals("h $h", FillLevel.volumeFrac(h, big), got!!.toDouble(), 0.08)
+            assertEquals("h $h", FillLevel.volumeFrac(h, bowl), got!!.toDouble(), 0.08)
         }
     }
 

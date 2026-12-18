@@ -28,10 +28,10 @@ import kotlin.math.roundToInt
  *
  * Pure Kotlin + OpenCV, no Android classes, so it runs in JVM unit tests on synthetic frames.
  */
-class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATORI) {
-    /** The learner's bowl for fill lines; set from the UI thread, picked up on the next frame. */
-    @Volatile var bowl: BowlPrior = bowl
-    private var prior = bowl
+class VisionEngine(private val recipe: Recipe) {
+    /** The bowl's shape: a standard katori until the bowl's own base has been measured (see [FillLevel.measureShape]). */
+    private var prior = BowlPrior.KATORI
+    private val shapes = ArrayList<BowlPrior>()
     data class Output(
         val quality: Quality,
         val rim: Ellipse?,
@@ -42,7 +42,7 @@ class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATOR
     )
 
     sealed interface Mode {
-        data class Portion(val check: Check, val name: String, val targetFrac: Double) : Mode
+        data class Portion(val check: Check, val name: String) : Mode
         data class Doneness(val check: Check, val mom: Lab) : Mode
         data object None : Mode
     }
@@ -74,9 +74,9 @@ class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATOR
         step.checks.firstOrNull { it.kind == "doneness" && it.colorRefLab != null }?.let { c ->
             return Mode.Doneness(c, Lab.of(c.colorRefLab)!!)
         }
-        step.checks.firstOrNull { it.kind == "portion" && fits(it.targetMl, prior) }?.let { c ->
+        step.checks.firstOrNull { it.kind == "portion" && fits(it.targetMl, BowlPrior.KATORI) }?.let { c ->
             val name = recipe.ingredients.firstOrNull { it.id == c.ingredientId }?.name?.lowercase() ?: "it"
-            return Mode.Portion(c, name, c.targetMl!! / prior.capacityMl)
+            return Mode.Portion(c, name)
         }
         return Mode.None
     }
@@ -89,8 +89,6 @@ class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATOR
 
     fun process(bgr: Mat, tMs: Long, stepIndex: Int): Output {
         val step = recipe.steps[stepIndex]
-        val chosen = bowl
-        if (chosen != prior) { prior = chosen; stepId = null }
         if (step.id != stepId) startStep(step, tMs)
         val gray = Mat()
         Imgproc.cvtColor(bgr, gray, Imgproc.COLOR_BGR2GRAY)
@@ -189,7 +187,18 @@ class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATOR
 
     private fun portion(gray: Mat, rim: Ellipse, m: Mode.Portion, step: Step, tMs: Long, w: Int, h: Int,
                         q: Quality, ivs: MutableList<Intervention>, resolved: MutableList<String>): Output {
-        val targetH = FillLevel.heightForVolume(m.targetFrac, prior)
+        // Measure the bowl's shape on the first frames of the step, then keep it: the median of a few readings.
+        if (shapes.size < SHAPE_FRAMES) FillLevel.measureShape(gray, rim)?.let { s ->
+            shapes += s
+            if (shapes.size >= 3) {
+                val k = shapes.map { it.baseRatio }.sorted()[shapes.size / 2]
+                val d = shapes.map { it.depthRatio }.sorted()[shapes.size / 2]
+                prior = BowlPrior.ofShape(k, d)
+                fills.clear()
+            }
+        }
+        val targetFrac = (m.check.targetMl!! / prior.capacityMl).coerceAtMost(0.95)
+        val targetH = FillLevel.heightForVolume(targetFrac, prior)
         val ripples = ripple?.let { FillLevel.ripples(it, rim) }
         val last = heldH?.let { FillLevel.surfaceAt(rim, it, prior) }
         val found = FillLevel.findSurface(gray, rim, prior, ripples = ripples, previous = last)
@@ -208,7 +217,7 @@ class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATOR
         val id = m.check.id
         var ok = false
         if (smoothed != null) {
-            val err = (smoothed - m.targetFrac) / m.targetFrac
+            val err = (smoothed - targetFrac) / targetFrac
             ok = abs(err) <= tol
             overStreak = if (err > tol) overStreak + 1 else 0
             val steady = fills.size >= 3 && tMs - fills.first().first >= STABLE_MS * 0.8 &&
@@ -226,14 +235,14 @@ class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATOR
         val box = bbox(rim, w, h)
         val overlay = Overlay(
             "fill_line", box[0], box[1], box[2], box[3], label = m.check.amount?.let { "${m.name} · $it" } ?: m.name,
-            fillTargetFrac = m.targetFrac.toFloat(), fillNowFrac = smoothed?.toFloat(),
+            fillTargetFrac = targetFrac.toFloat(), fillNowFrac = smoothed?.toFloat(),
             rim = rim.normalised(w, h), targetOval = FillLevel.surfaceAt(rim, targetH, prior).normalised(w, h),
             nowOval = surface?.normalised(w, h), fillOk = ok,
         )
         val status = when {
             smoothed == null -> "Fill to the line"
             ok -> "Mom's amount"
-            else -> "${(smoothed / m.targetFrac * 100).roundToInt()}% of mom's amount"
+            else -> "${(smoothed / targetFrac * 100).roundToInt()}% of mom's amount"
         }
         return Output(q, rim, overlay, ivs, resolved, status)
     }
@@ -248,6 +257,7 @@ class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATOR
         lastRimSeenMs = tMs
         fills.clear(); overStreak = 0
         heldH = null; ripple?.release(); ripple = null
+        prior = BowlPrior.KATORI; shapes.clear()
         open.clear(); offered.clear()
     }
 
@@ -279,6 +289,7 @@ class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATOR
         const val NO_RIM_MS = 6_000L
         const val COLOUR_EVERY_MS = 1_000L // doneness samples once a second, smoothed over 5
         const val STABLE_MS = 2_500L       // a fill level unchanged this long means pouring has stopped
+        const val SHAPE_FRAMES = 6         // base-ring readings per step before the bowl's shape is fixed
         const val MIN_FILL = 0.25          // smallest share of the bowl shown as a fill line
         const val HOLD_MS = 1_500L         // keep a fill reading this long through moving, unreadable frames
         const val STEADY_MOTION = 0.004    // global shift (share of width) under which frame differences are the contents moving

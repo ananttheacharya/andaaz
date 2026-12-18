@@ -74,12 +74,18 @@ class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATOR
         step.checks.firstOrNull { it.kind == "doneness" && it.colorRefLab != null }?.let { c ->
             return Mode.Doneness(c, Lab.of(c.colorRefLab)!!)
         }
-        step.checks.firstOrNull { it.kind == "portion" && (it.targetMl ?: 0.0) > 0 && it.targetMl!! <= prior.capacityMl * 0.95 }?.let { c ->
+        step.checks.firstOrNull { it.kind == "portion" && fits(it.targetMl, prior) }?.let { c ->
             val name = recipe.ingredients.firstOrNull { it.id == c.ingredientId }?.name?.lowercase() ?: "it"
             return Mode.Portion(c, name, c.targetMl!! / prior.capacityMl)
         }
         return Mode.None
     }
+
+    /**
+     * Whether [ml] can be shown as a fill line in [bowl]. Below about a quarter of the bowl the surface sits
+     * on the floor ring: an empty bowl and "4 tsp" look the same, so a spoon, not the camera, measures that.
+     */
+    fun fits(ml: Double?, bowl: BowlPrior): Boolean = ml != null && ml >= bowl.capacityMl * MIN_FILL && ml <= bowl.capacityMl * 0.95
 
     fun process(bgr: Mat, tMs: Long, stepIndex: Int): Output {
         val step = recipe.steps[stepIndex]
@@ -273,6 +279,7 @@ class VisionEngine(private val recipe: Recipe, bowl: BowlPrior = BowlPrior.KATOR
         const val NO_RIM_MS = 6_000L
         const val COLOUR_EVERY_MS = 1_000L // doneness samples once a second, smoothed over 5
         const val STABLE_MS = 2_500L       // a fill level unchanged this long means pouring has stopped
+        const val MIN_FILL = 0.25          // smallest share of the bowl shown as a fill line
         const val HOLD_MS = 1_500L         // keep a fill reading this long through moving, unreadable frames
         const val STEADY_MOTION = 0.004    // global shift (share of width) under which frame differences are the contents moving
         const val RIPPLE_DECAY = 0.8       // per analysis frame (4 fps): a ripple fades over about a second

@@ -180,7 +180,7 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
 
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             StepCard(live, cameraStatus = if (analyzer == null) null else visionStatus ?: stringResource(R.string.camera_on))
-            if (analyzer != null && step.checks.any { it.kind == "portion" && (it.targetMl ?: 0.0) > 0 }) {
+            if (analyzer != null && step.checks.any { c -> c.kind == "portion" && BowlPrior.ALL.any { engine?.fits(c.targetMl, it) == true } }) {
                 Spacer(Modifier.height(6.dp))
                 BowlPicker(bowl ?: 0, asking = bowl == null) { bowl = it }
             }

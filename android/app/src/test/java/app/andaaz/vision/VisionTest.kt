@@ -350,13 +350,26 @@ class VisionTest {
     @Test fun aBigShallowBowlReadsRightOncePicked() {
         val big = BowlPrior.BIG
         for (h in listOf(0.3, 0.6)) {
-            val engine = VisionEngine(recipe(milkStep())).apply { bowl = big }
+            val step = Step("s3", "Add 250 ml milk.", null,
+                checks = listOf(Check("s3_milk_portion", "portion", "warn", "milk", "250 ml", targetMl = 250.0, rel = 0.2)))
+            val engine = VisionEngine(recipe(step)).apply { bowl = big }
             var out: VisionEngine.Output? = null
             for (i in 0..3) out = engine.process(Scenes.katori(h, baseRatio = big.baseRatio, depthRatio = big.depthRatio).first, i * 250L, 0)
             val got = out!!.overlay!!.fillNowFrac
             assertNotNull("h $h: no reading", got)
             assertEquals("h $h", FillLevel.volumeFrac(h, big), got!!.toDouble(), 0.08)
         }
+    }
+
+    @Test fun teaspoonAmountsGetNoFillLine() {
+        // 20 ml in a katori is a film on the floor: an empty katori would read as "mom's amount".
+        val step = Step("s4", "Add 4 tsp oil.", null,
+            checks = listOf(Check("s4_oil_portion", "portion", "warn", "milk", "20 ml", targetMl = 20.0, rel = 0.3)))
+        val engine = VisionEngine(recipe(step))
+        assertTrue(engine.modeFor(step) is VisionEngine.Mode.None)
+        val out = engine.process(Scenes.katori(null).first, 0, 0)
+        assertNull(out.overlay)
+        assertTrue(out.interventions.isEmpty())
     }
 
     @Test fun engineAsksToMoveThePhoneWhenItCantSeeThePan() {

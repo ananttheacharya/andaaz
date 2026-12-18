@@ -121,6 +121,10 @@ def run_capture_pipeline(
         modality=modality, transcript_override=transcript_override,
     )
     warnings += build.warnings
+    if transcript_override is None and not any(
+            usable(e) for n, e in witnesses.items() if n not in ("w7_geometry", "w8_marengo")):
+        warnings.append("no speech or video witness produced evidence (offline, or AWS/ASR not configured); "
+                        "the recipe is built from geometry alone and will be empty")
     graph = build.graph
     verification: VerificationResult | None = None
     if verify:

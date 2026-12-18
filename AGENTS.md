@@ -63,8 +63,9 @@ They stack: #1 ← #3 ← #4 ← #5. Merge them in that order.
 ### Learner side (Parth)
 _Updated 2026-12-18_
 - **Done:** classic and live cooking, scaled step text, winter theme, OpenCV rim and colour checks, clipped fill arcs, no manual picker. Fill level is calibrated on a weighed pour (OnePlus 9R, 10 × 6.5 × 3.6 cm steel katori, blue water, 20–176 g): once still, it reads within ~10% from 41 to 176 ml on that setup. The over-pour warning waits for a steady level.
-- **Next:** ARCore depth (confirmed working on the OnePlus 9R) to measure each bowl's real size and inside curve, so any bowl reads right; test it on the scale with 2–3 bowls. Hindi spoken lines.
-- **Known limits:** every bowl is treated as the weighed katori's size until ARCore lands, so other bowls are off, sometimes a lot. Accuracy also depends on camera angle: an earlier pour at a lower angle read 45 g as 54–58 ml. While pouring, readings lead the scale, so "mom's amount" can show a few ml early. A steel rim against a white wall at a low angle may not be found: look down more steeply. Clear water still needs an empty, still bowl at the start.
+- **In branch, UNTESTED on a phone:** ARCore bowl scan (`ArBowlScanView`, `BowlGeometry`). On a fill step, live mode first measures the empty bowl's rim, depth and wall shape in cm with ARCore depth (works on the OnePlus 9R), then CameraX resumes with that bowl's own ml curve. The weighed katori keeps its calibration; no depth or a failed scan keeps the assumed katori. Only checked with synthetic depth maps on the laptop.
+- **Next:** try the scan on the phone, then weigh pours in 2–3 different bowls. Hindi spoken lines.
+- **Known limits:** until the ARCore scan is verified, other bowls may be treated as the weighed katori's size and be off, sometimes a lot. Accuracy also depends on camera angle: an earlier pour at a lower angle read 45 g as 54–58 ml. While pouring, readings lead the scale, so "mom's amount" can show a few ml early. A steel rim against a white wall at a low angle may not be found: look down more steeply. Clear water still needs an empty, still bowl at the start.
 
 ### Recipe-making side (teammate)
 _Not filled in yet: your agent should write what you're on here._

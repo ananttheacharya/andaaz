@@ -202,7 +202,10 @@ class VisionEngine(private val recipe: Recipe) {
         val ripples = ripple?.let { FillLevel.ripples(it, rim) }
         val last = heldH?.let { FillLevel.surfaceAt(rim, it, prior) }
         val found = FillLevel.findSurface(gray, rim, prior, ripples = ripples, previous = last)
-        found?.let { FillLevel.heightFrac(rim, it, prior) }?.let { heldH = it; heldMs = tMs }
+        found?.let { FillLevel.heightFrac(rim, it, prior) }?.let { h ->
+            // The floor ring of an empty bowl looks just like a thin layer: read anything that low as empty.
+            if (FillLevel.volumeFrac(h, prior) < EMPTY_FRAC) { heldH = null; fills.clear() } else { heldH = h; heldMs = tMs }
+        }
         // A level only changes when something is poured in or out, and that moves the contents. So while the
         // bowl is still, keep the last reading (clear water is often only seen while it ripples); drop it once
         // things moved and nothing was read for a while.
@@ -290,6 +293,7 @@ class VisionEngine(private val recipe: Recipe) {
         const val COLOUR_EVERY_MS = 1_000L // doneness samples once a second, smoothed over 5
         const val STABLE_MS = 2_500L       // a fill level unchanged this long means pouring has stopped
         const val SHAPE_FRAMES = 6         // base-ring readings per step before the bowl's shape is fixed
+        const val EMPTY_FRAC = 0.12        // readings below this share of the bowl are its floor, not contents
         const val MIN_FILL = 0.25          // smallest share of the bowl shown as a fill line
         const val HOLD_MS = 1_500L         // keep a fill reading this long through moving, unreadable frames
         const val STEADY_MOTION = 0.004    // global shift (share of width) under which frame differences are the contents moving

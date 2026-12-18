@@ -385,6 +385,15 @@ class VisionTest {
         }
     }
 
+    @Test fun anEmptyBowlShowsNoLevelAndIsNotMomsAmount() {
+        val engine = VisionEngine(recipe(milkStep()))
+        var out: VisionEngine.Output? = null
+        val ivs = (0..7).flatMap { i -> engine.process(Scenes.katori(null, elevDeg = 35.0).first, i * 250L, 0).also { out = it }.interventions }
+        assertNull(out!!.overlay!!.fillNowFrac)
+        assertNull(out!!.overlay!!.nowOval)
+        assertTrue(ivs.none { it.checkId.endsWith("_ok") })
+    }
+
     @Test fun teaspoonAmountsGetNoFillLine() {
         // 20 ml in a katori is a film on the floor: an empty katori would read as "mom's amount".
         val step = Step("s4", "Add 4 tsp oil.", null,

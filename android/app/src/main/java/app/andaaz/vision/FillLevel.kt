@@ -11,9 +11,13 @@ import kotlin.math.sqrt
  * [baseRatio] × rim radius and depth [depthRatio] × rim diameter. A standard steel katori by default
  * (docs/learner-ux.md principle 1: standard katoris are known sizes, no calibration needed).
  */
-data class BowlPrior(val name: String, val capacityMl: Double, val baseRatio: Double, val depthRatio: Double) {
+data class BowlPrior(val name: String, val capacityMl: Double, val baseRatio: Double, val depthRatio: Double,
+                     val volumeBase: Double = baseRatio) {
     /** Depth over rim radius. */
     val depthOverRadius: Double get() = 2 * depthRatio
+
+    /** The same bowl with its volume taken from the drawn frustum: for thresholds tied to what the camera sees. */
+    val geometric: BowlPrior get() = copy(volumeBase = baseRatio)
 
     companion object {
         val KATORI = BowlPrior("katori", capacityMl = 150.0, baseRatio = 0.75, depthRatio = 0.45)
@@ -22,8 +26,11 @@ data class BowlPrior(val name: String, val capacityMl: Double, val baseRatio: Do
         // makes the default shape hold 150 ml); upgrade with metric depth (ARCore) to read the size of any bowl.
         const val STD_RIM_CM = 4.1
 
-        // Measured inside dimensions (cm) of the shallow steel katori: 10 rim, 6.5 foot, 3.6 deep.
-        val SHALLOW = ofShape(0.65, 0.36, 5.0)
+        // The shallow steel katori (inside 10 cm rim, 6.5 cm foot, 3.6 cm deep): its outline is drawn from those
+        // sizes, but its ml come from a weighed pour (18 Dec 2026, 20–176 g of water, read through this outline):
+        // capacity × frustum(volumeBase) matches the scale within ~3 ml rms from 41 to 176 ml.
+        // shortcut: calibrated on one bowl only; upgrade with ARCore depth to measure each bowl's own curve.
+        val SHALLOW = BowlPrior("katori", capacityMl = 260.0, baseRatio = 0.65, depthRatio = 0.36, volumeBase = 0.45)
 
         /** Use the closest known profile only for a compatible silhouette. Scale twins need metric depth. */
         fun forProfile(base: Double, depth: Double): BowlPrior {
@@ -79,7 +86,7 @@ object FillLevel {
 
     /** Share of the bowl's capacity filled at height fraction [h]. */
     fun volumeFrac(h: Double, prior: BowlPrior = BowlPrior.KATORI): Double {
-        val rb = prior.baseRatio
+        val rb = prior.volumeBase
         fun vol(hh: Double): Double { val rf = rb + (1 - rb) * hh; return hh * (rb * rb + rb * rf + rf * rf) }
         return vol(h.coerceIn(0.0, 1.0)) / vol(1.0)
     }

@@ -89,7 +89,7 @@ internal class LiquidSurface {
         // Keep clear of the rolled lip and floor fillet. Very thin films need spoon measurement.
         for (percent in 88 downTo 18) {
             val h = percent / 100.0
-            val volume = FillLevel.volumeFrac(h, bowl)
+            val volume = FillLevel.volumeFrac(h, bowl.geometric)
             if (volume < VisionEngine.EMPTY_FRAC) continue
             val e = FillLevel.surfaceAt(rim, h, bowl)
             var seen = 0

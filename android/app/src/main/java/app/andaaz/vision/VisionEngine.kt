@@ -30,7 +30,7 @@ import kotlin.math.roundToInt
  */
 class VisionEngine(private val recipe: Recipe) {
     /** The bowl's shape: a standard katori until the bowl's own base has been measured (see [FillLevel.measureShape]). */
-    private var prior = BowlPrior.KATORI
+    private var prior = BowlPrior.SHALLOW   // the weighed demo katori; other bowls count as this size until measured
     private val shapes = ArrayList<BowlPrior>()
     data class Output(
         val quality: Quality,
@@ -236,7 +236,7 @@ class VisionEngine(private val recipe: Recipe) {
     private fun resetBowl() {
         fills.clear()
         heldH = null; ripple?.release(); ripple = null
-        prior = BowlPrior.KATORI; shapes.clear(); shapeAttempts = 0
+        prior = BowlPrior.SHALLOW; shapes.clear(); shapeAttempts = 0
         anchor = null; lastGood = null; liquid.reset()
     }
 
@@ -257,9 +257,10 @@ class VisionEngine(private val recipe: Recipe) {
             }
         }
         val targetFrac = m.check.targetMl!! / prior.capacityMl
-        if (targetFrac < MIN_FILL) return Output(q, rim, null, ivs, resolved, "Measure with a spoon")
         if (targetFrac > 0.95) return Output(q, rim, null, ivs, resolved, "Use a larger bowl")
         val targetH = FillLevel.heightForVolume(targetFrac, prior)
+        // Too low to see is about the drawn outline, not the calibrated ml.
+        if (FillLevel.volumeFrac(targetH, prior.geometric) < MIN_FILL) return Output(q, rim, null, ivs, resolved, "Measure with a spoon")
         val ripples = ripple?.let { FillLevel.ripples(it, rim) }
         // A lifted or tilted bowl also bends reflections. Don't initialise a water track until it settles.
         val found = if (heldH == null && q.motion > STEADY_MOTION) {
@@ -305,7 +306,8 @@ class VisionEngine(private val recipe: Recipe) {
                 ok && recent.all { abs(it - targetFrac) <= tol * targetFrac } -> {
                     offer(ivs, id + "_ok", step, Severity.Info, "That's mom's amount of ${m.name}.", speak = true)
                 }
-                err > tol && recent.first() > targetFrac * (1 + tol) -> {
+                // A falling stream reads high for a second or two: only warn once the level has held still.
+                err > tol && steady && recent.first() > targetFrac * (1 + tol) -> {
                     offer(ivs, id + "_less", step, Severity.Warn,
                         "That's more ${m.name} than mom used. Pour a little back, down to the line.", offerClip = recipe.video != null)
                 }

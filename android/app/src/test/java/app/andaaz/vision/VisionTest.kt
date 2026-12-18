@@ -316,7 +316,8 @@ class VisionTest {
 
         val tooMuch = VisionEngine(recipe(step))
         var last: VisionEngine.Output? = null
-        ivs = (0..3).flatMap { i -> tooMuch.process(Scenes.katori(0.78, seed = i.toLong()).first, i * 400L, 0).also { last = it }.interventions }
+        // The warning waits for a steady level (a falling stream reads high), so hold the overfull bowl ~3 s.
+        ivs = (0..7).flatMap { i -> tooMuch.process(Scenes.katori(0.78, seed = i.toLong()).first, i * 400L, 0).also { last = it }.interventions }
         assertTrue("too much: $ivs", ivs.any { it.checkId == "s2_milk_portion_less" && it.severity == Severity.Warn })
         val o = last!!.overlay!!
         assertEquals("fill_line", o.kind)
@@ -397,8 +398,8 @@ class VisionTest {
     @Test fun shallowKatoriDistinguishesShortTargetAndExcessDespiteWideRecipeTolerance() {
         val step = Step("s", "Add milk", null, checks = listOf(
             Check("milk", "portion", "warn", "milk", "63 ml", targetMl = 63.2, rel = 0.4)))
-        // Independent frustum heights for roughly 45, 63 and 88 ml in a 10 x 6.5 x 3.6 cm bowl.
-        for ((height, action) in listOf(0.32 to "more", 0.42 to "ok", 0.55 to "less")) {
+        // Heights under, at and over 63 ml on the weighed curve (h ≈ 0.41); this synthetic edge reads ~0.04 high.
+        for ((height, action) in listOf(0.30 to "more", 0.39 to "ok", 0.55 to "less")) {
             val engine = VisionEngine(recipe(step))
             val calls = mutableListOf<String>()
             val liquid = when (action) {
@@ -462,6 +463,17 @@ class VisionTest {
                 assertTrue(after.interventions.isEmpty())
             }
         } finally { engine.release(); frame.release(); glare.release(); empty.release() }
+    }
+
+    @Test fun shallowKatoriMatchesTheWeighedPour() {
+        // (grams on the scale, ml the phone showed through the plain 10 × 6.5 × 3.6 cm frustum), 18 Dec 2026.
+        val frustum = BowlPrior.ofShape(0.65, 0.36, 5.0).capacityMl
+        val pour = listOf(41 to 45, 50 to 52, 65 to 61, 91 to 81, 104 to 97, 122 to 106, 140 to 117, 153 to 124, 167 to 138, 176 to 145)
+        for ((grams, shown) in pour) {
+            val h = FillLevel.heightForVolume(shown / frustum, BowlPrior.SHALLOW.geometric)
+            val ml = FillLevel.volumeFrac(h, BowlPrior.SHALLOW) * BowlPrior.SHALLOW.capacityMl
+            assertEquals("$grams g", grams.toDouble(), ml, grams * 0.1)
+        }
     }
 
     @Test fun teaspoonAmountsGetNoFillLine() {

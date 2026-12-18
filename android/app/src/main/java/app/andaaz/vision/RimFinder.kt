@@ -37,12 +37,13 @@ class RimFinder(
     private val samples: Int = 96,
     private val maxContours: Int = 30,
 ) {
-    /** Canny edges with thresholds from the median brightness. */
-    fun edges(gray: Mat): Mat {
+    /** Canny edges with thresholds from the median brightness; [capped] keeps them low for a bright scene. */
+    fun edges(gray: Mat, capped: Boolean = false): Mat {
         val blur = Mat(); val e = Mat()
         Imgproc.GaussianBlur(gray, blur, Size(5.0, 5.0), 1.2)
         val m = median(blur)
-        Imgproc.Canny(blur, e, maxOf(10.0, 0.66 * m), minOf(255.0, maxOf(40.0, 1.33 * m)))
+        if (capped) Imgproc.Canny(blur, e, (0.66 * m).coerceIn(10.0, 50.0), (1.33 * m).coerceIn(40.0, 100.0))
+        else Imgproc.Canny(blur, e, maxOf(10.0, 0.66 * m), minOf(255.0, maxOf(40.0, 1.33 * m)))
         blur.release()
         return e
     }
@@ -52,7 +53,15 @@ class RimFinder(
      * inside it and whose size is at most [maxInsideFrac] of it.
      */
     fun find(gray: Mat, inside: Ellipse? = null, maxInsideFrac: Double = 0.99): List<RimCandidate> {
-        val edges = edges(gray)
+        val found = find(gray, inside, maxInsideFrac, capped = false)
+        // A bright wall or counter pushes the median up and erases a steel rim's softer edge. Lower thresholds
+        // only when no clear level rim was found: on a normal scene they merge rims with nearby clutter.
+        if (found.any { it.support >= 0.6 && abs(tilt(it.ellipse.angleDeg)) <= 25 }) return found
+        return dedupe((found + find(gray, inside, maxInsideFrac, capped = true)).sortedByDescending { it.score })
+    }
+
+    private fun find(gray: Mat, inside: Ellipse?, maxInsideFrac: Double, capped: Boolean): List<RimCandidate> {
+        val edges = edges(gray, capped)
         val map = EdgeMap.of(edges)
         val contours = ArrayList<MatOfPoint>()
         val hierarchy = Mat()
@@ -92,7 +101,8 @@ class RimFinder(
                     e = (if (near.size >= 20) fit(near) else null)?.takeIf(::plausible) ?: e
                 }
                 val support = support(e, map)
-                if (support >= minSupport) out += RimCandidate(e, support, support * sqrt(e.a))
+                // The phone is held upright, so a rim's long axis is near level; steeply tilted fits are scale panels and shelves.
+                if (support >= minSupport) out += RimCandidate(e, support, support * sqrt(e.a) * (1 - abs(tilt(e.angleDeg)) / 120))
             }
         }
         return dedupe(out.sortedByDescending { it.score })
@@ -110,6 +120,8 @@ class RimFinder(
             best = outer
         }
     }
+
+    private fun tilt(deg: Double): Double { var d = deg % 180; if (d > 90) d -= 180; if (d < -90) d += 180; return d }
 
     /** Fast path for a propped phone. Refit when a majority of the original rim no longer has edges. */
     fun stillVisible(gray: Mat, rim: Ellipse): Boolean {

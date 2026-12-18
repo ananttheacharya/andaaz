@@ -1,5 +1,8 @@
 package app.andaaz.learner
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.saveable.rememberSaveable
 import app.andaaz.ui.components.ChaiCup
@@ -178,14 +181,14 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             StepCard(live, cameraStatus = if (analyzer == null) null else visionStatus ?: stringResource(R.string.camera_on))
             if (analyzer != null && step.checks.any { it.kind == "portion" && (it.targetMl ?: 0.0) > 0 }) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 BowlPicker(bowl ?: 0, asking = bowl == null) { bowl = it }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(6.dp))
             // Mom inset: her reference for this step; tap (or "show me mom") plays her clip.
             Box(Modifier.align(Alignment.End)) {
                 FramePicture(
-                    step.picture ?: recipe.finalPhoto, Modifier.size(width = 92.dp, height = 122.dp), corner = 16.dp,
+                    step.picture ?: recipe.finalPhoto, Modifier.size(width = 64.dp, height = 84.dp), corner = 12.dp,
                     onClick = if (recipe.video != null && step.startS != null) ({ showMom = true }) else null,
                 )
                 Chip(stringResource(R.string.mom), Modifier.padding(6.dp))
@@ -229,14 +232,14 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
 @Composable
 private fun BowlPicker(selected: Int, asking: Boolean, onPick: (Int) -> Unit) {
     val names = listOf(R.string.bowl_small, R.string.bowl_medium, R.string.bowl_big)
-    Row(Modifier.clip(RoundedCornerShape(18.dp)).background(AndaazColors.Bg.copy(alpha = 0.9f)).padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(if (asking) R.string.bowl_ask else R.string.bowl_label), style = MaterialTheme.typography.labelMedium,
-            color = AndaazColors.Sub, modifier = Modifier.padding(start = 6.dp))
+    Row(Modifier.clip(CircleShape).background(AndaazColors.Bg.copy(alpha = 0.5f)).horizontalScroll(rememberScrollState()).padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (asking) Text(stringResource(R.string.bowl_ask), style = MaterialTheme.typography.labelMedium,
+            color = AndaazColors.Text, maxLines = 1, modifier = Modifier.padding(horizontal = 6.dp))
         names.forEachIndexed { i, name ->
             val on = !asking && i == selected
             Chip(stringResource(name), Modifier.clip(CircleShape).clickable { onPick(i) },
-                container = if (on) AndaazColors.Pri else AndaazColors.Surf, content = if (on) AndaazColors.OnPri else AndaazColors.Text)
+                container = if (on) AndaazColors.Pri else AndaazColors.Surf.copy(alpha = 0.6f), content = if (on) AndaazColors.OnPri else AndaazColors.Text)
         }
     }
 }
@@ -244,17 +247,17 @@ private fun BowlPicker(selected: Int, asking: Boolean, onPick: (Int) -> Unit) {
 @Composable
 private fun StepCard(live: LiveCook, cameraStatus: String?) {
     val step = live.step
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(AndaazColors.Bg.copy(alpha = 0.9f)).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(AndaazColors.Bg.copy(alpha = 0.5f)).padding(horizontal = 14.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.step_of, live.index + 1, live.steps.size), style = MaterialTheme.typography.labelMedium,
                 color = AndaazColors.Sub, modifier = Modifier.weight(1f))
             step.heat?.takeIf { it in setOf("low", "medium", "high") }?.let { Chip(stringResource(R.string.flame, it.replaceFirstChar(Char::uppercase))) }
             Chip(cameraStatus ?: stringResource(R.string.on_device), container = AndaazColors.Surf, content = AndaazColors.Sub)
         }
-        Spacer(Modifier.height(6.dp))
-        Text(step.title ?: step.instruction, style = MaterialTheme.typography.titleLarge, color = AndaazColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(4.dp))
+        Text(step.title ?: step.instruction, style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (step.title != null) {
-            Text(step.instruction, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(step.instruction, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         val limit = step.maxS ?: step.expectedS
         if (limit != null) {
@@ -311,7 +314,9 @@ private fun InterventionSheet(iv: Intervention, onMomClip: () -> Unit, onOkay: (
 @Composable
 private fun Controls(live: LiveCook, heard: String, onCommand: (Command) -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(AndaazColors.Bg.copy(alpha = 0.92f)).padding(top = 12.dp, bottom = 16.dp),
+        Modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color.Transparent, AndaazColors.Bg.copy(alpha = 0.55f))))
+            .padding(top = 8.dp, bottom = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -320,11 +325,11 @@ private fun Controls(live: LiveCook, heard: String, onCommand: (Command) -> Unit
             Text(heard.ifBlank { stringResource(R.string.listening_hint) }, style = MaterialTheme.typography.bodyMedium,
                 color = AndaazColors.Sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), enabled = live.index > 0, size = 60.dp) { onCommand(Command.Back) }
-            RoundIcon(Icons.Filled.Pause, stringResource(R.string.pause), size = 60.dp) { onCommand(Command.Pause) }
-            RoundIcon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.next), size = 76.dp,
+            RoundIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), enabled = live.index > 0, size = 48.dp) { onCommand(Command.Back) }
+            RoundIcon(Icons.Filled.Pause, stringResource(R.string.pause), size = 48.dp) { onCommand(Command.Pause) }
+            RoundIcon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.next), size = 60.dp,
                 container = AndaazColors.Pri, tint = AndaazColors.OnPri) { onCommand(Command.Next) }
         }
     }

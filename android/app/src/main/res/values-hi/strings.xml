@@ -71,8 +71,7 @@
     <string name="hold_and_answer">दबाकर जवाब दीजिए</string>
     <string name="camera_on">कैमरा देख रहा है</string>
     <string name="bowl_ask">कौन सा बर्तन?</string>
-    <string name="bowl_label">बर्तन</string>
-    <string name="bowl_small">छोटी कटोरी</string>
-    <string name="bowl_medium">मीडियम कटोरा</string>
+    <string name="bowl_small">कटोरी</string>
+    <string name="bowl_medium">कटोरा</string>
     <string name="bowl_big">बड़ा कटोरा</string>
 </resources>

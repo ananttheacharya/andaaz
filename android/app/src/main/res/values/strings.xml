@@ -114,8 +114,7 @@
     <string name="permission_learner">Andaaz needs the camera and microphone to cook along with you.</string>
     <string name="camera_on">Camera checks on</string>
     <string name="bowl_ask">Which bowl?</string>
-    <string name="bowl_label">Bowl</string>
-    <string name="bowl_small">Small katori</string>
-    <string name="bowl_medium">Medium bowl</string>
+    <string name="bowl_small">Katori</string>
+    <string name="bowl_medium">Bowl</string>
     <string name="bowl_big">Big bowl</string>
 </resources>

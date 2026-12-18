@@ -14,6 +14,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         // Emulator default reaches the PC's localhost; for a phone: -Pandaaz.api=http://<pc-lan-ip>:8000
+        // OpenCV ships native code per ABI: phones (arm64) and the emulator (x86_64) only, to keep the APK small.
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         buildConfigField("String", "API_BASE_URL", "\"${project.findProperty("andaaz.api") ?: "http://10.0.2.2:8000"}\"")
     }
 
@@ -61,5 +63,7 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.coil.compose)
+    implementation(libs.opencv)
     testImplementation(libs.junit)
+    testImplementation(libs.opencv.desktop)
 }

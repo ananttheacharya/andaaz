@@ -9,6 +9,9 @@ camerax = "1.4.2"
 media3 = "1.8.0"
 coil = "2.7.0"
 coreKtx = "1.16.0"
+# OpenCV for the on-device camera checks; the desktop build of the same version runs them in JVM unit tests.
+opencv = "4.9.0"
+opencvDesktop = "4.9.0-0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -30,6 +33,8 @@ camerax-view = { module = "androidx.camera:camera-view", version.ref = "camerax"
 media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
 junit = { module = "junit:junit", version = "4.13.2" }
+opencv = { module = "org.opencv:opencv", version.ref = "opencv" }
+opencv-desktop = { module = "org.openpnp:opencv", version.ref = "opencvDesktop" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 
 [plugins]

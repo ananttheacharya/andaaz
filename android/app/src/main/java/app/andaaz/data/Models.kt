@@ -37,8 +37,23 @@ data class Step(
     val checks: List<Check> = emptyList(),
 )
 
-/** steps[].checks[] (andaaz_orchestrator.checks_compiler): portion | cut_size | doneness | order | timing | heat | safety. */
-data class Check(val id: String, val kind: String, val severity: String, val ingredientId: String?, val amount: String?)
+/**
+ * steps[].checks[] (andaaz_orchestrator.checks_compiler): portion | cut_size | doneness | order | timing | heat | safety.
+ * The numeric target and tolerance feed the camera checks (app.andaaz.vision): a portion's ml/g, mom's
+ * done colour (L*a*b*) with its ΔE00 tolerance, a relative tolerance.
+ */
+data class Check(
+    val id: String,
+    val kind: String,
+    val severity: String,
+    val ingredientId: String?,
+    val amount: String?,
+    val targetMl: Double? = null,
+    val targetG: Double? = null,
+    val colorRefLab: List<Double>? = null,
+    val deltaE: Double? = null,
+    val rel: Double? = null,
+)
 
 /** open_questions[] with asked_during = follow_up. */
 data class FollowUpQuestion(

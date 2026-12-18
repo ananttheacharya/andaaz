@@ -173,7 +173,13 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
             doneVisual = optJSONObject("done_when")?.optJSONArray("visual")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty(),
             checks = optJSONArray("checks").objects().map { c ->
                 val target = c.optJSONObject("target")
-                Check(c.getString("id"), c.getString("kind"), c.getString("severity"), target?.str("ingredient"), target?.let(::amount))
+                val tol = c.optJSONObject("tolerance")
+                Check(
+                    c.getString("id"), c.getString("kind"), c.getString("severity"), target?.str("ingredient"), target?.let(::amount),
+                    targetMl = target?.num("ml"), targetG = target?.num("g"),
+                    colorRefLab = target?.optJSONArray("color_ref_lab")?.let { a -> List(a.length()) { a.getDouble(it) } }?.takeIf { it.size == 3 },
+                    deltaE = tol?.num("delta_e"), rel = tol?.num("rel"),
+                )
             },
         )
     }

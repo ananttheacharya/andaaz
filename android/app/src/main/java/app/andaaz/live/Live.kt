@@ -18,6 +18,14 @@ data class Overlay(
     val label: String? = null,
     val fillTargetFrac: Float? = null,
     val fillNowFrac: Float? = null,
+    // Camera checks (app.andaaz.vision) draw on the tracked rim itself, in the frame's normalised coordinates.
+    val rim: app.andaaz.vision.OvalN? = null,
+    val targetOval: app.andaaz.vision.OvalN? = null,   // fill_line: where the surface should reach
+    val nowOval: app.andaaz.vision.OvalN? = null,      // fill_line: where it is now
+    val fillOk: Boolean = false,
+    val swatchYours: Int? = null,                      // swatch: 0xAARRGGBB of the pan now
+    val swatchMom: Int? = null,                        // swatch: mom's colour at "done"
+    val match: Float? = null,                          // swatch: 0..1, how close (drawn as 5 dots)
 )
 
 data class Intervention(

@@ -2,6 +2,8 @@
 
 Run:  uv run uvicorn tools.api:app --host 0.0.0.0 --port 8000
 Env:  ANDAAZ_API_DIR (default .andaaz_cache/api), ANDAAZ_API_MOCK=0 to call real AWS models.
+      ANDAAZ_API_MOCK=0 ANDAAZ_API_NO_BEDROCK=1: real AWS without Bedrock (Free plan): Whisper on SageMaker
+      (W10, needs ANDAAZ_ENABLE_WHISPER=1 and the endpoint up), local geometry, the rule-based builder.
 
 shortcut: state lives in a local folder and the pipeline runs in-process; move captures/recipes
 to S3 + DynamoDB and the pipeline to an async worker when this is deployed behind API Gateway.
@@ -28,6 +30,9 @@ from pydantic import BaseModel
 
 DATA = Path(os.environ.get("ANDAAZ_API_DIR", ".andaaz_cache/api")).resolve()
 MOCK = os.environ.get("ANDAAZ_API_MOCK", "1") != "0"
+NO_BEDROCK = not MOCK and os.environ.get("ANDAAZ_API_NO_BEDROCK", "0") == "1"
+# The witnesses that work without Bedrock or Transcribe.
+NO_BEDROCK_WITNESSES = {"w0_captions", "w7_geometry", "w10_whisper"}
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _lock = threading.Lock()
 _catalog: Any = None
@@ -186,13 +191,13 @@ def _run(capture_id: str) -> None:
     try:
         _catalog = _catalog or CatalogStore()
         bedrock = None
-        if not MOCK:
+        if not MOCK and not NO_BEDROCK:
             from andaaz_common.bedrock import BedrockClient
 
             bedrock = BedrockClient()
         video, url = _dir(capture_id) / "video.mp4", record.get("source_url")
         source: Any = video if video.exists() else url
-        extra: dict[str, Any] = {}
+        extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if NO_BEDROCK else {}
         if not video.exists() and not _is_video_link(url):  # a recipe web page: build from its text
             title, text = _recipe_text(_fetch_page(url))
             record.setdefault("dish_hint", title)
@@ -200,7 +205,7 @@ def _run(capture_id: str) -> None:
         result = run_capture_pipeline(
             source, out_dir=_dir(capture_id) / "bundle", catalog=_catalog,
             dish_hint=record.get("dish_hint"), servings_hint=_servings(record.get("servings")),
-            languages=record.get("languages"), mock=MOCK, offline=MOCK, bedrock=bedrock, **extra,
+            languages=record.get("languages"), mock=MOCK, offline=MOCK or NO_BEDROCK, bedrock=bedrock, **extra,
         )
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
         record.update(status="ready", warnings=result.warnings)

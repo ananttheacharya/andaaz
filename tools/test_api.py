@@ -140,3 +140,32 @@ def test_recipe_voice(client, tmp_path, monkeypatch):
     assert resp.content == b"ID3audio" and resp.headers["content-type"] == "audio/mpeg"
     assert client.get("/assets/r1/voice/capture.json").status_code == 404
     get_settings.cache_clear()
+
+
+def test_no_bedrock_mode_runs_only_the_free_plan_witnesses(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANDAAZ_API_DIR", str(tmp_path / "api"))
+    monkeypatch.setenv("ANDAAZ_API_MOCK", "0")
+    monkeypatch.setenv("ANDAAZ_API_NO_BEDROCK", "1")
+    import andaaz_orchestrator.pipeline as pipeline
+    import tools.api
+
+    api = importlib.reload(tools.api)
+    seen = {}
+    real = pipeline.run_capture_pipeline
+
+    def spy(source, **kw):
+        seen.update(kw)
+        kw.update(mock=True, offline=True)  # stand in for the AWS calls
+        return real(source, **kw)
+
+    monkeypatch.setattr(pipeline, "run_capture_pipeline", spy)
+    client = TestClient(api.app)
+    clip = tmp_path / "clip.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=d=4:s=320x240:r=15",
+                    "-f", "lavfi", "-i", "sine=d=4", "-shortest", str(clip)], check=True)
+    cid = client.post("/captures", json={"capture_id": "nb1"}).json()["capture_id"]
+    client.post(f"/captures/{cid}/video", content=clip.read_bytes())
+    client.post(f"/captures/{cid}/start")
+    assert client.get(f"/recipes/{cid}").json()["status"] == "ready"
+    assert seen["mock"] is False and seen["offline"] is True and seen["bedrock"] is None
+    assert seen["enabled_witnesses"] == {"w0_captions", "w7_geometry", "w10_whisper"}

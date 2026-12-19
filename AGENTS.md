@@ -31,6 +31,7 @@ The camera checks in live mode depend on these fields of a step's `checks[]`:
 If you rename, remove or change the meaning of any of these, write it in the contract log first and tell the other side.
 
 ### Contract log (newest first)
+- 2026-12-19, learner: documenting the proposed AI bowl scan in `docs/learner-bowl-ai.md`. No runtime, recipe graph or upload change.
 - 2026-12-19, recipe: mom's questions no longer contain ml or g (`spoken_amount`). A W7 colour measured with `white_balance_reference: "self"` stays evidence only and is never written to `color_ref_lab`. The region is us-east-1, not Sydney.
 - 2026-12-18, learner: no graph changes. The live fill check uses the tighter of `tolerance.rel` and ±15% for a match. The recipe can still request a narrower band.
 - 2026-12-18, learner: `color_ref_lab` must be measured with surround white balance (`andaaz_metrology.color.mean_lab(..., reference_mask=surround_reference_mask(...))`, PR #5). Recipes measured the old way give wrong doneness matches. **Recipe side: re-measure existing recipes.**
@@ -60,6 +61,7 @@ If you rename, remove or change the meaning of any of these, write it in the con
 
 ### Learner side (Parth)
 _Updated 2026-12-19_
+- **In progress:** standalone AI bowl measurement plan and physical trial handoff.
 - **Done:** classic and live cooking, scaled step text, winter theme, OpenCV rim and colour checks, clipped fill arcs, no manual picker. Fill level is calibrated on a weighed pour (OnePlus 9R, 10 × 6.5 × 3.6 cm steel katori, blue water, 20–176 g): once still, it reads within ~10% from 41 to 176 ml on that setup. The over-pour warning waits for a steady level.
 - **One app (checked on the emulator):** the separate "Andaaz Cook" launcher is gone. `MainActivity` → `AndaazApp` opens a welcome screen (Record a recipe / Cook a recipe) on first launch, remembers the pick in `Prefs.side`, and each home has a quiet "… instead" link to switch. A share always opens the recording side. `LearnerActivity` is now `learner/CookApp.kt` (a composable, same screens). Mom's side otherwise unchanged. Screens below a home have a back arrow (#7).
 - **Now:** `codex/hybrid-multiview` installed on the OnePlus 9R. 52 tracked JVM tests passed plus four local diagnostics (private trials can return early). Both Android checks passed. The phone dozed during replay, so do not benchmark that run. Hybrid physical measurements and the camera handoff under rapid navigation still need testing.

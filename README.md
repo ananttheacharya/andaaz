@@ -10,7 +10,7 @@ You can then cook from it in two ways:
 
 Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, Dec 17–20 2026), for everyone cooking mom's winter food away from home: gajar ka halwa, ellu-bella, til-gul, sarson ka saag, plum cake.
 
-> **This repo currently holds the plan and the tech stack.** Code lands workstream by workstream; see [docs/team-workstreams.md](docs/team-workstreams.md).
+> **Status (Dec 19):** the capture pipeline (`services/`), the REST API (`tools/api.py`) and the Android app (`android/`, mom's side and learner side with on-device camera checks) are on `main`. Every test runs offline on mock models, and the live AWS run is next. Owners and status: [AGENTS.md](AGENTS.md), [docs/team-workstreams.md](docs/team-workstreams.md).
 
 ## How it works
 
@@ -52,6 +52,16 @@ Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, Dec 17–20 2026),
 | `schemas/` | JSON Schemas for the Recipe Graph, Kitchen State and the live protocol, plus an example chai graph |
 | `db/migrations/0001_init.sql` | Draft Aurora PostgreSQL schema |
 | `db/seeds/` | Starter catalogs: andaaz units, ingredients with hi/kn/mr/ta/te synonyms, utensils, techniques, festive dishes |
+
+## Team
+
+| Who | Built |
+|---|---|
+| [@ananttheacharya](https://github.com/ananttheacharya) | Plan and tech stack, contracts and schemas, capture pipeline (witnesses, ASR fusion, orchestrator, verifier), culinary catalog, metrology, eval data |
+| [@parthsharma365628](https://github.com/parthsharma365628) (Parth Sharma) | Mom's side UX spec, Android app (mom's side and learner side, Studio and winter themes), recipe scaling API, fill-level calibration, ARCore bowl scan, UI themes and test report |
+| [@PraptiPatra](https://github.com/PraptiPatra) (Prapti Patra) | On-device OpenCV live checks (rim tracking, fill line, doneness colour, framing), surround white balance across the pipeline and the phone |
+
+AI coding tools: Claude Code wrote much of the code and docs alongside the team (commits marked `Co-Authored-By: Claude`).
 
 ## Hackathon hygiene
 

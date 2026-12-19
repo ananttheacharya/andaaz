@@ -134,7 +134,8 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     val scannedSteps = remember { mutableSetOf<String>() }
     LaunchedEffect(live.index) {
         val s = live.step
-        if (canScan && engine!!.modeFor(s) is VisionEngine.Mode.Portion && scannedSteps.add(s.id)) {
+        scanning = false
+        if (canScan && engine!!.shouldScan(s) && scannedSteps.add(s.id)) {
             camera.release(); scanStatus = null; scanning = true
         }
     }
@@ -182,12 +183,12 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     Box(Modifier.fillMaxSize().background(AndaazColors.Cam)) {
         if (scanning) {
             val scanId = step.id
-            AndroidView(factory = { ctx ->
+            androidx.compose.runtime.key(scanId) { AndroidView(factory = { ctx ->
                 ArBowlScanView(ctx, onStatus = { scanStatus = it }, onDone = { bowl ->
                     bowl?.let { engine?.useBowl(scanId, it) }
                     scanning = false
                 }).also { v -> if (!v.start()) v.post { scanning = false } }
-            }, onRelease = { it.stop() }, modifier = Modifier.fillMaxSize())
+            }, onRelease = { it.stop() }, modifier = Modifier.fillMaxSize()) }
         } else AndroidView(factory = { ctx ->
             PreviewView(ctx).also { view ->
                 if (analyzer != null) view.post { if (!scanning) camera.bindLive(owner, view, analyzer, analyzer.executor) }

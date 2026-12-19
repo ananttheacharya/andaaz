@@ -397,8 +397,8 @@ class VisionTest {
 
     @Test fun shallowKatoriDistinguishesShortTargetAndExcessDespiteWideRecipeTolerance() {
         val step = Step("s", "Add milk", null, checks = listOf(
-            Check("milk", "portion", "warn", "milk", "63 ml", targetMl = 63.2, rel = 0.4)))
-        // Heights under, at and over 63 ml on the weighed curve (h ≈ 0.41); this synthetic edge reads ~0.04 high.
+            Check("milk", "portion", "warn", "milk", "65 ml", targetMl = 65.0, rel = 0.4)))
+        // Heights under, at and over 65 ml on the weighed curve (h ≈ 0.41); this synthetic edge reads ~0.04 high.
         for ((height, action) in listOf(0.30 to "more", 0.39 to "ok", 0.55 to "less")) {
             val engine = VisionEngine(recipe(step))
             val calls = mutableListOf<String>()
@@ -463,6 +463,29 @@ class VisionTest {
                 assertTrue(after.interventions.isEmpty())
             }
         } finally { engine.release(); frame.release(); glare.release(); empty.release() }
+    }
+
+    @Test fun scanPrecedesCapacityFilteringAndUsesInclusiveLimits() {
+        fun step(ml: Double) = milkStep().copy(checks = listOf(milkStep().checks.first().copy(targetMl = ml)))
+        val engine = VisionEngine(recipe(step(300.0)))
+        for (ml in listOf(65.0, 150.0, 240.0, 247.0)) assertTrue(engine.modeFor(step(ml)) is VisionEngine.Mode.Portion)
+        for (ml in listOf(63.2, 248.0, 300.0)) {
+            assertTrue(engine.shouldScan(step(ml)))
+            assertTrue(engine.modeFor(step(ml)) is VisionEngine.Mode.None)
+        }
+        assertTrue(!engine.shouldScan(step(20.0)))
+        val frame = Scenes.katori(null).first
+        try {
+            assertNull(engine.process(frame, 0, 0).overlay)
+            engine.useBowl("s2", BowlPrior("scanned", 600.0, 0.6, 0.4))
+            assertEquals(0.5f, engine.process(frame, 250, 0).overlay!!.fillTargetFrac!!, 0.001f)
+            assertTrue(engine.modeFor(step(149.0)) is VisionEngine.Mode.None)
+            assertTrue(engine.modeFor(step(570.0)) is VisionEngine.Mode.Portion)
+            assertTrue(engine.modeFor(step(571.0)) is VisionEngine.Mode.None)
+            val mixed = step(300.0).copy(checks = step(300.0).checks + Check("d", "doneness", "nudge", null, null, colorRefLab = listOf(40.0, 5.0, 20.0)))
+            assertTrue(!engine.shouldScan(mixed))
+            assertTrue(engine.modeFor(mixed) is VisionEngine.Mode.Doneness)
+        } finally { engine.release(); frame.release() }
     }
 
     @Test fun aScannedBowlSetsTheTargetLine() {

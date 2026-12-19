@@ -48,6 +48,12 @@ So for this key, Polly is the only real AWS service. S3, Transcribe and Bedrock 
 `MadhavClaude`'s own IAM policy (only the project owner can change that), and Transcribe and Bedrock
 would then still need the Paid plan.
 
+**Rechecked later the same evening, after Parth added the IAM policy:** S3 works (bucket
+`andaaz-media-926663363479-ap-southeast-2` created; put, get and delete ok) and Polly works. Transcribe is
+now an explicit deny from SCP `p-azo520hl`, and Bedrock (`global.amazon.nova-2-lite-v1:0`,
+`apac.amazon.nova-pro-v1:0`, `amazon.titan-embed-text-v2:0`) returns `ValidationException: Operation not
+allowed`. Both are the Free plan: only the Paid-plan upgrade unblocks them.
+
 ## What got built without AWS (2026-12-19)
 - **Eval harness**, `eval/src/andaaz_eval/`: `uv run python -m andaaz_eval` rebuilds the 5 offline
   fixtures in mock mode with every witness, each witness alone, and each one left out, then scores them

@@ -100,7 +100,9 @@ class VisionEngine(private val recipe: Recipe) {
     fun fits(ml: Double?, bowl: BowlPrior): Boolean = ml != null && ml >= bowl.capacityMl * MIN_FILL && ml <= bowl.capacityMl * 0.95
 
     /** The bowl for [stepId], measured with depth: it replaces the assumed katori and the 2D shape guess. */
-    fun useBowl(stepId: String, bowl: BowlPrior) { scanned[stepId] = bowl }
+    fun useBowl(stepId: String, bowl: BowlPrior?) {
+        if (bowl == null) scanned.remove(stepId) else scanned[stepId] = bowl
+    }
 
     private fun scannedBowl() = stepId?.let { scanned[it] }
 

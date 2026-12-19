@@ -44,7 +44,9 @@ class ArBowlScanView(
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var session: Session? = null
     private val finder = RimFinder()
-    private val samples = ArrayList<BowlSample>()
+    private val views = MultiViewBowl()
+    private var hasDepth = false
+    private var lastTimestamp = 0L
     private var started = 0L
     private var frames = 0
     @Volatile private var done = false
@@ -66,9 +68,10 @@ class ArBowlScanView(
             if (ArCoreApk.getInstance().checkAvailability(context) != ArCoreApk.Availability.SUPPORTED_INSTALLED) return false
             Session(context)
         } catch (e: Exception) { Log.w(TAG, "no ARCore session", e); return false }
-        if (!s.isDepthModeSupported(Config.DepthMode.AUTOMATIC) || sensorOrientation(s) != 90) { s.close(); return false }
+        hasDepth = s.isDepthModeSupported(Config.DepthMode.AUTOMATIC)
+        if (sensorOrientation(s) != 90) { s.close(); return false }
         s.configure(Config(s).apply {
-            depthMode = Config.DepthMode.AUTOMATIC
+            if (hasDepth) depthMode = Config.DepthMode.AUTOMATIC
             focusMode = Config.FocusMode.AUTO
             updateMode = Config.UpdateMode.LATEST_CAMERA_IMAGE
         })
@@ -122,23 +125,22 @@ class ArBowlScanView(
     override fun onDrawFrame(gl: GL10?) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         val s = session ?: return
+        if (done) return
+        if (SystemClock.elapsedRealtime() - started > TIMEOUT_MS) { completeScan(); return }
         val frame = try { s.update() } catch (e: Exception) { return }
         if (frame.hasDisplayGeometryChanged()) {
             frame.transformCoordinates2d(Coordinates2d.OPENGL_NORMALIZED_DEVICE_COORDINATES, quad,
                 Coordinates2d.TEXTURE_NORMALIZED, uv)
         }
         if (frame.timestamp != 0L) drawBackground()
-        if (done) return
-        if (SystemClock.elapsedRealtime() - started > TIMEOUT_MS) { finish(BowlGeometry.combine(samples)); return }
-        if (frame.camera.trackingState != TrackingState.TRACKING) { status("Move the phone a little over the empty katori"); return }
+        if (frame.timestamp == lastTimestamp) return
+        lastTimestamp = frame.timestamp
+        if (frame.camera.trackingState != TrackingState.TRACKING) { status("Move sideways"); return }
         if (frames++ % 3 == 0) measure(frame) // ~10 depth readings a second is plenty
     }
 
     private fun measure(frame: Frame) {
-        val depth = try { frame.acquireDepthImage16Bits() } catch (e: NotYetAvailableException) {
-            status("Move the phone a little over the empty katori"); return
-        }
-        val image = try { frame.acquireCameraImage() } catch (e: Exception) { depth.close(); return }
+        val image = try { frame.acquireCameraImage() } catch (e: Exception) { return }
         val gray = Mat(); val upright = Mat()
         try {
             val w = image.width; val h = image.height
@@ -148,31 +150,61 @@ class ArBowlScanView(
             for (row in 0 until h) { buf.position(row * plane.rowStride); buf.get(bytes, row * w, w) }
             gray.create(h, w, CvType.CV_8UC1); gray.put(0, 0, bytes)
             Core.rotate(gray, upright, Core.ROTATE_90_CLOCKWISE)
-            val rim = finder.outermost(finder.find(upright))?.ellipse
-            if (rim == null) { status("Show me the whole empty katori"); return }
+            // Portrait CPU images include more scene than the preview. Exclude small controls on the scale.
+            val rim = finder.outermost(finder.find(upright).filter {
+                val e = it.ellipse
+                e.a >= 0.14*h && e.cy in 0.2*w..0.76*w && e.ratio >= 0.28 &&
+                    e.cx - e.a >= 0 && e.cx + e.a < h && it.support >= 0.55
+            })?.ellipse
+            if (rim == null) { status("Centre the rim"); return }
+            val k = frame.camera.imageIntrinsics
+            val f = k.focalLength; val c = k.principalPoint
+            val intrinsics = Intrinsics(f[0].toDouble(), f[1].toDouble(), c[0].toDouble(), c[1].toDouble(), w, h)
+            val pose = frame.camera.pose
+            val rays = ArrayList<GroundPoint>()
+            for (i in 0 until 36) {
+                val (xp, yp) = rim.point(i * Math.PI / 18)
+                // Undo portrait rotation, then convert sensor right/down/forward to ARCore right/up/back.
+                val ray = pose.rotateVector(floatArrayOf(((yp-c[0])/f[0]).toFloat(),
+                    ((xp + c[1] - h + 1)/f[1]).toFloat(), -1f))
+                if (ray[1] >= -0.08f) continue
+                rays += GroundPoint(-ray[0].toDouble()/ray[1], -ray[2].toDouble()/ray[1])
+            }
+            val origin = GroundPoint(pose.tx().toDouble(), pose.tz().toDouble())
+            val shape = FillLevel.measureShape(upright, rim)
+            val depth = if (hasDepth) depthSample(frame, rim, intrinsics) else null
+            if (views.add(origin, pose.ty().toDouble(), rays, shape, depth)) {
+                Log.i(TAG, "view ${views.size} shape=$shape depth=$depth")
+            }
+            status("Slide sideways ${views.size}")
+            if (views.size >= 10 && views.fit() != null) completeScan()
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "skipped view", e)
+        } finally { gray.release(); upright.release(); image.close() }
+    }
 
+    private fun depthSample(frame: Frame, rim: Ellipse, k: Intrinsics): BowlSample? {
+        val depth = try { frame.acquireDepthImage16Bits() } catch (_: NotYetAvailableException) { return null }
+        try {
             val dw = depth.width; val dh = depth.height
             val dp = depth.planes[0]
             val shorts = dp.buffer.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
             val mm = ShortArray(dw * dh)
             for (row in 0 until dh) { shorts.position(row * dp.rowStride / 2); shorts.get(mm, row * dw, dw) }
-            val k = frame.camera.imageIntrinsics
-            val f = k.focalLength; val c = k.principalPoint; val dims = k.imageDimensions
-            val sample = BowlGeometry.measure(rim, mm, dw, dh, Intrinsics(f[0].toDouble(), f[1].toDouble(),
-                c[0].toDouble(), c[1].toDouble(), dims[0], dims[1]))
-            if (sample != null) {
-                samples += sample
-                Log.i(TAG, "sample rim %.2f cm depth %.2f cm".format(sample.rimCm, sample.depthCm))
-            }
-            status("Measuring the katori… ${samples.size}/$SAMPLES")
-            if (samples.size >= SAMPLES) finish(BowlGeometry.combine(samples))
-        } finally { gray.release(); upright.release(); image.close(); depth.close() }
+            return BowlGeometry.measure(rim, mm, dw, dh, k)
+        } finally { depth.close() }
+    }
+
+    private fun completeScan() {
+        val fit = views.fit()
+        Log.i(TAG, "multi-view fit=$fit")
+        finish(fit?.bowl)
     }
 
     private fun finish(bowl: BowlPrior?) {
         if (done) return
         done = true
-        Log.i(TAG, "bowl $bowl from ${samples.size} samples")
+        Log.i(TAG, "bowl $bowl from ${views.size} samples")
         main.post { onDone(bowl) }
     }
 
@@ -200,10 +232,9 @@ class ArBowlScanView(
 
     companion object {
         private const val TAG = "BowlScan"
-        const val SAMPLES = 8
-        const val TIMEOUT_MS = 10_000L
+        const val TIMEOUT_MS = 15_000L
 
-        /** True when ARCore depth is installed on this phone (the check is cached by ARCore after the first call). */
+        /** True when ARCore is installed on this phone (the check is cached by ARCore after the first call). */
         fun available(context: Context): Boolean = try {
             ArCoreApk.getInstance().checkAvailability(context) == ArCoreApk.Availability.SUPPORTED_INSTALLED
         } catch (e: Exception) { false }

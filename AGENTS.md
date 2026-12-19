@@ -31,6 +31,7 @@ The camera checks in live mode depend on these fields of a step's `checks[]`:
 If you rename, remove or change the meaning of any of these, write it in the contract log first and tell the other side.
 
 ### Contract log (newest first)
+- 2026-12-19, recipe: mom's questions no longer contain ml or g (`spoken_amount`). A W7 colour measured with `white_balance_reference: "self"` stays evidence only and is never written to `color_ref_lab`. The region is us-east-1, not Sydney.
 - 2026-12-18, learner: no graph changes. The live fill check uses the tighter of `tolerance.rel` and ±15% for a match. The recipe can still request a narrower band.
 - 2026-12-18, learner: `color_ref_lab` must be measured with surround white balance (`andaaz_metrology.color.mean_lab(..., reference_mask=surround_reference_mask(...))`, PR #5). Recipes measured the old way give wrong doneness matches. **Recipe side: re-measure existing recipes.**
 
@@ -38,7 +39,7 @@ If you rename, remove or change the meaning of any of these, write it in the con
 - **Mom-side UX** (`docs/mom-ux.md`, branch `claude/mom-ux-spec`): mom only records and talks. No ml, no settings on her side, and the level indicator is a guide only. The learner side may show ml and ask about the bowl, but mom's side never does.
 - **Never push to `main`.** Work on a branch and open a PR.
 - Never commit secrets (`~/.gradle/gradle.properties` holds the API keys) or `android/gradle/gradle-daemon-jvm.properties`.
-- AWS: one project in the selected Region (Sydney, `ap-southeast-2`); see `docs/aws-setup.md`.
+- AWS: everything runs in **us-east-1** (profile `bharat-builds`); see `docs/aws-setup.md`. Pegasus 1.5 and Marengo 3.0 are served only through `us.`/`eu.` inference profiles, so Sydney can't run the pipeline.
 
 ## Build and test
 - Python: `PYTHONUTF8=1 uv run pytest tools services -q -p no:warnings`
@@ -68,13 +69,13 @@ _Updated 2026-12-18_
 - **Next:** try the scan on the phone, then weigh pours in 2–3 different bowls. Hindi spoken lines.
 - **Known limits:** until the ARCore scan is verified, other bowls may be treated as the weighed katori's size and be off, sometimes a lot. Accuracy also depends on camera angle: an earlier pour at a lower angle read 45 g as 54–58 ml. While pouring, readings lead the scale, so "mom's amount" can show a few ml early. A steel rim against a white wall at a low angle may not be found: look down more steeply. Clear water still needs an empty, still bowl at the start.
 
-### Recipe-making side (teammate)
-_Not filled in yet: your agent should write what you're on here._
-- **Done:**
-- **Now:**
-- **Next:**
+### Recipe-making side (Anant)
+_Updated 2026-12-19_
+- **Done:** capture pipeline (witnesses W0–W8, ASR fusion, orchestrator, verifier, clarify), catalog, metrology, REST API for mom's side. Mom's questions have no ml. Doneness colour is surround-balanced only. A run with no speech or video witness now warns.
+- **Now:** megamerge of #1–#5 into `main` (#6). 702 Python tests pass; the API ingest end to end on 4 CC clips passes with mock models.
+- **Next:** live run on AWS (`bharat-builds`, us-east-1): spikes first, then the 4 clips; confirm the Nova 2 Pro ID (preview) or stay on Nova 2 Lite. Return capture `warnings` from `GET /recipes/{id}`.
+- **Known limits:** no real model has been called yet. Mock mode returns the same chai recipe for every video.
 
 ## Asks for the other side
-- **To recipe side:** re-measure `color_ref_lab` with surround white balance (see contract log).
-- **To recipe side:** mom's quick questions currently show ml (e.g. "¼ cup (~63.2 ml) of milk"). That breaks the mom-UX rule, and it comes from the pipeline's question text.
+- **To recipe side:** re-measure `color_ref_lab` with surround white balance (see contract log). New captures get it automatically; recipes saved before this still need re-measuring.
 - **To learner side:** _(none yet)_

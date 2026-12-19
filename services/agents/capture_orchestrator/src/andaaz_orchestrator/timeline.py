@@ -995,7 +995,9 @@ def _link_deictic(tl: MergedTimeline, mentions: list[ExtractedMention],
                    and abs(v.t - m.t) <= DEICTIC_WINDOW_S]
         targets = visuals or _shown_targets(m, mentions, linked, resolver)
         if not targets:
-            tl.unresolved_deictic.append(m)
+            # Deferred intent, or "put this crushed spices in" for items already linked: nothing to ask.
+            if targets is not None and not _names_linked(m, mentions, linked, resolver):
+                tl.unresolved_deictic.append(m)
             continue
         for v in targets:
             linked.add(v.key)
@@ -1012,8 +1014,27 @@ _DEICTIC_FILLER = frozenset({"this", "these", "that", "those", "ye", "yeh", "isk
                              "into", "it", "them", "all", "now", "add", "daal", "daalo", "do", "the", "crushed"})
 
 
+def _deictic_words(m: ExtractedMention) -> set[str]:
+    return {w.rstrip("s") for w in tokenize_text(m.said_as or m.quote or "")} - _DEICTIC_FILLER
+
+
+def _deictic_names(m: ExtractedMention, x: ExtractedMention, resolver: IngredientResolver | None) -> bool:
+    """Does "this leaves" / "these spices" name ingredient x (by a word of its name, or spices by category)?"""
+    words = _deictic_words(m)
+    record = (resolver.record(x.catalog_ref) if resolver and x.catalog_ref else None) or {}
+    names = {w.rstrip("s") for w in tokenize_text(x.name)}
+    return bool(words & names) or ("spice" in words and str(record.get("category", "")).startswith("spice"))
+
+
+def _names_linked(m: ExtractedMention, mentions: list[ExtractedMention], linked: set[str],
+                  resolver: IngredientResolver | None) -> bool:
+    return bool(_deictic_words(m)) and any(
+        x.kind == "ingredient" and x.key in linked and _deictic_names(m, x, resolver) for x in mentions)
+
+
 def _shown_targets(m: ExtractedMention, mentions: list[ExtractedMention], linked: set[str],
-                   resolver: IngredientResolver | None) -> list[ExtractedMention]:
+                   resolver: IngredientResolver | None) -> list[ExtractedMention] | None:
+    """Shown items a spoken "put these in" adds; ``None`` when it defers to a later, named add."""
     added_before = {x.key for x in mentions if x.kind == "ingredient" and x.add_verb and x.t < m.t}
     pool: dict[str, ExtractedMention] = {}
     for x in sorted(mentions, key=lambda x: x.t):
@@ -1022,16 +1043,16 @@ def _shown_targets(m: ExtractedMention, mentions: list[ExtractedMention], linked
             pool.setdefault(x.key, x)
     if not pool:
         return []
-    words = {w.rstrip("s") for w in tokenize_text(m.said_as or m.quote or "")} - _DEICTIC_FILLER
-
-    def named(x: ExtractedMention) -> bool:
-        record = (resolver.record(x.catalog_ref) if resolver and x.catalog_ref else None) or {}
-        names = {w.rstrip("s") for w in tokenize_text(x.name)}
-        return bool(words & names) or ("spice" in words and str(record.get("category", "")).startswith("spice"))
-
-    hits = [x for x in pool.values() if named(x)]
+    words = _deictic_words(m)
+    hits = [x for x in pool.values() if _deictic_names(m, x, resolver)]
     if hits or words - {"thing", "cheez", "saman", "sab"}:
         return hits  # it named something; only what it named
+    # "we're going to put these things in" ... "now put this crushed spices in": the later, named one is the add.
+    later = [d for d in mentions if d.kind == "deictic" and d.t > m.t]
+    pool = {k: x for k, x in pool.items()
+            if not any(_deictic_names(d, x, resolver) for d in later)}
+    if not pool:
+        return None  # only intent ("we're going to put these in"); the named adds come later
     group = sorted(pool.values(), key=lambda x: x.t)
     k = len(group) - 1
     while k > 0 and group[k].t - group[k - 1].t <= 4.0:  # the latest run of things shown together
@@ -1211,7 +1232,9 @@ def _speech_segments(tl: MergedTimeline) -> list[StepSegment]:
         if not ms and not verbs and not any(c.done_visual or c.done_audio or c.is_tip for c in sentence_clauses):
             continue
         segments.append(seg)
-    return _coalesce_narration(segments, speech)
+    deictic_t = [m.t for tr in tl.tracks for m in tr.mentions if m.detail.get("deictic")]
+    deictic_t += [m.t for m in tl.unresolved_deictic]
+    return _coalesce_narration(segments, speech, deictic_t)
 
 
 _HEAT_TECHNIQUES = frozenset({
@@ -1221,7 +1244,8 @@ _HEAT_TECHNIQUES = frozenset({
 })
 
 
-def _coalesce_narration(segments: list[StepSegment], speech: SpeechExtraction) -> list[StepSegment]:
+def _coalesce_narration(segments: list[StepSegment], speech: SpeechExtraction,
+                        deictic_t: list[float]) -> list[StepSegment]:
     """Narrated videos repeat themselves ("let it boil ... now it's boiling") and chat between steps.
 
     A new step starts when something is first added (a new named or a "put these in" ingredient), when a prep technique
@@ -1239,7 +1263,8 @@ def _coalesce_narration(segments: list[StepSegment], speech: SpeechExtraction) -
         seg_tech = {t for c in cs for t in c.techniques}
         seg_heat, seg_prep = seg_tech & _HEAT_TECHNIQUES, seg_tech - _HEAT_TECHNIQUES
         # "now the water is boiling" names the water again; only a first mention is an addition.
-        adds = bool(set(seg.ingredient_refs) - seen) or any(c.deictic and c.add_verb for c in cs)
+        # A "put these in" counts only when it was linked to something (or will be asked about), not mere intent.
+        adds = bool(set(seg.ingredient_refs) - seen) or any(seg.t - 0.5 <= t <= seg.t_end + 0.5 for t in deictic_t)
         seen |= set(seg.ingredient_refs)
         if out and not adds and seg_prep <= prep and (not heat or seg_heat <= heat):
             prev = out[-1]

@@ -1,7 +1,8 @@
 """Mom's side REST API (docs/api-contract.md, the subset the Android app calls).
 
 Run:  uv run uvicorn tools.api:app --host 0.0.0.0 --port 8000
-Env:  ANDAAZ_API_DIR (default .andaaz_cache/api), ANDAAZ_API_MOCK=0 to call real AWS models.
+Env:  ANDAAZ_API_DIR (default .andaaz_cache/api), ANDAAZ_API_MODE=mock|offline|live (default mock;
+      ANDAAZ_API_MOCK=0 means live).
 
 shortcut: state lives in a local folder and the pipeline runs in-process; move captures/recipes
 to S3 + DynamoDB and the pipeline to an async worker when this is deployed behind API Gateway.
@@ -27,7 +28,12 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 DATA = Path(os.environ.get("ANDAAZ_API_DIR", ".andaaz_cache/api")).resolve()
-MOCK = os.environ.get("ANDAAZ_API_MOCK", "1") != "0"
+# mock: scripted witnesses (tests, UI work); offline: the real pipeline without cloud calls (captions,
+# on-device geometry); live: real AWS models. ANDAAZ_API_MOCK=0 still means live.
+MODE = os.environ.get("ANDAAZ_API_MODE") or ("mock" if os.environ.get("ANDAAZ_API_MOCK", "1") != "0" else "live")
+if MODE not in ("mock", "offline", "live"):
+    raise ValueError(f"ANDAAZ_API_MODE must be mock, offline or live, not {MODE!r}")
+MOCK = MODE == "mock"
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _lock = threading.Lock()
 _catalog: Any = None
@@ -186,7 +192,7 @@ def _run(capture_id: str) -> None:
     try:
         _catalog = _catalog or CatalogStore()
         bedrock = None
-        if not MOCK:
+        if MODE == "live":
             from andaaz_common.bedrock import BedrockClient
 
             bedrock = BedrockClient()
@@ -200,7 +206,7 @@ def _run(capture_id: str) -> None:
         result = run_capture_pipeline(
             source, out_dir=_dir(capture_id) / "bundle", catalog=_catalog,
             dish_hint=record.get("dish_hint"), servings_hint=_servings(record.get("servings")),
-            languages=record.get("languages"), mock=MOCK, offline=MOCK, bedrock=bedrock, **extra,
+            languages=record.get("languages"), mock=MOCK, offline=MODE != "live", bedrock=bedrock, **extra,
         )
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
         mock_note = ["mock models (ANDAAZ_API_MOCK=1): this is sample data, not this video's recipe"] if MOCK else []

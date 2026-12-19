@@ -1,7 +1,7 @@
 # Andaaz | AI-assisted bowl measurement
 **Implementation brief, experiment record and restart guide · 19 December 2026**
 
-**Status:** Design ready for prototyping. The installed OnePlus build is the ARCore + OpenCV baseline. The learner does **not** yet call a segmentation model, a depth model, the laptop or SageMaker for bowl measurements. No AI endpoint, GPU provisioning or camera upload was implemented by this document.
+**Status (updated 19 Dec 2026, evening):** A laptop prototype exists on `claude/bowl-ai` ([draft PR #10](https://github.com/ananttheacharya/andaaz/pull/10), stacked on #9). The OnePlus sends empty-bowl scan views over USB to `tools/bowl_ai.py`, where SAM 2.1 tiny outlines the bowl and a silhouette solver fits its walls. It runs end to end on the phone, but Bowl 1 still reads about 2× too large because the metric size is wrong (section 2b). No cloud, depth model or SageMaker is used. The original design brief follows unchanged.
 
 **Repository:** [ananttheacharya/andaaz](https://github.com/ananttheacharya/andaaz) · [hybrid branch](https://github.com/ananttheacharya/andaaz/tree/codex/hybrid-multiview) · [draft PR #9](https://github.com/ananttheacharya/andaaz/pull/9). Baseline code commit `615539a`, earlier eligibility fix `fc982cc`, hybrid notes `eaac5c8`. Check whether #9 has merged before choosing a base. The original #1–#5 work landed through #6. Do not resume from the old #5 branch.
 
@@ -25,6 +25,30 @@ Andaaz turns a parent's cooking recording into a recipe graph. The learner cooks
 | Bowl 2, rounded katori | 8.8 cm diameter, 4.5 cm base diameter, 4 cm height. Material and net brim weight unconfirmed. | Repeated failures. One run accepted 5 views, another 8, another 20. Many observations had `shape=null`. The final fit was null. A white-paper contrast retry was reported unsuccessful. | Pose and rim observations alone did not establish the wall profile. The straight-frustum estimate is about 143.8 ml. Never label that number as measured capacity. |
 
 **Weight caveat.** The statement “247 g” was interpreted as water after taring the empty bowl. Confirm that assumption before fitting any calibration. If it includes the bowl, subtract its empty weight. At about 21 °C, 247 g / 0.99802 g/ml ≈ 247.5 ml. Record actual temperature when available. [USGS density table](https://www.usgs.gov/water-science-school/science/water-density). Note dye concentration, scale resolution, tare drift, and whether the stated height is external height or inside depth. The 1 g scale is adequate for this rough trial.
+
+## 2b. Laptop AI prototype on the phone (19 Dec 2026)
+
+**What was built** (`claude/bowl-ai`, all synthetic and Kotlin tests pass):
+
+- Phone: `MultiViewBowl.rim()` returns the metric rim (centre, plane height, radius, inlier views) before the foot/silhouette gate, so rounded bowls get past it (section 6 step 2). `ArBowlScanView` stores a JPEG of each accepted view with its CPU-image intrinsics and column-major physical camera pose. When it has ≥12 views, ≥20 cm of horizontal camera travel and a rim, `BowlAi` posts `{rim, table_y, views[]}` to `POST /v1/bowl-scan` on `127.0.0.1:8001` via `adb reverse`. `table_y` is the highest tracked upward ARCore plane 0.5–20 cm below the rim; it is recorded, not used. Failure or no worker falls back to the on-phone fit.
+- Worker (`tools/bowl_ai.py`, GPU env `D:\andaaz-ml`, torch 2.14 cu126, Ultralytics 8.4, `sam2.1_t.pt` 74.5 MB): SAM with a box and centre point projected from the phone's rim, largest component, holes filled, views cut by the frame edge dropped. Solver: 7 numbers (log size correction about the mean camera centre, rim nudges x/z/y, height ratio, floor ratio, roundness `r0·(1−(1−base)·f^power)`), Powell from a coarse grid, loss = symmetric chamfer between projected convex outline and SAM contour, each point capped at 6 px. Views with IoU < 0.75 are dropped and refit; reject at median IoU < 0.85 or median error > 6 px. 1 mm wall and 2 mm floor subtracted. Returns a 9-point radius profile; `BowlGeometry.fromProfile` builds the volume curve and still snaps to `SHALLOW` near 5.0/3.6 cm. Each scan writes `scan.json` and overlays to `D:\andaaz-ml\scans\<id>`; `python -m tools.bowl_ai <folder>` replays it.
+- Timing: SAM ~150 ms a view warm (0.6 GB peak); whole scan ~4–7 s on the laptop.
+
+**Synthetic results:** straight katori and rounded katori (no flat foot) within 6–8% capacity; a phone rim 1.75× or 0.6× wrong is corrected to within 1% when views span 22–60° elevation and ±25° azimuth; a table plane under the floor recovers the size within 4%.
+
+**Phone results, Bowl 1** (user-measured: 10.5 cm top diameter, 4.1 cm tall, base ~6.5 cm diameter, 247 g water to the brim; on white paper and a dark chair seat):
+
+| Scan | Phone rim radius | Worker result | Cause |
+|---|---|---|---|
+| 1–2 | 5.23 cm (right), 8.56 cm | Rejected, IoU 0.59 / 0.70 | JPEGs were scrambled: ARCore `Image.Plane.getBuffer()` returns a new buffer per call, so moving the position on one and reading another repeated row 0. Fixed by taking each buffer once. |
+| 3 | 9.19 cm (1.75×) | Accepted: 18.8 × 8.3 cm, 1922 ml | Size from the phone; no correction in the worker yet. |
+| 4 | 6.18 cm (1.18×) | Accepted: 12.0 × 5.8 cm, 538 ml (490 ml with capped errors) | Camera slid only 11 cm at ~44 cm distance, 23–32° elevation. |
+
+**Diagnosis from scan 4:** with the size held at the true 5.25 cm radius, the same SAM outlines fit a depth of **4.11 cm** (true 4.1). The outlines carry the right shape; the metric size is the error, and with ~11 cm of travel the solver prefers the phone's size (2.1 px mean error at 6.18 cm vs 3.0 px at 5.25 cm). Two further biases: SAM joins part of the bowl's soft shadow on white paper to the bowl, and the floor width is barely visible at these elevations (4.45 cm floor radius fitted vs 3.25 cm true). The scan used to finish at 12 views, which the 9 mm spacing reaches after ~11 cm of sliding; it now waits for 20 cm (25 s limit). Untested on the phone.
+
+**Table anchor, tried offline:** fixing the bowl's base on a plane 4.1 cm below the true rim made the solver pick a wider 1.6 cm-deep dish (3.0 px) over the true bowl (4.0 px), so the plane constraint is off by default. Revisit it with the recorded `table_y` and longer slides.
+
+**Next:** rescan Bowl 1 sliding ~25 cm (success: chip "katori · 260 ml"); rounded Bowl 2; then compare `table_y`, a shadow-free mask (SAM negative points or multimask selection) and a low (~15°) view for the floor.
 
 **Separate the three failure modes.** A wrong rim can lock onto the LCD, a background object or the pouring cup. A correct rim can still yield a wrong capacity. A correct capacity can still yield a wrong live waterline. Score these independently. Do not multiply every bowl by 247.5/171.06. One bowl cannot justify a universal correction.
 
@@ -258,9 +282,9 @@ run_id,bowl_id,split,method,build,material,inner_diameter_cm,inside_depth_cm,bas
 
 | Order | Deliverable | Stop condition |
 |---|---|---|
-| 1 | Preserve baseline, add reason codes for all rejected fits and export consented, pose-aligned empty scans locally. | Stop if poses, timestamps or transforms do not round-trip, or permission is absent. |
+| 1 | *(19 Dec: scans saved as `scan.json` for replay; see 2b)* Preserve baseline, add reason codes for all rejected fits and export consented, pose-aligned empty scans locally. | Stop if poses, timestamps or transforms do not round-trip, or permission is absent. |
 | 2 | Extract the standalone metric rim fit. Create offline mask overlays and a manual-outline control on private crops. | If even manual outlines cannot recover height, fix the plane or pose model before trying larger AI weights. |
-| 3 | Benchmark one segmentation checkpoint on the laptop. Fit the radial profile and compare with the control. | Reject masks that include the scale or fail on the rounded bowl. |
+| 3 | *(19 Dec: SAM 2.1 tiny on the RTX 3050 works; size is the open problem, see 2b)* Benchmark one segmentation checkpoint on the laptop. Fit the radial profile and compare with the control. | Reject masks that include the scale or fail on the rounded bowl. |
 | 4 | Add optional depth and compare held-out results. Profile memory and request latency. | Remove depth if it increases bias or misses the wait budget. |
 | 5 | Integrate a versioned learner gateway, cancellation, fallback and profile-aware rendering. Keep the local baseline behind a feature flag. | No stale results, no unapproved uploads and no regression in existing tests. |
 | 6 | Validate on the phone with several bowls. Only then decide whether to deploy SageMaker. | Require measured benefit, explicit approval, cost and retention limits. |

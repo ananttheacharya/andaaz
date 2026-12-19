@@ -29,6 +29,25 @@ shorts (whose captions or descriptions contain the recipe) used as labelled data
   `AWS_REGION=us-east-1`, `ANDAAZ_STORAGE_BACKEND=s3`, `ANDAAZ_MEDIA_BUCKET`, `ANDAAZ_BUCKET_OWNER`.
 - Check first: `uv run python -c "import boto3; print(boto3.client('sts').get_caller_identity()['Arn'])"`.
 
+**Verified 2026-12-19 (this session), BLOCKED beyond identity:** `sts:GetCallerIdentity` works
+(`arn:aws:iam::926663363479:user/MadhavClaude`), but every service call this plan needs is denied:
+- `s3:CreateBucket` on `andaaz-media-926663363479-us-east-1` -- **explicit deny in an identity-based
+  policy**. The bucket does not exist (`HeadBucket` -> 404) and this user cannot create it; per
+  `docs/aws-setup.md` it's meant to come from `npx aws-cdk@2 deploy AndaazData`, which needs an admin
+  user, not this limited one.
+- `transcribe:GetTranscriptionJob` / `ListTranscriptionJobs` -- no identity-based policy allows any
+  Transcribe action, contrary to what this doc assumed ("Transcribe is the must-work service").
+- `bedrock:InvokeModel` (tried `amazon.titan-embed-text-v2:0`) -- same, no identity-based policy allows it.
+- `polly:SynthesizeSpeech` / `DescribeVoices` -- **explicit deny in a service-control policy**
+  (`arn:aws:organizations::524000324907:policy/o-otc1zuyjd7/service_control_policy/p-vcsjsog8`). This is
+  an org-level SCP, not this user's IAM policy, so it can't be fixed by widening the IAM user alone.
+
+Nothing in Plan A can run against real AWS until: (a) someone with org access either adjusts SCP
+`p-vcsjsog8` to allow Polly or confirms it's intentional, (b) the `MadhavClaude` IAM user's identity
+policy is given `transcribe:*` and `bedrock:InvokeModel`, and (c) either the bucket is created via CDK
+by an admin, or the explicit S3 deny is lifted and this user is allowed `s3:CreateBucket`/`PutObject`/
+`GetObject` scoped to that one bucket. Flagged to the human; not something this session can fix itself.
+
 ## Plan A (next steps, in order)
 1. Verify AWS access; create the media bucket in us-east-1 if missing.
 2. Build a Transcribe custom vocabulary (`hi-IN`, `en-IN`) from the ingredient catalog synonyms and wire

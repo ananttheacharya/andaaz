@@ -69,9 +69,9 @@ _Updated 2026-12-19_
 ### Recipe-making side (Anant)
 _Updated 2026-12-19_
 - **Done:** capture pipeline (witnesses W0–W8, ASR fusion, orchestrator, verifier, clarify), catalog, metrology, REST API for mom's side. Mom's questions have no ml. Doneness colour is surround-balanced only. A run with no speech or video witness now warns.
-- **Now:** megamerge of #1–#5 into `main` (#6). 702 Python tests pass; the API ingest end to end on 4 CC clips passes with mock models.
-- **Next:** live run on AWS (`bharat-builds`, us-east-1): spikes first, then the 4 clips; confirm the Nova 2 Pro ID (preview) or stay on Nova 2 Lite. Return capture `warnings` from `GET /recipes/{id}`.
-- **Known limits:** no real model has been called yet. Mock mode returns the same chai recipe for every video.
+- **Now:** megamerge of #1–#5 into `main` (#6). 702 Python tests pass; the API ingest end to end on 4 CC clips passes with mock models. Transcription hackathon push: see `docs/transcription-handoff.md` for the plan (Transcribe + Polly Kajal + eval harness, deadline Dec 20 ~10 PM IST).
+- **Next:** live run on AWS (`bharat-builds`, us-east-1): spikes first, then the 4 clips; confirm the Nova 2 Pro ID (preview) or stay on Nova 2 Lite. Return capture `warnings` from `GET /recipes/{id}`. **Blocked** until AWS access below is fixed.
+- **Known limits:** no real model has been called yet. Mock mode returns the same chai recipe for every video. **AWS access for the `MadhavClaude` IAM user is broken, verified 2026-12-19**: only `sts:GetCallerIdentity` works. `s3:CreateBucket` on the media bucket, all `transcribe:*`, and `bedrock:InvokeModel` are denied by that user's identity policy; `polly:*` is denied by an org-level SCP (`p-vcsjsog8`), not just the user's policy. Details and what needs fixing are in `docs/transcription-handoff.md`. Nothing that calls real AWS can proceed until this is fixed by someone with IAM/org access.
 
 ## Asks for the other side
 - **To recipe side:** re-measure `color_ref_lab` with surround white balance (see contract log). New captures get it automatically; recipes saved before this still need re-measuring.

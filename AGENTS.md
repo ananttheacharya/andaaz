@@ -31,6 +31,7 @@ The camera checks in live mode depend on these fields of a step's `checks[]`:
 If you rename, remove or change the meaning of any of these, write it in the contract log first and tell the other side.
 
 ### Contract log (newest first)
+- 2026-12-19, recipe (Anant): **region lock confirmed with a second key.** `AnantClaude` gets `explicit deny in a service control policy` (org 524000324907) in us-east-1, us-west-2, ap-northeast-1, ap-south-1, ap-southeast-1 and eu-west-1; only **ap-southeast-2** is allowed (Polly works there). Bedrock and Transcribe are also refused in Sydney until a policy is attached (`docs/iam/andaaz-dev-now.json`, now region-neutral). Consequences: Nova 2 Sonic is not offered in Sydney, so the voice companion's default must become Gemini Live or Transcribe + Nova 2 Lite (`global.`) + Polly Kajal; Pegasus/Marengo need a check for `global.` profiles from Sydney. Code defaults still say us-east-1 until the Sydney spike passes.
 - 2026-12-19, recipe: live voice protocol at `/live/voice` (see `tools/api.py`): phone sends `start`, 16 kHz PCM16 binary, `step`, `text`, `narrate`, `stop`; server sends `ready`, 24 kHz PCM16 binary, `transcript`, `interrupted`, `turn_end`, `step_update`, `timer`, `show_mom_clip`, `error` (`voice_unavailable` = use on-device speech). Learner display: kitchen rounding and counts for whole items (`HttpRepository.amount`).
 - 2026-12-19, recipe: mom's questions no longer contain ml or g (`spoken_amount`). A W7 colour measured with `white_balance_reference: "self"` stays evidence only and is never written to `color_ref_lab`. The region is us-east-1, not Sydney.
 - 2026-12-18, learner: no graph changes. The live fill check uses the tighter of `tolerance.rel` and ±15% for a match. The recipe can still request a narrower band.
@@ -40,7 +41,7 @@ If you rename, remove or change the meaning of any of these, write it in the con
 - **Mom-side UX** (`docs/mom-ux.md`, branch `claude/mom-ux-spec`): mom only records and talks. No ml, no settings on her side, and the level indicator is a guide only. The learner side may show ml and ask about the bowl, but mom's side never does.
 - **Never push to `main`.** Work on a branch and merge through a PR.
 - Never commit secrets (`~/.gradle/gradle.properties` holds the API keys) or `android/gradle/gradle-daemon-jvm.properties`.
-- AWS: everything runs in **us-east-1** (profile `bharat-builds`); see `docs/aws-setup.md`. Pegasus 1.5 and Marengo 3.0 are served only through `us.`/`eu.` inference profiles, so Sydney can't run the pipeline.
+- AWS: the team account is locked to **ap-southeast-2** by an org SCP (verified 2026-12-19 with two keys). Code defaults still say us-east-1 (profile `bharat-builds`) until the Sydney spike passes; see the contract log for what that rules out (Nova 2 Sonic, `us.` profiles).
 
 ## Build and test
 - Python: `PYTHONUTF8=1 uv run pytest tools services -q -p no:warnings`
@@ -70,7 +71,7 @@ _Updated 2026-12-19_
 ### Recipe-making side (Anant)
 _Updated 2026-12-19, branch `recipe/live-aws-eval`_
 - **Done:** verified eval labels (chai: spoken; jeera rice: on-screen text only) + `andaaz_eval.score`. Real-captions run on chai: dish, recall 1.0, precision 1.0, quantities 0.86, add order tau 1.0 (from 0.40 precision / 26 steps). API modes `ANDAAZ_API_MODE=mock|offline|live`; responses carry `warnings`/`error`. Mom gets at most 3 questions, none read-backs; her spoken answer to "tell us the recipe" rebuilds it. Paste-a-link: YouTube works again (yt-dlp JS runtime + merged streams), recipe pages without invented ingredients. Live voice companion `/live/voice` (Nova 2 Sonic default, Gemini Live switchable, mock) + Android `LiveVoice`. OpenCV 4.12: the app is 16 KB page-size compatible; your on-device replay tests pass on it.
-- **Now:** waiting on AWS: the IAM user has no permissions yet (attach `docs/iam/andaaz-dev-now.json`, create an `andaaz-media-*` bucket in us-east-1). Gemini needs `GEMINI_API_KEY`.
+- **Now:** waiting on AWS: attach `docs/iam/andaaz-dev-now.json` (region-neutral) to the team's IAM users and create an `andaaz-media-*` bucket in **ap-southeast-2** (the only region the org SCP allows). Gemini needs `GEMINI_API_KEY`. Madhav's branch `claude/focused-dirac-k4r373` (Polly Kajal, Transcribe vocab, eval harness) overlaps: my scorer is now `andaaz_eval.quick_score` so his `andaaz_eval.score` keeps the name; `merge/live-aws-eval-with-focused-dirac` has both merged and tested.
 - **Next:** live Bedrock run on chai + jeera rice (the no-speech case needs Pegasus/Nova to read on-screen text), then Nova Sonic voice on a phone.
 - **Known limits:** steps from a written web page merge its alternative methods. Nova/Gemini voice untested against the real services.
 

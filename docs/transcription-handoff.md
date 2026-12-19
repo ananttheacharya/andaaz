@@ -29,24 +29,40 @@ shorts (whose captions or descriptions contain the recipe) used as labelled data
   `AWS_REGION=us-east-1`, `ANDAAZ_STORAGE_BACKEND=s3`, `ANDAAZ_MEDIA_BUCKET`, `ANDAAZ_BUCKET_OWNER`.
 - Check first: `uv run python -c "import boto3; print(boto3.client('sts').get_caller_identity()['Arn'])"`.
 
-**Verified 2026-12-19 (this session), BLOCKED beyond identity:** `sts:GetCallerIdentity` works
-(`arn:aws:iam::926663363479:user/MadhavClaude`), but every service call this plan needs is denied:
-- `s3:CreateBucket` on `andaaz-media-926663363479-us-east-1` -- **explicit deny in an identity-based
-  policy**. The bucket does not exist (`HeadBucket` -> 404) and this user cannot create it; per
-  `docs/aws-setup.md` it's meant to come from `npx aws-cdk@2 deploy AndaazData`, which needs an admin
-  user, not this limited one.
-- `transcribe:GetTranscriptionJob` / `ListTranscriptionJobs` -- no identity-based policy allows any
-  Transcribe action, contrary to what this doc assumed ("Transcribe is the must-work service").
-- `bedrock:InvokeModel` (tried `amazon.titan-embed-text-v2:0`) -- same, no identity-based policy allows it.
-- `polly:SynthesizeSpeech` / `DescribeVoices` -- **explicit deny in a service-control policy**
-  (`arn:aws:organizations::524000324907:policy/o-otc1zuyjd7/service_control_policy/p-vcsjsog8`). This is
-  an org-level SCP, not this user's IAM policy, so it can't be fixed by widening the IAM user alone.
+**The account is Parth's AWS project 926663363479, locked to Sydney (`ap-southeast-2`), Free plan.**
+Every other region is denied, so the `us-east-1` values above are out of date (it was the region lock,
+not an SCP aimed at Polly). On the Free plan, Transcribe and Bedrock are unavailable until Parth upgrades
+the project to the Paid plan. Nobody can edit the project's SCPs, and nobody should widen IAM to work
+around a denial.
 
-Nothing in Plan A can run against real AWS until: (a) someone with org access either adjusts SCP
-`p-vcsjsog8` to allow Polly or confirms it's intentional, (b) the `MadhavClaude` IAM user's identity
-policy is given `transcribe:*` and `bedrock:InvokeModel`, and (c) either the bucket is created via CDK
-by an admin, or the explicit S3 deny is lifted and this user is allowed `s3:CreateBucket`/`PutObject`/
-`GetObject` scoped to that one bucket. Flagged to the human; not something this session can fix itself.
+Checked from this cloud session in `ap-southeast-2` with the `MadhavClaude` key (2026-12-19, evening):
+| Call | Result |
+|---|---|
+| `sts:GetCallerIdentity` | works |
+| `polly:SynthesizeSpeech`, Kajal neural, `hi-IN` | **works** |
+| `s3:CreateBucket` `andaaz-media-926663363479-ap-southeast-2` | denied: no identity-based policy allows it; bucket not created |
+| `transcribe:ListTranscriptionJobs` / `ListVocabularies` | denied: no identity-based policy allows it |
+| `bedrock:InvokeModel` `global.amazon.nova-2-lite-v1:0` | denied: no identity-based policy allows it |
+
+So for this key, Polly is the only real AWS service. S3, Transcribe and Bedrock are blocked first by
+`MadhavClaude`'s own IAM policy (only the project owner can change that), and Transcribe and Bedrock
+would then still need the Paid plan.
+
+## What got built without AWS (2026-12-19)
+- **Eval harness**, `eval/src/andaaz_eval/`: `uv run python -m andaaz_eval` rebuilds the 5 offline
+  fixtures in mock mode with every witness, each witness alone, and each one left out, then scores them
+  against `eval/labels/fixture_*.recipe.yaml` (dish, ingredient recall and precision, amounts in range,
+  questions to mom on ambiguous units, WER when a label has `reference_transcript`). With all witnesses,
+  5/5 dishes are right, recall is 1.00, and amounts are 0.96 (chai sugar 12.5 g vs 4-12 g; it is still
+  asked to mom). Speech carries most of it: recall drops to 0.39 without W6. The fixtures are authored, so
+  these numbers check the pipeline's logic, not real-world accuracy. Three fixture labels were stale
+  (the catalog now has poha, rava_coarse, olive_oil, kanda_poha, rava_upma, pasta_aglio_e_olio) and were
+  updated; "chavinusar" means "to taste" and is now part of salt, not its own ingredient.
+- **Transcribe custom vocabularies**, `andaaz_capture.transcribe_vocab`: about 1,900 en-IN phrases
+  (English plus romanized Hindi: jeera, chammach, katori) and about 500 hi-IN phrases (Devanagari) from
+  `db/seeds/ingredients.yaml` and `units.yaml`. `--create` makes them in AWS, and
+  `ANDAAZ_TRANSCRIBE_VOCABULARY=andaaz-cooking` makes W6 use them (per language in multi-language jobs).
+  Untested against real Transcribe.
 
 ## Plan A (next steps, in order)
 1. Verify AWS access; create the media bucket in us-east-1 if missing.

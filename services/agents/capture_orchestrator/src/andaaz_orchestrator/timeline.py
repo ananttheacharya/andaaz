@@ -63,7 +63,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-ASR_WITNESSES = ("w0_", "w4_saaras", "w5_deepgram", "w6_transcribe")
+ASR_WITNESSES = ("w0_", "w4_saaras", "w5_deepgram", "w6_transcribe", "w10_whisper")
 VISUAL_PREFIXES = ("w1_", "w2_", "w3_", "w7_", "w8_", "w9_")
 DEDUPE_WINDOW_S = 15.0
 SPLIT_GAP_S = 20.0

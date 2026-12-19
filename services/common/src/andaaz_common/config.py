@@ -134,6 +134,11 @@ class Settings(BaseSettings):
     sm_saaras_endpoint: str = Field(
         "andaaz-saaras", validation_alias=_env("ANDAAZ_SM_SAARAS_ENDPOINT", field="sm_saaras_endpoint")
     )
+    # Open-source Whisper on our own SageMaker endpoint (W10): the speech witness when Transcribe is blocked.
+    enable_whisper: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_WHISPER", field="enable_whisper"))
+    sm_whisper_endpoint: str = Field(
+        "andaaz-whisper", validation_alias=_env("ANDAAZ_SM_WHISPER_ENDPOINT", field="sm_whisper_endpoint")
+    )
     sm_deepgram_endpoint: str = Field(
         "andaaz-deepgram",
         validation_alias=_env("ANDAAZ_SM_DEEPGRAM_ENDPOINT", field="sm_deepgram_endpoint"),

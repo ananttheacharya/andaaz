@@ -34,6 +34,7 @@ import app.andaaz.data.CaptureDraft
 import app.andaaz.data.HttpRepository
 import app.andaaz.data.Prefs
 import app.andaaz.data.RecipeStatus
+import app.andaaz.ui.components.BackBar
 import app.andaaz.ui.components.PermissionGate
 import app.andaaz.ui.screens.FinishScreen
 import app.andaaz.ui.screens.FollowUpScreen
@@ -147,13 +148,13 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
                 onSwitch = onSwitch,
             )
         }
-        composable(Routes.HEADS_UP) {
+        composable(Routes.HEADS_UP) { BackBar(onBack = { nav.popBackStack() }) {
             PermissionGate {
                 HeadsUpScreen(speaker, canSkip = prefs.canSkipTips, onStart = {
                     nav.navigate(Routes.RECORD) { popUpTo(Routes.HOME) }
                 })
             }
-        }
+        } }
         composable(Routes.RECORD) {
             RecordScreen(
                 speaker = speaker,
@@ -166,13 +167,13 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
                 },
             )
         }
-        composable(Routes.LINK) {
+        composable(Routes.LINK) { BackBar(onBack = { nav.popBackStack() }) {
             LinkScreen(speaker, linkPrefill, onNext = { url ->
                 draft[0] = CaptureDraft(sourceUrl = url)
                 nav.navigate(Routes.FINISH) { popUpTo(Routes.HOME) }
             })
-        }
-        composable(Routes.FINISH) { PermissionGate {
+        } }
+        composable(Routes.FINISH) { BackBar(onBack = { nav.popBackStack() }) { PermissionGate {
             FinishScreen(
                 speaker = speaker, voice = voice,
                 onDish = { draft[0] = draft[0].copy(dishHint = it) },
@@ -184,8 +185,8 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
                 },
                 onDone = { nav.popBackStack(Routes.HOME, inclusive = false) },
             )
-        } }
-        composable(Routes.QUESTIONS) { entry ->
+        } } }
+        composable(Routes.QUESTIONS) { entry -> BackBar(onBack = { nav.popBackStack() }) {
             val id = entry.arguments?.getString("id").orEmpty()
             val recipe = repository.recipe(id)
             FollowUpScreen(
@@ -194,13 +195,13 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
                 onAnswer = { qid, text, option -> scope.launch { repository.answer(id, qid, text, option) } },
                 onFinished = { nav.navigate(Routes.recipe(id)) { popUpTo(Routes.HOME) } },
             )
-        }
-        composable(Routes.RECIPE) { entry ->
+        } }
+        composable(Routes.RECIPE) { entry -> BackBar(onBack = { nav.popBackStack() }) {
             val id = entry.arguments?.getString("id").orEmpty()
             val recipe = recipes.firstOrNull { it.id == id }
             if (recipe != null) {
                 RecipeCardScreen(recipe, speaker, voice, onReportProblem = { scope.launch { repository.reportProblem(id, it) } })
             }
-        }
+        } }
     }
 }

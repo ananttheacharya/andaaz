@@ -29,12 +29,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,6 +67,17 @@ import app.andaaz.R
 import app.andaaz.ui.theme.AndaazColors
 import app.andaaz.voice.VoiceInput
 import coil.compose.AsyncImage
+
+/** A screen below a home: the standard back arrow on top, [content] under it. */
+@Composable
+fun BackBar(onBack: () -> Unit, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        IconButton(onClick = onBack, modifier = Modifier.padding(start = 4.dp, top = 4.dp).size(48.dp)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = AndaazColors.Text)
+        }
+        Box(Modifier.weight(1f)) { content() }
+    }
+}
 
 /** The one saffron action on a screen. A full-width pill, at least 64 dp tall for a floury thumb. */
 @Composable

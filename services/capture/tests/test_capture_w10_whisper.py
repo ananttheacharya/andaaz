@@ -22,7 +22,7 @@ def _sm_client(payloads: list[Any]) -> MagicMock:
 
     def invoke(**kw: Any) -> dict[str, Any]:
         audio = kw["Body"]
-        index = int(audio.decode().rsplit("-", 1)[-1]) if audio.startswith(b"fLaC-chunk-") else 0
+        index = int(audio.decode().rsplit("-", 1)[-1]) if isinstance(audio, bytes) and audio.startswith(b"fLaC-chunk-") else 0
         return {"Body": io.BytesIO(json.dumps(payloads[min(index, len(payloads) - 1)]).encode())}
 
     client = MagicMock()
@@ -93,3 +93,32 @@ def test_deploy_creates_only_what_is_missing() -> None:
     sm.create_model.assert_not_called()
     sm.create_endpoint_config.assert_called_once()
     sm.create_endpoint.assert_called_once_with(EndpointName="andaaz-whisper", EndpointConfigName="andaaz-whisper")
+
+
+def test_language_mode_sends_a_presigned_url_and_cleans_up(tmp_path: Path, storage) -> None:  # type: ignore[no-untyped-def]
+    reply = {"text": "एक कप", "chunks": [{"text": " एक", "timestamp": [0.0, 0.4]}, {"text": " कप", "timestamp": [0.4, 0.8]}]}
+    client = _sm_client([reply])
+    s3 = MagicMock()
+    s3.generate_presigned_url.return_value = "https://bucket/tmp/whisper/x.flac?sig"
+    ctx = _ctx(storage, client, enable_whisper=True, whisper_language="hindi", media_bucket="bkt")
+    ctx.clients["s3"] = s3
+    env = w10.run(fake_prep(tmp_path, duration=8.0), ctx)
+    assert [i.data["word"] for i in env.items] == ["एक", "कप"]
+    body = json.loads(client.invoke_endpoint.call_args.kwargs["Body"])
+    assert body["inputs"].startswith("https://") and body["parameters"]["return_timestamps"] == "word"
+    assert body["parameters"]["generate_kwargs"] == {"language": "hindi", "task": "transcribe"}
+    key = s3.put_object.call_args.kwargs["Key"]
+    assert key.startswith("tmp/whisper/") and s3.delete_object.call_args.kwargs == {"Bucket": "bkt", "Key": key}
+
+
+def test_language_mode_needs_a_bucket(tmp_path: Path, storage) -> None:  # type: ignore[no-untyped-def]
+    env = w10.run(fake_prep(tmp_path), _ctx(storage, _sm_client([]), enable_whisper=True, whisper_language="hindi"))
+    assert env.status == "skipped" and "MEDIA_BUCKET" in (env.skip_reason or "")
+
+
+def test_language_for() -> None:
+    assert w10.language_for("", ["hi-IN"]) == ""
+    assert w10.language_for("hindi", ["en"]) == "hindi"
+    assert w10.language_for("capture", ["mr-IN", "hi-IN"]) == "marathi"
+    assert w10.language_for("capture", ["en"]) == "english"
+    assert w10.language_for("capture", ["xx"]) == ""

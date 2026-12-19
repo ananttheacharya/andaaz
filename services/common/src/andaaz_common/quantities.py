@@ -68,7 +68,7 @@ DEFAULT_UNITS: dict[str, dict[str, Any]] = {
             "tsp", "volume",
             {
                 "en": ["teaspoon", "tsp", "small spoon", "chai spoon"],
-                "hi": ["chhota chammach", "chai ka chammach", "छोटा चम्मच"],
+                "hi": ["chhota chammach", "chai ka chammach", "छोटा चम्मच", "टीस्पून", "टी स्पून", "चाय का चम्मच"],
                 "kn": ["chikka chamacha", "ಚಿಕ್ಕ ಚಮಚ"],
                 "mr": ["chhota chamcha", "लहान चमचा"],
                 "ta": ["thekkarandi", "தேக்கரண்டி"],
@@ -91,7 +91,7 @@ DEFAULT_UNITS: dict[str, dict[str, Any]] = {
             "tbsp", "volume",
             {
                 "en": ["tablespoon", "tbsp", "big spoon"],
-                "hi": ["bada chammach", "बड़ा चम्मच"],
+                "hi": ["bada chammach", "बड़ा चम्मच", "टेबलस्पून", "टेबल स्पून"],
                 "kn": ["dodda chamacha", "ದೊಡ್ಡ ಚಮಚ"],
                 "mr": ["motha chamcha", "मोठा चमचा"],
                 "ta": ["mesaikarandi", "மேசைக்கரண்டி"],
@@ -292,13 +292,13 @@ _NUMBER_WORDS: dict[str, float] = {
     # 1
     "ek": 1, "aik": 1, "ik": 1, "ondu": 1, "oru": 1, "okati": 1, "ondhu": 1, "one": 1, "एक": 1,
     # 2
-    "do": 2, "dono": 2, "eradu": 2, "rendu": 2, "don": 2, "two": 2, "दो": 2,
+    "do": 2, "dono": 2, "eradu": 2, "rendu": 2, "don": 2, "two": 2, "दो": 2, "दोन": 2,
     # 3
     "teen": 3, "tin": 3, "mooru": 3, "moodu": 3, "moonu": 3, "three": 3, "तीन": 3,
     # 4
     "char": 4, "chaar": 4, "naalku": 4, "nalku": 4, "naalugu": 4, "naalu": 4, "four": 4, "चार": 4,
     # 5
-    "paanch": 5, "panch": 5, "paach": 5, "aidu": 5, "aindu": 5, "five": 5, "पांच": 5, "पाँच": 5,
+    "paanch": 5, "panch": 5, "paach": 5, "aidu": 5, "aindu": 5, "five": 5, "पांच": 5, "पाँच": 5, "पाच": 5,
     # 6
     "chheh": 6, "chhe": 6, "che": 6, "chah": 6, "cheh": 6, "chhah": 6, "aaru": 6, "six": 6, "छह": 6, "छः": 6,
     # 7

@@ -20,3 +20,7 @@ def test_misheard_ingredient_still_fuzzy_matches(catalog: CatalogStore) -> None:
 
 def test_tea_powder_is_tea_leaves(catalog: CatalogStore) -> None:
     assert _ids(catalog, "add 2 tsp of tea powder") == ["tea_leaves"]
+
+
+def test_two_letter_devanagari_ingredient(catalog: CatalogStore) -> None:
+    assert _ids(catalog, "दो टेबलस्पून घी डाल दो") == ["ghee"]

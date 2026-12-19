@@ -139,6 +139,9 @@ class Settings(BaseSettings):
     sm_whisper_endpoint: str = Field(
         "andaaz-whisper", validation_alias=_env("ANDAAZ_SM_WHISPER_ENDPOINT", field="sm_whisper_endpoint")
     )
+    # "" = Whisper picks (Hinglish usually comes out in English); "hindi" = transcribe as Hindi with word
+    # times; "capture" = the capture's first language (hi-IN -> hindi, en -> english).
+    whisper_language: str = Field("", validation_alias=_env("ANDAAZ_WHISPER_LANGUAGE", field="whisper_language"))
     sm_deepgram_endpoint: str = Field(
         "andaaz-deepgram",
         validation_alias=_env("ANDAAZ_SM_DEEPGRAM_ENDPOINT", field="sm_deepgram_endpoint"),

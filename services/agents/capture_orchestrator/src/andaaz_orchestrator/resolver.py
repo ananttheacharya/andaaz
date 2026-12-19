@@ -69,6 +69,13 @@ class Resolution:
     record: dict[str, Any]
 
 
+def long_enough(token: str) -> bool:
+    """At least 3 letters, or 2 in an Indic script, where a vowel sign is its own code point ("घी" is ghee)."""
+    if len(token) >= 3:
+        return True
+    return len(token) == 2 and any("\u0900" <= ch <= "\u0dff" for ch in token)
+
+
 def _keys(term: str) -> tuple[str, str]:
     return normalize_indic_roman(term), phonetic_key(term)
 
@@ -251,7 +258,7 @@ class IngredientResolver:
             matched = False
             for n in range(min(self.max_tokens, len(tokens) - i), 0, -1):
                 window = tokens[i : i + n]
-                if n == 1 and (window[0] in STOPWORDS or len(window[0]) < 3):
+                if n == 1 and (window[0] in STOPWORDS or not long_enough(window[0])):
                     continue
                 phrase = " ".join(window)
                 hit = self.resolve_exact(phrase, prefer=prefer)

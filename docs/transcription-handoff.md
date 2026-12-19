@@ -63,6 +63,14 @@ would then still need the Paid plan.
   `db/seeds/ingredients.yaml` and `units.yaml`. `--create` makes them in AWS, and
   `ANDAAZ_TRANSCRIBE_VOCABULARY=andaaz-cooking` makes W6 use them (per language in multi-language jobs).
   Untested against real Transcribe.
+- **Polly Kajal voice for recipe lines, working on real AWS** (Sydney, this key): `GET /recipes/{id}/voice`
+  (`?servings=` like the recipe route) returns every step line and every open question to mom with an
+  `audio_url` (`/assets/{id}/voice/<hash>.mp3`). Lines are cleaned for speech ("1½" -> "1 and a half",
+  "(~13 ml)" dropped) and cached by text, so each line is paid for once. Off unless
+  `ANDAAZ_ENABLE_POLLY=1` (`ANDAAZ_POLLY_REGION`, default ap-southeast-2); when off or when Polly fails,
+  `audio_url` is null and the app speaks that line on-device. On the chai fixture: 7 lines in about 5 s,
+  then 0.01 s from the cache. Romanized Hinglish questions are read by Kajal's en-IN side; Devanagari
+  text goes to hi-IN.
 
 ## Plan A (next steps, in order)
 1. Verify AWS access; create the media bucket in us-east-1 if missing.

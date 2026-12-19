@@ -448,6 +448,10 @@ def _local_asr_vote(envelopes: list[WitnessEnvelope]) -> FusedTranscript:
 
 
 def transcript_from_text(text: str, *, duration_s: float | None = None) -> FusedTranscript:
+    # A written recipe puts one ingredient or instruction per line: a line break ends a sentence, so
+    # "2 inch cinnamon piece / 4 cloves" doesn't read as "piece 4 cloves".
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    text = " ".join(ln if ln[-1] in ".!?;:" else ln + "." for ln in lines)
     pieces = text.split()
     span = duration_s if duration_s and duration_s > 0 else 0.5 * len(pieces)
     step = span / max(1, len(pieces))
@@ -591,6 +595,7 @@ def merge_witnesses(
             mentions = _geometry_items(tl, name, env, mentions, resolver)
     mentions = _link_deictic(tl, mentions, resolver)
     mentions = _unify_unknowns(mentions)
+    mentions = _merge_generic(mentions)
     tl.tracks = _build_tracks(mentions, resolver)
     _attach_hand_volume(tl)
 
@@ -1058,6 +1063,26 @@ def _shown_targets(m: ExtractedMention, mentions: list[ExtractedMention], linked
     while k > 0 and group[k].t - group[k - 1].t <= 4.0:  # the latest run of things shown together
         k -= 1
     return group[k:]
+
+
+_NEVER_MERGE_GENERIC = frozenset({"water", "salt", "sugar", "milk"})  # "salt" after "black salt" is plain salt
+
+
+def _merge_generic(mentions: list[ExtractedMention]) -> list[ExtractedMention]:
+    """"1 1/2 cups basmati rice ... add the drained rice": a later generic name without an amount is the one
+    specific ingredient it is part of (rice -> basmati_rice, oil -> mustard_oil), not a second ingredient."""
+    refs = {m.catalog_ref for m in mentions if m.kind == "ingredient" and m.catalog_ref}
+    out: list[ExtractedMention] = []
+    for m in mentions:
+        g = m.catalog_ref
+        if m.kind == "ingredient" and g and g not in _NEVER_MERGE_GENERIC and not m.has_quantity and not m.cues:
+            parts = set(g.split("_"))
+            specific = {r for r in refs if r != g and parts < set(r.split("_"))}
+            if len(specific) == 1:
+                target = next(x for x in mentions if x.catalog_ref == next(iter(specific)))
+                m = m.model_copy(update={"key": target.key, "catalog_ref": target.catalog_ref, "name": target.name})
+        out.append(m)
+    return out
 
 
 def _unify_unknowns(mentions: list[ExtractedMention]) -> list[ExtractedMention]:

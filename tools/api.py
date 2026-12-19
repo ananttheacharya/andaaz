@@ -166,6 +166,15 @@ def _steps(x: Any) -> list[str]:
     return []
 
 
+def _strip_notes(line: str) -> str:
+    """'2 tablespoon ghee ( or oil or butter)' -> '2 tablespoon ghee': bracketed notes hold alternatives
+    ('or oil'), translations ('(jeera)') and 'optional', which read as extra ingredients."""
+    prev = None
+    while prev != line:  # innermost brackets first: '((refer notes))', '(slit (optional))'
+        prev, line = line, re.sub(r"\([^()]*\)", " ", line)
+    return re.sub(r"\s+", " ", line).strip(" ,")
+
+
 def _recipe_text(page: str) -> tuple[str | None, str]:
     """(title, text) of a recipe page: the schema.org Recipe most cooking sites embed, else the visible text."""
     for block in re.findall(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", page, re.S | re.I):
@@ -176,7 +185,7 @@ def _recipe_text(page: str) -> tuple[str | None, str]:
         for node in _walk(data):
             kinds = node.get("@type")
             if "Recipe" in (kinds if isinstance(kinds, list) else [kinds]):
-                ingredients = [i for i in node.get("recipeIngredient") or [] if isinstance(i, str)]
+                ingredients = [_strip_notes(i) for i in node.get("recipeIngredient") or [] if isinstance(i, str)]
                 text = "\n".join(ingredients + _steps(node.get("recipeInstructions")))
                 if text.strip():
                     return node.get("name"), html.unescape(text)

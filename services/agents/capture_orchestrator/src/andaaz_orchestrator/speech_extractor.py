@@ -591,7 +591,11 @@ def extract_speech(
     result.servings_hint = _servings_hint(all_words, units)
     result.dish_candidates = _dish_candidates(catalog, dish_hint, all_words)
     result.mentions = [m for m in result.mentions if not (m.unknown and _is_dish_name(catalog, m.name))]
+    result.mentions = _drop_dish_name_words(catalog, result)
     return result
+
+
+_SOAK_WORDS = frozenset({"soak", "soaked", "soaking", "bhigo", "bhigoyein", "bhigoya", "bhigokar", "bhijvun"})
 
 
 def _propagate_verbs(result: SpeechExtraction) -> None:
@@ -631,6 +635,10 @@ def _propagate_verbs(result: SpeechExtraction) -> None:
                 and not (clause.add_verb or clause.measure_verb or clause.techniques or clause.deictic)):
             _share(clause, prev)
     drop: set[int] = set()
+    # "soak the rice in 3 cups water, then drain": soaking water is drained away, even with an amount.
+    for clause in clauses:
+        if any(t in _SOAK_WORDS for t in clause.tokens):
+            drop.update(id(m) for m in by_clause.get(clause.index, []) if m.catalog_ref == "water")
     for i, clause in enumerate(clauses):
         if not clause.rinse:
             continue
@@ -713,7 +721,7 @@ def _process_clause(
             consumed[k] = True
     spans = _ingredient_spans(toks, consumed, qty_flags, resolver, prefer)
     spans = _compound_spans(spans, toks, consumed, qty_flags, resolver)
-    spans += _unknown_spans(toks, consumed, qty_flags, spans, relative_hits, vague_hits)
+    spans += _unknown_spans(toks, consumed, qty_flags, spans, relative_hits, vague_hits, units)
     spans.sort(key=lambda s: s.start)
     info.deictic = not spans and any(t in DEICTIC_WORDS for t in toks) and info.add_verb
 
@@ -792,7 +800,8 @@ def _ingredient_spans(
             else:
                 tok = window[0]
                 if not _content(tok, consumed[i], qty_flags[i]):
-                    exact = resolver.resolve_exact(tok, prefer=prefer) if qty_flags[i] else None
+                    exact = (resolver.resolve_exact(tok, prefer=prefer)
+                             if qty_flags[i] and tok not in _DURATION_WORDS else None)  # "1 min" is not meen (fish)
                     # A unit word that is also an exact ingredient ("cloves") is the ingredient
                     # only when nothing after it could be the noun it measures.
                     if exact is None or (i + 1 < n and _content(toks[i + 1], consumed[i + 1], qty_flags[i + 1])):
@@ -847,6 +856,12 @@ _DURATION_WORDS = frozenset({"minute", "minutes", "min", "mins", "second", "seco
                              "minit", "minat", "ghanta", "ghante", "whistle", "whistles", "seeti"})
 
 
+def _is_number(tok: str, units: dict[str, dict[str, Any]]) -> bool:
+    """'2', '1/2', 'do', 'paune', but not a bare unit like 'spoon' (which parses as one spoon)."""
+    parsed = _parse(tok, units)
+    return parsed.value is not None and parsed.unit_code is None
+
+
 def _unknown_spans(
     toks: list[str],
     consumed: list[bool],
@@ -854,6 +869,7 @@ def _unknown_spans(
     spans: list[_Span],
     relative_hits: list[tuple[int, int, Any]],
     vague_hits: list[tuple[int, int, Any]],
+    units: dict[str, dict[str, Any]],
 ) -> list[_Span]:
     """Unseen ingredients introduced by an amount ("paune katori sabzi", "thoda parsley")."""
     taken = [False] * len(toks)
@@ -870,7 +886,11 @@ def _unknown_spans(
         k = i - 1
         while k >= 0 and toks[k] in ("of", "ka", "ki", "ke", "a", "an") and not taken[k]:
             k -= 1
-        introduced = k >= 0 and not taken[k] and (qty_flags[k] or (k + 1) in amount_end)
+        # Introduced by an amount: a number ("2 sabzi"), a number + unit ("1 katori sabzi") or a vague amount
+        # ("thoda parsley"). A unit alone ("a long spoon (moving ...", "drops completely") or a duration
+        # ("17 mins) turn off") introduces nothing.
+        numbered = k >= 0 and qty_flags[k] and (_is_number(toks[k], units) or (k > 0 and _is_number(toks[k - 1], units)))
+        introduced = k >= 0 and not taken[k] and (numbered or (k + 1) in amount_end) and toks[k] not in _DURATION_WORDS
         if not introduced or any(t in _DURATION_WORDS for t in toks[i + 1 : i + 3]):  # "couple three minutes"
             i += 1
             continue
@@ -1062,6 +1082,32 @@ def clean_dish_hint(hint: str | None) -> str:
     text = strip_parenthetical(hint or "")
     text = re.sub(r"\b(voice note|recipe|video|mom'?s|my|homemade|style)\b", " ", text, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", text).strip(" -,.")
+
+
+def _drop_dish_name_words(catalog: CatalogStore, result: SpeechExtraction) -> list[SpeechMention]:
+    """"Option 1 - Jeera rice in a pot", "gajar ka halwa banayenge": words of a dish's name are not additions."""
+    clauses = {c.index: c for c in result.clauses}
+    spans: dict[int, list[set[str]]] = {}
+    for idx, clause in clauses.items():
+        toks = clause.tokens
+        found: list[set[str]] = []
+        for size in (3, 2):
+            for i in range(len(toks) - size + 1):
+                phrase = " ".join(toks[i : i + size])
+                try:
+                    hits = catalog.lookup_dish(phrase, limit=1, min_score=99.0)
+                except Exception:
+                    hits = []
+                if hits and strict_ratio(phrase, hits[0].matched_term) >= 99:
+                    found.append(set(toks[i : i + size]))
+        spans[idx] = found
+    kept = []
+    for m in result.mentions:
+        words = set(tokenize_text(m.surface or m.name))
+        if words and any(words <= dish for dish in spans.get(m.clause_index, [])):
+            continue
+        kept.append(m)
+    return kept
 
 
 def _is_dish_name(catalog: CatalogStore, name: str) -> bool:

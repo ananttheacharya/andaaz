@@ -40,7 +40,8 @@ CAPTION_EXTS = (".vtt", ".srt")
 CAPTION_LANG_PREFERENCE = ("en", "hi", "kn", "mr", "ta", "te")
 SUBPROCESS_TIMEOUT_S = 3600
 DOWNLOAD_TIMEOUT_S = 1800
-YTDLP_FORMAT = "best[height<=720][ext=mp4]/best[ext=mp4]/best"
+# YouTube serves video and audio as separate streams now; single-file "best[ext=mp4]" is often missing.
+YTDLP_FORMAT = "bv*[height<=720][ext=mp4]+ba[ext=m4a]/bv*[height<=720]+ba/b[height<=720]/bv*+ba/b"
 YTDLP_SUB_LANGS = "en,hi,kn,mr,ta,te"
 
 _URL_SCHEME = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*):")
@@ -264,6 +265,15 @@ def _sidecar_captions(media: Path) -> Path | None:
     return min(found, key=_caption_rank) if found else None
 
 
+def _js_runtime_args() -> list[str]:
+    """YouTube needs a JS runtime for its challenges; yt-dlp only tries deno unless told otherwise."""
+    for name in ("deno", "node", "bun"):
+        path = shutil.which(name)
+        if path:
+            return ["--js-runtimes", f"{name}:{path}"]
+    return []
+
+
 def _download(url: str, dl_dir: Path) -> tuple[Path, Path | None]:
     dl_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
@@ -279,13 +289,18 @@ def _download(url: str, dl_dir: Path) -> tuple[Path, Path | None]:
         "--sub-format",
         "vtt",
         "--no-playlist",
+        "--merge-output-format",
+        "mp4",
+        "--ignore-errors",  # a rate-limited subtitle (HTTP 429) must not lose the video itself
+        *_js_runtime_args(),
         "-o",
         str(dl_dir / "source.%(ext)s"),
         "--",
         url,
     ]
     proc = _run(cmd, timeout=DOWNLOAD_TIMEOUT_S)
-    if proc.returncode != 0:
+    downloaded = any(p.suffix.lower() not in (*CAPTION_EXTS, ".part", ".json", ".ytdl") for p in dl_dir.glob("source.*"))
+    if proc.returncode != 0 and not downloaded:
         tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-3:]
         raise RuntimeError(f"yt-dlp failed for {url}: {' | '.join(tail)}")
     media = sorted(

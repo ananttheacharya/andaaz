@@ -118,6 +118,10 @@ class Settings(BaseSettings):
     enable_transcribe: bool = Field(
         True, validation_alias=_env("ANDAAZ_ENABLE_TRANSCRIBE", field="enable_transcribe")
     )
+    # Prefix of the vocabularies made by `python -m andaaz_capture.transcribe_vocab --create`; "" = none.
+    transcribe_vocabulary: str = Field(
+        "", validation_alias=_env("ANDAAZ_TRANSCRIBE_VOCABULARY", field="transcribe_vocabulary")
+    )
     enable_saaras: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_SAARAS", field="enable_saaras"))
     enable_deepgram: bool = Field(
         False, validation_alias=_env("ANDAAZ_ENABLE_DEEPGRAM", field="enable_deepgram")

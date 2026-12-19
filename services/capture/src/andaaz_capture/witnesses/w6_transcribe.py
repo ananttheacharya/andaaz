@@ -45,6 +45,23 @@ def plan_language(requested: list[str] | None) -> dict[str, Any]:
     return {"LanguageCode": multi[0] if multi else DEFAULT_LANGUAGES[0]}
 
 
+def vocabulary_settings(plan: dict[str, Any], prefix: str) -> dict[str, Any]:
+    """Job parameters that attach the custom vocabularies (only hi-IN and en-IN have one)."""
+    from andaaz_capture.transcribe_vocab import VOCAB_LANGUAGES, vocabulary_name
+
+    if not prefix:
+        return {}
+    if "LanguageCode" in plan:
+        lang = plan["LanguageCode"]
+        return {"Settings": {"VocabularyName": vocabulary_name(prefix, lang)}} if lang in VOCAB_LANGUAGES else {}
+    per_lang = {
+        lang: {"VocabularyName": vocabulary_name(prefix, lang)}
+        for lang in plan.get("LanguageOptions", [])
+        if lang in VOCAB_LANGUAGES
+    }
+    return {"LanguageIdSettings": per_lang} if per_lang else {}
+
+
 def job_name(capture_id: str) -> str:
     safe = re.sub(r"[^0-9A-Za-z._-]", "-", capture_id)[:150]
     return f"andaaz-{safe}-{uuid.uuid4().hex[:8]}"
@@ -124,7 +141,10 @@ def run(
         return skipped_envelope(WITNESS, prep.capture_id, S3_REQUIRED, VERSION)
 
     plan = plan_language(ctx.languages)
-    version = cache_version(VERSION, *(plan.get("LanguageOptions") or [plan.get("LanguageCode")]))
+    vocab = vocabulary_settings(plan, ctx.settings.transcribe_vocabulary)
+    version = cache_version(
+        VERSION, *(plan.get("LanguageOptions") or [plan.get("LanguageCode")]), ctx.settings.transcribe_vocabulary
+    )
 
     def produce() -> WitnessEnvelope:
         client = ctx.client("transcribe")
@@ -143,6 +163,10 @@ def run(
         }
         if "LanguageCode" in plan:
             params["Settings"] = {"ShowSpeakerLabels": True, "MaxSpeakerLabels": 4}
+        if "Settings" in vocab:
+            params["Settings"] = {**params.get("Settings", {}), **vocab["Settings"]}
+        if "LanguageIdSettings" in vocab:
+            params["LanguageIdSettings"] = vocab["LanguageIdSettings"]
         client.start_transcription_job(**params)
         _wait_for_job(client, name, timeout_s=timeout_s, sleep=sleep, clock=clock)
         document = ctx.storage.get_json(output_key)
@@ -160,7 +184,13 @@ def run(
             witness_version=version,
             capture_id=prep.capture_id,
             model_id=MODEL_ID,
-            input={"audio_s3": audio_uri, "job": name, "language": plan, "sha256": prep.sha256},
+            input={
+                "audio_s3": audio_uri,
+                "job": name,
+                "language": plan,
+                "vocabulary": vocab or None,
+                "sha256": prep.sha256,
+            },
             items=parse_transcript(document),
             raw_uri=ctx.storage.uri_for(output_key),
             usage=WitnessUsage(media_seconds=prep.duration_s, cost_usd=round(cost, 6)),

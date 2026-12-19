@@ -1,12 +1,12 @@
 title: Kanda Poha (Marathi-Hinglish)
-dish_id: null
+dish_id: kanda_poha
 dish_hint: kanda poha (Marathi)
 modality: video
 servings_base: null
 gt_status: verified
 ground_truth_basis: authored scenario for synthetic fixture poha_marathi_hinglish
 ingredients:
-- catalog_ref: null
+- catalog_ref: poha
   name: Poha (flattened rice)
   raw_quantity: don katori poha
   g: null
@@ -118,7 +118,7 @@ ingredients:
   notes: ASR gives 'shengdana' ~ 'shingdana'
 - catalog_ref: salt
   name: Salt
-  raw_quantity: meeth
+  raw_quantity: meeth chavinusar ek chimut
   g: null
   ml: null
   count: null
@@ -134,24 +134,6 @@ ingredients:
   expect_nyquist_limited: false
   essential: true
   notes: Marathi 'meeth' = salt (catalog synonym mr)
-- catalog_ref: null
-  name: Chavinusar (sour seasoning)
-  raw_quantity: meeth chavinusar ek chimut
-  g: null
-  ml: null
-  count: null
-  range_g: null
-  range_ml: null
-  range_count: null
-  to_taste: true
-  amount_stated: true
-  ambiguous_unit: false
-  expected_cut: null
-  expected_coarseness: null
-  expected_size_mm: null
-  expect_nyquist_limited: false
-  essential: true
-  notes: 'multilingual test: not in catalog, so catalog_ref null and to_taste. ASR gives ''chavinasar'''
 - catalog_ref: green_chilli
   name: Green chilli
   raw_quantity: mirchi
@@ -188,7 +170,7 @@ ingredients:
   expect_nyquist_limited: false
   essential: false
   notes: ASR gives 'kothimbeer'
-- catalog_ref: null
+- catalog_ref: lemon
   name: Lemon
   raw_quantity: thoda lemon pilo upar se
   g: null
@@ -244,7 +226,7 @@ steps:
   t_start: 40
   t_end: 52
   done_cues: []
-notes: Dish not in the seeds (dish_id null). Tests catalog resolution for mr terms.
+notes: Kanda poha (dish added to the seeds after this label was written). Tests catalog resolution for mr terms. 'chavinusar' is Marathi for 'to taste' and belongs to salt, not a separate ingredient.
 synthetic: true
 source:
   type: manual

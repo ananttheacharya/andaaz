@@ -241,6 +241,7 @@ def response_items(
         data: dict[str, Any] = {
             "lab": response.color.lab,
             "white_balance_gains": response.color.white_balance_gains,
+            "white_balance_reference": response.color.white_balance_reference,
             "specular_fraction": response.color.specular_fraction,
         }
         if phase:

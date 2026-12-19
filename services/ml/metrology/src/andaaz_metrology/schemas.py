@@ -154,6 +154,8 @@ class ColorEstimate(BaseModel):
 
     lab: list[float]
     white_balance_gains: list[float]
+    # "surround": gains from a ring of counter around the pan (hue kept); "self": from the food itself.
+    white_balance_reference: Literal["surround", "self"] = "self"
     specular_fraction: float = Field(ge=0.0, le=1.0)
     doneness_progress: float | None = None
 

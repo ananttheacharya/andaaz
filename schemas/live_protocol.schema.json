@@ -17,7 +17,10 @@
     { "$ref": "#/$defs/transcript" },
     { "$ref": "#/$defs/timer" },
     { "$ref": "#/$defs/session_summary" },
-    { "$ref": "#/$defs/error" }
+    { "$ref": "#/$defs/error" },
+    { "$ref": "#/$defs/capture_start" },
+    { "$ref": "#/$defs/capture_question" },
+    { "$ref": "#/$defs/capture_answer" }
   ],
   "$defs": {
     "session_start": {
@@ -168,6 +171,47 @@
         "interventions": { "type": "integer" },
         "duration_s": { "type": "number" },
         "highlights": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "capture_start": {
+      "type": "object",
+      "description": "Mom's side (P1): opens a live session while recording, so the runtime can ask quantity and identity questions. No recipe exists yet.",
+      "required": ["type", "capture_id", "lang"],
+      "properties": {
+        "type": { "const": "capture.start" },
+        "capture_id": { "type": "string" },
+        "lang": { "type": "string", "examples": ["hi-IN", "en-IN", "kn-IN"] },
+        "part": { "type": "integer", "minimum": 1, "description": "Recording part; pause and resume starts a new part" },
+        "device": { "type": "object" }
+      }
+    },
+    "capture_question": {
+      "type": "object",
+      "description": "Server to phone. The phone plays audio_url and logs prompt_t_ms/prompt_end_t_ms so the prompt can be cut out of the transcripts.",
+      "required": ["type", "question_id", "kind", "text", "event_t_ms"],
+      "properties": {
+        "type": { "const": "capture.question" },
+        "question_id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["quantity", "identity", "show_utensil"] },
+        "text": { "type": "string" },
+        "text_native": { "type": ["string", "null"] },
+        "audio_url": { "type": ["string", "null"], "description": "Polly, or pre-recorded audio for languages Polly does not voice" },
+        "event_t_ms": { "type": "integer", "description": "Recording time of the ADD/POUR event being asked about" }
+      }
+    },
+    "capture_answer": {
+      "type": "object",
+      "description": "Phone to server. Sent after the prompt plays; also used to report that it was ignored.",
+      "required": ["type", "question_id", "prompt_t_ms", "prompt_end_t_ms"],
+      "properties": {
+        "type": { "const": "capture.answer" },
+        "question_id": { "type": "string" },
+        "prompt_t_ms": { "type": "integer", "description": "Recording time the prompt audio started" },
+        "prompt_end_t_ms": { "type": "integer" },
+        "answer_t_ms": { "type": ["integer", "null"] },
+        "answer_end_t_ms": { "type": ["integer", "null"] },
+        "transcript": { "type": ["string", "null"] },
+        "ignored": { "type": "boolean", "default": false }
       }
     },
     "error": {

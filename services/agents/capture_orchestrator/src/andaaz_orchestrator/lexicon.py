@@ -93,7 +93,7 @@ pahle baad baadme saath sath liye wala wali wale jaisa jitna utna itna kitna kai
 kam bahut bohot bhot ekdum sirf keval upar neeche niche andar bahar beech taraf dono sabhi koi kabhi
 hamesha shuru last end agar warna varna nahi_to chalo chaliye dekhiye dekho suno samjho bolo shayad
 lagbhag kareeb qareeb takriban approx about around roughly almost bhaiya didi beta mummy mumma mummyji
-maa mom andaaz andaz andaza andaze andaaze aaj kal din raat subah shaam waqt samay time minit minute minutes second seconds sec
+maa mom baar bar dafa dafaa martaba andaaz andaz andaza andaze andaaze aaj kal din raat subah shaam waqt samay time minit minute minutes second seconds sec
 """
 _HINDI_VERBS = """
 karo karna karke kar kare karte karti karein kijiye kiya kiye karenge karunga karungi karega karegi

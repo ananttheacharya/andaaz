@@ -268,7 +268,8 @@ def fmt_quantity(q: Quantity) -> str:
     if unit == "to_taste":
         return "to taste"
     if unit in ("piece", "kali", "") and (q.count or q.value):
-        return fmt_number(q.count or q.value)
+        n = q.count or q.value
+        return fmt_number(round(n) if n >= 2 else n)  # nobody adds 5.2 cardamom pods
     if unit in ("ml", "g"):
         return f"{fmt_number(q.value)} {unit}"
     label = _UNIT_LABELS.get(unit, unit)
@@ -280,6 +281,23 @@ def fmt_quantity(q: Quantity) -> str:
     elif q.ml and unit not in ("l",):
         text += f" (~{fmt_number(q.ml)} ml)"
     return text
+
+
+def spoken_amount(q: Quantity) -> str:
+    """``fmt_quantity`` without the "(~240 ml)" / "(~7 g)" conversions: mom's questions never show ml (docs/mom-ux.md)."""
+    return re.sub(r" \(~[^)]*\)", "", fmt_quantity(q))
+
+
+def input_amount(q: Quantity, fraction: float) -> str:
+    """The amount a step uses of an ingredient, as written in its instruction (``fmt_quantity`` of the share)."""
+    if fraction < 0.999 and (q.ml or q.g or q.count):
+        q = q.model_copy(update={
+            "value": None if q.value is None else q.value * fraction,
+            "ml": None if q.ml is None else q.ml * fraction,
+            "g": None if q.g is None else q.g * fraction,
+            "count": None if q.count is None else q.count * fraction,
+        })
+    return fmt_quantity(q)
 
 
 def short_name(name: str, ingredient_id: str | None = None) -> str:
@@ -689,12 +707,16 @@ class _DeterministicBuilder:
                 owner = max(before, key=lambda s: s.t.end) if before else None  # type: ignore[union-attr,return-value]
             if owner is None:
                 continue
-            done = owner.done_when or DoneWhen()
-            done.color_ref_lab = [round(float(v), 2) for v in sample.lab]
-            owner.done_when = done
+            # The learner compares against surround-balanced colour (AGENTS.md contract log); a self-balanced
+            # sample washes out the food's hue, so it stays evidence only and never becomes the reference.
+            if sample.white_balance != "self":
+                done = owner.done_when or DoneWhen()
+                done.color_ref_lab = [round(float(v), 2) for v in sample.lab]
+                owner.done_when = done
             owner.evidence = [*(owner.evidence or []), Evidence(
                 witness=sample.source, t=max(0.0, sample.t), confidence=sample.confidence,
-                detail={"w7_kind": "color", "phase": phase, "lab": sample.lab})]
+                detail={"w7_kind": "color", "phase": phase, "lab": sample.lab,
+                        "white_balance": sample.white_balance})]
 
     def _placeholder_step(self) -> list[Step]:
         return [Step(
@@ -840,17 +862,7 @@ class _DeterministicBuilder:
             ing = ingredients[self.ingredient_index[inp.ref]] if inp.ref in self.ingredient_index else None
             if ing is None:
                 continue
-            q = ing.quantity
-            if inp.amount_fraction < 0.999 and (q.ml or q.g or q.count):
-                part = q.model_copy(update={
-                    "value": None if q.value is None else q.value * inp.amount_fraction,
-                    "ml": None if q.ml is None else q.ml * inp.amount_fraction,
-                    "g": None if q.g is None else q.g * inp.amount_fraction,
-                    "count": None if q.count is None else q.count * inp.amount_fraction,
-                })
-                amount = fmt_quantity(part)
-            else:
-                amount = fmt_quantity(q)
+            amount = input_amount(ing.quantity, inp.amount_fraction)
             name = short_name(ing.name, ing.id).lower()
             cut = (ing.prep.cut or "").replace("_", " ") if ing.prep else ""
             if amount in ("to taste", "some"):
@@ -922,7 +934,8 @@ class _DeterministicBuilder:
             at = format_time(plan.question_t)
             said = plan.question_quote
             q = plan.quantity
-            amount = fmt_quantity(q)
+            amount = spoken_amount(q)
+            amount_of = amount if re.fullmatch(r"[\d.½¼¾⅓⅔ ]+", amount) else f"{amount} of"  # "1 ginger", "1 cup of milk"
             reason = plan.question_reason or "low_confidence"
             if reason == "low_confidence" and plan.track.unknown and not any(
                     m.channel == "visual" for m in track.mentions):
@@ -943,8 +956,7 @@ class _DeterministicBuilder:
                 meas = next((c for e in track.events for c in e.cues if c.source in ("geometry", "hand_pour")), None)
                 meas_text = ""
                 if meas is not None and meas.ml:
-                    grams = f" (~{fmt_number(meas.ml * track.density)} g)" if track.density else ""
-                    meas_text = f"the camera measured about {fmt_number(meas.ml)} ml{grams}"
+                    meas_text = "the camera saw a different amount"  # mom-ux: no ml on her side
                 else:
                     meas_text = "the other witnesses disagree"
                 text = (f"At {at} you said '{said}', but {meas_text} of {name}. How much {name} did you actually add?"
@@ -952,12 +964,12 @@ class _DeterministicBuilder:
                 priority = 1 if sens == "high" else 2
                 native = self._native("conflict", native_word, at, said)
             elif reason == "prior_outlier":
-                text = f"{amount} of {name} is unusual for {dish_name}. Can you confirm how much you used?"
+                text = f"{amount_of} {name} is unusual for {dish_name}. Can you confirm how much you used?"
                 priority = 1 if sens == "high" else 2
                 native = self._native("confirm", native_word, at, said)
             elif reason == "ambiguous_unit":
-                text = (f"At {at} you said '{said}'. Was that a small teaspoon (about 5 ml) or a big "
-                        f"tablespoon (about 15 ml) of {name}?")
+                text = (f"At {at} you said '{said}'. Was that a small teaspoon or a big "
+                        f"tablespoon of {name}?")
                 priority = 2 if sens == "high" else (3 if sens == "medium" else 4)
                 native = self._native("spoon", native_word, at, said)
             elif reason == "vague_high_sensitivity":
@@ -973,7 +985,7 @@ class _DeterministicBuilder:
                 priority = {"high": 3, "medium": 4}.get(sens, 5)
                 native = self._native("missing", native_word, at, said)
             else:
-                text = f"We estimated {amount} of {name}. Is that about right?"
+                text = f"We estimated {amount_of} {name}. Is that about right?"
                 priority = 3 if sens == "high" else 4
                 native = self._native("confirm", native_word, at, said)
             self.questions.append(QuestionDraft(

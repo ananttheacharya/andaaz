@@ -134,7 +134,7 @@ Live mode pays about 250 ms extra round trip from India, which is acceptable aga
 
 **Pass 3: Verifier.** An independent agent that tries to falsify each claim using clip windows, e.g. "sugar before the milk reduced? check 05:10–06:20". It uses Pegasus and Nova, with Astra adjudicating. The critical extraction also runs twice for self-consistency, and the results are diffed. Disagreements turn into fixes or questions.
 
-**Pass 4: Mom confirms.** Up to 5 prioritised questions, each with a frame and a playable clip. Her voice answers go through Transcribe, then an Astra JSON patch. Status becomes `verified_by_author`.
+**Pass 4: Mom confirms.** Up to 3 prioritised questions (skipping anything she already answered while recording), each with a large still frame; tapping it plays the clip. See [mom-ux.md](mom-ux.md). Her voice answers go through Transcribe, then an Astra JSON patch. Status becomes `verified_by_author`.
 
 **Outputs.**
 - The Recipe Graph (schema-validated JSON, YAML, Mermaid DAG).
@@ -253,6 +253,7 @@ tools/cli.py             ingest | replay | eval | seed | endpoints up/down
   - Verifier and self-consistency.
   - BDA, cut-size check, YAMNet, YouTube import, Memory.
   - Jev J5–J7 in capture.
+  - Live questions while mom records (capture-mode live session, W10 live answers, prompt cut-out). Owner C. See [mom-ux.md](mom-ux.md).
 - **P2:**
   - Custom Indian-kitchen detector (trained on SageMaker, exported to TFLite).
   - Nova 2 Sonic voice.
@@ -278,11 +279,14 @@ tools/cli.py             ingest | replay | eval | seed | endpoints up/down
   6. AgentCore WebSocket with a Cognito JWT.
   7. ARCore raw depth on the team's phones.
   8. Jev: confirm the endpoint and schema against the official docs, then run J1/J2 on 50 hand-labelled prompts and events. Measure latency p50/p95, accuracy against labels, and calibration (is low confidence actually wrong?). Pick the confidence floor.
+  9. Languages: which of hi/kn/mr/ta/te Polly can voice and streaming Transcribe can hear. Decides pre-recorded prompts and where live questions are off.
 - **Freeze schemas v1.**
 - **Data (critical path):**
   - Moms record chai plus the hero dish (one Hindi, one Kannada).
   - Bowls measured with water.
   - Scripted-mistake attempt videos, with labels.
+
+**Mom's side UX:** heads-up tips, recording, final dish photo, follow-up picture questions and a read-only recipe card. P0 for B (screens) and D (`PATCH /captures`, final photo upload). Spec: [mom-ux.md](mom-ux.md).
 
 **Dec 18**
 - **A:** P0 capture end to end on chai, then the hero dish.

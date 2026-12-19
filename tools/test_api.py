@@ -99,3 +99,44 @@ def test_link_rules():
 
 def test_rejects_non_http_links(client):
     assert client.post("/captures", json={"source_url": "file:///etc/passwd"}).status_code == 400
+
+
+def test_recipe_voice(client, tmp_path, monkeypatch):
+    import io
+    import json as js
+    from unittest.mock import MagicMock
+
+    import tools.api
+    from andaaz_common import voice as v
+    from andaaz_common.config import get_settings
+
+    folder = tools.api.DATA / "r1"
+    folder.mkdir(parents=True)
+    assert client.get("/recipes/r1/voice").status_code == 404
+    (folder / "capture.json").write_text(js.dumps({"status": "processing", "dish_hint": "chai"}), "utf-8")
+    assert client.get("/recipes/r1/voice").status_code == 409
+    graph = {"meta": {"id": "r1", "title": "Chai", "languages": ["hi-IN"], "servings_base": 2, "status": "draft"},
+             "ingredients": [], "steps": [{"id": "s1", "index": 0, "kind": "cook", "instruction": "Add 1½ cup (~360 ml) water."}],
+             "edges": [], "open_questions": [{"id": "q1", "question": "Small or big spoon?",
+                                              "question_native": "chhota chammach ya bada?", "status": "open"}]}
+    (folder / "graph.json").write_text(js.dumps(graph), "utf-8")
+
+    monkeypatch.delenv("ANDAAZ_ENABLE_POLLY", raising=False)
+    get_settings.cache_clear()
+    off = client.get("/recipes/r1/voice").json()
+    assert off["voice"] == "Kajal"
+    assert [(x["key"], x["text"], x["audio_url"]) for x in off["lines"]] == [
+        ("step:s1", "Add 1 and a half cup water.", None), ("question:q1", "chhota chammach ya bada?", None)]
+
+    polly = MagicMock()
+    polly.synthesize_speech.side_effect = lambda **kw: {"AudioStream": io.BytesIO(b"ID3audio")}
+    monkeypatch.setattr(v, "polly_client", lambda region, profile=None: polly)
+    monkeypatch.setenv("ANDAAZ_ENABLE_POLLY", "1")
+    get_settings.cache_clear()
+    on = client.get("/recipes/r1/voice").json()
+    url = on["lines"][0]["audio_url"]
+    assert url.startswith("/assets/r1/voice/") and url.endswith(".mp3")
+    resp = client.get(url)
+    assert resp.content == b"ID3audio" and resp.headers["content-type"] == "audio/mpeg"
+    assert client.get("/assets/r1/voice/capture.json").status_code == 404
+    get_settings.cache_clear()

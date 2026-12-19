@@ -8,6 +8,7 @@ passed to yt-dlp after ``--``. Only ``http://`` and ``https://`` URLs are accept
 from __future__ import annotations
 
 import contextlib
+import glob
 import hashlib
 import json
 import logging
@@ -245,18 +246,22 @@ def _sha256_files(paths: list[Path]) -> str:
 # ───────────────────────────── download ─────────────────────────────
 
 
+def _caption_rank(path: Path) -> tuple[int, str]:
+    parts = path.stem.split(".")
+    lang = parts[-1].split("-")[0].lower() if len(parts) > 1 else ""
+    index = CAPTION_LANG_PREFERENCE.index(lang) if lang in CAPTION_LANG_PREFERENCE else 99
+    return index, path.name
+
+
 def _pick_captions(dl_dir: Path) -> Path | None:
-    found = sorted(p for p in dl_dir.iterdir() if p.suffix.lower() in CAPTION_EXTS)
-    if not found:
-        return None
+    found = [p for p in dl_dir.iterdir() if p.suffix.lower() in CAPTION_EXTS]
+    return min(found, key=_caption_rank) if found else None
 
-    def rank(path: Path) -> tuple[int, str]:
-        parts = path.stem.split(".")
-        lang = parts[-1].split("-")[0].lower() if len(parts) > 1 else ""
-        index = CAPTION_LANG_PREFERENCE.index(lang) if lang in CAPTION_LANG_PREFERENCE else 99
-        return index, path.name
 
-    return min(found, key=rank)
+def _sidecar_captions(media: Path) -> Path | None:
+    """``clip.en.vtt`` / ``clip.srt`` next to a local ``clip.mp4`` (a saved YouTube download keeps its captions)."""
+    found = [p for p in media.parent.glob(f"{glob.escape(media.stem)}.*") if p.suffix.lower() in CAPTION_EXTS]
+    return min(found, key=_caption_rank) if found else None
 
 
 def _download(url: str, dl_dir: Path) -> tuple[Path, Path | None]:
@@ -639,7 +644,9 @@ def preprocess_input(
             files.append(media)
             captions_path = captions_path or captions
         else:
-            files.append(Path(value).expanduser().resolve())
+            local = Path(value).expanduser().resolve()
+            files.append(local)
+            captions_path = captions_path or _sidecar_captions(local)
 
     infos = [_probe(f) for f in files]
     has_video = [_video_stream(i) is not None for i in infos]

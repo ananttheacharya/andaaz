@@ -377,6 +377,9 @@ def _sentences(words: list[SpeechWord]) -> list[list[SpeechWord]]:
     return sentences
 
 
+_MIXED_NUMBER_RE = re.compile(r"\d+(?:/\d+)?|one|two|three|four|five|ek|do|teen|char|paanch")
+
+
 def _clauses(sentence: list[SpeechWord]) -> list[tuple[list[SpeechWord], bool]]:
     """Split a sentence into ``(clause_words, coordinated_with_next)`` pairs."""
     clauses: list[tuple[list[SpeechWord], bool]] = []
@@ -389,7 +392,10 @@ def _clauses(sentence: list[SpeechWord]) -> list[tuple[list[SpeechWord], bool]]:
             if tuple(toks[i : i + len(phrase)]) == phrase:
                 phrase_len = len(phrase)
                 break
-        if phrase_len or toks[i] in CLAUSE_CONJUNCTIONS:
+        mixed_number = (toks[i] in ("and", "aur") and current and _MIXED_NUMBER_RE.fullmatch(toks[i - 1])
+                        and i + 1 < len(toks) and (toks[i + 1] in ("a", "an", "half", "aadha", "adha")
+                                                   or re.fullmatch(r"\d+/\d+", toks[i + 1])))
+        if (phrase_len or toks[i] in CLAUSE_CONJUNCTIONS) and not mixed_number:  # "1 and 1/2 cups" is one amount
             if current:
                 clauses.append((current, not phrase_len and toks[i] in COORDINATORS))
                 current = []
@@ -817,6 +823,10 @@ def _compound_spans(
     return out
 
 
+_DURATION_WORDS = frozenset({"minute", "minutes", "min", "mins", "second", "seconds", "secs", "hour", "hours",
+                             "minit", "minat", "ghanta", "ghante", "whistle", "whistles", "seeti"})
+
+
 def _unknown_spans(
     toks: list[str],
     consumed: list[bool],
@@ -841,7 +851,7 @@ def _unknown_spans(
         while k >= 0 and toks[k] in ("of", "ka", "ki", "ke", "a", "an") and not taken[k]:
             k -= 1
         introduced = k >= 0 and not taken[k] and (qty_flags[k] or (k + 1) in amount_end)
-        if not introduced:
+        if not introduced or any(t in _DURATION_WORDS for t in toks[i + 1 : i + 3]):  # "couple three minutes"
             i += 1
             continue
         j = i + 1
@@ -897,6 +907,7 @@ def _mention_for_span(
     k = span.start - 1
     while k >= prev_end and k not in claimed_by_prev and (
         _amountish(k) or toks[k] in _QTY_FILLERS or k in prep_consumed
+        or (toks[k] in ("and", "aur") and k > prev_end and qty_flags[k - 1])  # "1 and 1/2 cups"
     ):
         if _amountish(k):
             amount_idx.append(k)

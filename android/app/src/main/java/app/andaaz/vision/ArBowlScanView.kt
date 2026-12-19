@@ -12,6 +12,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
+import app.andaaz.BuildConfig
 import com.google.ar.core.ArCoreApk
 import com.google.ar.core.Config
 import com.google.ar.core.Coordinates2d
@@ -28,6 +29,7 @@ import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
+import kotlin.concurrent.thread
 
 /**
  * Measures the empty bowl in 3D for a few seconds with ARCore depth, then hands the camera back to CameraX.
@@ -45,6 +47,8 @@ class ArBowlScanView(
     @Volatile private var session: Session? = null
     private val finder = RimFinder()
     private val views = MultiViewBowl()
+    private val shots = ArrayList<ScanShot>()
+    @Volatile private var measuring = false
     private var hasDepth = false
     private var lastTimestamp = 0L
     private var started = 0L
@@ -126,7 +130,7 @@ class ArBowlScanView(
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         val s = session ?: return
         if (done) return
-        if (SystemClock.elapsedRealtime() - started > TIMEOUT_MS) { completeScan(); return }
+        if (!measuring && SystemClock.elapsedRealtime() - started > TIMEOUT_MS) { completeScan(); return }
         val frame = try { s.update() } catch (e: Exception) { return }
         if (frame.hasDisplayGeometryChanged()) {
             frame.transformCoordinates2d(Coordinates2d.OPENGL_NORMALIZED_DEVICE_COORDINATES, quad,
@@ -136,7 +140,7 @@ class ArBowlScanView(
         if (frame.timestamp == lastTimestamp) return
         lastTimestamp = frame.timestamp
         if (frame.camera.trackingState != TrackingState.TRACKING) { status("Move sideways"); return }
-        if (frames++ % 3 == 0) measure(frame) // ~10 depth readings a second is plenty
+        if (!measuring && frames++ % 3 == 0) measure(frame) // ~10 depth readings a second is plenty
     }
 
     private fun measure(frame: Frame) {
@@ -174,10 +178,12 @@ class ArBowlScanView(
             val shape = FillLevel.measureShape(upright, rim)
             val depth = if (hasDepth) depthSample(frame, rim, intrinsics) else null
             if (views.add(origin, pose.ty().toDouble(), rays, shape, depth)) {
+                shots += ScanShot(BowlAi.jpeg(image), intrinsics, FloatArray(16).also { pose.toMatrix(it, 0) })
                 Log.i(TAG, "view ${views.size} shape=$shape depth=$depth")
             }
             status("Slide sideways ${views.size}")
-            if (views.size >= 10 && views.fit() != null) completeScan()
+            // The AI fit needs only the rim; low and high views both help it see the walls.
+            if (views.size >= 12 && views.rim() != null) completeScan()
         } catch (e: RuntimeException) {
             Log.w(TAG, "skipped view", e)
         } finally { gray.release(); upright.release(); image.close() }
@@ -196,9 +202,15 @@ class ArBowlScanView(
     }
 
     private fun completeScan() {
+        if (measuring) return
+        measuring = true
         val fit = views.fit()
-        Log.i(TAG, "multi-view fit=$fit")
-        finish(fit?.bowl)
+        val rim = views.rim()
+        Log.i(TAG, "multi-view fit=$fit rim=$rim")
+        if (rim == null) { finish(fit?.bowl); return }
+        status("Measuring the bowl")
+        val picked = rim.inliers.map { shots[it] }
+        thread(name = "bowl-ai") { finish(BowlAi.measure(BuildConfig.BOWL_AI_URL, rim, picked) ?: fit?.bowl) }
     }
 
     private fun finish(bowl: BowlPrior?) {

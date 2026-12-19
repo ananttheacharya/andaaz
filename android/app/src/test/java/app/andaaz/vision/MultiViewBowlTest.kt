@@ -45,4 +45,20 @@ class MultiViewBowlTest {
         val large = sweep(8.0,6.4).fit()!!
         assertEquals(8.0,large.bowl.capacityMl/small.bowl.capacityMl,0.2)
     }
+
+    @Test fun rimNeedsNoFootSoTheAiScanCanFitRoundedBowls() {
+        val rim = sweep(5.25,4.2,foot=false).rim()!!
+        assertEquals(0.0525,rim.r,0.001)
+        assertEquals(0.1,rim.h,0.005)
+        assertEquals(12,rim.inliers.size)
+        assertNull(sweep(5.25,4.2,0.003,foot=false).rim()) // still no scale without sideways motion
+    }
+
+    @Test fun aiProfileBecomesItsOwnVolumeCurve() {
+        val cylinder = BowlGeometry.fromProfile(4.0,4.0,DoubleArray(9) { 4.0 },"AI scan")
+        assertEquals(201.06,cylinder.capacityMl,0.1)
+        assertEquals("AI scan",cylinder.name)
+        assertEquals(0.5,FillLevel.volumeFrac(0.5,cylinder),0.02)
+        assertSame(BowlPrior.SHALLOW,BowlGeometry.fromProfile(4.9,3.4,DoubleArray(9) { 4.9-0.2*it },"AI scan"))
+    }
 }

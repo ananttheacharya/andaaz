@@ -191,7 +191,7 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
                     ArBowlScanView(ctx, onStatus = { scanStatus = it }, onDone = { bowl ->
                         engine?.useBowl(scanId, bowl)
                         scanResult = if (bowl == null) "Scan failed · estimated bowl"
-                            else "Scan complete · ${bowl.capacityMl.toInt()} ml capacity"
+                            else "Scan complete · ${bowl.name} · ${bowl.capacityMl.toInt()} ml"
                         scanning = false
                     }).also { v ->
                         if (!v.start()) v.post {

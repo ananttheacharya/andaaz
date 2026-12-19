@@ -166,3 +166,33 @@ def test_parse_transcript_ignores_items_without_times() -> None:
     doc = {"results": {"items": [{"type": "pronunciation", "alternatives": [{"content": "x"}]}]}}
     assert w6.parse_transcript(doc) == []
     assert w6.parse_transcript({}) == []
+
+
+def test_vocabulary_settings() -> None:
+    multi = w6.plan_language(["hi-IN", "en-IN", "ta-IN"])
+    assert w6.vocabulary_settings(multi, "") == {}
+    assert w6.vocabulary_settings(multi, "voc") == {
+        "LanguageIdSettings": {"hi-IN": {"VocabularyName": "voc-hi-IN"}, "en-IN": {"VocabularyName": "voc-en-IN"}}
+    }
+    assert w6.vocabulary_settings({"LanguageCode": "hi-IN"}, "voc") == {"Settings": {"VocabularyName": "voc-hi-IN"}}
+    assert w6.vocabulary_settings({"LanguageCode": "kn-IN"}, "voc") == {}
+
+
+def test_jobs_use_the_vocabulary_when_configured(tmp_path: Path, s3_settings, storage) -> None:  # type: ignore[no-untyped-def]
+    vocab_settings = s3_settings.model_copy(update={"transcribe_vocabulary": "andaaz-cooking"})
+    client = _transcribe_client(storage, polls=0)
+    ctx = _ctx(vocab_settings, storage, client, languages=["hi-IN", "en-IN"])
+    env = w6.run(fake_prep(tmp_path), ctx, sleep=lambda _: None)
+    params = client.start_transcription_job.call_args.kwargs
+    assert params["LanguageIdSettings"]["hi-IN"] == {"VocabularyName": "andaaz-cooking-hi-IN"}
+    assert env.input["vocabulary"] == {"LanguageIdSettings": params["LanguageIdSettings"]}
+
+    client = _transcribe_client(storage, polls=0)
+    ctx = _ctx(vocab_settings, storage, client, languages=["hi-IN"])
+    w6.run(fake_prep(tmp_path, capture_id="c_hi"), ctx, sleep=lambda _: None)
+    assert client.start_transcription_job.call_args.kwargs["Settings"] == {
+        "ShowSpeakerLabels": True, "MaxSpeakerLabels": 4, "VocabularyName": "andaaz-cooking-hi-IN",
+    }  # fmt: skip
+    plain_ctx = _ctx(s3_settings, storage, _transcribe_client(storage, polls=0), languages=["hi-IN", "en-IN"])
+    plain = w6.run(fake_prep(tmp_path, capture_id="c_plain"), plain_ctx, sleep=lambda _: None)
+    assert plain.witness_version != env.witness_version  # a vocabulary changes the cache key

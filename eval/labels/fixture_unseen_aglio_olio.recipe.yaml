@@ -1,12 +1,12 @@
 title: Spaghetti Aglio e Olio (unseen dish)
-dish_id: null
+dish_id: pasta_aglio_e_olio
 dish_hint: spaghetti aglio e olio
 modality: video
 servings_base: null
 gt_status: verified
 ground_truth_basis: authored scenario for synthetic fixture unseen_aglio_olio
 ingredients:
-- catalog_ref: null
+- catalog_ref: spaghetti
   name: Spaghetti
   raw_quantity: null
   g: null
@@ -24,7 +24,7 @@ ingredients:
   expect_nyquist_limited: false
   essential: true
   notes: catalog gap; no amount spoken
-- catalog_ref: oil
+- catalog_ref: olive_oil
   name: Olive oil
   raw_quantity: null
   g: null
@@ -60,7 +60,7 @@ ingredients:
   expect_nyquist_limited: false
   essential: true
   notes: null
-- catalog_ref: null
+- catalog_ref: chilli_flakes
   name: Chilli flakes
   raw_quantity: a pinch of chili flakes
   g: null
@@ -134,7 +134,7 @@ ingredients:
   expect_nyquist_limited: false
   essential: false
   notes: unusual ingredient, catalog gap. W3 saw a small dark bottle at 36 s
-- catalog_ref: null
+- catalog_ref: parsley
   name: Parsley
   raw_quantity: chopped parsley
   g: null
@@ -195,7 +195,7 @@ steps:
   t_start: 41
   t_end: 47
   done_cues: []
-notes: Global dish. dish_id must stay null, and it must not resolve to an Indian dish.
+notes: Global dish. It must not resolve to an Indian dish; pasta_aglio_e_olio was added to the seeds after this label was written. Truffle oil stays catalog_ref null.
 synthetic: true
 source:
   type: manual

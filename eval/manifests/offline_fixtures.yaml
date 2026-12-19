@@ -42,7 +42,7 @@ fixtures:
   - w3_nova_video
   - w6_transcribe
   - w7_geometry
-  dish_id: null
+  dish_id: kanda_poha
   purpose: Marathi-Hinglish breakfast. Multilingual catalog resolution and chavinusar as to_taste.
   expected:
   - meeth -> salt
@@ -54,7 +54,7 @@ fixtures:
   modality: audio_only
   witnesses:
   - w6_transcribe
-  dish_id: null
+  dish_id: rava_upma
   purpose: Voice-note only. No visual witnesses. Speech-only coarse grain hint.
   expected:
   - no W1/W3/W7 used
@@ -69,9 +69,9 @@ fixtures:
   - w3_nova_video
   - w6_transcribe
   - w7_geometry
-  dish_id: null
+  dish_id: pasta_aglio_e_olio
   purpose: Global minimal dish with truffle oil. Generalizes without snapping to an Indian dish. Nyquist-limited fine-salt grain.
   expected:
-  - dish_id null, no Indian dish match
+  - no Indian dish match (pasta_aglio_e_olio is in the seeds now)
   - salt grain nyquist_limited true, p50 null, confidence 0.2
   - truffle oil kept as an unknown ingredient

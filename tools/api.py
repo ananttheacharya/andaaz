@@ -349,6 +349,41 @@ def _rebuild_from_words(capture_id: str, words: str) -> None:
         _save(capture_id, record)
 
 
+@app.get("/recipes/{recipe_id}/voice")
+def voice(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
+    """Each step line and open question as Polly Kajal audio. ``audio_url`` is null when voice is off
+    (ANDAAZ_ENABLE_POLLY) or Polly fails, so the app can speak that line on-device instead."""
+    from andaaz_common import voice as v
+    from andaaz_common.config import get_settings
+    from andaaz_common.models import RecipeGraph
+
+    graph = recipe(recipe_id, servings)["graph"]
+    if graph is None:
+        raise HTTPException(409, "recipe not ready")
+    settings = get_settings()
+    lines = v.recipe_lines(RecipeGraph.model_validate(graph))
+    factory = (lambda: v.polly_client(settings.polly_region, settings.aws_profile)) if settings.enable_polly else None
+    names = v.render(lines, _dir(recipe_id) / "voice", factory)
+    return {
+        "voice": v.VOICE,
+        "lines": [
+            {"key": line.key, "kind": line.kind, "ref": line.ref, "text": line.text, "language": line.language,
+             "audio_url": f"/assets/{recipe_id}/voice/{names[line.key]}" if names[line.key] else None}
+            for line in lines
+        ],
+    }
+
+
+@app.get("/assets/{capture_id}/voice/{name}")
+def voice_asset(capture_id: str, name: str) -> FileResponse:
+    from andaaz_common.voice import is_audio_name
+
+    path = _dir(capture_id) / "voice" / name
+    if not is_audio_name(name) or not path.exists():
+        raise HTTPException(404, "no such asset")
+    return FileResponse(path, media_type="audio/mpeg")
+
+
 @app.get("/assets/{capture_id}/{name}")
 def asset(capture_id: str, name: str) -> FileResponse:
     if name not in ("final.jpg", "video.mp4"):

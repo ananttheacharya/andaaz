@@ -118,6 +118,15 @@ class Settings(BaseSettings):
     enable_transcribe: bool = Field(
         True, validation_alias=_env("ANDAAZ_ENABLE_TRANSCRIBE", field="enable_transcribe")
     )
+    # Prefix of the vocabularies made by `python -m andaaz_capture.transcribe_vocab --create`; "" = none.
+    transcribe_vocabulary: str = Field(
+        "", validation_alias=_env("ANDAAZ_TRANSCRIBE_VOCABULARY", field="transcribe_vocabulary")
+    )
+    # Polly Kajal for recipe lines (GET /recipes/{id}/voice). Off: the app speaks on-device instead.
+    enable_polly: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_POLLY", field="enable_polly"))
+    polly_region: str = Field(
+        "ap-southeast-2", validation_alias=_env("ANDAAZ_POLLY_REGION", field="polly_region")
+    )
     enable_saaras: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_SAARAS", field="enable_saaras"))
     enable_deepgram: bool = Field(
         False, validation_alias=_env("ANDAAZ_ENABLE_DEEPGRAM", field="enable_deepgram")

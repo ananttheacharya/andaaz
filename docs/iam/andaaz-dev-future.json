@@ -1,0 +1,86 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SageMakerEndpointLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:CreateModel", "sagemaker:DeleteModel", "sagemaker:DescribeModel",
+        "sagemaker:CreateEndpointConfig", "sagemaker:DeleteEndpointConfig", "sagemaker:DescribeEndpointConfig",
+        "sagemaker:CreateEndpoint", "sagemaker:UpdateEndpoint", "sagemaker:DeleteEndpoint",
+        "sagemaker:ListEndpoints", "sagemaker:AddTags", "sagemaker:DescribeModelPackage"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PassSageMakerExecutionRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::*:role/AndaazSageMakerExecutionRole",
+      "Condition": {"StringEquals": {"iam:PassedToService": "sagemaker.amazonaws.com"}}
+    },
+    {
+      "Sid": "MarketplaceModelPackages",
+      "Effect": "Allow",
+      "Action": ["aws-marketplace:ViewSubscriptions", "aws-marketplace:Subscribe", "aws-marketplace:Unsubscribe"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PollyForMomsSpokenQuestions",
+      "Effect": "Allow",
+      "Action": ["polly:SynthesizeSpeech", "polly:DescribeVoices"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AuroraDataApi",
+      "Effect": "Allow",
+      "Action": [
+        "rds-data:ExecuteStatement", "rds-data:BatchExecuteStatement",
+        "rds-data:BeginTransaction", "rds-data:CommitTransaction", "rds-data:RollbackTransaction"
+      ],
+      "Resource": "arn:aws:rds:us-east-1:*:cluster:andaaz-*"
+    },
+    {
+      "Sid": "AndaazSecrets",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "arn:aws:secretsmanager:us-east-1:*:secret:andaaz/*"
+    },
+    {
+      "Sid": "AgentCoreLiveCompanion",
+      "Effect": "Allow",
+      "Action": "bedrock-agentcore:*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "BedrockDataAutomation",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeDataAutomationAsync", "bedrock:GetDataAutomationStatus"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AstraWhenReEnabled",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": [
+        "arn:aws:bedrock:us-east-1:*:inference-profile/us.openai.gpt-6.3-astra",
+        "arn:aws:bedrock:*::foundation-model/openai.gpt-6.3-astra*"
+      ]
+    },
+    {
+      "Sid": "CdkDeployViaBootstrapRoles",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::*:role/cdk-*"
+    },
+    {
+      "Sid": "DebugLogs",
+      "Effect": "Allow",
+      "Action": ["logs:GetLogEvents", "logs:FilterLogEvents", "logs:DescribeLogStreams"],
+      "Resource": [
+        "arn:aws:logs:us-east-1:*:log-group:/aws/sagemaker/*",
+        "arn:aws:logs:us-east-1:*:log-group:/aws/bedrock-agentcore/*"
+      ]
+    }
+  ]
+}

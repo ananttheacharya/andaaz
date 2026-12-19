@@ -1,23 +1,30 @@
 title: Jeera rice recipe | non sticky jeera rice in pressure cooker
-dish_id: null
+dish_id: jeera_rice
 dish_hint: jeera rice
 modality: video
 source:
   type: youtube
   video_id: 8IMIOEGoVQE
   url: https://www.youtube.com/watch?v=8IMIOEGoVQE
+  local_file: eval/data/videos/yt_8IMIOEGoVQE.mp4
 servings_base: null
-gt_status: description_extracted
-ground_truth_basis: video description text only (not verified against video or captions)
+gt_status: verified
+ground_truth_basis: on-screen text overlays read frame by frame on 2026-12-19; no speech (music only) (cup = 240 ml, tsp =
+  5 ml, tbsp = 15 ml)
+speech:
+  languages: []
+  style: no narration; amounts only as burned-in captions
 ingredients:
 - catalog_ref: oil
   name: Oil
-  raw_quantity: 3 tbsp
+  raw_quantity: Oil - 3 tbsp
   g: null
-  ml: null
+  ml: 45
   count: null
   range_g: null
-  range_ml: null
+  range_ml:
+  - 33.8
+  - 56.2
   range_count: null
   to_taste: false
   amount_stated: true
@@ -27,15 +34,18 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
+  t_added: 15
   notes: null
 - catalog_ref: cumin
   name: Cumin
-  raw_quantity: 3 tsp
+  raw_quantity: Cumin - 3 tsp
   g: null
-  ml: null
+  ml: 15
   count: null
   range_g: null
-  range_ml: null
+  range_ml:
+  - 11.2
+  - 18.8
   range_count: null
   to_taste: false
   amount_stated: true
@@ -45,13 +55,14 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
+  t_added: 18
   notes: null
 - catalog_ref: green_chilli
   name: Green chilli
-  raw_quantity: 2-3 chopped
+  raw_quantity: Green chilly - 2-3, chopped
   g: null
   ml: null
-  count: null
+  count: 2.5
   range_g: null
   range_ml: null
   range_count:
@@ -65,15 +76,18 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
+  t_added: 19.5
   notes: null
-- catalog_ref: null
+- catalog_ref: ginger_garlic_paste
   name: Ginger garlic paste
-  raw_quantity: 1 tsp
+  raw_quantity: Ginger garlic paste - 1 tsp
   g: null
-  ml: null
+  ml: 5
   count: null
   range_g: null
-  range_ml: null
+  range_ml:
+  - 3.8
+  - 6.2
   range_count: null
   to_taste: false
   amount_stated: true
@@ -83,15 +97,18 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
-  notes: combined paste; separate ginger/garlic amounts not given
+  t_added: 21
+  notes: null
 - catalog_ref: coriander_leaves
   name: Coriander leaves
-  raw_quantity: 1/4 cup chopped
+  raw_quantity: Coriander leaves - 1/4 cup, chopped
   g: null
-  ml: null
+  ml: 60
   count: null
   range_g: null
-  range_ml: null
+  range_ml:
+  - 36.0
+  - 84.0
   range_count: null
   to_taste: false
   amount_stated: true
@@ -101,15 +118,18 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
+  t_added: 22.5
   notes: null
-- catalog_ref: rice
+- catalog_ref: basmati_rice
   name: Basmati rice
-  raw_quantity: 2 cup
+  raw_quantity: Basmati rice - 2 cup (soaked in water for 15-20 minutes)
   g: null
-  ml: null
+  ml: 480
   count: null
   range_g: null
-  range_ml: null
+  range_ml:
+  - 360.0
+  - 600.0
   range_count: null
   to_taste: false
   amount_stated: true
@@ -119,15 +139,18 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
-  notes: soak 15-20 min
+  t_added: 30
+  notes: null
 - catalog_ref: water
   name: Water
-  raw_quantity: 3 cup
+  raw_quantity: Water - 3 cup
   g: null
-  ml: null
+  ml: 720
   count: null
   range_g: null
-  range_ml: null
+  range_ml:
+  - 540.0
+  - 900.0
   range_count: null
   to_taste: false
   amount_stated: true
@@ -137,33 +160,18 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
+  t_added: 39
   notes: null
 - catalog_ref: salt
   name: Salt
-  raw_quantity: 1.5 tsp, as per taste
+  raw_quantity: Salt - 1.5 tsp
   g: null
-  ml: null
+  ml: 7.5
   count: null
   range_g: null
-  range_ml: null
-  range_count: null
-  to_taste: true
-  amount_stated: true
-  ambiguous_unit: false
-  expected_cut: null
-  expected_coarseness: null
-  expected_size_mm: null
-  expect_nyquist_limited: false
-  essential: true
-  notes: nominal 1.5 tsp
-- catalog_ref: null
-  name: Lemon juice
-  raw_quantity: 2 tsp
-  g: null
-  ml: null
-  count: null
-  range_g: null
-  range_ml: null
+  range_ml:
+  - 4.5
+  - 10.5
   range_count: null
   to_taste: false
   amount_stated: true
@@ -173,6 +181,62 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
-  notes: not in catalog
-steps: []
-notes: Ingredient list only; no method text.
+  t_added: 42
+  notes: null
+- catalog_ref: lemon_juice
+  name: Lemon juice
+  raw_quantity: Lemon juice - 2 tsp
+  g: null
+  ml: 10
+  count: null
+  range_g: null
+  range_ml:
+  - 7.5
+  - 12.5
+  range_count: null
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: null
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  t_added: 44
+  notes: null
+steps:
+- index: 0
+  key: temper
+  summary: Heat 3 tbsp oil in the pressure cooker; add cumin, chopped green chilli, ginger garlic paste and coriander; saute
+    on medium flame
+  t_start: 15
+  t_end: 29
+  done_cues: []
+- index: 1
+  key: add_rice
+  summary: Add 2 cups basmati rice soaked 15-20 minutes; mix well
+  t_start: 30
+  t_end: 38
+  done_cues: []
+- index: 2
+  key: add_water
+  summary: Add 3 cups water, 1.5 tsp salt and 2 tsp lemon juice; mix well on high flame
+  t_start: 39
+  t_end: 50
+  done_cues: []
+- index: 3
+  key: pressure_cook
+  summary: Close and pressure cook for 3 whistles; let the pressure settle
+  t_start: 51
+  t_end: 56
+  done_cues:
+  - 3 whistles
+  - pressure settled
+- index: 4
+  key: fluff_serve
+  summary: Open and fluff the non-sticky jeera rice
+  t_start: 57
+  t_end: 80
+  done_cues: []
+notes: 'Hard case: no speech at all. Every amount is burned-in text, so ASR finds nothing; only the video models (Pegasus/Nova
+  reading on-screen text) can recover the amounts.'

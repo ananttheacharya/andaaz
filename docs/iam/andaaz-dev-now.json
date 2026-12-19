@@ -1,0 +1,78 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BedrockInvokeOurModels",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": [
+        "arn:aws:bedrock:us-east-1:*:inference-profile/us.amazon.nova-2-lite-v1:0",
+        "arn:aws:bedrock:us-east-1:*:inference-profile/us.amazon.nova-2-pro-v1:0",
+        "arn:aws:bedrock:us-east-1:*:inference-profile/us.twelvelabs.pegasus-1-5-v1:0",
+        "arn:aws:bedrock:us-east-1:*:inference-profile/us.twelvelabs.marengo-embed-3-0-v1:0",
+        "arn:aws:bedrock:*::foundation-model/amazon.nova-2-lite-v1:0",
+        "arn:aws:bedrock:*::foundation-model/amazon.nova-2-pro-v1:0",
+        "arn:aws:bedrock:*::foundation-model/twelvelabs.pegasus-1-5-v1:0",
+        "arn:aws:bedrock:*::foundation-model/twelvelabs.marengo-embed-3-0-v1:0",
+        "arn:aws:bedrock:*::foundation-model/amazon.titan-embed-text-v2:0"
+      ]
+    },
+    {
+      "Sid": "BedrockMarengoVideoAsync",
+      "Effect": "Allow",
+      "Action": "bedrock:StartAsyncInvoke",
+      "Resource": [
+        "arn:aws:bedrock:us-east-1::foundation-model/twelvelabs.marengo-embed-3-0-v1:0",
+        "arn:aws:bedrock:us-east-1:*:async-invoke/*"
+      ]
+    },
+    {
+      "Sid": "BedrockReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:GetAsyncInvoke",
+        "bedrock:ListAsyncInvokes",
+        "bedrock:ListFoundationModels",
+        "bedrock:GetFoundationModel",
+        "bedrock:ListInferenceProfiles",
+        "bedrock:GetInferenceProfile"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "FirstCallEnablesMarketplaceModels",
+      "Effect": "Allow",
+      "Action": ["aws-marketplace:ViewSubscriptions", "aws-marketplace:Subscribe"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "MediaBucketObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"],
+      "Resource": "arn:aws:s3:::andaaz-media-*/*"
+    },
+    {
+      "Sid": "MediaBucket",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket", "s3:GetBucketLocation"],
+      "Resource": "arn:aws:s3:::andaaz-media-*"
+    },
+    {
+      "Sid": "TranscribeBatch",
+      "Effect": "Allow",
+      "Action": [
+        "transcribe:StartTranscriptionJob",
+        "transcribe:GetTranscriptionJob",
+        "transcribe:ListTranscriptionJobs",
+        "transcribe:DeleteTranscriptionJob"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "SageMakerInvokeOurEndpoints",
+      "Effect": "Allow",
+      "Action": ["sagemaker:InvokeEndpoint", "sagemaker:InvokeEndpointAsync", "sagemaker:DescribeEndpoint"],
+      "Resource": "arn:aws:sagemaker:us-east-1:*:endpoint/andaaz-*"
+    }
+  ]
+}

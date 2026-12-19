@@ -562,7 +562,8 @@ class _DeterministicBuilder:
             # What mom said about the amount ("about 1 and 1/2 cups of water"), not every later "the water".
             spoken = [m for m in track.mentions if m.channel == "speech" and m.said_as and not m.detail.get("deictic")]
             said = []
-            for m in [m for m in spoken if m.has_quantity or m.vague_kind or m.relative_kind] or spoken[:1]:
+            precise = [m for m in spoken if m.has_quantity and not m.vague_kind]
+            for m in precise or [m for m in spoken if m.vague_kind or m.relative_kind] or spoken[:1]:
                 if m.said_as not in said:
                     said.append(m.said_as)
             ingredient = Ingredient(

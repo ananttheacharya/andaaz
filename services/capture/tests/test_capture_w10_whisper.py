@@ -80,7 +80,7 @@ def test_endpoint_specs() -> None:
     assert container["Image"].startswith("763104351884.dkr.ecr.ap-southeast-2.amazonaws.com/huggingface-pytorch-inference:")
     assert container["Environment"]["HF_TASK"] == "automatic-speech-recognition"
     variant = we.endpoint_config_spec("andaaz-whisper")["ProductionVariants"][0]
-    assert variant["ServerlessConfig"]["MemorySizeInMB"] == 6144 and variant["ModelName"] == "andaaz-whisper"
+    assert variant["ServerlessConfig"]["MemorySizeInMB"] == 3072 and variant["ModelName"] == "andaaz-whisper"
 
 
 def test_deploy_creates_only_what_is_missing() -> None:

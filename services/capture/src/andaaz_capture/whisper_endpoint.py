@@ -28,7 +28,7 @@ DEFAULT_REGION = "ap-southeast-2"
 # AWS's Hugging Face inference container (CPU; serverless endpoints have no GPU).
 DLC_ACCOUNT = "763104351884"
 DLC_TAG = "huggingface-pytorch-inference:2.1.0-transformers4.37.0-cpu-py310-ubuntu22.04"
-MEMORY_MB = 6144  # the serverless maximum; whisper-small needs about 3 GB
+MEMORY_MB = 3072  # this account's serverless quota (the AWS maximum is 6144)
 MAX_CONCURRENCY = 2
 
 
@@ -51,14 +51,14 @@ def model_spec(name: str, role_arn: str, region: str, hf_model: str, image: str 
     }
 
 
-def endpoint_config_spec(name: str) -> dict[str, Any]:
+def endpoint_config_spec(name: str, memory_mb: int = MEMORY_MB) -> dict[str, Any]:
     return {
         "EndpointConfigName": name,
         "ProductionVariants": [
             {
                 "VariantName": "AllTraffic",
                 "ModelName": name,
-                "ServerlessConfig": {"MemorySizeInMB": MEMORY_MB, "MaxConcurrency": MAX_CONCURRENCY},
+                "ServerlessConfig": {"MemorySizeInMB": memory_mb, "MaxConcurrency": MAX_CONCURRENCY},
             }
         ],
     }
@@ -74,13 +74,16 @@ def _exists(call: Any) -> bool:
         raise
 
 
-def deploy(sm: Any, name: str, role_arn: str, region: str, hf_model: str, image: str | None, wait: bool) -> str:
+def deploy(
+    sm: Any, name: str, role_arn: str, region: str, hf_model: str, image: str | None, wait: bool,
+    memory_mb: int = MEMORY_MB,
+) -> str:
     if not _exists(lambda: sm.describe_model(ModelName=name)):
         sm.create_model(**model_spec(name, role_arn, region, hf_model, image))
         print(f"created model {name} ({hf_model})")
     if not _exists(lambda: sm.describe_endpoint_config(EndpointConfigName=name)):
-        sm.create_endpoint_config(**endpoint_config_spec(name))
-        print(f"created serverless endpoint config {name} ({MEMORY_MB} MB)")
+        sm.create_endpoint_config(**endpoint_config_spec(name, memory_mb))
+        print(f"created serverless endpoint config {name} ({memory_mb} MB)")
     if not _exists(lambda: sm.describe_endpoint(EndpointName=name)):
         sm.create_endpoint(EndpointName=name, EndpointConfigName=name)
         print(f"creating endpoint {name} (a few minutes)")
@@ -128,6 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--role-arn", default=os.environ.get("ANDAAZ_SM_ROLE_ARN", ""))
     parser.add_argument("--model", default=DEFAULT_MODEL, help="Hugging Face model id")
     parser.add_argument("--image", default=None, help="override the container image URI")
+    parser.add_argument("--memory-mb", type=int, default=MEMORY_MB, help="serverless memory (1024-6144)")
     parser.add_argument("--no-wait", action="store_true")
     args = parser.parse_args(argv)
 
@@ -137,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "deploy":
         if not args.role_arn:
             parser.error("deploy needs --role-arn (or ANDAAZ_SM_ROLE_ARN)")
-        status = deploy(sm, args.name, args.role_arn, args.region, args.model, args.image, not args.no_wait)
+        status = deploy(sm, args.name, args.role_arn, args.region, args.model, args.image, not args.no_wait, args.memory_mb)
         print(f"{args.name}: {status}")
         return 0 if status in ("InService", "Creating") else 1
     if args.command == "status":

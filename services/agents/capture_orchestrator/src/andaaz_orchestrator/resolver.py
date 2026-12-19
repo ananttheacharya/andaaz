@@ -32,6 +32,11 @@ if TYPE_CHECKING:
 
 MIN_CATALOG_SCORE = 82.0
 MIN_STRICT_RATIO = 85.0
+# Everyday English words a speech model writes when it renders Hinglish in English. They are a letter or
+# two from an ingredient ("turn" ~ "toor", "dine" ~ "dhaniya"?), so never fuzzy-match them.
+NO_FUZZY_WORDS = frozenset(
+    ["turn", "turns", "then", "than", "them", "they", "this", "that", "these", "those", "when", "what", "with", "till", "until", "into", "onto", "over", "make", "made", "take", "keep", "kept", "just", "very", "nice", "good", "well", "done", "side", "time", "also", "once", "more", "less", "same", "each", "both", "much", "some", "till", "heat", "high", "flame", "boil", "boils", "stir", "mix", "pour", "cook", "cooks", "serve", "wash", "dish", "bowl", "plate", "spoon", "cups", "glass", "lid", "water", "from", "your", "here", "there", "gets", "come", "comes", "goes", "look", "looks", "fine"]
+)
 
 # Generic words the catalog cannot settle on its own -> candidate ids in preference order.
 _GENERIC_INGREDIENTS: dict[str, tuple[str, ...]] = {
@@ -198,6 +203,8 @@ class IngredientResolver:
         if not tokens or len(tokens) > 3:
             return None
         if all(t in STOPWORDS for t in tokens) or (len(tokens) == 1 and len(tokens[0]) < 4):
+            return None
+        if len(tokens) == 1 and tokens[0] in NO_FUZZY_WORDS:
             return None
         key = " ".join(tokens)
         with self._lock:

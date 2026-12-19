@@ -10,6 +10,8 @@ to S3 + DynamoDB and the pipeline to an async worker when this is deployed behin
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import html
 import ipaddress
 import json
@@ -23,7 +25,7 @@ from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 import httpx
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -318,3 +320,98 @@ def asset(capture_id: str, name: str) -> FileResponse:
     if not path.exists():
         raise HTTPException(404, "no such asset")
     return FileResponse(path)
+
+
+# ───────────────────────────── live voice ─────────────────────────────
+
+VOICE_ENGINE = os.environ.get("ANDAAZ_VOICE_ENGINE", "nova")  # nova | gemini | mock
+VOICE_FACTORIES: dict[str, Any] | None = None  # tests swap in fakes
+
+
+@app.websocket("/live/voice")
+async def live_voice(ws: WebSocket) -> None:
+    """The learner's voice companion. First text frame: {"type": "start", "recipe_id", "servings"?, "step"?,
+    "lang"?, "engine"?, "voice"?}. Then binary frames are 16 kHz mono PCM16 mic audio; text frames are
+    {"type": "step", "index"}, {"type": "text", "text"} or {"type": "stop"}.
+
+    Server -> phone: {"type": "ready", "engine", "sample_rate", "fallbacks"}; binary 24 kHz PCM16 speech;
+    {"type": "transcript", "role", "text"}, {"type": "interrupted"} (stop playback now), {"type": "turn_end"},
+    {"type": "step_update", "index"}, {"type": "timer", "seconds", "label"}, {"type": "show_mom_clip"},
+    {"type": "error", "code", "message"}. On "voice_unavailable" the phone falls back to on-device speech.
+    """
+    from tools.live_voice import Companion, VoiceUnavailable
+
+    await ws.accept()
+    try:
+        start = await ws.receive_json()
+        if start.get("type") != "start" or not isinstance(start.get("recipe_id"), str):
+            await ws.send_json({"type": "error", "code": "bad_start", "message": "first message must be start"})
+            await ws.close(code=1008)
+            return
+        try:
+            servings = start.get("servings")
+            body = await asyncio.to_thread(recipe, start["recipe_id"], float(servings) if servings else None)
+        except HTTPException as err:
+            await ws.send_json({"type": "error", "code": "no_recipe", "message": str(err.detail)})
+            await ws.close(code=1008)
+            return
+        if not body.get("graph"):
+            await ws.send_json({"type": "error", "code": "no_recipe", "message": "recipe not ready"})
+            await ws.close(code=1008)
+            return
+        companion = Companion(body["graph"], step=int(start.get("step") or 0), lang=str(start.get("lang") or "en-IN"),
+                              engine=str(start.get("engine") or VOICE_ENGINE), voice=start.get("voice"),
+                              factories=VOICE_FACTORIES)
+        try:
+            session = await companion.start()
+        except VoiceUnavailable as err:
+            await ws.send_json({"type": "error", "code": "voice_unavailable", "message": str(err)[:300]})
+            await ws.close()
+            return
+        await ws.send_json({"type": "ready", "engine": session.engine, "sample_rate": 24000,
+                            "fallbacks": companion.failures})
+    except WebSocketDisconnect:
+        return
+
+    async def to_phone() -> None:
+        async for ev in session.events():
+            if ev.type == "audio":
+                await ws.send_bytes(ev.pcm)
+            elif ev.type == "transcript":
+                await ws.send_json({"type": "transcript", "role": ev.role, "text": ev.text})
+            elif ev.type in ("interrupted", "turn_end"):
+                await ws.send_json({"type": ev.type})
+            elif ev.type == "tool":
+                message, result = companion.on_tool(ev.name, ev.args)
+                if message is not None:
+                    await ws.send_json(message)
+                if message and message["type"] == "step_update":
+                    await companion.move_to(message["index"])
+                await session.send_tool_result(ev.id, ev.name, result)
+            elif ev.type == "closed":
+                await ws.send_json({"type": "error", "code": "voice_closed", "message": ev.text})
+                return
+
+    pump = asyncio.create_task(to_phone())
+    try:
+        while not pump.done():
+            msg = await ws.receive()
+            if msg.get("type") == "websocket.disconnect":
+                break
+            if msg.get("bytes"):
+                await session.send_audio(msg["bytes"])
+            elif msg.get("text"):
+                data = json.loads(msg["text"])
+                if data.get("type") == "step":
+                    await companion.move_to(int(data.get("index") or 0))
+                elif data.get("type") == "text" and data.get("text"):
+                    await session.send_text(str(data["text"])[:500])
+                elif data.get("type") == "stop":
+                    break
+    except (WebSocketDisconnect, ValueError):
+        pass
+    finally:
+        await session.close()  # never leave an upstream Nova/Gemini session open after the phone goes
+        pump.cancel()
+        with contextlib.suppress(asyncio.CancelledError, Exception):
+            await pump

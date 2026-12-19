@@ -126,6 +126,45 @@ Recipe building without Bedrock: the orchestrator's offline (rule-based) builder
 shows speech alone finds 94% of ingredients on the fixtures. Vision (W3 Nova) has no replacement yet;
 Rekognition DetectLabels on keyframes is the candidate if IAM is added and the plan allows it.
 
+## Speech accuracy on AWS and the demo path (2026-12-20 early)
+
+`ANDAAZ_MEDIA_BUCKET=andaaz-media-926663363479-ap-southeast-2 uv run python -m andaaz_eval.voice_eval`
+(endpoint up first). Polly Kajal reads each fixture's script, W10 hears it on SageMaker, the rule-based
+builder makes the recipe. The Indic scripts are hand-written in Devanagari (`eval/fixtures/devanagari/`)
+so Kajal's Hindi voice reads natural Hindi/Marathi. Clean studio speech, so treat these as upper bounds.
+
+| 5 fixtures | dish | ingredient recall | precision | essential recall | amounts in range |
+|---|---|---|---|---|---|
+| perfect transcript (no ASR) | 1.00 | 0.95 | 1.00 | 1.00 | 0.96 |
+| W10 auto (Whisper picks; Hinglish comes out in English) | 1.00 | **0.54** | 0.74 | 0.60 | 0.74 |
+| W10 `capture` (forced Hindi/Marathi, Devanagari, word times) | 1.00 | 0.30 | 0.72 | 0.29 | 0.78 |
+| W10 auto, Kajal's English voice reading romanized Hinglish | 1.00 | 0.44 | 0.76 | 0.46 | 0.67 |
+
+- **Speech recognition is the bottleneck**: the builder finds 95% of ingredients from exact words, about
+  half through whisper-small. Auto mode is the better default; it sometimes squashes a long Hindi passage
+  into a few English words (gajar halwa: "2 tbsp. Ghee. Add 1 tbsp. Cumin seeds..."). Forced Hindi keeps
+  mom's own words and word times but whisper-small's Hindi spelling is poor ("गी" for घी, "दूड" for दूध).
+- Tried and dropped: `vasista22/whisper-hindi-small` (Hindi fine-tune) took ~135 s per 29 s chunk on
+  serverless CPU, past the 60 s invoke limit. Bigger Whisper models don't fit the account's 3 GB
+  serverless quota; a GPU instance endpoint would, but that is the Paid plan's credit.
+- Builder fixes found by the eval: 2-letter Devanagari words count (घी), टेबलस्पून/टीस्पून and Marathi
+  दोन/पाच are amounts, everyday English words never fuzzy-match ("turn" was toor dal).
+- **Fusion weights were not learned** (Plan A step 6): only one speech witness runs on this account, so
+  there is nothing to weigh against. The hand-set priors stay.
+
+**Demo path, all on AWS without Bedrock** (checked end to end):
+
+    uv run python -m andaaz_capture.whisper_endpoint deploy --role-arn arn:aws:iam::926663363479:role/AndaazSageMakerExecutionRole
+    ANDAAZ_API_MOCK=0 ANDAAZ_API_NO_BEDROCK=1 ANDAAZ_ENABLE_WHISPER=1 ANDAAZ_ENABLE_POLLY=1 \
+      AWS_REGION=ap-southeast-2 ANDAAZ_STORAGE_BACKEND=local uv run uvicorn tools.api:app --port 8000
+    # ...demo...
+    uv run python -m andaaz_capture.whisper_endpoint delete
+
+Upload a video → W10 Whisper (SageMaker) + W7 geometry → rule-based recipe → `GET /recipes/{id}/voice`
+gives Kajal audio for every step and question. A narrated chai video gave all 6 ingredients right and 9
+voice lines with audio. The first call after deploy is a ~45 s cold start: warm it with
+`whisper_endpoint test clip.flac` before demoing.
+
 ## Plan A (next steps, in order)
 1. Verify AWS access; create the media bucket in us-east-1 if missing.
 2. Build a Transcribe custom vocabulary (`hi-IN`, `en-IN`) from the ingredient catalog synonyms and wire

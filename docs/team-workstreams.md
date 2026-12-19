@@ -53,6 +53,7 @@ With 3 people, A also takes D's infra, and C takes the REST API.
 - [ ] **s6** AgentCore Runtime WebSocket echo with a Cognito JWT; record the round-trip time.
 - [ ] **s7** Strands Agent + Astra tool calling.
 - [ ] **B:** ARCore Raw Depth on each team phone. Check the device support list.
+- [ ] **s9** Languages: Polly voices and streaming Transcribe for hi/kn/mr/ta/te. Also check whether ARCore can run while the phone records video (mom's "show the katori").
 
 ### Freeze contracts (end of Day 0)
 - [ ] `schemas/recipe_graph.schema.json` v1.0

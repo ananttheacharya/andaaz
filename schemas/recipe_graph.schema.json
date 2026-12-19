@@ -67,6 +67,7 @@
         "title": { "type": "string" },
         "title_native": { "$ref": "#/$defs/nullable_string" },
         "dish_ref": { "type": ["string", "null"], "description": "dishes_catalog.id" },
+        "final_photo": { "anyOf": [{ "$ref": "#/$defs/asset" }, { "type": "null" }], "description": "Mom's photo of the finished dish: cover image and final reference for the learner" },
         "cuisine": { "$ref": "#/$defs/nullable_string" },
         "region": { "$ref": "#/$defs/nullable_string" },
         "festival_tags": { "type": "array", "items": { "type": "string" } },
@@ -256,7 +257,9 @@
         "asset": { "$ref": "#/$defs/asset" },
         "priority": { "type": "integer", "minimum": 1, "maximum": 5 },
         "status": { "type": "string", "enum": ["open", "answered", "dismissed"] },
-        "answer": { "$ref": "#/$defs/nullable_string" }
+        "answer": { "$ref": "#/$defs/nullable_string" },
+        "asked_during": { "type": "string", "enum": ["recording", "follow_up"], "description": "recording = asked live while mom cooked; follow_up = picture question after upload" },
+        "options": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/asset" }, "description": "Photos mom can tap instead of speaking, e.g. her bowls" }
       }
     },
 

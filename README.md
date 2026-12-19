@@ -22,7 +22,7 @@ Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, Dec 17–20 2026),
                         ├─ W7     SageMaker: SAM 3 + Depth Anything 3 → bowl sizes, fill volumes (ml)
                         ├─ W8     TwelveLabs Marengo 3.0 (Bedrock)   moment search index
                         └─► Orchestrator agent (Strands + GPT-6.3 Astra on Bedrock, AgentCore Runtime)
-                              → Verifier agent → ≤5 questions for mom → Recipe Graph (S3 + Aurora)
+                              → Verifier agent → ≤3 questions for mom → Recipe Graph (S3 + Aurora)
 
  Learner's phone ── ARCore + MediaPipe + YAMNet (on-device) ──WSS──► AgentCore "live-companion"
                     bowl metrology · events · reference compare (Nova 2 Lite) · reasoning (Astra) · Transcribe ⇄ Polly
@@ -37,6 +37,7 @@ Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, Dec 17–20 2026),
 | [model-selection.md](docs/model-selection.md) | Why each video and speech model was chosen, with sources |
 | [architecture.md](docs/architecture.md) | System diagram and the capture, classic and live flows |
 | [capture-engine.md](docs/capture-engine.md) | Deep Capture passes, witnesses, orchestrator tools, verifier |
+| [mom-ux.md](docs/mom-ux.md) | Mom's capture UX: heads-up tips, live voice questions, final dish photo, recipe card |
 | [perception-spec.md](docs/perception-spec.md) | On-device perception, metrology algorithms, evaluators, policy |
 | [data-model.md](docs/data-model.md) | Aurora schema overview (ERD) |
 | [api-contract.md](docs/api-contract.md) | REST endpoints and the live WebSocket protocol |

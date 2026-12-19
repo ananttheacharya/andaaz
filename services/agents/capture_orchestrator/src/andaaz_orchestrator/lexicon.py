@@ -142,7 +142,7 @@ tawa tava cooker kukar bartan plate thali katori chammach chamach chammache spoo
 jar dabba ladle karchi chimta belan chakla mixie grinder mixer lid dhakkan kitchen recipe dish chai
 khana khaana nashta tiffin ras leaves leaf seeds seed powder paste flakes juice pieces piece tukde
 tukda dana daane dane daana daal_do colour color rang gehra halka bhoora bhura sunehra golden brown
-dark light thick thin gaadha patla smooth texture smell khushboo swaad taste mazedaar tasty dal
+spices spice ingredients ingredient dark light thick thin gaadha patla smooth texture smell khushboo swaad taste mazedaar tasty dal
 """
 STOPWORDS: frozenset[str] = frozenset(
     w for block in (_HINDI_FUNCTION, _HINDI_VERBS, _MARATHI, _DRAVIDIAN, _ENGLISH, _KITCHEN_NOT_INGREDIENT)

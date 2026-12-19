@@ -574,11 +574,11 @@ def merge_witnesses(
         mentions += [_from_speech(m) for m in tl.speech.mentions]
         _speech_events(tl)
         if dish_ref is None:
-            for cand in tl.speech.dish_candidates:
-                if cand.get("source") == "transcript":
-                    dish_ref, dish_score = cand["id"], float(cand["score"])
-                    dish_record = catalog.get_dish(dish_ref)
-                    break
+            spoken = sorted((c for c in tl.speech.dish_candidates if c.get("source") in ("transcript", "transcript_mention")),
+                            key=lambda c: c["source"] != "transcript")  # "we'll make X" beats a passing mention
+            if spoken:
+                dish_ref, dish_score = spoken[0]["id"], float(spoken[0]["score"])
+                dish_record = catalog.get_dish(dish_ref)
 
     for name, env in envs.items():
         if is_asr_witness(name, env):
@@ -589,7 +589,7 @@ def merge_witnesses(
     for name, env in envs.items():
         if name.startswith("w7_") and not is_asr_witness(name, env):
             mentions = _geometry_items(tl, name, env, mentions, resolver)
-    mentions = _link_deictic(tl, mentions)
+    mentions = _link_deictic(tl, mentions, resolver)
     mentions = _unify_unknowns(mentions)
     tl.tracks = _build_tracks(mentions, resolver)
     _attach_hand_volume(tl)
@@ -978,25 +978,65 @@ def _mention_for(
 # ───────────────────────────── linking & tracks ─────────────────────────────
 
 
-def _link_deictic(tl: MergedTimeline, mentions: list[ExtractedMention]) -> list[ExtractedMention]:
-    """"ab ye daal do": attach the spoken addition to what the camera saw being added."""
+def _link_deictic(tl: MergedTimeline, mentions: list[ExtractedMention],
+                  resolver: IngredientResolver | None = None) -> list[ExtractedMention]:
+    """"ab ye daal do": attach the spoken addition to what the camera saw being added.
+
+    Without a camera add, fall back to what she showed earlier ("I have two cloves ... now put these in"):
+    "this leaves" / "these spices" take the shown items they name, "these things" the latest group shown.
+    """
     out: list[ExtractedMention] = []
+    linked: set[str] = set()
     for m in mentions:
         if m.kind != "deictic":
             out.append(m)
             continue
         visuals = [v for v in mentions if v.kind == "ingredient" and v.visual_add
                    and abs(v.t - m.t) <= DEICTIC_WINDOW_S]
-        if not visuals:
+        targets = visuals or _shown_targets(m, mentions, linked, resolver)
+        if not targets:
             tl.unresolved_deictic.append(m)
             continue
-        for v in visuals:
+        for v in targets:
+            linked.add(v.key)
             out.append(ExtractedMention(
                 source=m.source, channel="speech", key=v.key, catalog_ref=v.catalog_ref, name=v.name, t=m.t,
                 t_end=m.t_end, confidence=round(min(m.confidence, v.confidence), 3), quote=m.quote,
-                said_as=m.said_as, add_verb=True, unknown=v.unknown, detail={"deictic": True},
+                said_as=m.said_as, add_verb=True, unknown=v.unknown,
+                detail={"deictic": True, **({} if visuals else {"linked_to": "shown"})},
             ))
     return out
+
+
+_DEICTIC_FILLER = frozenset({"this", "these", "that", "those", "ye", "yeh", "isko", "inko", "put", "in", "here",
+                             "into", "it", "them", "all", "now", "add", "daal", "daalo", "do", "the", "crushed"})
+
+
+def _shown_targets(m: ExtractedMention, mentions: list[ExtractedMention], linked: set[str],
+                   resolver: IngredientResolver | None) -> list[ExtractedMention]:
+    added_before = {x.key for x in mentions if x.kind == "ingredient" and x.add_verb and x.t < m.t}
+    pool: dict[str, ExtractedMention] = {}
+    for x in sorted(mentions, key=lambda x: x.t):
+        if (x.kind == "ingredient" and x.channel == "speech" and x.measure_verb and not x.add_verb and x.t < m.t
+                and x.key not in added_before and x.key not in linked):
+            pool.setdefault(x.key, x)
+    if not pool:
+        return []
+    words = {w.rstrip("s") for w in tokenize_text(m.said_as or m.quote or "")} - _DEICTIC_FILLER
+
+    def named(x: ExtractedMention) -> bool:
+        record = (resolver.record(x.catalog_ref) if resolver and x.catalog_ref else None) or {}
+        names = {w.rstrip("s") for w in tokenize_text(x.name)}
+        return bool(words & names) or ("spice" in words and str(record.get("category", "")).startswith("spice"))
+
+    hits = [x for x in pool.values() if named(x)]
+    if hits or words - {"thing", "cheez", "saman", "sab"}:
+        return hits  # it named something; only what it named
+    group = sorted(pool.values(), key=lambda x: x.t)
+    k = len(group) - 1
+    while k > 0 and group[k].t - group[k - 1].t <= 4.0:  # the latest run of things shown together
+        k -= 1
+    return group[k:]
 
 
 def _unify_unknowns(mentions: list[ExtractedMention]) -> list[ExtractedMention]:
@@ -1171,7 +1211,47 @@ def _speech_segments(tl: MergedTimeline) -> list[StepSegment]:
         if not ms and not verbs and not any(c.done_visual or c.done_audio or c.is_tip for c in sentence_clauses):
             continue
         segments.append(seg)
-    return segments
+    return _coalesce_narration(segments, speech)
+
+
+_HEAT_TECHNIQUES = frozenset({
+    "bhunna", "tadka", "baghar", "dum", "dhungar", "ubaalna", "kadhna", "dheemi_aanch", "pressure_cook", "bhaap_steam",
+    "talna", "shallow_fry", "sekna_roast_tawa", "phulana_puff", "dry_roast", "saute", "stir_fry", "tandoor_roast",
+    "bake", "grill", "broil", "simmer", "blanch", "poach", "braise", "temper_oil", "caramelize", "deglaze",
+})
+
+
+def _coalesce_narration(segments: list[StepSegment], speech: SpeechExtraction) -> list[StepSegment]:
+    """Narrated videos repeat themselves ("let it boil ... now it's boiling") and chat between steps.
+
+    A new step starts when something is first added (a new named or a "put these in" ingredient), when a prep technique
+    the step doesn't have yet begins (crush, strain), or when a step that already has a heat technique gets a
+    different one (fry, then simmer). Repeats, chatter and the first heat after an add ("add the milk ... let
+    it boil") continue the current step.
+    """
+    clauses = {c.index: c for c in speech.clauses}
+    out: list[StepSegment] = []
+    heat: set[str] = set()
+    prep: set[str] = set()
+    seen: set[str] = set()
+    for seg in segments:
+        cs = [clauses[i] for i in seg.clause_indices if i in clauses]
+        seg_tech = {t for c in cs for t in c.techniques}
+        seg_heat, seg_prep = seg_tech & _HEAT_TECHNIQUES, seg_tech - _HEAT_TECHNIQUES
+        # "now the water is boiling" names the water again; only a first mention is an addition.
+        adds = bool(set(seg.ingredient_refs) - seen) or any(c.deictic and c.add_verb for c in cs)
+        seen |= set(seg.ingredient_refs)
+        if out and not adds and seg_prep <= prep and (not heat or seg_heat <= heat):
+            prev = out[-1]
+            prev.summary = f"{prev.summary}; {seg.summary}"
+            prev.t_end = max(prev.t_end, seg.t_end)
+            prev.clause_indices += seg.clause_indices
+            prev.ingredient_refs += [r for r in seg.ingredient_refs if r not in prev.ingredient_refs]
+            heat |= seg_heat
+            continue
+        out.append(seg)
+        heat, prep = set(seg_heat), set(seg_prep)
+    return out
 
 
 def _is_seasoning(tl: MergedTimeline, ref: str | None) -> bool:

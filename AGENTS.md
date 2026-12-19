@@ -31,6 +31,7 @@ The camera checks in live mode depend on these fields of a step's `checks[]`:
 If you rename, remove or change the meaning of any of these, write it in the contract log first and tell the other side.
 
 ### Contract log (newest first)
+- 2026-12-19, recipe: live voice protocol at `/live/voice` (see `tools/api.py`): phone sends `start`, 16 kHz PCM16 binary, `step`, `text`, `narrate`, `stop`; server sends `ready`, 24 kHz PCM16 binary, `transcript`, `interrupted`, `turn_end`, `step_update`, `timer`, `show_mom_clip`, `error` (`voice_unavailable` = use on-device speech). Learner display: kitchen rounding and counts for whole items (`HttpRepository.amount`).
 - 2026-12-19, recipe: mom's questions no longer contain ml or g (`spoken_amount`). A W7 colour measured with `white_balance_reference: "self"` stays evidence only and is never written to `color_ref_lab`. The region is us-east-1, not Sydney.
 - 2026-12-18, learner: no graph changes. The live fill check uses the tighter of `tolerance.rel` and ±15% for a match. The recipe can still request a narrower band.
 - 2026-12-18, learner: `color_ref_lab` must be measured with surround white balance (`andaaz_metrology.color.mean_lab(..., reference_mask=surround_reference_mask(...))`, PR #5). Recipes measured the old way give wrong doneness matches. **Recipe side: re-measure existing recipes.**
@@ -70,11 +71,11 @@ _Updated 2026-12-18_
 - **Known limits:** until the ARCore scan is verified, other bowls may be treated as the weighed katori's size and be off, sometimes a lot. Accuracy also depends on camera angle: an earlier pour at a lower angle read 45 g as 54–58 ml. While pouring, readings lead the scale, so "mom's amount" can show a few ml early. A steel rim against a white wall at a low angle may not be found: look down more steeply. Clear water still needs an empty, still bowl at the start.
 
 ### Recipe-making side (Anant)
-_Updated 2026-12-19_
-- **Done:** capture pipeline (witnesses W0–W8, ASR fusion, orchestrator, verifier, clarify), catalog, metrology, REST API for mom's side. Mom's questions have no ml. Doneness colour is surround-balanced only. A run with no speech or video witness now warns.
-- **Now:** megamerge of #1–#5 into `main` (#6). 702 Python tests pass; the API ingest end to end on 4 CC clips passes with mock models.
-- **Next:** live run on AWS (`bharat-builds`, us-east-1): spikes first, then the 4 clips; confirm the Nova 2 Pro ID (preview) or stay on Nova 2 Lite. Return capture `warnings` from `GET /recipes/{id}`.
-- **Known limits:** no real model has been called yet. Mock mode returns the same chai recipe for every video.
+_Updated 2026-12-19, branch `recipe/live-aws-eval`_
+- **Done:** verified eval labels (chai: spoken; jeera rice: on-screen text only) + `andaaz_eval.score`. Real-captions run on chai: dish, recall 1.0, precision 1.0, quantities 0.86, add order tau 1.0 (from 0.40 precision / 26 steps). API modes `ANDAAZ_API_MODE=mock|offline|live`; responses carry `warnings`/`error`. Mom gets at most 3 questions, none read-backs; her spoken answer to "tell us the recipe" rebuilds it. Paste-a-link: YouTube works again (yt-dlp JS runtime + merged streams), recipe pages without invented ingredients. Live voice companion `/live/voice` (Nova 2 Sonic default, Gemini Live switchable, mock) + Android `LiveVoice`. OpenCV 4.12: the app is 16 KB page-size compatible; your on-device replay tests pass on it.
+- **Now:** waiting on AWS: the IAM user has no permissions yet (attach `docs/iam/andaaz-dev-now.json`, create an `andaaz-media-*` bucket in us-east-1). Gemini needs `GEMINI_API_KEY`.
+- **Next:** live Bedrock run on chai + jeera rice (the no-speech case needs Pegasus/Nova to read on-screen text), then Nova Sonic voice on a phone.
+- **Known limits:** steps from a written web page merge its alternative methods. Nova/Gemini voice untested against the real services.
 
 ## Asks for the other side
 - **To recipe side:** re-measure `color_ref_lab` with surround white balance (see contract log). New captures get it automatically; recipes saved before this still need re-measuring.

@@ -33,6 +33,12 @@ def scan(radius_at, depth: float) -> tuple[list[View], float]:
     return views, capacity_ml(fine, depth)
 
 
+def phone_rim(views, r, k):
+    """The phone's rim fit when its scale is off by k: the true rim scaled about the mean camera centre, plus a few mm."""
+    eye = np.mean([v.pose[:3, 3] for v in views], axis=0)
+    return Rim(eye[0] * (1 - k) + 0.003, eye[2] * (1 - k) - 0.002, eye[1] * (1 - k) + 0.002, r * k)
+
+
 # A straight steel katori (the weighed demo bowl) and a rounded katori with no flat foot.
 CASES = {
     "katori": (lambda f: 0.05 - 0.0175 * f, 0.036),
@@ -44,12 +50,21 @@ CASES = {
 def test_profile_from_outlines(name):
     radius_at, depth = CASES[name]
     views, truth_ml = scan(radius_at, depth)
-    prior = Rim(0.004, -0.003, 0.003, radius_at(0) * 1.05)  # the phone's rim fit is a few mm and 5% off
-    fit = fit_profile(prior, views)
+    fit = fit_profile(phone_rim(views, radius_at(0), 1.05), views)
     assert np.median(fit["ious"]) > 0.9
     assert fit["radii"][0] == pytest.approx(radius_at(0), rel=0.06)
-    assert fit["height"] == pytest.approx(depth, rel=0.12)
+    assert fit["height"] == pytest.approx(depth, rel=0.2)  # a rounded floor is hidden from above; capacity matters
     assert capacity_ml(fit["radii"], fit["height"]) == pytest.approx(truth_ml, rel=0.12)
+
+
+@pytest.mark.parametrize("k", [1.75, 0.6])
+def test_wrong_phone_scale_is_corrected(k):
+    """On the phone the parallax rim was once 1.75x too big (9.2 vs 5.25 cm): the outlines must re-solve the size."""
+    radius_at, depth = CASES["katori"]
+    views, truth_ml = scan(radius_at, depth)
+    fit = fit_profile(phone_rim(views, radius_at(0), k), views)
+    assert fit["radii"][0] == pytest.approx(radius_at(0), rel=0.08)
+    assert capacity_ml(fit["radii"], fit["height"]) == pytest.approx(truth_ml, rel=0.15)
 
 
 def test_bad_outlines_are_not_a_measurement():

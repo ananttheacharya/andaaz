@@ -55,13 +55,15 @@ internal object BowlAi {
     fun jpeg(image: Image): ByteArray {
         val w = image.width; val h = image.height
         val nv21 = ByteArray(w * h * 3 / 2)
-        val y = image.planes[0]
-        for (row in 0 until h) { y.buffer.position(row * y.rowStride); y.buffer.get(nv21, row * w, w) }
+        // ARCore's planes hand out a new buffer on every getBuffer() call: take each once.
+        val y = image.planes[0]; val yb = y.buffer
+        for (row in 0 until h) { yb.position(row * y.rowStride); yb.get(nv21, row * w, w) }
         val u = image.planes[1]; val v = image.planes[2]
+        val ub = u.buffer; val vb = v.buffer
         var o = w * h
         for (row in 0 until h / 2) for (col in 0 until w / 2) {
-            nv21[o++] = v.buffer.get(row * v.rowStride + col * v.pixelStride)
-            nv21[o++] = u.buffer.get(row * u.rowStride + col * u.pixelStride)
+            nv21[o++] = vb.get(row * v.rowStride + col * v.pixelStride)
+            nv21[o++] = ub.get(row * u.rowStride + col * u.pixelStride)
         }
         val out = ByteArrayOutputStream()
         YuvImage(nv21, ImageFormat.NV21, w, h, null).compressToJpeg(Rect(0, 0, w, h), 85, out)

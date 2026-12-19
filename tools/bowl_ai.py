@@ -88,10 +88,16 @@ def radii_for(r0: float, base: float, power: float) -> np.ndarray:
     return r0 * (1 - (1 - base) * f ** power)
 
 
-def profile(params: np.ndarray, rim: Rim) -> tuple[Rim, np.ndarray, float]:
-    ds, dx, dz, dh, hr, base, power = params
-    r0 = rim.r * (1 + ds)
-    return Rim(rim.cx + dx, rim.cz + dz, rim.h + dh, r0), radii_for(r0, base, power), rim.r * hr
+def profile(params: np.ndarray, rim: Rim, eye: np.ndarray) -> tuple[Rim, np.ndarray, float]:
+    """params: log of the size correction, centre/height nudges, height/rim, floor ratio, roundness. The phone's
+    metric rim can be off by 2x, so the size is re-solved here: scaling the bowl about the mean camera centre [eye]
+    keeps it looking the same from there, and the other views' parallax decides the true size."""
+    ls, dx, dz, dh, hr, base, power = params
+    k = float(np.exp(ls))
+    r0 = rim.r * k
+    moved = Rim(eye[0] + k * (rim.cx - eye[0]) + dx, eye[2] + k * (rim.cz - eye[2]) + dz,
+                eye[1] + k * (rim.h - eye[1]) + dh, r0)
+    return moved, radii_for(r0, base, power), r0 * hr
 
 
 def iou(a: np.ndarray, b: np.ndarray) -> float:
@@ -147,21 +153,22 @@ def fit_profile(rim: Rim, views: list[View]) -> dict:
     from scipy.optimize import minimize
 
     targets = [Target(v.mask) for v in views]
-    bounds = [(-0.15, 0.15), (-0.015, 0.015), (-0.015, 0.015), (-0.02, 0.02), (0.25, 1.6), (0.3, 1.0), (0.6, 4.0)]
+    eye = np.mean([v.pose[:3, 3] for v in views], axis=0)
+    bounds = [(-0.75, 0.75), (-0.015, 0.015), (-0.015, 0.015), (-0.02, 0.02), (0.25, 1.6), (0.3, 1.0), (0.6, 4.0)]
 
     def loss(x: np.ndarray) -> float:
-        r, radii, height = profile(x, rim)
+        r, radii, height = profile(x, rim, eye)
         return float(np.mean([t.error(outline_points(r, radii, height, v)) for v, t in zip(views, targets)]))
 
-    # Start from the best of a coarse grid of bowl shapes, then refine once.
-    starts = [np.array([0, 0, 0, 0, hr, base, power], float)
+    # Start from the best of a coarse grid of sizes and bowl shapes, then refine once.
+    starts = [np.array([ls, 0, 0, 0, hr, base, power], float) for ls in (-0.5, 0.0, 0.5)
               for hr in (0.5, 0.75, 1.0) for base in (0.5, 0.7) for power in (1.0, 2.0)]
     x0 = min(starts, key=loss)
-    best = minimize(loss, x0, method="Powell", bounds=bounds, options={"xtol": 1e-3, "ftol": 1e-4, "maxfev": 1500})
-    r, radii, height = profile(best.x, rim)
+    best = minimize(loss, x0, method="Powell", bounds=bounds, options={"xtol": 1e-3, "ftol": 1e-4, "maxfev": 2500})
+    r, radii, height = profile(best.x, rim, eye)
     ious = [iou(silhouette(r, radii, height, v, scale=1.0), v.mask) for v in views]
     errors = [t.error(outline_points(r, radii, height, v)) for v, t in zip(views, targets)]
-    return {"rim": r, "radii": radii, "height": height, "ious": ious, "px": errors}
+    return {"rim": r, "radii": radii, "height": height, "ious": ious, "px": errors, "size_fix": float(np.exp(best.x[0]))}
 
 
 # shortcut: outside silhouette treated as the inside of thin steel (1 mm wall, 2 mm floor and foot); thick ceramic
@@ -194,6 +201,7 @@ def measure(rim: Rim, views: list[View]) -> dict:
         "status": "accepted",
         "method": "sam_silhouette_profile",
         "rim_cm": round(float(radii[0]) * 100, 3),
+        "rim_world": [fit["rim"].cx, fit["rim"].cz, fit["rim"].h],
         "depth_cm": round(depth * 100, 3),
         "profile_cm": [round(float(r) * 100, 3) for r in radii],
         "capacity_ml": round(capacity_ml(radii, depth), 1),
@@ -201,6 +209,7 @@ def measure(rim: Rim, views: list[View]) -> dict:
         "iou": round(quality, 3),
         "ious": [round(q, 3) for q in fit["ious"]],
         "px_error": [round(e, 2) for e in fit["px"]],
+        "size_fix": round(fit["size_fix"], 3),  # fitted size / the phone's rim size
     }
 
 
@@ -252,7 +261,8 @@ def save_overlays(scan_id: str, rim: Rim, views: list[View], result: dict) -> No
     (out / "result.json").write_text(json.dumps(result, indent=2))
     fitted = None
     if result.get("status") == "accepted":
-        fitted = (Rim(rim.cx, rim.cz, rim.h, result["profile_cm"][0] / 100), np.array(result["profile_cm"]) / 100,
+        c = result["rim_world"]
+        fitted = (Rim(c[0], c[1], c[2], result["profile_cm"][0] / 100), np.array(result["profile_cm"]) / 100,
                   result["depth_cm"] / 100)
     for i, v in enumerate(views):
         img = v.image.copy()
@@ -308,13 +318,16 @@ def create_app():
             rim, views = parse(json.loads(raw))
         except (KeyError, ValueError, TypeError) as e:
             raise HTTPException(400, f"bad scan: {e}") from e
+        scan_id = time.strftime("%Y%m%d-%H%M%S")
+        out = Path(os.environ.get("ANDAAZ_BOWL_SCANS", "D:/andaaz-ml/scans")) / scan_id
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "scan.json").write_bytes(raw)  # for offline replay: python -m tools.bowl_ai <scan folder>
         t0 = time.perf_counter()
         for v in views:
             v.mask = outline(v, rim)
         t1 = time.perf_counter()
         result = measure(rim, views)
         result["ms"] = {"sam": round((t1 - t0) * 1000), "fit": round((time.perf_counter() - t1) * 1000)}
-        scan_id = time.strftime("%Y%m%d-%H%M%S")
         result["scan_id"] = scan_id
         save_overlays(scan_id, rim, views, result)
         print("bowl-scan", json.dumps({k: v for k, v in result.items() if k != "ious"}), flush=True)
@@ -324,3 +337,14 @@ def create_app():
 
 
 app = create_app()
+
+
+if __name__ == "__main__":  # replay a saved scan: python -m tools.bowl_ai D:/andaaz-ml/scans/<id>
+    import sys
+    src = Path(sys.argv[1])
+    rim0, vs = parse(json.loads((src / "scan.json").read_text()))
+    for v in vs:
+        v.mask = outline(v, rim0)
+    res = measure(rim0, vs)
+    save_overlays(src.name + "-replay", rim0, vs, res)
+    print(json.dumps({k: v for k, v in res.items() if k not in ("ious", "px_error")}))

@@ -108,6 +108,20 @@ endpoint to actually start is only known once it's deployed. Untested guesses: t
 (`huggingface-pytorch-inference:2.1.0-transformers4.37.0-cpu-py310-ubuntu22.04`, override with `--image`)
 and whisper-small's speed on a serverless CPU.
 
+**Run on AWS, 2026-12-19 night (after Parth added the role `AndaazSageMakerExecutionRole` and the
+permissions):** the plan let the serverless endpoint start. The account's serverless memory quota is
+**3072 MB** (6144 was refused), and whisper-small fits. A 19 s clip took 44 s cold and 12 s warm; the
+endpoint was ready about 2.5 minutes after create. Whisper turns Hinglish into **English** ("adrak" →
+"ginger", "chai patti" → "tea powder") but keeps every amount. End to end, a 50 s Polly Kajal Hinglish
+voice-over of masala chai over a test video (W10 + W7, offline builder, no Bedrock) gave all 6
+ingredients with the right amounts in 35 s. Fixed on the way: "turn" was fuzzy-matched to toor dal (now
+everyday English words never fuzzy-match), "tea powder" is now a tea_leaves synonym, and AWS clients fall
+back to env keys when the `bharat-builds` profile doesn't exist. The endpoint was **deleted** after the
+test, as Parth asked: redeploy with `--role-arn arn:aws:iam::926663363479:role/AndaazSageMakerExecutionRole`.
+
+Probe after Parth's changes: **Rekognition DetectLabels/DetectText work** (it read "HALDI 1 TSP" off a test
+image); Translate and Comprehend are PLAN-blocked.
+
 Recipe building without Bedrock: the orchestrator's offline (rule-based) builder already works; the eval
 shows speech alone finds 94% of ingredients on the fixtures. Vision (W3 Nova) has no replacement yet;
 Rekognition DetectLabels on keyframes is the candidate if IAM is added and the plan allows it.

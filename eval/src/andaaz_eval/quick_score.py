@@ -1,4 +1,7 @@
-"""Score a Recipe Graph against a verified label (eval/labels/*.recipe.yaml).
+"""Quick label score: a Recipe Graph against a verified label (eval/labels/*.recipe.yaml), one call.
+
+The full harness with ablations and question recall is ``andaaz_eval.score`` (branch
+``claude/focused-dirac-k4r373``); this one adds the add-order Kendall tau and step counts.
 
 Metrics (docs/eval.md, the subset we need first):
 - ingredient recall over the label's essential ingredients, and precision over the graph's ingredients
@@ -6,7 +9,7 @@ Metrics (docs/eval.md, the subset we need first):
   plus the median |log2(predicted / true)| (1.0 = off by a factor of two)
 - order: Kendall tau between the label's add times and the graph's first use of each matched ingredient
 
-Run:  uv run python -m andaaz_eval.score <graph.json> <label.yaml>
+Run:  uv run python -m andaaz_eval.quick_score <graph.json> <label.yaml>
 """
 
 from __future__ import annotations

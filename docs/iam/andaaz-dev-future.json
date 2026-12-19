@@ -38,13 +38,13 @@
         "rds-data:ExecuteStatement", "rds-data:BatchExecuteStatement",
         "rds-data:BeginTransaction", "rds-data:CommitTransaction", "rds-data:RollbackTransaction"
       ],
-      "Resource": "arn:aws:rds:us-east-1:*:cluster:andaaz-*"
+      "Resource": "arn:aws:rds:*:*:cluster:andaaz-*"
     },
     {
       "Sid": "AndaazSecrets",
       "Effect": "Allow",
       "Action": "secretsmanager:GetSecretValue",
-      "Resource": "arn:aws:secretsmanager:us-east-1:*:secret:andaaz/*"
+      "Resource": "arn:aws:secretsmanager:*:*:secret:andaaz/*"
     },
     {
       "Sid": "AgentCoreLiveCompanion",
@@ -63,7 +63,7 @@
       "Effect": "Allow",
       "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
       "Resource": [
-        "arn:aws:bedrock:us-east-1:*:inference-profile/us.openai.gpt-6.3-astra",
+        "arn:aws:bedrock:*:*:inference-profile/*.openai.gpt-6.3-astra",
         "arn:aws:bedrock:*::foundation-model/openai.gpt-6.3-astra*"
       ]
     },
@@ -78,8 +78,8 @@
       "Effect": "Allow",
       "Action": ["logs:GetLogEvents", "logs:FilterLogEvents", "logs:DescribeLogStreams"],
       "Resource": [
-        "arn:aws:logs:us-east-1:*:log-group:/aws/sagemaker/*",
-        "arn:aws:logs:us-east-1:*:log-group:/aws/bedrock-agentcore/*"
+        "arn:aws:logs:*:*:log-group:/aws/sagemaker/*",
+        "arn:aws:logs:*:*:log-group:/aws/bedrock-agentcore/*"
       ]
     }
   ]

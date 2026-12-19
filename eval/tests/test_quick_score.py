@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from andaaz_eval.score import score
+from andaaz_eval.quick_score import score
 
 LABEL = yaml.safe_load((Path(__file__).resolve().parents[1] / "labels/wild_jeera_rice_01.recipe.yaml").read_text("utf-8"))
 

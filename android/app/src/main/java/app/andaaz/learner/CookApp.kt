@@ -15,6 +15,7 @@ import app.andaaz.R
 import app.andaaz.data.AndaazRepository
 import app.andaaz.data.Recipe
 import app.andaaz.data.RecipeStatus
+import app.andaaz.ui.components.BackBar
 import app.andaaz.ui.components.PermissionGate
 import app.andaaz.voice.rememberSpeaker
 import app.andaaz.voice.rememberVoiceInput
@@ -34,16 +35,16 @@ fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit) {
         composable("list") {
             FamilyRecipesScreen(recipes.filter { it.status != RecipeStatus.Processing }, onOpen = { nav.navigate("recipe/${it.id}") }, onSwitch = onSwitch)
         }
-        composable("recipe/{id}") { entry ->
-            val recipe = recipes.firstOrNull { it.id == entry.arguments?.getString("id") } ?: return@composable
+        composable("recipe/{id}") { entry -> BackBar(onBack = { nav.popBackStack() }) {
+            val recipe = recipes.firstOrNull { it.id == entry.arguments?.getString("id") } ?: return@BackBar
             ClassicRecipeScreen(recipe, repository, onCook = { cooking = it; nav.navigate("ready") })
-        }
-        composable("ready") {
-            val r = cooking ?: return@composable
+        } }
+        composable("ready") { BackBar(onBack = { nav.popBackStack() }) {
+            val r = cooking ?: return@BackBar
             PermissionGate(stringResource(R.string.permission_learner)) {
                 GetReadyScreen(r, speaker, onStart = { nav.navigate("live") })
             }
-        }
+        } }
         composable("live") {
             val r = cooking ?: return@composable
             LiveCookScreen(r, speaker, voice, onFinished = { ms ->
@@ -51,9 +52,9 @@ fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit) {
                 nav.navigate("done") { popUpTo("recipe/{id}") }
             })
         }
-        composable("done") {
-            val r = cooking ?: return@composable
+        composable("done") { BackBar(onBack = { nav.popBackStack() }) {
+            val r = cooking ?: return@BackBar
             DoneScreen(r, cookedMs, onBack = { nav.popBackStack("list", inclusive = false) })
-        }
+        } }
     }
 }

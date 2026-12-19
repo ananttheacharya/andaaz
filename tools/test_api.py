@@ -34,6 +34,7 @@ def test_capture_to_recipe_to_answer(client, tmp_path):
 
     [item] = client.get("/recipes").json()  # TestClient runs the background pipeline before returning
     assert item["status"] == "ready", item
+    assert any("sample data" in w for w in item["warnings"]), "a mock recipe must say it is not this video's"
     assert item["final_photo"] == f"/assets/{cid}/final.jpg"
     graph = item["graph"]
     assert graph["ingredients"] and graph["steps"]

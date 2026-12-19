@@ -203,7 +203,8 @@ def _run(capture_id: str) -> None:
             languages=record.get("languages"), mock=MOCK, offline=MOCK, bedrock=bedrock, **extra,
         )
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
-        record.update(status="ready", warnings=result.warnings)
+        mock_note = ["mock models (ANDAAZ_API_MOCK=1): this is sample data, not this video's recipe"] if MOCK else []
+        record.update(status="ready", warnings=mock_note + result.warnings)
     except Exception as err:  # keep the upload; the capture can be re-run with POST /start
         record.update(status="failed", error=repr(err))
     with _lock:
@@ -231,7 +232,8 @@ def _summary(capture_id: str) -> dict[str, Any]:
     photo = f"/assets/{capture_id}/final.jpg" if (_dir(capture_id) / "final.jpg").exists() else None
     video = f"/assets/{capture_id}/video.mp4" if (_dir(capture_id) / "video.mp4").exists() else None
     return {"id": capture_id, "status": record["status"], "dish_hint": record.get("dish_hint"),
-            "final_photo": photo, "video": video, "graph": graph}
+            "final_photo": photo, "video": video, "graph": graph, "warnings": record.get("warnings", []),
+            "error": record.get("error")}
 
 
 @app.get("/recipes")

@@ -78,6 +78,40 @@ allowed`. Both are the Free plan: only the Paid-plan upgrade unblocks them.
   then 0.01 s from the cache. Romanized Hinglish questions are read by Kajal's en-IN side; Devanagari
   text goes to hi-IN.
 
+## Without the Paid plan: other AWS services (2026-12-19 night)
+
+The team can't use the Paid plan, so Transcribe and Bedrock stay blocked. `uv run python tools/aws_probe.py`
+makes one tiny call per service and labels each block: **PLAN** (AWS-owned, unfixable), **IAM** (Parth can
+add it) or **ALLOWED** (the call got past both and only failed on our dummy input).
+
+| Service (ap-southeast-2) | Result with `MadhavClaude` |
+|---|---|
+| S3, Polly | work |
+| Transcribe, Bedrock | PLAN |
+| SageMaker CreateModel / CreateEndpointConfig / CreateEndpoint | ALLOWED |
+| SageMaker InvokeEndpoint / DescribeEndpoint, CloudWatch Logs | IAM |
+| Rekognition, Textract, Translate, Comprehend, Lex, Lambda, DynamoDB | IAM (plan unknown until IAM is added) |
+
+**New speech path: W10, Whisper on SageMaker.** `w10_whisper` sends each <= 30 s FLAC chunk to an
+open-source Whisper model (`openai/whisper-small`) in AWS's Hugging Face inference container on a
+**serverless** endpoint (6 GB, pay per second of use, nothing running when idle). It is a normal speech
+witness: ROVER fusion weights it at 0.9 for Hindi/Hinglish and 1.0 for English. Opt in with
+`ANDAAZ_ENABLE_WHISPER=1` (endpoint name `ANDAAZ_SM_WHISPER_ENDPOINT`, default `andaaz-whisper`).
+
+    python -m andaaz_capture.whisper_endpoint deploy --role-arn arn:aws:iam::926663363479:role/AndaazSageMakerRole
+    python -m andaaz_capture.whisper_endpoint test clip.flac
+    python -m andaaz_capture.whisper_endpoint delete
+
+Not yet run on AWS: it needs Parth to (1) create the execution role `AndaazSageMakerRole` and (2) give
+`MadhavClaude` invoke/describe/delete and `iam:PassRole` on that role. Whether the plan allows the
+endpoint to actually start is only known once it's deployed. Untested guesses: the container tag
+(`huggingface-pytorch-inference:2.1.0-transformers4.37.0-cpu-py310-ubuntu22.04`, override with `--image`)
+and whisper-small's speed on a serverless CPU.
+
+Recipe building without Bedrock: the orchestrator's offline (rule-based) builder already works; the eval
+shows speech alone finds 94% of ingredients on the fixtures. Vision (W3 Nova) has no replacement yet;
+Rekognition DetectLabels on keyframes is the candidate if IAM is added and the plan allows it.
+
 ## Plan A (next steps, in order)
 1. Verify AWS access; create the media bucket in us-east-1 if missing.
 2. Build a Transcribe custom vocabulary (`hi-IN`, `en-IN`) from the ingredient catalog synonyms and wire

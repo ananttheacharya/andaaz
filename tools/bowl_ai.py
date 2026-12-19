@@ -47,6 +47,7 @@ class Rim:
     cz: float  # world Z
     h: float  # world Y of the rim plane
     r: float  # rim radius, metres
+    plane: float | None = None  # world Y of the surface the bowl stands on (ARCore plane), if the phone found one
 
 
 def project(points: np.ndarray, v: View) -> np.ndarray:
@@ -96,8 +97,10 @@ def profile(params: np.ndarray, rim: Rim, eye: np.ndarray) -> tuple[Rim, np.ndar
     k = float(np.exp(ls))
     r0 = rim.r * k
     moved = Rim(eye[0] + k * (rim.cx - eye[0]) + dx, eye[2] + k * (rim.cz - eye[2]) + dz,
-                eye[1] + k * (rim.h - eye[1]) + dh, r0)
-    return moved, radii_for(r0, base, power), r0 * hr
+                eye[1] + k * (rim.h - eye[1]) + dh, r0, rim.plane)
+    # Standing on a known surface, the bowl's height is fixed by where its rim is: this is what pins the size.
+    height = moved.h - rim.plane if rim.plane is not None else r0 * hr
+    return moved, radii_for(r0, base, power), height
 
 
 def iou(a: np.ndarray, b: np.ndarray) -> float:
@@ -121,6 +124,11 @@ def _edge_samples(poly: np.ndarray, n: int = 100) -> np.ndarray:
     return poly[idx] + seg[idx] * frac[:, None]
 
 
+# Outline points farther than this from the model count as a fixed penalty: a shadow or a hand that SAM joined to
+# the bowl then can't stretch the fit.
+TRUNC_PX = 6.0
+
+
 class Target:
     """One view's outline from SAM, ready for distance lookups."""
 
@@ -139,11 +147,11 @@ class Target:
         h, w = self.dist.shape
         x = np.clip(pts[:, 0], 0, w - 1).astype(np.float32)
         y = np.clip(pts[:, 1], 0, h - 1).astype(np.float32)
-        a = cv2.remap(self.dist, x[None, :], y[None, :], cv2.INTER_LINEAR)[0].mean()
+        a = np.minimum(cv2.remap(self.dist, x[None, :], y[None, :], cv2.INTER_LINEAR)[0], TRUNC_PX).mean()
         p0, seg = poly, np.roll(poly, -1, axis=0) - poly
         rel = self.points[:, None, :] - p0[None]
         t = np.clip((rel * seg[None]).sum(-1) / np.maximum((seg * seg).sum(-1), 1e-9)[None], 0, 1)
-        b = np.linalg.norm(rel - t[..., None] * seg[None], axis=-1).min(1).mean()
+        b = np.minimum(np.linalg.norm(rel - t[..., None] * seg[None], axis=-1).min(1), TRUNC_PX).mean()
         return float(a + b) / 2
 
 
@@ -158,10 +166,13 @@ def fit_profile(rim: Rim, views: list[View]) -> dict:
 
     def loss(x: np.ndarray) -> float:
         r, radii, height = profile(x, rim, eye)
+        if not 0.01 <= height <= 0.25:
+            return 1e3
         return float(np.mean([t.error(outline_points(r, radii, height, v)) for v, t in zip(views, targets)]))
 
     # Start from the best of a coarse grid of sizes and bowl shapes, then refine once.
-    starts = [np.array([ls, 0, 0, 0, hr, base, power], float) for ls in (-0.5, 0.0, 0.5)
+    sizes = (-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6) if rim.plane is not None else (-0.5, 0.0, 0.5)
+    starts = [np.array([ls, 0, 0, 0, hr, base, power], float) for ls in sizes
               for hr in (0.5, 0.75, 1.0) for base in (0.5, 0.7) for power in (1.0, 2.0)]
     x0 = min(starts, key=loss)
     best = minimize(loss, x0, method="Powell", bounds=bounds, options={"xtol": 1e-3, "ftol": 1e-4, "maxfev": 2500})
@@ -210,6 +221,7 @@ def measure(rim: Rim, views: list[View]) -> dict:
         "ious": [round(q, 3) for q in fit["ious"]],
         "px_error": [round(e, 2) for e in fit["px"]],
         "size_fix": round(fit["size_fix"], 3),  # fitted size / the phone's rim size
+        "used_plane": rim.plane is not None,
     }
 
 
@@ -281,6 +293,10 @@ def save_overlays(scan_id: str, rim: Rim, views: list[View], result: dict) -> No
 def parse(body: dict) -> tuple[Rim, list[View]]:
     r = body["rim"]
     rim = Rim(float(r["cx"]), float(r["cz"]), float(r["h"]), float(r["r"]))
+    if "plane" in r and r["plane"] is not None:
+        rim.plane = float(r["plane"])
+        if not 0.005 <= rim.h - rim.plane <= 0.3:
+            rim.plane = None  # not the surface under this bowl
     if not (0.02 <= rim.r <= 0.2):
         raise ValueError("rim radius out of range")
     views = []

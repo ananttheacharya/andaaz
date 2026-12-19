@@ -22,9 +22,10 @@ internal class ScanShot(val jpg: ByteArray, val k: Intrinsics, val pose: FloatAr
 internal object BowlAi {
     private const val TAG = "BowlScan"
 
-    fun measure(url: String, rim: MultiViewBowl.RimFit, shots: List<ScanShot>): BowlPrior? = try {
+    fun measure(url: String, rim: MultiViewBowl.RimFit, shots: List<ScanShot>, tableY: Double?): BowlPrior? = try {
         val body = JSONObject()
             .put("rim", JSONObject().put("cx", rim.x).put("cz", rim.z).put("h", rim.h).put("r", rim.r))
+            .put("table_y", tableY ?: JSONObject.NULL) // recorded only; the worker reads "rim.plane" to constrain
             .put("views", JSONArray(shots.map { s ->
                 JSONObject().put("jpg", Base64.encodeToString(s.jpg, Base64.NO_WRAP))
                     .put("fx", s.k.fx).put("fy", s.k.fy).put("cx", s.k.cx).put("cy", s.k.cy)

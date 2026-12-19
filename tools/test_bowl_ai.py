@@ -67,6 +67,19 @@ def test_wrong_phone_scale_is_corrected(k):
     assert capacity_ml(fit["radii"], fit["height"]) == pytest.approx(truth_ml, rel=0.15)
 
 
+@pytest.mark.parametrize("name", CASES)
+def test_table_plane_fixes_the_size(name):
+    """Bowl 1 on the phone: the outlines gave the right shape but an 18% large size. The table under the bowl fixes it."""
+    radius_at, depth = CASES[name]
+    views, truth_ml = scan(radius_at, depth)
+    rim = phone_rim(views, radius_at(0), 1.18)
+    eye = np.mean([v.pose[:3, 3] for v in views], axis=0)
+    rim.plane = -depth  # the true rim is at y=0; the surface is under its floor
+    fit = fit_profile(rim, views)
+    assert fit["radii"][0] == pytest.approx(radius_at(0), rel=0.04)
+    assert capacity_ml(fit["radii"], fit["height"]) == pytest.approx(truth_ml, rel=0.1)
+
+
 def test_bad_outlines_are_not_a_measurement():
     views, _ = scan(CASES["katori"][0], 0.036)
     for v in views:

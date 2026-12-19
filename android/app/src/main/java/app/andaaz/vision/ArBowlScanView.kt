@@ -17,6 +17,7 @@ import com.google.ar.core.ArCoreApk
 import com.google.ar.core.Config
 import com.google.ar.core.Coordinates2d
 import com.google.ar.core.Frame
+import com.google.ar.core.Plane
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingState
 import com.google.ar.core.exceptions.CameraNotAvailableException
@@ -181,9 +182,11 @@ class ArBowlScanView(
                 shots += ScanShot(BowlAi.jpeg(image), intrinsics, FloatArray(16).also { pose.toMatrix(it, 0) })
                 Log.i(TAG, "view ${views.size} shape=$shape depth=$depth")
             }
-            status("Slide sideways ${views.size}")
-            // The AI fit needs only the rim; low and high views both help it see the walls.
-            if (views.size >= 12 && views.rim() != null) completeScan()
+            // Size comes from how the bowl shifts between views: ~11 cm of sliding read Bowl 1 18% large.
+            val slid = spread()
+            status(if (slid < MIN_SLIDE_M) "Keep sliding ${(slid * 100).toInt()}/${(MIN_SLIDE_M * 100).toInt()} cm"
+                   else "Slide sideways ${views.size}")
+            if (views.size >= 12 && slid >= MIN_SLIDE_M && views.rim() != null) completeScan()
         } catch (e: RuntimeException) {
             Log.w(TAG, "skipped view", e)
         } finally { gray.release(); upright.release(); image.close() }
@@ -210,8 +213,26 @@ class ArBowlScanView(
         if (rim == null) { finish(fit?.bowl); return }
         status("Measuring the bowl")
         val picked = rim.inliers.map { shots[it] }
-        thread(name = "bowl-ai") { finish(BowlAi.measure(BuildConfig.BOWL_AI_URL, rim, picked) ?: fit?.bowl) }
+        val table = session?.let { tableY(it, rim) }
+        Log.i(TAG, "slid ${spread()} m, table y=$table")
+        thread(name = "bowl-ai") { finish(BowlAi.measure(BuildConfig.BOWL_AI_URL, rim, picked, table) ?: fit?.bowl) }
     }
+
+    /** Widest horizontal distance between two accepted camera positions, metres. */
+    private fun spread(): Double {
+        var best = 0.0
+        for (a in shots) for (b in shots)
+            best = maxOf(best, Math.hypot((a.pose[12] - b.pose[12]).toDouble(), (a.pose[14] - b.pose[14]).toDouble()))
+        return best
+    }
+
+    /** Height of the ARCore surface just under the rim: recorded with the scan to test anchoring the size to it. */
+    private fun tableY(s: Session, rim: MultiViewBowl.RimFit): Double? = s.getAllTrackables(Plane::class.java)
+        .filter { it.trackingState == TrackingState.TRACKING && it.subsumedBy == null &&
+            it.type == Plane.Type.HORIZONTAL_UPWARD_FACING }
+        .map { it.centerPose.ty().toDouble() }
+        .filter { it in rim.h - 0.2..rim.h - 0.005 }
+        .maxOrNull()
 
     private fun finish(bowl: BowlPrior?) {
         if (done) return
@@ -244,7 +265,8 @@ class ArBowlScanView(
 
     companion object {
         private const val TAG = "BowlScan"
-        const val TIMEOUT_MS = 15_000L
+        const val TIMEOUT_MS = 25_000L
+        const val MIN_SLIDE_M = 0.2
 
         /** True when ARCore is installed on this phone (the check is cached by ARCore after the first call). */
         fun available(context: Context): Boolean = try {

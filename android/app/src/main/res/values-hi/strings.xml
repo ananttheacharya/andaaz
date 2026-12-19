@@ -77,4 +77,7 @@
     <string name="welcome_cook_sub">घर की रेसिपी, एक-एक कदम।</string>
     <string name="switch_to_cook">इसके बजाय रेसिपी बनाएँ</string>
     <string name="switch_to_record">इसके बजाय रेसिपी रिकॉर्ड करें</string>
+    <string name="voice_ai">AI आवाज़: %1$s</string>
+    <string name="voice_on_device">आवाज़: इसी फ़ोन पर</string>
+    <string name="voice_off">AI आवाज़ बंद</string>
 </resources>

@@ -18,6 +18,15 @@
       ]
     },
     {
+      "Sid": "BedrockNovaSonicVoice",
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModelWithBidirectionalStream",
+      "Resource": [
+        "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-2-sonic-v1:0",
+        "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-sonic-v1:0"
+      ]
+    },
+    {
       "Sid": "BedrockMarengoVideoAsync",
       "Effect": "Allow",
       "Action": "bedrock:StartAsyncInvoke",

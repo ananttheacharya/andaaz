@@ -35,6 +35,9 @@ OUT_RATE = 24_000
 NOVA_MODEL = os.environ.get("ANDAAZ_NOVA_SONIC_MODEL", "amazon.nova-2-sonic-v1:0")
 GEMINI_MODEL = os.environ.get("ANDAAZ_GEMINI_LIVE_MODEL", "gemini-live-1")
 NOVA_RENEW_S = 7.5 * 60  # Nova Sonic closes a connection at 8 minutes; renew before that
+# A refused stream (no IAM access) makes the SDK hang instead of raising, so opening waits for the service's
+# initial response and gives up after this long.
+NOVA_HANDSHAKE_S = float(os.environ.get("ANDAAZ_NOVA_HANDSHAKE_S", "8"))
 
 # Nova 2 Sonic voices (docs: sonic-language-support). Hindi needs the assistant's gender in the prompt.
 NOVA_VOICES = {
@@ -256,6 +259,15 @@ class NovaSonicSession(VoiceSession):
             "role": "USER", "audioInputConfiguration": {"mediaType": "audio/lpcm", "sampleRateHertz": IN_RATE,
                                                         "sampleSizeBits": 16, "channelCount": 1,
                                                         "audioType": "SPEECH", "encoding": "base64"}}})
+        try:
+            await asyncio.wait_for(self._stream.await_output(), NOVA_HANDSHAKE_S)
+        except TimeoutError as err:  # asyncio.TimeoutError is TimeoutError on 3.11+
+            self._stream = None
+            raise VoiceUnavailable(f"Nova Sonic did not answer within {NOVA_HANDSHAKE_S:g} s: no access? The IAM user "
+                                   "needs bedrock:InvokeModelWithBidirectionalStream on " + NOVA_MODEL) from err
+        except Exception as err:
+            self._stream = None
+            raise VoiceUnavailable(f"Nova Sonic refused the stream: {err!r}"[:300]) from err
         self._reader = asyncio.create_task(self._read())
 
     async def _text_content(self, role: str, text: str, *, interactive: bool) -> None:

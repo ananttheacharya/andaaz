@@ -119,4 +119,7 @@
     <string name="mom">Mom</string>
     <string name="permission_learner">Andaaz needs the camera and microphone to cook along with you.</string>
     <string name="camera_on">Camera checks on</string>
+    <string name="voice_ai">AI voice: %1$s</string>
+    <string name="voice_on_device">Voice: on this phone</string>
+    <string name="voice_off">AI voice off</string>
 </resources>

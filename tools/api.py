@@ -324,15 +324,19 @@ def asset(capture_id: str, name: str) -> FileResponse:
 
 # ───────────────────────────── live voice ─────────────────────────────
 
-VOICE_ENGINE = os.environ.get("ANDAAZ_VOICE_ENGINE", "nova")  # nova | gemini | mock
+# Default engine when the phone doesn't pick one (nova | gemini). "mock" forces the offline engine for every
+# session, whatever the phone asks (demos and emulator runs without cloud access).
+VOICE_ENGINE = os.environ.get("ANDAAZ_VOICE_ENGINE", "nova")
 VOICE_FACTORIES: dict[str, Any] | None = None  # tests swap in fakes
+NARRATE_PREFIX = "Say this to the cook in your own words, briefly: "
 
 
 @app.websocket("/live/voice")
 async def live_voice(ws: WebSocket) -> None:
     """The learner's voice companion. First text frame: {"type": "start", "recipe_id", "servings"?, "step"?,
     "lang"?, "engine"?, "voice"?}. Then binary frames are 16 kHz mono PCM16 mic audio; text frames are
-    {"type": "step", "index"}, {"type": "text", "text"} or {"type": "stop"}.
+    {"type": "step", "index"}, {"type": "text", "text"} (words from the cook), {"type": "narrate", "text"} (a line
+    the app wants spoken: step announcements, nudges, timers) or {"type": "stop"}.
 
     Server -> phone: {"type": "ready", "engine", "sample_rate", "fallbacks"}; binary 24 kHz PCM16 speech;
     {"type": "transcript", "role", "text"}, {"type": "interrupted"} (stop playback now), {"type": "turn_end"},
@@ -360,7 +364,8 @@ async def live_voice(ws: WebSocket) -> None:
             await ws.close(code=1008)
             return
         companion = Companion(body["graph"], step=int(start.get("step") or 0), lang=str(start.get("lang") or "en-IN"),
-                              engine=str(start.get("engine") or VOICE_ENGINE), voice=start.get("voice"),
+                              engine="mock" if VOICE_ENGINE == "mock" else str(start.get("engine") or VOICE_ENGINE),
+                              voice=start.get("voice"),
                               factories=VOICE_FACTORIES)
         try:
             session = await companion.start()
@@ -378,6 +383,8 @@ async def live_voice(ws: WebSocket) -> None:
             if ev.type == "audio":
                 await ws.send_bytes(ev.pcm)
             elif ev.type == "transcript":
+                if ev.role == "user" and ev.text.startswith(NARRATE_PREFIX):
+                    continue  # our own "say this" instruction, not something the cook said
                 await ws.send_json({"type": "transcript", "role": ev.role, "text": ev.text})
             elif ev.type in ("interrupted", "turn_end"):
                 await ws.send_json({"type": ev.type})
@@ -406,6 +413,8 @@ async def live_voice(ws: WebSocket) -> None:
                     await companion.move_to(int(data.get("index") or 0))
                 elif data.get("type") == "text" and data.get("text"):
                     await session.send_text(str(data["text"])[:500])
+                elif data.get("type") == "narrate" and data.get("text"):
+                    await session.send_text(NARRATE_PREFIX + str(data["text"])[:500])
                 elif data.get("type") == "stop":
                     break
     except (WebSocketDisconnect, ValueError):

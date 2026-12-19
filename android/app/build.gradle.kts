@@ -71,6 +71,7 @@ dependencies {
     implementation(libs.media3.ui)
     implementation(libs.coil.compose)
     implementation(libs.opencv)
+    implementation(libs.okhttp) // WebSocket to the live voice companion (/live/voice)
     implementation(libs.arcore) // depth for the bowl scan; optional: phones without it keep the assumed katori
     testImplementation(libs.junit)
     testImplementation(libs.opencv.desktop)

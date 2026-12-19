@@ -64,6 +64,9 @@ def test_falls_back_and_drives_steps_and_timers(client):
         ws.send_json({"type": "text", "text": "set a timer"})
         timer = _until(ws, "timer")
         assert timer["seconds"] == 120
+        ws.send_json({"type": "narrate", "text": "Step 2. Add the milk."})
+        said = _until(ws, "transcript", "Add the milk")
+        assert said["role"] == "assistant"  # the narration instruction itself never shows as the cook's words
         ws.send_bytes(_loud(1.1))
         _until(ws, "transcript", "heard")
         assert len(ws.receive_bytes()) > 0  # 24 kHz speech comes back as binary frames

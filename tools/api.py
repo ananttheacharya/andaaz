@@ -314,11 +314,39 @@ def answer(recipe_id: str, body: Answers) -> dict[str, Any]:
     if not graph_path.exists():
         raise HTTPException(409, "recipe not ready")
     _catalog = _catalog or CatalogStore()
+    # "We could not make out the recipe ... can you tell us?": her spoken answer is the recipe (a voice note).
+    told = next((str(a.get("text") or "").strip() for a in body.answers
+                 if a.get("question_id") == "q_recipe" and str(a.get("text") or "").strip()), None)
+    if told:
+        _rebuild_from_words(recipe_id, told)
+        return _summary(recipe_id)
     with _lock:
         graph = RecipeGraph.model_validate_json(graph_path.read_text("utf-8"))
         result = apply_answers(graph, body.answers, catalog=_catalog, offline=True)
         graph_path.write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
     return _summary(recipe_id)
+
+
+def _rebuild_from_words(capture_id: str, words: str) -> None:
+    from andaaz_orchestrator.pipeline import run_capture_pipeline
+
+    record = _record(capture_id)
+    bedrock = None
+    if MODE == "live":
+        from andaaz_common.bedrock import BedrockClient
+
+        bedrock = BedrockClient()
+    result = run_capture_pipeline(
+        None, out_dir=_dir(capture_id) / "bundle", catalog=_catalog, dish_hint=record.get("dish_hint"),
+        servings_hint=_servings(record.get("servings")), languages=record.get("languages"), mock=False,
+        offline=MODE != "live", bedrock=bedrock, preloaded_witnesses={}, transcript_override=words,
+        modality_override="audio_only",
+    )
+    with _lock:
+        (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+        record = _record(capture_id)
+        record.update(status="ready", warnings=result.warnings, told=words[:5000])
+        _save(capture_id, record)
 
 
 @app.get("/assets/{capture_id}/{name}")

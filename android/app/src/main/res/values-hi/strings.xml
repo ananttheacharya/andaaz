@@ -4,7 +4,10 @@
     <string name="home_sub">चाय का मौसम। आज क्या बना रही हैं?</string>
     <string name="home_record">रेसिपी रिकॉर्ड करें</string>
     <string name="home_empty">अभी कुछ रिकॉर्ड नहीं हुआ। बटन दबाइए और हमेशा की तरह खाना बनाइए।</string>
-    <string name="home_questions">%1$d छोटे सवाल</string>
+    <plurals name="home_questions">
+        <item quantity="one">%1$d छोटा सवाल</item>
+        <item quantity="other">%1$d छोटे सवाल</item>
+    </plurals>
     <string name="home_processing">रेसिपी लिखी जा रही है…</string>
     <string name="home_choose_video">वीडियो चुनें</string>
     <string name="home_paste_link">लिंक डालें</string>

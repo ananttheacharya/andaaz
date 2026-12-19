@@ -100,3 +100,27 @@ def test_link_rules():
 
 def test_rejects_non_http_links(client):
     assert client.post("/captures", json={"source_url": "file:///etc/passwd"}).status_code == 400
+
+
+def test_silent_video_then_mom_tells_the_recipe(client, tmp_path, monkeypatch):
+    """Offline, a video with no speech gives one question; her spoken answer becomes the recipe."""
+    from tools import api
+
+    monkeypatch.setattr(api, "MODE", "offline")
+    monkeypatch.setattr(api, "MOCK", False)
+    clip = tmp_path / "silent.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=d=4:s=320x240:r=15",
+                    "-f", "lavfi", "-i", "anullsrc=d=4", "-shortest", str(clip)], check=True)
+    cid = client.post("/captures", json={"capture_id": "silent1", "dish_hint": "masala chai", "servings": "2"}).json()["capture_id"]
+    client.post(f"/captures/{cid}/video", content=clip.read_bytes())
+    client.post(f"/captures/{cid}/start")
+    first = client.get(f"/recipes/{cid}").json()
+    assert first["status"] == "ready" and not first["graph"]["ingredients"]
+    assert any("no speech or video witness" in w for w in first["warnings"])
+    [q] = first["graph"]["open_questions"]
+    told = ("ek cup paani ubaalo. usme do chammach chai patti daalo. phir ek cup doodh daalo. "
+            "do chammach cheeni daalo aur ubaal aane do.")
+    after = client.post(f"/recipes/{cid}/answers", json={"answers": [{"question_id": q["id"], "text": told}]}).json()
+    refs = {i["catalog_ref"] for i in after["graph"]["ingredients"]}
+    assert {"water", "tea_leaves", "milk", "sugar"} <= refs, refs
+    assert after["video"] == f"/assets/{cid}/video.mp4"  # her video stays with the recipe

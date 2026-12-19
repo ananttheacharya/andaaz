@@ -25,7 +25,7 @@ The camera checks in live mode depend on these fields of a step's `checks[]`:
 
 | Field | Used for |
 |---|---|
-| `kind: "portion"`, `target.ml`, `tolerance.rel`, `target.ingredient` | Fill line in the learner's bowl. Shown only for 25–95 % of a 150 ml katori (about 38–140 ml); smaller amounts are spoon-measured. If a step has both a portion and a doneness check, doneness wins. |
+| `kind: "portion"`, `target.ml`, `tolerance.rel`, `target.ingredient` | Fill line in the learner's bowl. Shown only for 25–95 % of the bowl's capacity: the weighed demo katori (260 ml, about 65–247 ml) or the bowl ARCore measured; smaller amounts are spoon-measured. If a step has both a portion and a doneness check, doneness wins. |
 | `kind: "doneness"`, `target.color_ref_lab` (3 numbers, CIE Lab), `tolerance.delta_e` | "Looks like mom's colour" and "getting darker than mom's". |
 
 If you rename, remove or change the meaning of any of these, write it in the contract log first and tell the other side.
@@ -38,7 +38,7 @@ If you rename, remove or change the meaning of any of these, write it in the con
 
 ## Rules both sides keep
 - **Mom-side UX** (`docs/mom-ux.md`, branch `claude/mom-ux-spec`): mom only records and talks. No ml, no settings on her side, and the level indicator is a guide only. The learner side may show ml and ask about the bowl, but mom's side never does.
-- **Never push to `main`.** Work on a branch and open a PR.
+- **Never push to `main`.** Work on a branch and merge through a PR.
 - Never commit secrets (`~/.gradle/gradle.properties` holds the API keys) or `android/gradle/gradle-daemon-jvm.properties`.
 - AWS: everything runs in **us-east-1** (profile `bharat-builds`); see `docs/aws-setup.md`. Pegasus 1.5 and Marengo 3.0 are served only through `us.`/`eu.` inference profiles, so Sydney can't run the pipeline.
 
@@ -46,27 +46,24 @@ If you rename, remove or change the meaning of any of these, write it in the con
 - Python: `PYTHONUTF8=1 uv run pytest tools services -q -p no:warnings`
 - API: `uv run uvicorn tools.api:app --host 127.0.0.1 --port 8000`, and for a phone over USB, `adb reverse tcp:8000 tcp:8000`
 - Android, from `android/`: `./gradlew :app:testDebugUnitTest` (vision tests run on the JVM with desktop OpenCV) and `./gradlew :app:installDebug`
-- The app has two launcher icons: **Andaaz** (mom) and the **learner** icon. They are one package, `app.andaaz`.
+- The app has one launcher icon, **Andaaz** (package `app.andaaz`). First launch asks Record or Cook and remembers it (`Prefs.side`); each home has a link to switch.
 
 ## Branches and PRs
 | Branch | PR | What | Side |
 |---|---|---|---|
-| `claude/mom-ux-spec` | #1 | Mom UX spec, schema and API changes | recipe |
-| `claude/ui-themes-and-test-report` | #2 | Test report, UI theme mockups | both |
-| `claude/studio-and-learner` | #3 | Android app: mom + learner, winter theme, scaled recipes | both |
-| `claude/stoic-davinci-jivqza` | #4 | OpenCV checks in live mode (superseded by #5) | learner |
-| `claude/brave-noether-ozky3w` | #5 | #4 + surround white balance, reliable fill level (auto bowl shape, ripples) | learner |
+| `integration/ultra-merge` | #6 | Merged #1–#5 into `main` | both |
+| `claude/back-arrow` | #7 | Back arrow on screens below a home (merged) | learner |
 | `visual` | none | Plan v5 docs (Jev model routing) | recipe |
 
-They stack: #1 ← #3 ← #4 ← #5. Merge them in that order.
+#1–#5 were merged through #6 and are closed. Start new work from `main`.
 
 ## Status
 
 ### Learner side (Parth)
-_Updated 2026-12-18_
+_Updated 2026-12-19_
 - **Done:** classic and live cooking, scaled step text, winter theme, OpenCV rim and colour checks, clipped fill arcs, no manual picker. Fill level is calibrated on a weighed pour (OnePlus 9R, 10 × 6.5 × 3.6 cm steel katori, blue water, 20–176 g): once still, it reads within ~10% from 41 to 176 ml on that setup. The over-pour warning waits for a steady level.
-- **One app (not yet checked on screen):** the separate "Andaaz Cook" launcher is gone. `MainActivity` → `AndaazApp` opens a welcome screen (Record a recipe / Cook a recipe) on first launch, remembers the pick in `Prefs.side`, and each home has a quiet "… instead" link to switch. A share always opens the recording side. `LearnerActivity` is now `learner/CookApp.kt` (a composable, same screens). Mom's side otherwise unchanged.
-- **In branch, UNTESTED on a phone:** ARCore bowl scan (`ArBowlScanView`, `BowlGeometry`). On a fill step, live mode first measures the empty bowl's rim, depth and wall shape in cm with ARCore depth (works on the OnePlus 9R), then CameraX resumes with that bowl's own ml curve. The weighed katori keeps its calibration; no depth or a failed scan keeps the assumed katori. Only checked with synthetic depth maps on the laptop.
+- **One app (checked on the emulator):** the separate "Andaaz Cook" launcher is gone. `MainActivity` → `AndaazApp` opens a welcome screen (Record a recipe / Cook a recipe) on first launch, remembers the pick in `Prefs.side`, and each home has a quiet "… instead" link to switch. A share always opens the recording side. `LearnerActivity` is now `learner/CookApp.kt` (a composable, same screens). Mom's side otherwise unchanged. Screens below a home have a back arrow (#7).
+- **On `main`, UNTESTED on a phone:** ARCore bowl scan (`ArBowlScanView`, `BowlGeometry`). On a fill step, live mode first measures the empty bowl's rim, depth and wall shape in cm with ARCore depth (works on the OnePlus 9R), then CameraX resumes with that bowl's own ml curve. The weighed katori keeps its calibration; no depth or a failed scan keeps the assumed katori. Only checked with synthetic depth maps on the laptop.
 - **Next:** try the scan on the phone, then weigh pours in 2–3 different bowls. Hindi spoken lines.
 - **Known limits:** until the ARCore scan is verified, other bowls may be treated as the weighed katori's size and be off, sometimes a lot. Accuracy also depends on camera angle: an earlier pour at a lower angle read 45 g as 54–58 ml. While pouring, readings lead the scale, so "mom's amount" can show a few ml early. A steel rim against a white wall at a low angle may not be found: look down more steeply. Clear water still needs an empty, still bowl at the start.
 

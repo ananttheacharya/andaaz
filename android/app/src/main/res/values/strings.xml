@@ -4,7 +4,7 @@
 
     <!-- Home -->
     <string name="home_title">Your recipes</string>
-    <string name="home_sub">Chai weather. What are you cooking today?</string>
+    <string name="home_sub">What are you cooking today?</string>
     <string name="home_record">Record a recipe</string>
     <string name="home_empty">Nothing recorded yet. Tap the button and cook as you always do.</string>
     <plurals name="home_questions">
@@ -66,7 +66,7 @@
     <!-- Follow-up questions -->
     <string name="question_counter">Question %1$d of %2$d</string>
     <string name="tap_picture_to_play">Tap the picture to see the moment</string>
-    <string name="thanks">Thank you!</string>
+    <string name="thanks">Thank you</string>
 
     <!-- Recipe card -->
     <string name="ingredients">Ingredients</string>
@@ -93,8 +93,8 @@
     <string name="welcome_cook_sub">Follow a family recipe, step by step.</string>
     <string name="switch_to_cook">Cook a recipe instead</string>
     <string name="switch_to_record">Record a recipe instead</string>
-    <string name="learner_title">From Mom</string>
-    <string name="learner_sub">Chai weather. Pick something Mom made.</string>
+    <string name="learner_title">Family recipes</string>
+    <string name="learner_sub">Pick a recipe to cook.</string>
     <string name="learner_empty">No recipes yet. When Mom records one, it shows up here.</string>
     <plurals name="learner_steps">
         <item quantity="one">%1$d step</item>
@@ -106,9 +106,14 @@
     <string name="offline_amounts">Offline: amounts are for %1$d</string>
     <string name="mom_said">Mom: %1$s</string>
     <string name="moms_clip">Mom\'s clip</string>
-    <string name="cook_live">Cook with Mom (live)</string>
+    <string name="moms_recording">Mom\'s recording</string>
+    <string name="watch_video">Watch</string>
+    <string name="listen">Listen</string>
+    <string name="listen_to_mom">Listening to Mom</string>
+    <string name="cook_live">Cook live</string>
     <string name="get_ready">Get ready</string>
-    <string name="get_ready_body">Prop the phone up facing the stove, then check you have everything.</string>
+    <string name="get_ready_body">Prop the phone up facing the stove. Each step shows what it needs, so you can gather things as you go.</string>
+    <string name="ingredients_as_you_go">ingredients step by step</string>
     <string name="you_need">You\'ll need</string>
     <string name="start_cooking">Start cooking</string>
     <string name="step_of">Step %1$d of %2$d</string>
@@ -119,8 +124,8 @@
     <string name="okay">Okay</string>
     <string name="listening_hint">Say next, back, repeat or show me mom</string>
     <string name="illustration">Illustration</string>
-    <string name="well_done">Well done!</string>
-    <string name="cooked_in">Cooked in %1$s, just right for a cold evening.</string>
+    <string name="well_done">Well done</string>
+    <string name="cooked_in">Cooked in %1$s.</string>
     <string name="back_to_recipes">Back to recipes</string>
     <string name="mom">Mom</string>
     <string name="permission_learner">Andaaz needs the camera and microphone to cook along with you.</string>
@@ -136,25 +141,22 @@
     <string name="signin_offline">No internet. Connect and try again.</string>
     <string-array name="progress_uploading">
         <item>Sending the video…</item>
-        <item>Packing it up carefully…</item>
+        <item>Still uploading…</item>
     </string-array>
     <string-array name="progress_preparing">
         <item>Steadying the video…</item>
-        <item>Wiping the camera lens…</item>
-        <item>Finding the best moments…</item>
+                <item>Finding the cooking moments…</item>
     </string-array>
     <string-array name="progress_listening">
-        <item>Listening to mom…</item>
-        <item>Catching every \'thoda sa\'…</item>
-        <item>Noting down the andaaz…</item>
+        <item>Listening to the recipe…</item>
+                <item>Writing down the amounts…</item>
     </string-array>
     <string-array name="progress_writing">
         <item>Writing the recipe…</item>
-        <item>Measuring the spoons…</item>
-        <item>Putting the steps in order…</item>
+                <item>Putting the steps in order…</item>
     </string-array>
     <string-array name="progress_voicing">
-        <item>Reading the steps aloud…</item>
+        <item>Preparing the spoken steps…</item>
         <item>Almost ready…</item>
     </string-array>
     <string name="moms_way">Mom\'s way</string>

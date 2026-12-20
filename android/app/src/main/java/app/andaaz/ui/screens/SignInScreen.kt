@@ -50,8 +50,8 @@ fun SignInScreen(auth: Auth) {
     val offline = stringResource(R.string.signin_offline)
     val colors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = AndaazColors.Text, unfocusedTextColor = AndaazColors.Text,
-        focusedBorderColor = AndaazColors.Pri, unfocusedBorderColor = AndaazColors.Sub,
-        focusedLabelColor = AndaazColors.Pri, unfocusedLabelColor = AndaazColors.Sub, cursorColor = AndaazColors.Pri,
+        focusedBorderColor = AndaazColors.Accent, unfocusedBorderColor = AndaazColors.Sub,
+        focusedLabelColor = AndaazColors.Accent, unfocusedLabelColor = AndaazColors.Sub, cursorColor = AndaazColors.Accent,
     )
     fun submit() {
         if (busy || email.isBlank() || password.isBlank()) return

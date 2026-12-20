@@ -112,7 +112,7 @@ fun RecipeCardScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onRepo
                     Spacer(Modifier.height(12.dp))
                 }
                 Row(verticalAlignment = Alignment.Top) {
-                    Text("${i + 1}", style = MaterialTheme.typography.titleLarge, color = AndaazColors.Pri, modifier = Modifier.width(36.dp))
+                    Text("${i + 1}", style = MaterialTheme.typography.titleLarge, color = AndaazColors.Accent, modifier = Modifier.width(36.dp))
                     Text(step.instruction, style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Text)
                 }
             }

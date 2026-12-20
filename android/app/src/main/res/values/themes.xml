@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Andaaz" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/studio_bg</item>
-        <item name="android:statusBarColor">@color/studio_bg</item>
-        <item name="android:navigationBarColor">@color/studio_bg</item>
+    <!-- Window colour before Compose draws: the warm cream (values-night: roasted brown). -->
+    <style name="Theme.Andaaz" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/andaaz_bg</item>
+        <item name="android:statusBarColor">@color/andaaz_bg</item>
+        <item name="android:navigationBarColor">@color/andaaz_bg</item>
     </style>
-    <color name="studio_bg">#FF141822</color>
-    <color name="saffron">#FFFFB020</color>
+    <color name="andaaz_bg">#FFF5ECDD</color>
+    <color name="saffron">#FFD49A3A</color>
+    <color name="launcher_bg">#FF2A1A0F</color>
 </resources>

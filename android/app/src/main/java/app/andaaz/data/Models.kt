@@ -36,7 +36,11 @@ data class Step(
     val heat: String? = null,         // off | low | medium | high | variable
     val doneVisual: List<String> = emptyList(),
     val checks: List<Check> = emptyList(),
+    val needs: List<StepNeed> = emptyList(), // steps[].inputs: what this step uses, shown when the step comes up
 )
+
+/** One ingredient a step uses and how much of it, for this step only ("half the ghee" shows half). */
+data class StepNeed(val ingredientId: String, val name: String, val amount: String?)
 
 /**
  * steps[].checks[] (andaaz_orchestrator.checks_compiler): portion | cut_size | doneness | order | timing | heat | safety.

@@ -108,7 +108,7 @@ fun HeadsUpScreen(speaker: Speaker, canSkip: Boolean, onStart: () -> Unit) {
 @Composable
 fun LevelGuide(level: Level, modifier: Modifier = Modifier) {
     if (!level.available) return
-    val color = if (level.ok) AndaazColors.Ok else AndaazColors.Pri
+    val color = if (level.ok) AndaazColors.Ok else AndaazColors.Accent
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(Modifier.size(210.dp)) {
             val r = size.minDimension / 2

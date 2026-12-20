@@ -54,6 +54,7 @@ import app.andaaz.data.PromptWindow
 import app.andaaz.ui.components.StopRing
 import app.andaaz.ui.components.Waveform
 import app.andaaz.ui.theme.AndaazColors
+import app.andaaz.ui.theme.DarkWhileShown
 import app.andaaz.voice.Speaker
 import kotlinx.coroutines.delay
 import java.io.File
@@ -74,6 +75,7 @@ fun RecordScreen(
     phoneMovedNudge: String,
     onFinished: (video: File?, prompts: List<PromptWindow>) -> Unit,
 ) {
+    DarkWhileShown()
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val camera = remember { CameraController(context) }

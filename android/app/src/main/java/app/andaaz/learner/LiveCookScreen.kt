@@ -11,6 +11,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material.icons.filled.Close
@@ -103,6 +110,7 @@ import app.andaaz.ui.components.Chip
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.QuietButton
 import app.andaaz.ui.theme.AndaazColors
+import app.andaaz.ui.theme.DarkWhileShown
 import app.andaaz.vision.OvalN
 import app.andaaz.vision.VisionAnalyzer
 import app.andaaz.vision.VisionEngine
@@ -126,6 +134,7 @@ fun LiveCookScreen(
     stepVoice: suspend () -> Map<String, String> = { emptyMap() },
     onFinished: (cookedMs: Long) -> Unit,
 ) {
+    DarkWhileShown()
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val camera = remember { CameraController(context) }
@@ -429,6 +438,10 @@ private fun Header(live: LiveCook, status: String?, cameraOn: Boolean, hasMom: B
             Text(step.instruction, style = type.bodySmall.copy(shadow = OnCamera), color = AndaazColors.Text.copy(alpha = 0.92f),
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
+        if (step.needs.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Needs(step)
+        }
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             val limit = step.maxS ?: step.expectedS
@@ -448,6 +461,36 @@ private fun Header(live: LiveCook, status: String?, cameraOn: Boolean, hasMom: B
             Text(status ?: stringResource(if (cameraOn) R.string.camera_on else R.string.on_device),
                 style = type.labelSmall.copy(shadow = OnCamera), color = AndaazColors.Text.copy(alpha = 0.88f),
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/**
+ * What this step uses, as chips the cook taps once it's at hand. The camera can't tell every ingredient
+ * apart, so this is the hand check; it never blocks Next.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Needs(step: app.andaaz.data.Step) {
+    val got = remember(step.id) { mutableStateListOf<String>() }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        step.needs.forEach { need ->
+            val on = need.ingredientId in got
+            val label = listOfNotNull(need.name, need.amount).joinToString(" · ")
+            Row(
+                Modifier.heightIn(min = 44.dp).clip(CircleShape)
+                    .background(if (on) AndaazColors.Pri else Color.Black.copy(alpha = 0.55f))
+                    .border(1.dp, if (on) AndaazColors.Pri else Color.White.copy(alpha = 0.35f), CircleShape)
+                    .toggleable(value = on, role = Role.Checkbox) { if (on) got -= need.ingredientId else got += need.ingredientId }
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (on) {
+                    Icon(Icons.Filled.Check, null, tint = AndaazColors.OnPri, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(label, style = MaterialTheme.typography.labelMedium, color = if (on) AndaazColors.OnPri else AndaazColors.Text)
+            }
         }
     }
 }

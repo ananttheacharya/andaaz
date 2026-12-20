@@ -54,7 +54,7 @@ from andaaz_common.models import (
     WitnessProvenance,
     validate_recipe_graph,
 )
-from andaaz_common.scaler import round_kitchen_qty
+from andaaz_common.scaler import promote_spoon_unit, round_kitchen_qty
 
 from .checks_compiler import compile_step_checks
 from .fusion import FusedQuantity, fuse_grain_prep, fuse_ingredient_quantity, sum_split_quantities
@@ -282,6 +282,13 @@ def fmt_quantity(q: Quantity) -> str:
     value = q.value
     if value is not None and unit in ("tsp", "tbsp", "chammach") and 0 < value < 0.09375:
         return "a pinch"  # too little for even an eighth-spoon
+    if value is not None and value > 0 and unit in ("tsp", "tbsp"):
+        # A big batch's spoon count steps up to a bigger unit a cook would actually reach
+        # for ("40 tbsp" -> "2½ cups"); promote_spoon_unit's text already names whichever
+        # unit that ends up being, so it is used as-is rather than rebuilt below under the
+        # original (possibly now wrong) unit label.
+        text = promote_spoon_unit(value, unit)[2]
+        return f"{text} (~{fmt_number(q.ml)} ml)" if q.ml else text
     if value is not None and value > 0 and unit not in ("", "piece", "kali"):
         value = round_kitchen_qty(value, unit)[0]
     if unit in ("ml", "g"):

@@ -198,7 +198,7 @@ uv run uvicorn tools.api:app --host 127.0.0.1 --port 8000
 ```powershell
 Set-Location 'D:\andaaz'
 $adb='D:\androidsdk\platform-tools\adb.exe'
-$env:ANDROID_SERIAL='29a2012f'
+$env:ANDROID_SERIAL='<device-serial>'
 & $adb devices -l
 & $adb -s $env:ANDROID_SERIAL reverse tcp:8000 tcp:8000
 Invoke-RestMethod http://127.0.0.1:8000/recipes | Select-Object id,dish_hint,status

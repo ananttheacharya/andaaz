@@ -15,7 +15,7 @@ Deploy and update it with a dedicated service role:
       --stack-name andaaz \
       --template-file infra/andaaz-stack.yaml \
       --region ap-southeast-2 \
-      --role-arn arn:aws:iam::926663363479:role/AndaazCloudFormationDeploy \
+      --role-arn arn:aws:iam::<account-id>:role/AndaazCloudFormationDeploy \
       --capabilities CAPABILITY_IAM \
       --parameter-overrides SarvamApiKey=<key, or omit to leave Sarvam speech off>
 

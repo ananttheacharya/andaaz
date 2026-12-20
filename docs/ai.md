@@ -15,7 +15,7 @@ Detailed specs live elsewhere: [model-selection.md](model-selection.md) (why eac
 
 ## 1. What runs in the AWS demo today
 
-Project `926663363479`, region **ap-southeast-2 (Sydney)**, stack `andaaz` (CloudFormation).
+Project `<account-id>`, region **ap-southeast-2 (Sydney)**, stack `andaaz` (CloudFormation).
 
 | Piece | Service | State |
 |---|---|---|

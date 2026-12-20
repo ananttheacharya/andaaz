@@ -101,6 +101,32 @@ def test_paratha_video_real_transcript(built):
     assert "prep" in techniques, "the knead step must not merge into an 'Add' step"
 
 
+def test_one_misheard_spice_count_does_not_inflate_servings(catalog, settings, fixtures):
+    # Live-demo bug, 2026-12-20: a tea recipe for a few people came back inferred for 36. The
+    # dish prior's batch factor k is a weighted median across every measured typical-ratio
+    # ingredient, including narrow-range spices/pod counts; one ASR slip on a small-magnitude
+    # ingredient (e.g. "do elaichi", 2 cardamom, misheard as "bees elaichi", 20) can dominate
+    # that median even though the correctly measured liquid (water) never moved. Simulate that
+    # exact slip on the real chai_hinglish transcript and confirm servings still comes out near
+    # the dish's base of 2, because the batch estimate now prefers the liquid-volume ratio.
+    import copy
+
+    fx = copy.deepcopy(fixtures["chai_hinglish"])
+    items = fx["witnesses"]["w6_transcribe"]["items"]
+    for i, it in enumerate(items):
+        if it["kind"] == "word" and it["data"]["word"] == "elaichi":
+            items[i - 1]["data"]["word"] = "bees"  # "do" (2) -> "bees" (20)
+            break
+    else:
+        raise AssertionError("fixture text changed; 'elaichi' not found")
+
+    graph = build_recipe_graph(fx["witnesses"], catalog=catalog, settings=settings,
+                               dish_hint=fx.get("dish_hint"), languages=fx.get("languages"), offline=True)
+    assert graph.meta.servings_base == pytest.approx(2.0, abs=0.1), \
+        f"one bad spice count must not inflate servings (got {graph.meta.servings_base})"
+    assert ing(graph, "cardamom").quantity.count == 20, "the mis-hearing itself is still recorded truthfully"
+
+
 def test_gajar_halwa_worst_case(built):
     graph, _ = built["gajar_halwa_worst_case_andaaz"]
     assert graph.meta.dish_ref == "gajar_ka_halwa"

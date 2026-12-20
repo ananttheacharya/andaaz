@@ -23,4 +23,6 @@ interface AndaazRepository {
     suspend fun submitCapture(draft: CaptureDraft)
     suspend fun answer(recipeId: String, questionId: String, transcript: String?, optionId: String?)
     suspend fun reportProblem(recipeId: String, transcript: String)
+    /** Polly (Kajal) audio for each step: step id -> mp3 URL. Empty when voice is off or offline. */
+    suspend fun stepVoice(id: String, servings: Int?): Map<String, String> = emptyMap()
 }

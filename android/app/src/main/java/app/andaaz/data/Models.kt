@@ -15,6 +15,7 @@ data class Recipe(
     val status: RecipeStatus,
     val openQuestions: List<FollowUpQuestion> = emptyList(),
     val video: String? = null,        // mom's full recording; steps play their t range of it as "mom's clip"
+    val stage: String? = null,        // while Processing: uploading | preparing | listening | writing | voicing (server may omit)
 )
 
 enum class RecipeStatus { Processing, NeedsAnswers, Ready }
@@ -63,6 +64,7 @@ data class FollowUpQuestion(
     val frame: String?,               // asset: sharpest frame near t
     val clip: String?,                // ±4 s clip, played when the picture is tapped
     val options: List<AnswerOption> = emptyList(),
+    val t: Double? = null,            // seconds into [clip] (mom's video) the question is about
 )
 
 data class AnswerOption(val id: String, val label: String, val picture: String?)

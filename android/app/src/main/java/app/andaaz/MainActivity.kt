@@ -30,6 +30,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.andaaz.capture.DemoLiveQuestions
 import app.andaaz.data.AndaazRepository
+import app.andaaz.data.Auth
 import app.andaaz.data.CaptureDraft
 import app.andaaz.data.HttpRepository
 import app.andaaz.data.Prefs
@@ -45,6 +46,7 @@ import app.andaaz.ui.screens.copyVideo
 import app.andaaz.ui.screens.findLink
 import app.andaaz.ui.screens.RecipeCardScreen
 import app.andaaz.ui.screens.RecordScreen
+import app.andaaz.ui.screens.SignInScreen
 import app.andaaz.ui.screens.WelcomeScreen
 import app.andaaz.learner.CookApp
 import app.andaaz.ui.theme.AndaazTheme
@@ -56,8 +58,9 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     // One per process: a share opens a second MainActivity, and two uploaders would race on the same capture.
+    private val auth: Auth by lazy { sharedAuth ?: Auth(applicationContext, BuildConfig.COGNITO_CLIENT_ID).also { sharedAuth = it } }
     private val repository: AndaazRepository by lazy {
-        shared ?: HttpRepository(BuildConfig.API_BASE_URL, applicationContext.filesDir).also { shared = it }
+        shared ?: HttpRepository(BuildConfig.API_BASE_URL, applicationContext.filesDir, auth).also { shared = it }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,13 +69,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             AndaazTheme {
-                Surface(Modifier.fillMaxSize().safeDrawingPadding()) { AndaazApp(repository, intent) }
+                Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
+                    val signedIn by auth.signedIn.collectAsState()
+                    if (signedIn) AndaazApp(repository, intent) else SignInScreen(auth)
+                }
             }
         }
     }
 
     private companion object {
         var shared: AndaazRepository? = null
+        var sharedAuth: Auth? = null
     }
 }
 

@@ -99,7 +99,11 @@ import kotlin.coroutines.resume
  * mom inset, intervention sheet, controls. Hands-free: it listens whenever it is not speaking.
  */
 @Composable
-fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinished: (cookedMs: Long) -> Unit) {
+fun LiveCookScreen(
+    recipe: Recipe, speaker: Speaker, voice: VoiceInput,
+    stepVoice: suspend () -> Map<String, String> = { emptyMap() },
+    onFinished: (cookedMs: Long) -> Unit,
+) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val camera = remember { CameraController(context) }
@@ -116,7 +120,14 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     var companionEngine by remember { mutableStateOf<String?>(null) }
     var timerEndMs by remember { mutableStateOf<Long?>(null) }
     var timerLabel by remember { mutableStateOf("") }
-    fun sayLocally(text: String) { voice.cancel(); speaking = true; speaker.speak(text) { speaking = false } }
+    // Step announcements ("Step 2. ...") play mom's step in Polly's Kajal voice when the server has it.
+    var stepAudio by remember { mutableStateOf(emptyMap<String, String>()) }
+    LaunchedEffect(recipe.id) { stepAudio = stepVoice() }
+    fun sayLocally(text: String) {
+        voice.cancel(); speaking = true
+        val clip = recipe.steps.withIndex().firstOrNull { text.startsWith("Step ${it.index + 1}.") }?.let { stepAudio[it.value.id] }
+        if (clip != null) speaker.play(clip, text) { speaking = false } else speaker.speak(text) { speaking = false }
+    }
     val live = remember {
         LiveCook(recipe) { text -> if (companionReady) companion?.narrate(text) else sayLocally(text) }
     }

@@ -19,6 +19,8 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         buildConfigField("String", "API_BASE_URL", "\"${project.findProperty("andaaz.api") ?: "http://10.0.2.2:8000"}\"")
         // Laptop AI bowl worker (tools/bowl_ai.py), reached over USB: adb reverse tcp:8001 tcp:8001
+        // Cognito app client from the andaaz stack's UserPoolClientId output; empty = API without sign-in.
+        buildConfigField("String", "COGNITO_CLIENT_ID", "\"${project.findProperty("andaaz.cognitoClient") ?: ""}\"")
         buildConfigField("String", "BOWL_AI_URL", "\"${project.findProperty("andaaz.bowlAi") ?: "http://127.0.0.1:8001"}\"")
     }
 

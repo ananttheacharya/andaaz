@@ -21,7 +21,20 @@ import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringArrayResource
+import kotlinx.coroutines.delay
+import kotlin.math.exp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -93,7 +106,7 @@ private fun RecipeRow(recipe: Recipe, onClick: () -> Unit) {
             Text(recipe.titleNative ?: recipe.title, style = MaterialTheme.typography.titleLarge, color = AndaazColors.Text)
             Spacer(Modifier.height(4.dp))
             when (recipe.status) {
-                RecipeStatus.Processing -> Text(stringResource(R.string.home_processing), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+                RecipeStatus.Processing -> WritingUp(recipe)
                 RecipeStatus.NeedsAnswers -> Chip(pluralStringResource(R.plurals.home_questions, recipe.openQuestions.size, recipe.openQuestions.size))
                 RecipeStatus.Ready -> recipe.servings?.let {
                     Text(stringResource(R.string.for_people, it.toString()), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
@@ -101,4 +114,42 @@ private fun RecipeRow(recipe: Recipe, onClick: () -> Unit) {
             }
         }
     }
+}
+
+/** Order of the server's processing stages; the bar fills one segment per stage. */
+private val STAGES = listOf("uploading", "preparing", "listening", "writing", "voicing")
+
+/**
+ * A recipe being written up: a filling bar and a line that changes every few seconds, so mom sees it working.
+ * Uses the server's stage when it sends one; otherwise estimates from time (a few minutes on the server).
+ * Never shows an error (docs/mom-ux.md): a stuck or failed capture just keeps "writing".
+ */
+@Composable
+private fun WritingUp(recipe: Recipe) {
+    val since = remember(recipe.id) { System.currentTimeMillis() }
+    var now by remember { mutableLongStateOf(since) }
+    LaunchedEffect(recipe.id) { while (true) { delay(2_500); now = System.currentTimeMillis() } }
+    val elapsedS = (now - since) / 1000.0
+    val known = STAGES.indexOf(recipe.stage)
+    // shortcut: without a server stage, time decides; ~3 min time constant fits a short clip on the t3.micro server.
+    val guess = (1 - exp(-elapsedS / 180.0)).coerceAtMost(0.95)
+    val index = if (known >= 0) known else (1 + (guess * (STAGES.size - 1)).toInt()).coerceAtMost(STAGES.lastIndex)
+    val target = if (known >= 0) (known + 0.5f) / STAGES.size else guess.toFloat()
+    val progress by animateFloatAsState(target, tween(900), label = "writing-up")
+    val lines = stringArrayResource(
+        when (STAGES[index]) {
+            "uploading" -> R.array.progress_uploading
+            "preparing" -> R.array.progress_preparing
+            "listening" -> R.array.progress_listening
+            "writing" -> R.array.progress_writing
+            else -> R.array.progress_voicing
+        },
+    )
+    Text(lines[((now - since) / 2_500 % lines.size).toInt()], style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+    Spacer(Modifier.height(8.dp))
+    LinearProgressIndicator(
+        progress = { progress },
+        modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+        color = AndaazColors.Pri, trackColor = AndaazColors.Line, drawStopIndicator = {},
+    )
 }

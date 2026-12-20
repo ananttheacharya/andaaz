@@ -16,9 +16,13 @@ Parameters:
     Description: S3 key of the code package made by infra/package.py.
   InstanceType:
     Type: String
-    Default: t3.medium
-    AllowedValues: [t3.small, t3.medium, t3.large]
-    Description: t3.medium (4 GB) is comfortable for video preprocessing; about USD 0.05 an hour.
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small, t3.medium, t3.large]
+    Description: >-
+      t3.micro is free-tier eligible in ap-southeast-2 and is the default while the account is on
+      the Free plan (it refuses non-free-tier types with "not eligible for Free Tier"). t3.medium
+      (4 GB) is comfortable for video preprocessing once the account is on a paid plan; about USD
+      0.05 an hour. User data adds 2 GB of swap so t3.micro's 1 GB of RAM survives a video run.
   SarvamApiKey:
     Type: String
     NoEcho: true
@@ -151,7 +155,10 @@ Resources:
   Server:
     Type: AWS::EC2::Instance
     Properties:
-      ImageId: "{{resolve:ssm:/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id}}"
+      # Hard-coded, not resolved via SSM: the deploy role's forwarded credentials gave
+      # "security token invalid" on the {{resolve:ssm:...}} parameter. Ubuntu 24.04 amd64 gp3,
+      # ap-southeast-2, current as of 2026-12-20. Re-check periodically for a newer AMI.
+      ImageId: ami-08db530dfbc390a60
       InstanceType: !Ref InstanceType
       IamInstanceProfile: !Ref ServerProfile
       SecurityGroupIds: [!GetAtt ServerSecurityGroup.GroupId]
@@ -165,6 +172,8 @@ Resources:
           - |
             #!/bin/bash
             set -euxo pipefail
+            # t3.micro has only 1 GB of RAM; give it swap before anything heavier runs.
+            fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -y
             apt-get install -y ffmpeg curl jq python3.12 python3.12-venv

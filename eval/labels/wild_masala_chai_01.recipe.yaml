@@ -6,72 +6,26 @@ source:
   type: youtube
   video_id: F4ls0vVjp4A
   url: https://www.youtube.com/watch?v=F4ls0vVjp4A
+  local_file: eval/data/videos/yt_F4ls0vVjp4A.mp4
 servings_base: null
-gt_status: description_extracted
-ground_truth_basis: video description text only (not verified against video or captions)
+gt_status: verified
+ground_truth_basis: spoken amounts in the YouTube English captions with timestamps, checked against the video on 2026-12-19
+  (cup = 240 ml, tsp = 5 ml)
+speech:
+  languages:
+  - en-IN
+  style: home cook narrating in English
 ingredients:
-- catalog_ref: tea_leaves
-  name: Tea leaves or tea bag
-  raw_quantity: 3t
-  g: null
-  ml: null
-  count: null
-  range_g: null
-  range_ml: null
-  range_count: null
-  to_taste: false
-  amount_stated: true
-  ambiguous_unit: false
-  expected_cut: null
-  expected_coarseness: null
-  expected_size_mm: null
-  expect_nyquist_limited: false
-  essential: true
-  notes: '''t'' read as teaspoon; tea bag allowed'
-- catalog_ref: sugar
-  name: Sugar
-  raw_quantity: 2t
-  g: null
-  ml: null
-  count: null
-  range_g: null
-  range_ml: null
-  range_count: null
-  to_taste: false
-  amount_stated: true
-  ambiguous_unit: false
-  expected_cut: null
-  expected_coarseness: null
-  expected_size_mm: null
-  expect_nyquist_limited: false
-  essential: true
-  notes: '''t'' read as teaspoon'
-- catalog_ref: milk
-  name: Whole milk
-  raw_quantity: 1/2C
-  g: null
-  ml: null
-  count: null
-  range_g: null
-  range_ml: null
-  range_count: null
-  to_taste: false
-  amount_stated: true
-  ambiguous_unit: false
-  expected_cut: null
-  expected_coarseness: null
-  expected_size_mm: null
-  expect_nyquist_limited: false
-  essential: true
-  notes: null
 - catalog_ref: water
   name: Water
-  raw_quantity: 1 1/2C
+  raw_quantity: about 1 and 1/2 cups
   g: null
-  ml: null
+  ml: 360
   count: null
   range_g: null
-  range_ml: null
+  range_ml:
+  - 300
+  - 420
   range_count: null
   to_taste: false
   amount_stated: true
@@ -81,33 +35,39 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
-  notes: cup size not stated in description
+  t_added: 17
+  notes: null
 - catalog_ref: ginger
-  name: Ginger, grated
-  raw_quantity: 1t
+  name: Fresh ginger
+  raw_quantity: about 1 tsp of fresh ginger
   g: null
-  ml: null
+  ml: 5
   count: null
   range_g: null
-  range_ml: null
+  range_ml:
+  - 2.5
+  - 7.5
   range_count: null
   to_taste: false
   amount_stated: true
   ambiguous_unit: false
-  expected_cut: grated
+  expected_cut: crushed
   expected_coarseness: null
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
-  notes: null
-- catalog_ref: cardamom
-  name: Green cardamom
-  raw_quantity: '2'
+  t_added: 50
+  notes: peeled then crushed
+- catalog_ref: tea_leaves
+  name: Loose tea
+  raw_quantity: 3 tsp of loose tea
   g: null
-  ml: null
-  count: 2
+  ml: 15
+  count: null
   range_g: null
-  range_ml: null
+  range_ml:
+  - 11.2
+  - 18.8
   range_count: null
   to_taste: false
   amount_stated: true
@@ -117,33 +77,98 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
-  notes: null
-- catalog_ref: cloves
-  name: Cloves
-  raw_quantity: '2'
-  g: null
-  ml: null
-  count: 2
-  range_g: null
-  range_ml: null
-  range_count: null
-  to_taste: false
-  amount_stated: true
-  ambiguous_unit: false
-  expected_cut: null
-  expected_coarseness: null
-  expected_size_mm: null
-  expect_nyquist_limited: false
-  essential: true
+  t_added: 93
   notes: null
 - catalog_ref: cinnamon
-  name: Cinnamon stick piece
-  raw_quantity: 1 small piece
+  name: Cinnamon stick
+  raw_quantity: little cinnamon stick
   g: null
   ml: null
   count: 1
   range_g: null
   range_ml: null
+  range_count:
+  - 1
+  - 1
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: crushed
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  t_added: 73
+  notes: null
+- catalog_ref: cloves
+  name: Cloves
+  raw_quantity: two cloves
+  g: null
+  ml: null
+  count: 2
+  range_g: null
+  range_ml: null
+  range_count:
+  - 2
+  - 2
+  to_taste: false
+  amount_stated: true
+  ambiguous_unit: false
+  expected_cut: crushed
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  t_added: 73
+  notes: null
+- catalog_ref: black_pepper
+  name: Peppercorns
+  raw_quantity: some peppercorn
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: crushed
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: false
+  t_added: 73
+  notes: null
+- catalog_ref: cardamom
+  name: Green cardamom
+  raw_quantity: some green cardamom
+  g: null
+  ml: null
+  count: null
+  range_g: null
+  range_ml: null
+  range_count: null
+  to_taste: false
+  amount_stated: false
+  ambiguous_unit: false
+  expected_cut: crushed
+  expected_coarseness: null
+  expected_size_mm: null
+  expect_nyquist_limited: false
+  essential: true
+  t_added: 73
+  notes: count not said; 2-4 pods visible
+- catalog_ref: milk
+  name: Whole milk
+  raw_quantity: half a cup of whole milk
+  g: null
+  ml: 120
+  count: null
+  range_g: null
+  range_ml:
+  - 90.0
+  - 150.0
   range_count: null
   to_taste: false
   amount_stated: true
@@ -153,17 +178,20 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
+  t_added: 107
   notes: null
-- catalog_ref: null
-  name: Black peppercorns
-  raw_quantity: Few peppercorns
+- catalog_ref: sugar
+  name: Sugar
+  raw_quantity: 2 tsp of sugar
   g: null
-  ml: null
+  ml: 10
   count: null
   range_g: null
-  range_ml: null
+  range_ml:
+  - 7.5
+  - 12.5
   range_count: null
-  to_taste: true
+  to_taste: false
   amount_stated: true
   ambiguous_unit: false
   expected_cut: null
@@ -171,37 +199,48 @@ ingredients:
   expected_size_mm: null
   expect_nyquist_limited: false
   essential: true
-  notes: not in catalog
+  t_added: 142
+  notes: null
 steps:
 - index: 0
   key: boil_water_ginger
-  summary: Boil water, add grated ginger, boil about a minute
-  t_start: null
-  t_end: null
-  done_cues: []
+  summary: Boil about 1.5 cups of water; add peeled, crushed ginger
+  t_start: 17
+  t_end: 68
+  done_cues:
+  - water boiling about a minute
 - index: 1
-  key: crush_spices
-  summary: Crush cardamom, cloves, cinnamon and peppercorns; add to boiling water
-  t_start: null
-  t_end: null
+  key: add_spices
+  summary: Add crushed cinnamon, cloves, peppercorns and cardamom; boil about a minute
+  t_start: 73
+  t_end: 93
   done_cues: []
 - index: 2
-  key: add_sugar_tea
-  summary: Add sugar and tea, boil for a minute
-  t_start: null
-  t_end: null
+  key: add_tea
+  summary: Add the loose tea, lower the heat a little, boil about a minute
+  t_start: 93
+  t_end: 107
   done_cues: []
 - index: 3
   key: add_milk_simmer
-  summary: Add milk, bring to boil, lower heat and simmer a few minutes
-  t_start: null
-  t_end: null
+  summary: Add half a cup of whole milk, bring to a boil on high, then simmer 2-3 minutes on lower heat so it doesn't boil
+    over
+  t_start: 107
+  t_end: 142
   done_cues:
   - comes to a boil
+  - simmer couple three minutes
 - index: 4
-  key: strain_serve
-  summary: Strain tea and serve hot
-  t_start: null
-  t_end: null
+  key: add_sugar
+  summary: Add 2 tsp sugar and turn off the heat when done
+  t_start: 142
+  t_end: 163
   done_cues: []
-notes: Ingredient list and method are in the video description. No timestamps; t_start/t_end left null.
+- index: 5
+  key: strain
+  summary: Strain right away (it turns bitter if left), squeeze the tea leaves
+  t_start: 170
+  t_end: 200
+  done_cues: []
+notes: 'Order differs from the description: sugar goes in last, after the milk. Narration is English, so W4/W5/W6 ASR should
+  work well; a good easy case.'

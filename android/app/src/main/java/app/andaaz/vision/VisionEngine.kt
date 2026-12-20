@@ -31,7 +31,7 @@ import kotlin.math.roundToInt
 class VisionEngine(private val recipe: Recipe) {
     /** The bowl's shape: a standard katori until the bowl's own base has been measured (see [FillLevel.measureShape]). */
     private var prior = BowlPrior.SHALLOW   // the weighed demo katori; other bowls count as this size until measured
-    @Volatile private var scanned: Pair<String, BowlPrior>? = null // a step's bowl, measured in 3D (ArBowlScanView)
+    private val scanned = java.util.concurrent.ConcurrentHashMap<String, BowlPrior>() // a step's bowl, measured in 3D (ArBowlScanView)
     private val shapes = ArrayList<BowlPrior>()
     data class Output(
         val quality: Quality,
@@ -75,11 +75,18 @@ class VisionEngine(private val recipe: Recipe) {
     private val open = mutableSetOf<String>()
     private var seq = 0
 
-    fun modeFor(step: Step): Mode {
+    // The bowl is unknown before the scan. Skip teaspoon-only steps and let depth establish the upper bound.
+    fun shouldScan(step: Step): Boolean =
+        step.checks.none { it.kind == "doneness" && it.colorRefLab != null } &&
+            step.checks.any { it.kind == "portion" && it.targetMl?.let { ml -> ml.isFinite() && ml > 20.0 } == true }
+
+    fun modeFor(step: Step): Mode = modeFor(step, scanned[step.id] ?: BowlPrior.SHALLOW)
+
+    private fun modeFor(step: Step, bowl: BowlPrior): Mode {
         step.checks.firstOrNull { it.kind == "doneness" && it.colorRefLab != null }?.let { c ->
             return Mode.Doneness(c, Lab.of(c.colorRefLab)!!)
         }
-        step.checks.firstOrNull { it.kind == "portion" && fits(it.targetMl, BowlPrior.KATORI) }?.let { c ->
+        step.checks.firstOrNull { it.kind == "portion" && fits(it.targetMl, bowl) }?.let { c ->
             val name = recipe.ingredients.firstOrNull { it.id == c.ingredientId }?.name?.lowercase() ?: "it"
             return Mode.Portion(c, name)
         }
@@ -93,14 +100,16 @@ class VisionEngine(private val recipe: Recipe) {
     fun fits(ml: Double?, bowl: BowlPrior): Boolean = ml != null && ml >= bowl.capacityMl * MIN_FILL && ml <= bowl.capacityMl * 0.95
 
     /** The bowl for [stepId], measured with depth: it replaces the assumed katori and the 2D shape guess. */
-    fun useBowl(stepId: String, bowl: BowlPrior) { scanned = stepId to bowl }
+    fun useBowl(stepId: String, bowl: BowlPrior?) {
+        if (bowl == null) scanned.remove(stepId) else scanned[stepId] = bowl
+    }
 
-    private fun scannedBowl() = scanned?.takeIf { it.first == stepId }?.second
+    private fun scannedBowl() = stepId?.let { scanned[it] }
 
     fun process(bgr: Mat, tMs: Long, stepIndex: Int): Output {
         val step = recipe.steps[stepIndex]
         if (step.id != stepId) startStep(step, tMs)
-        scannedBowl()?.let { if (prior !== it) { prior = it; shapeAttempts = SHAPE_ATTEMPTS; fills.clear(); heldH = null } }
+        scannedBowl()?.let { if (prior !== it || shapeAttempts != SHAPE_ATTEMPTS) { resetBowl(); mode = modeFor(step, it) } }
         if (mode is Mode.Portion && (tMs - lastFrameMs > HOLD_MS || previous?.size() != bgr.size())) {
             resetBowl()
             tracker.reset()
@@ -267,8 +276,7 @@ class VisionEngine(private val recipe: Recipe) {
         val targetFrac = m.check.targetMl!! / prior.capacityMl
         if (targetFrac > 0.95) return Output(q, rim, null, ivs, resolved, "Use a larger bowl")
         val targetH = FillLevel.heightForVolume(targetFrac, prior)
-        // Too low to see is about the drawn outline, not the calibrated ml.
-        if (FillLevel.volumeFrac(targetH, prior.geometric) < MIN_FILL) return Output(q, rim, null, ivs, resolved, "Measure with a spoon")
+        if (!fits(m.check.targetMl, prior)) return Output(q, rim, null, ivs, resolved, "Measure with a spoon")
         val ripples = ripple?.let { FillLevel.ripples(it, rim) }
         // A lifted or tilted bowl also bends reflections. Don't initialise a water track until it settles.
         val found = if (heldH == null && q.motion > STEADY_MOTION) {

@@ -7,7 +7,10 @@
     <string name="home_sub">Chai weather. What are you cooking today?</string>
     <string name="home_record">Record a recipe</string>
     <string name="home_empty">Nothing recorded yet. Tap the button and cook as you always do.</string>
-    <string name="home_questions">%1$d quick questions</string>
+    <plurals name="home_questions">
+        <item quantity="one">%1$d quick question</item>
+        <item quantity="other">%1$d quick questions</item>
+    </plurals>
     <string name="home_processing">Being written up…</string>
     <string name="home_choose_video">Choose a video</string>
     <string name="home_paste_link">Paste a link</string>
@@ -119,4 +122,7 @@
     <string name="mom">Mom</string>
     <string name="permission_learner">Andaaz needs the camera and microphone to cook along with you.</string>
     <string name="camera_on">Camera checks on</string>
+    <string name="voice_ai">AI voice: %1$s</string>
+    <string name="voice_on_device">Voice: on this phone</string>
+    <string name="voice_off">AI voice off</string>
 </resources>

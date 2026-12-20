@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -93,7 +94,7 @@ private fun RecipeRow(recipe: Recipe, onClick: () -> Unit) {
             Spacer(Modifier.height(4.dp))
             when (recipe.status) {
                 RecipeStatus.Processing -> Text(stringResource(R.string.home_processing), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
-                RecipeStatus.NeedsAnswers -> Chip(stringResource(R.string.home_questions, recipe.openQuestions.size))
+                RecipeStatus.NeedsAnswers -> Chip(pluralStringResource(R.plurals.home_questions, recipe.openQuestions.size, recipe.openQuestions.size))
                 RecipeStatus.Ready -> recipe.servings?.let {
                     Text(stringResource(R.string.for_people, it.toString()), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
                 }

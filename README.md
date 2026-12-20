@@ -10,7 +10,7 @@ You can then cook from it in two ways:
 
 Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, Dec 17–20 2026), for everyone cooking mom's winter food away from home: gajar ka halwa, ellu-bella, til-gul, sarson ka saag, plum cake.
 
-> **Status (Dec 19):** the capture pipeline (`services/`), the REST API (`tools/api.py`) and the Android app (`android/`, mom's side and learner side with on-device camera checks) are on `main`. Every test runs offline on mock models, and the live AWS run is next. Owners and status: [AGENTS.md](AGENTS.md), [docs/team-workstreams.md](docs/team-workstreams.md).
+> **Status (Dec 20):** the capture pipeline (`services/`, including W10 Whisper on SageMaker serverless and improved narration/web-recipe extraction), the REST API (`tools/api.py`, with Polly Kajal voice lines, `/live/voice` WebSocket companion, and `ANDAAZ_API_NO_BEDROCK=1` AWS Free-plan mode), the eval harnesses (`eval/`), and the unified 16 KB-compatible Android app (`android/`, OpenCV 4.12, multi-view + optional SAM AI bowl scan, live voice companion) are integrated on `main`. Owners and status: [AGENTS.md](AGENTS.md), [docs/team-workstreams.md](docs/team-workstreams.md).
 
 ## How it works
 
@@ -57,8 +57,9 @@ Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, Dec 17–20 2026),
 
 | Who | Built |
 |---|---|
-| [@ananttheacharya](https://github.com/ananttheacharya) | Plan and tech stack, contracts and schemas, capture pipeline (witnesses, ASR fusion, orchestrator, verifier), culinary catalog, metrology, eval data |
-| [@parthsharma365628](https://github.com/parthsharma365628) (Parth Sharma) | Mom's side UX spec, Android app (mom's side and learner side, Studio and winter themes), recipe scaling API, fill-level calibration, ARCore bowl scan, UI themes and test report |
+| [@ananttheacharya](https://github.com/ananttheacharya) | Plan and tech stack, contracts and schemas, capture pipeline (witnesses, ASR fusion, orchestrator, verifier), narration & paste-a-link ingestion, `/live/voice` companion (Nova 2 Sonic / Gemini Live) + Android `LiveVoice`, OpenCV 4.12 16 KB upgrade, culinary catalog, metrology, eval data |
+| [@parthsharma365628](https://github.com/parthsharma365628) (Parth Sharma) | Mom's side UX spec, Android app (mom's side and learner side, Studio and winter themes), recipe scaling API, fill-level calibration, hybrid multi-view & SAM AI bowl scan, UI themes and test report |
+| [@MadhavBansal-hq](https://github.com/MadhavBansal-hq) (Madhav Bansal) | W10 Whisper on SageMaker serverless, Amazon Polly Kajal voice route (`/recipes/{id}/voice`), Transcribe custom vocabularies, `ANDAAZ_API_NO_BEDROCK=1` AWS demo mode, `andaaz_eval` fixture & voice eval harnesses, Devanagari & English speech fixes |
 | [@PraptiPatra](https://github.com/PraptiPatra) (Prapti Patra) | On-device OpenCV live checks (rim tracking, fill line, doneness colour, framing), surround white balance across the pipeline and the phone |
 
 AI coding tools: Claude Code wrote much of the code and docs alongside the team (commits marked `Co-Authored-By: Claude`).

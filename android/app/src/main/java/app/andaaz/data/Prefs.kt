@@ -14,6 +14,11 @@ class Prefs(context: Context) {
         get() = sp.getString(KEY_SIDE, null)
         set(v) = sp.edit().putString(KEY_SIDE, v).apply()
 
+    /** Live mode's voice companion: [NOVA] (Amazon Nova 2 Sonic), [GEMINI] (Gemini Live) or [OFF] (on-device speech). */
+    var voiceEngine: String
+        get() = sp.getString(KEY_VOICE, NOVA) ?: NOVA
+        set(v) = sp.edit().putString(KEY_VOICE, v).apply()
+
     fun onRecordingFinished() = sp.edit().putInt(KEY_RECORDINGS, recordingsDone + 1).apply()
 
     companion object {
@@ -21,5 +26,9 @@ class Prefs(context: Context) {
         const val COOK = "cook"
         private const val KEY_RECORDINGS = "recordings_done"
         private const val KEY_SIDE = "side"
+        private const val KEY_VOICE = "voice_engine"
+        const val NOVA = "nova"
+        const val GEMINI = "gemini"
+        const val OFF = "off"
     }
 }

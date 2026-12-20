@@ -273,6 +273,7 @@ def _expand_chars(text: str) -> str:
 
 def _tokenize(text: str) -> list[str]:
     text = _expand_chars(unicodedata.normalize("NFC", text)).lower()
+    text = re.sub(r"\b[a-z]+['’](?:t|s|re|ve|ll|d|m)\b", " ", text)  # "don't" is not "don" (Marathi two)
     text = re.sub(r"(?<=\d)(?=[^\W\d_])", " ", text)  # 100g -> 100 g
     text = re.sub(r"[‐-―−]", "-", text)
     text = text.replace("~", " ")
@@ -556,6 +557,11 @@ def _single(toks: list[str], i: int, index: _Index) -> tuple[float, int] | None:
         frac = _RE_FRACTION.match(toks[end])
         if frac and int(frac.group(2)) and int(frac.group(1)) < int(frac.group(2)):
             return value + int(frac.group(1)) / int(frac.group(2)), end + 1
+        if toks[end] in ("and", "aur", "&") and end + 1 < len(toks):  # "1 and 1/2", "one and a half"
+            k = end + 2 if toks[end + 1] in ("a", "an", "ek") else end + 1
+            part = _atom(toks, k, index)
+            if part is not None and 0 < part[0] < 1:
+                return value + part[0], part[1]
     return value, end
 
 

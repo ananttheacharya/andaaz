@@ -100,7 +100,8 @@ _SERVING_WORDS = frozenset(
     ["log", "logon", "logo", "logo_ke", "people", "persons", "person", "servings", "serving", "serves", "jan", "janon", "jano", "lokanchi", "lokansathi", "lokan", "members", "bande"]
 )
 _CLAUSE_END_AUX = frozenset(["karo", "karna", "kar", "karke", "karun", "kiya", "kijiye"])
-_DISH_TRIGGERS = frozenset(["banayenge", "banaenge", "banate", "banana", "bana", "banane", "recipe", "making", "make", "banvuya", "karuya"])
+_DISH_TRIGGERS = frozenset(["banayenge", "banaenge", "banate", "banana", "bana", "banane", "recipe", "making", "make",
+                            "banvuya", "karuya", "enjoy"])
 _SIZE_WORDS = frozenset(["chhota", "chhote", "chhoti", "chota", "choti", "bada", "bade", "badi", "tea", "table", "khane", "chai"])
 _EXTRA_UNIT_SYNONYMS: dict[str, list[str]] = {
     "chutki": ["chimut", "chimuth", "chimutbhar", "chimtibhar", "chimti"],
@@ -377,6 +378,20 @@ def _sentences(words: list[SpeechWord]) -> list[list[SpeechWord]]:
     return sentences
 
 
+_MIXED_NUMBER_RE = re.compile(r"\d+(?:/\d+)?|one|two|three|four|five|ek|do|teen|char|paanch")
+
+
+_VESSEL_WORDS = frozenset({"pan", "pot", "kadai", "kadhai", "karahi", "cooker", "patila", "tawa", "saucepan", "vessel"})
+
+
+def _shows_ingredients(toks: list[str]) -> bool:
+    """"I have 3 tsp of tea here", "we need two cloves": mise en place, added later (like "nikal lo")."""
+    if any(t in _VESSEL_WORDS for t in toks):  # "I have in this pan 1.5 cups of water": already in the pot
+        return False
+    return any(a in ("i", "we", "you") and b in ("have", "need", "will", "ll") and (b != "will" or c == "need")
+               for a, b, c in zip(toks, toks[1:], [*toks[2:], ""], strict=False))
+
+
 def _clauses(sentence: list[SpeechWord]) -> list[tuple[list[SpeechWord], bool]]:
     """Split a sentence into ``(clause_words, coordinated_with_next)`` pairs."""
     clauses: list[tuple[list[SpeechWord], bool]] = []
@@ -389,7 +404,10 @@ def _clauses(sentence: list[SpeechWord]) -> list[tuple[list[SpeechWord], bool]]:
             if tuple(toks[i : i + len(phrase)]) == phrase:
                 phrase_len = len(phrase)
                 break
-        if phrase_len or toks[i] in CLAUSE_CONJUNCTIONS:
+        mixed_number = (toks[i] in ("and", "aur") and current and _MIXED_NUMBER_RE.fullmatch(toks[i - 1])
+                        and i + 1 < len(toks) and (toks[i + 1] in ("a", "an", "half", "aadha", "adha")
+                                                   or re.fullmatch(r"\d+/\d+", toks[i + 1])))
+        if (phrase_len or toks[i] in CLAUSE_CONJUNCTIONS) and not mixed_number:  # "1 and 1/2 cups" is one amount
             if current:
                 clauses.append((current, not phrase_len and toks[i] in COORDINATORS))
                 current = []
@@ -572,7 +590,12 @@ def extract_speech(
     _propagate_verbs(result)
     result.servings_hint = _servings_hint(all_words, units)
     result.dish_candidates = _dish_candidates(catalog, dish_hint, all_words)
+    result.mentions = [m for m in result.mentions if not (m.unknown and _is_dish_name(catalog, m.name))]
+    result.mentions = _drop_dish_name_words(catalog, result)
     return result
+
+
+_SOAK_WORDS = frozenset({"soak", "soaked", "soaking", "bhigo", "bhigoyein", "bhigoya", "bhigokar", "bhijvun"})
 
 
 def _propagate_verbs(result: SpeechExtraction) -> None:
@@ -605,7 +628,17 @@ def _propagate_verbs(result: SpeechExtraction) -> None:
         clause, nxt = clauses[i], clauses[i + 1]
         if clause.coordinated_next and nxt.sentence == clause.sentence and not (clause.add_verb or clause.measure_verb):
             _share(clause, nxt)
+    # "I have a cinnamon stick here, two cloves and some cardamom": the list after "I have" is shown, not added.
+    for i in range(1, len(clauses)):
+        clause, prev = clauses[i], clauses[i - 1]
+        if (prev.measure_verb and clause.n_ingredients and clause.start - prev.end <= 3.0  # commas may split it
+                and not (clause.add_verb or clause.measure_verb or clause.techniques or clause.deictic)):
+            _share(clause, prev)
     drop: set[int] = set()
+    # "soak the rice in 3 cups water, then drain": soaking water is drained away, even with an amount.
+    for clause in clauses:
+        if any(t in _SOAK_WORDS for t in clause.tokens):
+            drop.update(id(m) for m in by_clause.get(clause.index, []) if m.catalog_ref == "water")
     for i, clause in enumerate(clauses):
         if not clause.rinse:
             continue
@@ -640,7 +673,8 @@ def _process_clause(
         tokens=toks,
         word_conf=sum(w.confidence for w in cw) / n,
         add_verb=any(t in ADD_VERBS for t in toks),
-        measure_verb=any(t in MEASURE_VERBS for t in toks) and not any(t in ADD_VERBS for t in toks),
+        measure_verb=(any(t in MEASURE_VERBS for t in toks) or _shows_ingredients(toks))
+        and not any(t in ADD_VERBS for t in toks),
         rinse=any(t in RINSE_WORDS for t in toks),
         season=any(t in SEASON_WORDS for t in toks),
     )
@@ -687,7 +721,7 @@ def _process_clause(
             consumed[k] = True
     spans = _ingredient_spans(toks, consumed, qty_flags, resolver, prefer)
     spans = _compound_spans(spans, toks, consumed, qty_flags, resolver)
-    spans += _unknown_spans(toks, consumed, qty_flags, spans, relative_hits, vague_hits)
+    spans += _unknown_spans(toks, consumed, qty_flags, spans, relative_hits, vague_hits, units)
     spans.sort(key=lambda s: s.start)
     info.deictic = not spans and any(t in DEICTIC_WORDS for t in toks) and info.add_verb
 
@@ -766,7 +800,8 @@ def _ingredient_spans(
             else:
                 tok = window[0]
                 if not _content(tok, consumed[i], qty_flags[i]):
-                    exact = resolver.resolve_exact(tok, prefer=prefer) if qty_flags[i] else None
+                    exact = (resolver.resolve_exact(tok, prefer=prefer)
+                             if qty_flags[i] and tok not in _DURATION_WORDS else None)  # "1 min" is not meen (fish)
                     # A unit word that is also an exact ingredient ("cloves") is the ingredient
                     # only when nothing after it could be the noun it measures.
                     if exact is None or (i + 1 < n and _content(toks[i + 1], consumed[i + 1], qty_flags[i + 1])):
@@ -817,6 +852,16 @@ def _compound_spans(
     return out
 
 
+_DURATION_WORDS = frozenset({"minute", "minutes", "min", "mins", "second", "seconds", "secs", "hour", "hours",
+                             "minit", "minat", "ghanta", "ghante", "whistle", "whistles", "seeti"})
+
+
+def _is_number(tok: str, units: dict[str, dict[str, Any]]) -> bool:
+    """'2', '1/2', 'do', 'paune', but not a bare unit like 'spoon' (which parses as one spoon)."""
+    parsed = _parse(tok, units)
+    return parsed.value is not None and parsed.unit_code is None
+
+
 def _unknown_spans(
     toks: list[str],
     consumed: list[bool],
@@ -824,6 +869,7 @@ def _unknown_spans(
     spans: list[_Span],
     relative_hits: list[tuple[int, int, Any]],
     vague_hits: list[tuple[int, int, Any]],
+    units: dict[str, dict[str, Any]],
 ) -> list[_Span]:
     """Unseen ingredients introduced by an amount ("paune katori sabzi", "thoda parsley")."""
     taken = [False] * len(toks)
@@ -840,8 +886,12 @@ def _unknown_spans(
         k = i - 1
         while k >= 0 and toks[k] in ("of", "ka", "ki", "ke", "a", "an") and not taken[k]:
             k -= 1
-        introduced = k >= 0 and not taken[k] and (qty_flags[k] or (k + 1) in amount_end)
-        if not introduced:
+        # Introduced by an amount: a number ("2 sabzi"), a number + unit ("1 katori sabzi") or a vague amount
+        # ("thoda parsley"). A unit alone ("a long spoon (moving ...", "drops completely") or a duration
+        # ("17 mins) turn off") introduces nothing.
+        numbered = k >= 0 and qty_flags[k] and (_is_number(toks[k], units) or (k > 0 and _is_number(toks[k - 1], units)))
+        introduced = k >= 0 and not taken[k] and (numbered or (k + 1) in amount_end) and toks[k] not in _DURATION_WORDS
+        if not introduced or any(t in _DURATION_WORDS for t in toks[i + 1 : i + 3]):  # "couple three minutes"
             i += 1
             continue
         j = i + 1
@@ -897,6 +947,7 @@ def _mention_for_span(
     k = span.start - 1
     while k >= prev_end and k not in claimed_by_prev and (
         _amountish(k) or toks[k] in _QTY_FILLERS or k in prep_consumed
+        or (toks[k] in ("and", "aur") and k > prev_end and qty_flags[k - 1])  # "1 and 1/2 cups"
     ):
         if _amountish(k):
             amount_idx.append(k)
@@ -1033,6 +1084,41 @@ def clean_dish_hint(hint: str | None) -> str:
     return re.sub(r"\s+", " ", text).strip(" -,.")
 
 
+def _drop_dish_name_words(catalog: CatalogStore, result: SpeechExtraction) -> list[SpeechMention]:
+    """"Option 1 - Jeera rice in a pot", "gajar ka halwa banayenge": words of a dish's name are not additions."""
+    clauses = {c.index: c for c in result.clauses}
+    spans: dict[int, list[set[str]]] = {}
+    for idx, clause in clauses.items():
+        toks = clause.tokens
+        found: list[set[str]] = []
+        for size in (3, 2):
+            for i in range(len(toks) - size + 1):
+                phrase = " ".join(toks[i : i + size])
+                try:
+                    hits = catalog.lookup_dish(phrase, limit=1, min_score=99.0)
+                except Exception:
+                    hits = []
+                if hits and strict_ratio(phrase, hits[0].matched_term) >= 99:
+                    found.append(set(toks[i : i + size]))
+        spans[idx] = found
+    kept = []
+    for m in result.mentions:
+        words = set(tokenize_text(m.surface or m.name))
+        if words and any(words <= dish for dish in spans.get(m.clause_index, [])):
+            continue
+        kept.append(m)
+    return kept
+
+
+def _is_dish_name(catalog: CatalogStore, name: str) -> bool:
+    """"some masala tea" at the end of a video is the dish, not an ingredient."""
+    try:
+        hits = catalog.lookup_dish(name, limit=1, min_score=95.0)
+    except Exception:
+        return False
+    return bool(hits) and strict_ratio(name, hits[0].matched_term) >= 95
+
+
 def _dish_candidates(catalog: CatalogStore, dish_hint: str | None, words: list[SpeechWord]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     hint = clean_dish_hint(dish_hint)
@@ -1045,19 +1131,36 @@ def _dish_candidates(catalog: CatalogStore, dish_hint: str | None, words: list[S
             out.append({"id": h.id, "score": h.score, "matched": h.matched_term, "source": "dish_hint",
                         "ratio": strict_ratio(hint, h.matched_term)})
     toks = [w.tok for w in words]
+    skip = ("ki", "ka", "ke", "hum", "aaj", "we", "a", "the", "your", "my", "this", "perfect", "authentic", "indian")
+
+    def lookup(phrase: str, min_ratio: float) -> Any:
+        try:
+            hits = catalog.lookup_dish(phrase, limit=1, min_score=90.0)
+        except Exception:
+            return None
+        return hits[0] if hits and strict_ratio(phrase, hits[0].matched_term) >= min_ratio else None
+
     for i, tok in enumerate(toks):
         if tok not in _DISH_TRIGGERS:
             continue
-        for size in range(min(4, i), 0, -1):
-            phrase = " ".join(t for t in toks[i - size : i] if t not in ("ki", "ka", "ke", "hum", "aaj", "we", "a"))
-            if not phrase:
-                continue
-            try:
-                hits = catalog.lookup_dish(phrase, limit=1, min_score=90.0)
-            except Exception:
-                hits = []
-            if hits and strict_ratio(phrase, hits[0].matched_term) >= 88:
-                out.append({"id": hits[0].id, "score": hits[0].score, "matched": hits[0].matched_term,
+        # Hindi names the dish before the verb ("chai banayenge"); English after it ("make masala chai").
+        windows = [toks[i - size : i] for size in range(min(4, i), 0, -1)]
+        windows += [toks[i + 1 : i + 1 + size] for size in range(min(5, len(toks) - i - 1), 0, -1)]
+        for window in windows:
+            phrase = " ".join(t for t in window if t not in skip)
+            hit = lookup(phrase, 88) if phrase else None
+            if hit is not None:
+                out.append({"id": hit.id, "score": hit.score, "matched": hit.matched_term,
                             "source": "transcript", "ratio": 100.0})
                 break
+    # A multi-word dish name said anywhere ("enjoy your masala chai") is evidence too.
+    seen: dict[str, Any] = {}
+    for i in range(len(toks) - 1):
+        for size in (3, 2):
+            hit = lookup(" ".join(toks[i : i + size]), 100) if i + size <= len(toks) else None
+            if hit is not None:
+                seen.setdefault(hit.id, hit)
+                break
+    out += [{"id": h.id, "score": h.score, "matched": h.matched_term, "source": "transcript_mention", "ratio": 100.0}
+            for h in seen.values()]
     return out

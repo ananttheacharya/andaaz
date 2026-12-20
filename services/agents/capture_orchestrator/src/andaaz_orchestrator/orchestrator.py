@@ -91,14 +91,15 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 PIPELINE_VERSION = "0.1.0"
-MAX_QUESTIONS = 5
+MAX_QUESTIONS = 3  # docs/mom-ux.md: at most 3 follow-ups
 MAX_TOOL_TURNS = 4
 MAX_ESCALATIONS = 4
 STEP_ASSIGN_TOLERANCE_S = 1.5
 STEP_NAME_PREFERENCE_S = 10.0
 ORPHAN_WINDOW_S = 15.0
 
-_SERVE_WORDS = frozenset(["serve", "served", "serving", "strain", "strained", "plate", "plated", "pour_into", "cups"])
+# "cups" alone is a measure ("1 1/2 cups of water"); it means serving only next to straining (see _step_kind).
+_SERVE_WORDS = frozenset(["serve", "served", "serving", "strain", "strained", "plate", "plated", "pour_into"])
 _PREP_WORDS = frozenset(
     ["chop", "chopped", "slice", "sliced", "grate", "grated", "rinse", "rinsed", "wash", "washed", "soak", "soaked", "crush", "crushed", "peel", "peeled", "measure", "cut", "dice", "diced", "mince", "minced", "knead", "grind", "ground"]
 )
@@ -216,7 +217,8 @@ def build_recipe_graph_with_context(
         live, catalog=catalog, transcript=transcript, dish_hint=dish_hint, servings_hint=servings_hint,
         modality=mode, languages=languages, router=router, capture_id=capture_id,
     )
-    builder = _DeterministicBuilder(timeline, catalog=catalog, envs=envs, prep=prep, languages=languages)
+    builder = _DeterministicBuilder(timeline, catalog=catalog, envs=envs, prep=prep, languages=languages,
+                                    written=transcript_override is not None and not live)
     draft = builder.build()
     result = BuildResult(graph=draft, draft=draft, timeline=timeline, plans=builder.plans,
                          questions=builder.questions, warnings=list(timeline.warnings))
@@ -343,8 +345,10 @@ class _DeterministicBuilder:
         envs: Mapping[str, WitnessEnvelope],
         prep: Any = None,
         languages: list[str] | None = None,
+        written: bool = False,
     ) -> None:
         self.tl = tl
+        self.written = written  # a pasted recipe page: no timestamps, nothing "said", no other witnesses
         self.catalog = catalog
         self.resolver = get_resolver(catalog)
         self.envs = envs
@@ -493,6 +497,11 @@ class _DeterministicBuilder:
         order = ["conflict", "prior_outlier", "ambiguous_unit", "vague_high_sensitivity", "low_confidence",
                  "missing_quantity"]
         plan.question_reason = min(reasons, key=order.index) if reasons else None
+        # She said a precise amount ("2 tsp of sugar"): reading it back to her is noise, however noisy the ASR.
+        stated = [m for e in track.events for m in e.mentions if m.channel == "speech" and m.has_quantity
+                  and not m.vague_kind and not m.ambiguous_unit and not m.relative_kind and not m.weak]
+        if plan.question_reason == "low_confidence" and stated and not plan.conflict:
+            plan.question_reason = None
         plan.needs_question = plan.question_reason is not None
         q = plan.quantity
         # Garnish herbs said without an amount are cooked "by eye": to taste, not a question.
@@ -553,9 +562,12 @@ class _DeterministicBuilder:
                                          confidence=max(0.0, min(1.0, float(g.get("confidence") or 0.5))),
                                          detail={"w7_kind": "grain", **{k: v for k, v in (g.get("data") or {}).items()
                                                                        if v is not None}}))
+            # What mom said about the amount ("about 1 and 1/2 cups of water"), not every later "the water".
+            spoken = [m for m in track.mentions if m.channel == "speech" and m.said_as and not m.detail.get("deictic")]
             said = []
-            for m in track.mentions:
-                if m.channel == "speech" and m.said_as and m.said_as not in said and not m.detail.get("deictic"):
+            precise = [m for m in spoken if m.has_quantity and not m.vague_kind]
+            for m in precise or [m for m in spoken if m.vague_kind or m.relative_kind] or spoken[:1]:
+                if m.said_as not in said:
                     said.append(m.said_as)
             ingredient = Ingredient(
                 id=plan.ingredient_id,
@@ -791,6 +803,8 @@ class _DeterministicBuilder:
         kind = self._step_kind(seg, tech_ids, heat, cooking_started=cooking_started)
         names = [short_name(ingredients[self.ingredient_index[i.ref]].name, i.ref) for i in inputs
                  if i.ref in self.ingredient_index]
+        if kind == "prep" and names and cooking_started:
+            kind = "cook"  # "put the crushed spices in" once the pot is on is an addition, not prep
         if seg.from_speech or not seg.label or seg.source == "orchestrator":
             if seg.source == "orchestrator":
                 title = _humanize(seg.label)
@@ -943,7 +957,8 @@ class _DeterministicBuilder:
             elif reason == "low_confidence" and any(e.ambiguous_unit for e in track.events):
                 reason = "ambiguous_unit"
             if reason == "unknown_identity":
-                text = f"At {at} you said '{said or name}'. Which {name} exactly did you use?"
+                text = (f"The recipe says '{said or name}'. Which {name} exactly do you use?" if self.written
+                        else f"At {at} you said '{said or name}'. Which {name} exactly did you use?")
                 priority = 4
                 native = self._native("which", native_word, at, said)
                 self.questions.append(QuestionDraft(
@@ -958,9 +973,14 @@ class _DeterministicBuilder:
                 if meas is not None and meas.ml:
                     meas_text = "the camera saw a different amount"  # mom-ux: no ml on her side
                 else:
-                    meas_text = "the other witnesses disagree"
-                text = (f"At {at} you said '{said}', but {meas_text} of {name}. How much {name} did you actually add?"
-                        if said else f"The {name} amount is unclear: {meas_text}. How much {name} did you add?")
+                    meas_text = "something else suggests a different amount"
+                if self.written:
+                    text = f"The recipe gives two amounts for {name}. How much do you use?"
+                elif meas is not None and meas.ml and said:
+                    text = f"At {at} you said '{said}', but {meas_text} of {name}. How much {name} did you actually add?"
+                else:
+                    text = (f"At {at} you said '{said}', but {meas_text}. How much {name} did you actually add?"
+                            if said else f"The {name} amount is unclear. How much {name} did you add?")
                 priority = 1 if sens == "high" else 2
                 native = self._native("conflict", native_word, at, said)
             elif reason == "prior_outlier":
@@ -968,12 +988,15 @@ class _DeterministicBuilder:
                 priority = 1 if sens == "high" else 2
                 native = self._native("confirm", native_word, at, said)
             elif reason == "ambiguous_unit":
-                text = (f"At {at} you said '{said}'. Was that a small teaspoon or a big "
+                text = (f"The recipe says '{said}'. Is that a small teaspoon or a big tablespoon of {name}?"
+                        if self.written else f"At {at} you said '{said}'. Was that a small teaspoon or a big "
                         f"tablespoon of {name}?")
                 priority = 2 if sens == "high" else (3 if sens == "medium" else 4)
                 native = self._native("spoon", native_word, at, said)
             elif reason == "vague_high_sensitivity":
-                text = f"At {at} you said '{said}' for {name}. Roughly how much is that, in spoons or pinches?"
+                text = (f"The recipe says '{said}' for {name}. Roughly how much do you use, in spoons or pinches?"
+                        if self.written else
+                        f"At {at} you said '{said}' for {name}. Roughly how much is that, in spoons or pinches?")
                 priority = 2
                 native = self._native("vague", native_word, at, said)
             elif reason == "missing_quantity":
@@ -981,7 +1004,8 @@ class _DeterministicBuilder:
                     text = (f"At {at} something was added without being named; it looked like {name}. "
                             f"How much did you add?")
                 else:
-                    text = f"How much {name} did you use (at {at})?"
+                    text = (f"The recipe doesn't say how much {name}. How much do you use?" if self.written
+                            else f"How much {name} did you use (at {at})?")
                 priority = {"high": 3, "medium": 4}.get(sens, 5)
                 native = self._native("missing", native_word, at, said)
             else:

@@ -7,7 +7,7 @@ dependencies = [
     "andaaz-common",
     "andaaz-catalog",
     "andaaz-metrology",
-    "yt-dlp>=2025.1.0",
+    "yt-dlp[default]>=2025.11.12",  # [default] brings yt-dlp-ejs, the YouTube challenge solver
     "rapidfuzz>=3.12.0",
     "numpy>=2.0.0",
     "opencv-python-headless>=4.10.0",

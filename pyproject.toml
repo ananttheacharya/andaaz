@@ -13,6 +13,9 @@ dependencies = [
     "andaaz-eval",
     "typer>=0.15.0",
     "rich>=13.9.0",
+    # live voice companion (tools/live_voice.py): Nova 2 Sonic bidirectional stream, Gemini Live
+    "aws_sdk_bedrock_runtime>=0.1.0,<0.2.0",
+    "google-genai>=3.0",
     "pyjwt[crypto]>=2.9.0",  # Cognito tokens on the API (tools/api.py)
 ]
 

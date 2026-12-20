@@ -16,6 +16,7 @@ Ties between ids sharing a key (``sarson`` = mustard seeds or greens) are broken
 
 from __future__ import annotations
 
+import re
 import threading
 import weakref
 from dataclasses import dataclass
@@ -46,6 +47,10 @@ _GENERIC_INGREDIENTS: dict[str, tuple[str, ...]] = {
     "chili": ("green_chilli", "red_chilli_powder"),
     "chillies": ("green_chilli", "red_chilli_powder"),
     "chilies": ("green_chilli", "red_chilli_powder"),
+    "pepper": ("black_pepper",),  # Indian home kitchens: "pepper" is kali mirch, not capsicum
+    "loose tea": ("tea_leaves",),
+    "loose leaf tea": ("tea_leaves",),
+    "tea leaf": ("tea_leaves",),
 }
 # Unknown-but-common phrases -> a readable display name (catalog_ref stays None).
 UNKNOWN_DISPLAY_NAMES: dict[str, str] = {
@@ -92,6 +97,37 @@ def strict_ratio(a: str, b: str) -> float:
         return 0.0
     phonetic = fuzz.ratio(pa, pb) if pa and pb else 0.0
     return max(fuzz.ratio(na, nb), phonetic - 7.0)
+
+
+_SOUND_CLASSES = ("aeiou", "jz", "vw", "kqc", "fp")
+_ENGLISH_SUFFIXES = ("y", "ly", "er", "ed", "ing", "ish", "ness")
+STRONG_FUZZY_RATIO = 90.0
+
+
+def _sound(ch: str) -> str:
+    return next((cls for cls in _SOUND_CLASSES if ch in cls), ch)
+
+
+def _skeleton(word: str) -> str:
+    return re.sub(r"[aeiou\s]+", "", word)
+
+
+def plausible_variant(spoken: str, term: str, ratio: float) -> bool:
+    """A fuzzy hit must be a spelling of the term, not a different (often English) word.
+
+    Romanized variants fold to the same phonetic key (heeng = hing, haldee = haldi, pyaaz = pyaz) or
+    differ only in vowels (namk = namak).
+    Anything else needs a strong match that starts with the same sound and is not the term plus an
+    English suffix: "thing" is not hing, "lower" is not flower, "creamy" is not cream.
+    """
+    (ns, ps), (nt, pt) = _keys(spoken), _keys(term)
+    if (ps and ps == pt) or (ns.startswith(nt) and ns[len(nt):] in ("s", "es")):
+        return True
+    if _skeleton(ns) and _skeleton(ns) == _skeleton(nt) and ns[0] == nt[0]:  # schwa deletion: namk = namak
+        return True
+    if ratio < STRONG_FUZZY_RATIO or not ns or not nt or _sound(ns[0]) != _sound(nt[0]):
+        return False
+    return not (ns.startswith(nt) and ns[len(nt):] in _ENGLISH_SUFFIXES)
 
 
 class _AliasIndex:
@@ -230,7 +266,7 @@ class IngredientResolver:
         verified = [
             (h, strict_ratio(key, h.matched_term)) for h in hits if h.id in self.records
         ]
-        verified = [(h, r) for h, r in verified if r >= MIN_STRICT_RATIO]
+        verified = [(h, r) for h, r in verified if r >= MIN_STRICT_RATIO and plausible_variant(key, h.matched_term, r)]
         if not verified:
             return None
         verified.sort(key=lambda hr: (hr[0].id not in prefer, -hr[1], -hr[0].score, len(hr[0].id)))

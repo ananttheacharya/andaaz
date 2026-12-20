@@ -84,6 +84,10 @@ import app.andaaz.ui.theme.AndaazColors
 import app.andaaz.vision.OvalN
 import app.andaaz.vision.VisionAnalyzer
 import app.andaaz.vision.VisionEngine
+import app.andaaz.BuildConfig
+import app.andaaz.data.Prefs
+import app.andaaz.voice.LiveVoice
+import java.util.Locale
 import app.andaaz.voice.Speaker
 import app.andaaz.voice.VoiceInput
 import kotlinx.coroutines.delay
@@ -103,10 +107,43 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     var userSpeaking by remember { mutableStateOf(false) }
     var heard by remember { mutableStateOf("") }
     var showMom by remember { mutableStateOf(false) }
+    // Voice companion (Nova 2 Sonic / Gemini Live through the server): when it's up it owns the mic and speaks
+    // everything in one voice; when it isn't, live mode keeps the on-device speaker and commands below.
+    val prefs = remember { Prefs(context) }
+    var voiceEngine by remember { mutableStateOf(prefs.voiceEngine) }
+    var companion by remember { mutableStateOf<LiveVoice?>(null) }
+    var companionReady by remember { mutableStateOf(false) }
+    var companionEngine by remember { mutableStateOf<String?>(null) }
+    var timerEndMs by remember { mutableStateOf<Long?>(null) }
+    var timerLabel by remember { mutableStateOf("") }
+    fun sayLocally(text: String) { voice.cancel(); speaking = true; speaker.speak(text) { speaking = false } }
     val live = remember {
-        LiveCook(recipe) { text -> voice.cancel(); speaking = true; speaker.speak(text) { speaking = false } }
+        LiveCook(recipe) { text -> if (companionReady) companion?.narrate(text) else sayLocally(text) }
     }
     fun now() = SystemClock.elapsedRealtime()
+
+    DisposableEffect(voiceEngine) {
+        companionReady = false; companionEngine = null
+        val lv = if (voiceEngine == Prefs.OFF) null else LiveVoice(context, BuildConfig.API_BASE_URL, object : LiveVoice.Listener {
+            override fun onReady(engine: String) { companionReady = true; companionEngine = engine; voice.cancel(); speaker.stop() }
+            override fun onUnavailable(reason: String) { companionReady = false; companionEngine = null; heard = "" }
+            override fun onTranscript(role: String, text: String) { if (role == "user") heard = text }
+            override fun onStep(index: Int) { live.jumpTo(index, now(), announce = false) }
+            override fun onTimer(seconds: Int, label: String) { timerEndMs = now() + seconds * 1000L; timerLabel = label }
+            override fun onShowMom() { showMom = true }
+        })
+        lv?.start(recipe.id, recipe.servings, live.index, voiceLang(), voiceEngine)
+        companion = lv
+        onDispose { lv?.stop(); companion = null; companionReady = false }
+    }
+    LaunchedEffect(live.index, companionReady) { if (companionReady) companion?.step(live.index) }
+    LaunchedEffect(timerEndMs) {
+        val end = timerEndMs ?: return@LaunchedEffect
+        while (now() < end) delay(500)
+        timerEndMs = null
+        val done = if (timerLabel.isBlank()) "Your timer is done." else "Timer done: $timerLabel."
+        if (companionReady) companion?.narrate(done) else sayLocally(done)
+    }
 
     // Camera checks (app.andaaz.vision): OpenCV on the phone. Without it live mode still runs, on timers and steps.
     var visionOverlay by remember { mutableStateOf<Overlay?>(null) }
@@ -129,17 +166,21 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     // A fill step first measures its empty bowl in 3D (ARCore depth, ArBowlScanView), which needs the camera to
     // itself; then CameraX and the checks above take over. Phones without depth keep the assumed katori.
     val canScan = remember { engine != null && ArBowlScanView.available(context) }
-    var scanning by remember { mutableStateOf(false) }
+    var scanning by remember(live.index) { mutableStateOf(canScan && engine!!.shouldScan(live.step)) }
     var scanStatus by remember { mutableStateOf<String?>(null) }
-    val scannedSteps = remember { mutableSetOf<String>() }
-    LaunchedEffect(live.index) {
-        val s = live.step
-        if (canScan && engine!!.modeFor(s) is VisionEngine.Mode.Portion && scannedSteps.add(s.id)) {
-            camera.release(); scanStatus = null; scanning = true
+    var scanResult by remember(live.index) { mutableStateOf<String?>(null) }
+    var cameraReleased by remember(live.index) { mutableStateOf(false) }
+    LaunchedEffect(live.index, scanning) {
+        if (scanning) {
+            scanStatus = null
+            camera.release()
+            // CameraX unbinding is asynchronous. Leave a short gap before ARCore opens the same camera.
+            delay(500)
+            cameraReleased = true
         }
     }
 
-    DisposableEffect(Unit) { onDispose { camera.release(); analyzer?.close(); voice.cancel(); speaker.stop() } }
+    DisposableEffect(Unit) { onDispose { camera.release(); analyzer?.close(); voice.cancel(); speaker.stop(); companion?.stop() } }
     LaunchedEffect(Unit) { live.start(now()); while (true) { delay(1_000); live.tick(now(), userSpeaking) } }
     LaunchedEffect(live.finished) { if (live.finished) { delay(2_500); onFinished(live.totalMs) } }
 
@@ -154,8 +195,8 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     }
 
     // Listen whenever the app is not speaking, so it never hears (and obeys) its own voice.
-    LaunchedEffect(speaking, live.finished) {
-        if (speaking || live.finished) return@LaunchedEffect
+    LaunchedEffect(speaking, live.finished, companionReady) {
+        if (speaking || live.finished || companionReady) return@LaunchedEffect // the companion has the mic
         delay(400)
         while (true) {
             val text = suspendCancellableCoroutine { cont ->
@@ -182,12 +223,22 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     Box(Modifier.fillMaxSize().background(AndaazColors.Cam)) {
         if (scanning) {
             val scanId = step.id
-            AndroidView(factory = { ctx ->
-                ArBowlScanView(ctx, onStatus = { scanStatus = it }, onDone = { bowl ->
-                    bowl?.let { engine?.useBowl(scanId, it) }
-                    scanning = false
-                }).also { v -> if (!v.start()) v.post { scanning = false } }
-            }, onRelease = { it.stop() }, modifier = Modifier.fillMaxSize())
+            if (cameraReleased) androidx.compose.runtime.key(scanId) {
+                AndroidView(factory = { ctx ->
+                    ArBowlScanView(ctx, onStatus = { scanStatus = it }, onDone = { bowl ->
+                        engine?.useBowl(scanId, bowl)
+                        scanResult = if (bowl == null) "Scan failed · estimated bowl"
+                            else "Scan complete · ${bowl.name} · ${bowl.capacityMl.toInt()} ml"
+                        scanning = false
+                    }).also { v ->
+                        if (!v.start()) v.post {
+                            engine?.useBowl(scanId, null)
+                            scanResult = "Scan unavailable · estimated bowl"
+                            scanning = false
+                        }
+                    }
+                }, onRelease = { it.stop() }, modifier = Modifier.fillMaxSize())
+            }
         } else AndroidView(factory = { ctx ->
             PreviewView(ctx).also { view ->
                 if (analyzer != null) view.post { if (!scanning) camera.bindLive(owner, view, analyzer, analyzer.executor) }
@@ -201,10 +252,12 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             StepCard(live, cameraStatus = when {
                 analyzer == null -> null
-                scanning -> scanStatus ?: "Measuring the katori"
+                scanning -> "Scanning"
                 else -> visionStatus ?: stringResource(R.string.camera_on)
             })
             Spacer(Modifier.height(6.dp))
+            val message = if (scanning) scanStatus ?: "Show the empty bowl" else scanResult
+            if (message != null) Chip(message)
             // Mom inset: her reference for this step; tap (or "show me mom") plays her clip.
             Box(Modifier.align(Alignment.End)) {
                 FramePicture(
@@ -219,6 +272,16 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
             AnimatedVisibility(visible = active != null, enter = fadeIn(), exit = fadeOut()) {
                 active?.let { iv ->
                     if (iv.severity <= Severity.Nudge) NudgeChip(iv) else InterventionSheet(iv, onMomClip = { showMom = true }, onOkay = live::dismiss)
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                val left = timerEndMs?.let { ((it - now()).coerceAtLeast(0) / 1000).toInt() }
+                if (left != null) Chip("⏱ ${left / 60}:${"%02d".format(left % 60)} $timerLabel".trim())
+                Spacer(Modifier.weight(1f))
+                VoiceEngineChip(voiceEngine, companionEngine) {
+                    voiceEngine = when (voiceEngine) { Prefs.NOVA -> Prefs.GEMINI; Prefs.GEMINI -> Prefs.OFF; else -> Prefs.NOVA }
+                    prefs.voiceEngine = voiceEngine
                 }
             }
             Controls(live, heard, onCommand = { live.command(it, now()) })
@@ -246,6 +309,23 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
             LaunchedEffect(Unit) { showMom = false } // a link recipe has no video of mom
         }
     }
+}
+
+/** Tap to switch the voice: AI voice (Nova) -> AI voice (Gemini) -> on-device. Shows what is actually running. */
+@Composable
+private fun VoiceEngineChip(engine: String, running: String?, onClick: () -> Unit) {
+    val text = when {
+        engine == Prefs.OFF -> stringResource(R.string.voice_off)
+        running != null -> stringResource(R.string.voice_ai, running.replaceFirstChar(Char::uppercase))
+        else -> stringResource(R.string.voice_on_device)
+    }
+    Chip(text, Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick), container = AndaazColors.Surf, content = AndaazColors.Sub)
+}
+
+/** Locale for the companion: Indian languages as xx-IN (Nova speaks hi-IN and en-IN; the server sends others to Gemini). */
+private fun voiceLang(): String {
+    val l = Locale.getDefault().language
+    return if (l in setOf("hi", "ta", "te", "kn", "ml", "mr", "bn", "gu", "pa", "or")) "$l-IN" else "en-IN"
 }
 
 @Composable

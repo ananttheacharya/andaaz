@@ -15,6 +15,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import app.andaaz.ui.components.HeroArt
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.background
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,13 +66,13 @@ fun SignInScreen(auth: Auth) {
         }
     }
 
-    Column(Modifier.fillMaxSize().rajai().imePadding().padding(horizontal = 22.dp, vertical = 28.dp),
+    Column(Modifier.fillMaxSize().background(AndaazColors.Bg).imePadding().padding(horizontal = 24.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Logo()
+        HeroArt(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 260.dp))
         Spacer(Modifier.weight(1f))
-        Steam(Modifier.size(width = 96.dp, height = 72.dp))
-        Text(stringResource(R.string.app_name), color = AndaazColors.Text,
-            style = MaterialTheme.typography.displaySmall.copy(fontSize = 48.sp, fontWeight = FontWeight.Black))
-        Text(stringResource(R.string.signin_sub), style = MaterialTheme.typography.titleMedium, color = AndaazColors.Sub)
+        Text(stringResource(R.string.signin_sub), color = AndaazColors.Text,
+            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold))
         Spacer(Modifier.height(4.dp))
         OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
             label = { Text(stringResource(R.string.signin_email)) },

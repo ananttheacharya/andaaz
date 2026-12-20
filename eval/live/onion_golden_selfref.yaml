@@ -1,0 +1,25 @@
+# Learner fries onions in a black kadai; mom's "done" colour is the same pan a little later.
+# Frames checked by eye 2026-12-20: 14-15 s raw onion close-up (no pan), 16-26 s the pan from above
+# with a big white caption over it, onions white at 16 s and light brown by 25-26 s, 27 s cut to a strainer.
+id: onion_golden_selfref
+learner: {video: live_onion_golden_01, from_s: 14, to_s: 28}
+mom_ref: {video: live_onion_golden_01, t: 24}
+step:
+  instruction: Fry the onions on medium heat till golden brown.
+  ingredient: onion
+  check: doneness
+  delta_e: 8
+  expected_s: 10
+  heat: medium
+  extra_ingredient: oil
+  extra_amount: 2 tbsp
+  done_visual: golden brown
+voice:
+  - {t: 18, heard: how much oil}
+  - {t: 27.5, heard: agla step}
+expect:
+  pan_found_min: 0.4
+  no_pan_windows: [[14, 15.9]]
+  done_said: {after_s: 21, before_s: 28}
+  answers: [{t: 18, contains: oil}]
+  step_after: {t: 27.5, index: 1}

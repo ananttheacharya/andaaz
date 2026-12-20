@@ -1,0 +1,15 @@
+# Hebbars Kitchen, top-down black kadai. Dry-roasting rava on low flame: the colour barely moves, so the
+# phone must not claim "mom's colour" from colour alone (DonenessTracker's Uninformative case).
+id: upma_dry_roast_uninformative
+learner: {video: live_upma_overhead_01, from_s: 8, to_s: 15}
+mom_ref: {video: live_upma_overhead_01, t: 14}
+step:
+  instruction: Dry roast the rava on low flame for 5 minutes.
+  ingredient: rava
+  check: doneness
+  delta_e: 8
+  expected_s: 6
+  heat: low
+expect:
+  pan_found_min: 0.8
+  done_said: false

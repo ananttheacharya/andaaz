@@ -1,0 +1,26 @@
+# Aluminium kadai from above (Indian home channel). Checked by eye: 72 s white onions in oil fill the kadai,
+# slotted spoon passes through from 84 s, golden by ~100 s, 106 s cut to the plate. The cook pauses and resumes.
+id: onion_kadai_selfref
+learner: {video: live_onion_golden_02, from_s: 70, to_s: 106}
+mom_ref: {video: live_onion_golden_02, t: 96}
+step:
+  instruction: Fry the soaked onions in hot oil till golden and crisp.
+  ingredient: onion
+  check: doneness
+  delta_e: 8
+  expected_s: 30
+  heat: medium
+  extra_ingredient: oil
+  extra_amount: 1 cup
+  done_visual: golden and crisp
+voice:
+  - {t: 76, heard: kitna tel dalna hai}
+  - {t: 82, heard: ek minute ruko}
+  - {t: 86, heard: chalo shuru karo}
+  - {t: 105, heard: अगला स्टेप}
+expect:
+  pan_found_min: 0.5
+  done_said: {after_s: 88, before_s: 106}
+  past_done_said: false
+  answers: [{t: 76, contains: oil}, {t: 86, contains: carrying on}]
+  step_after: {t: 105, index: 1}

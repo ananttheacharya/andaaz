@@ -1,0 +1,17 @@
+# Head-mounted POV in a busy Indian restaurant kitchen: the camera never stops moving, hands everywhere,
+# many pans. The doneness step is for golden onions (mom's colour from onion_kadai). The phone must
+# ask the cook to hold still and must never claim mom's colour from this footage.
+id: pov_kitchen_chaos
+learner: {video: live_pov_kitchen_01, from_s: 60, to_s: 150}
+mom_ref: {video: live_onion_golden_02, t: 102}
+step:
+  instruction: Fry the onions till golden.
+  ingredient: onion
+  check: doneness
+  delta_e: 8
+  expected_s: 60
+  heat: high
+expect:
+  done_said: false
+  guidance: [moving]
+  max_lines_per_min: 6

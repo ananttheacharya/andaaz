@@ -138,6 +138,10 @@ def run_capture_pipeline(
     errors = validate_recipe_graph(graph)
     if errors:  # pragma: no cover - both passes guarantee validity
         raise RuntimeError(f"pipeline produced an invalid Recipe Graph: {errors[:3]}")
+    # Captions that are only "[Music]" count as evidence above, yet name nothing: say so instead of a silent blank recipe.
+    if not graph.ingredients and not any("will be empty" in w for w in warnings):
+        warnings.append("the recipe came out empty: nothing heard or seen named an ingredient "
+                        "(a music-only video, or the speech and video models are off)")
 
     bundle: dict[str, Path] = {}
     if out_dir is not None:

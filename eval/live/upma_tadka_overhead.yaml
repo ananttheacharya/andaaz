@@ -1,0 +1,23 @@
+# Hebbars Kitchen, top-down black kadai, whole rim in view. Checked by eye: 16 s oil, 20-28 s dal and spices
+# splutter (mostly black pan), 30 s onions go in, 32-42 s onions saute pale golden.
+# The phone reads the whole pan's mean colour, so onions landing in the pan can look "done" before they cook.
+id: upma_tadka_overhead
+learner: {video: live_upma_overhead_01, from_s: 16, to_s: 43}
+mom_ref: {video: live_upma_overhead_01, t: 35}
+step:
+  instruction: Splutter the tadka, then saute the onions till soft and pale golden.
+  ingredient: onion
+  check: doneness
+  delta_e: 8
+  expected_s: 20
+  heat: medium
+  extra_ingredient: oil
+  extra_amount: 2 tbsp
+voice:
+  - {t: 22, heard: how much oil}
+  - {t: 42.5, heard: next}
+expect:
+  pan_found_min: 0.8
+  done_said: {after_s: 33, before_s: 43}
+  answers: [{t: 22, contains: oil}]
+  step_after: {t: 42.5, index: 1}

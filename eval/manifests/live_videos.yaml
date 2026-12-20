@@ -1,0 +1,53 @@
+description: Short YouTube clips that stand in for the learner's phone camera in live mode (overhead or
+  close pan views, colour changing while it cooks, shaky POV footage). Frames are replayed through the
+  phone's own VisionEngine + LiveCook on the JVM (android/app/src/test/.../eval/LiveReplaySuite.kt).
+  Media stays in gitignored eval/data/youtube/<id>/; what each clip should trigger is in eval/live/*.yaml.
+generated_on: '2026-12-20'
+discovery: yt-dlp ytsearch8 (flat) for overhead onion frying, chai boiling, rava roasting and Indian POV kitchens.
+caveats:
+- Studio and restaurant footage, not a learner's phone propped by the stove. Cuts, zooms and on-screen text
+  are part of what live mode has to survive, so the suites expect guidance on those frames, not measurements.
+- Frames were checked by eye only at the times named in eval/live/*.yaml.
+videos:
+- id: live_onion_golden_01
+  url: https://www.youtube.com/watch?v=jwZk46DADvE
+  title: How to make crispy golden brown fried onion
+  channel: Appy Ron
+  duration_s: 44
+  purpose: onions going from white to golden brown in one pan (doneness colour, overshoot)
+- id: live_onion_golden_02
+  url: https://www.youtube.com/watch?v=gaR6ptYOoiQ
+  title: Perfectly Fried Crispy Golden Brown Onions
+  channel: Melts In My Mouth
+  duration_s: 146
+  purpose: a second onion video; its "golden" is the reference for clip 01 (mom and learner use different pans)
+- id: live_onion_saute_01
+  url: https://www.youtube.com/watch?v=WF9wJ9SvCcw
+  title: How to Saute Onions
+  channel: Jerry James Stone
+  duration_s: 247
+  purpose: slow sauté with cuts between stages (doneness across cuts, framing)
+- id: live_chai_milk_01
+  url: https://www.youtube.com/watch?v=5IwmuaKE7tA
+  title: Milk Tea || How to make tea perfectly
+  channel: Kitchen Of Mom
+  duration_s: 152
+  purpose: chai in a saucepan, water to tea to milk tea (doneness by colour, a liquid not a solid)
+- id: live_chai_kadak_01
+  url: https://www.youtube.com/watch?v=wiYA7NC7FXk
+  title: Perfect Kadak Chai | Indian Style Strong Tea Recipe
+  channel: HomeCookingShow
+  duration_s: 220
+  purpose: a second chai; cross-video colour reference for chai
+- id: live_upma_overhead_01
+  url: https://www.youtube.com/watch?v=cAoYsLXUKGI
+  title: upma recipe | rava upma recipe
+  channel: Hebbars Kitchen
+  duration_s: 116
+  purpose: overhead kadai; rava roasting colour, tadka, water poured in (Hebbars films top-down)
+- id: live_pov_kitchen_01
+  url: https://www.youtube.com/watch?v=Y6AX9vWT7Vw
+  title: 'POV: Inside a Small Indian Restaurant During Rush Hour'
+  channel: Bhauji Khanawal | Indian POV Kitchen
+  duration_s: 446
+  purpose: head-mounted POV, constant motion and hands (framing guidance must fire, no false doneness)

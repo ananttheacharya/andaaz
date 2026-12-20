@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from statistics import median
@@ -23,6 +24,10 @@ from typing import Any
 
 import yaml
 from scipy.stats import kendalltau
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
 
 
 def _same(label_ref: str, graph_ref: str | None) -> bool:
@@ -45,19 +50,21 @@ def _first_use(graph: dict[str, Any], ing_id: str) -> float | None:
 
 
 def score(graph: dict[str, Any], label: dict[str, Any]) -> dict[str, Any]:
+    # Labels taken from a video description may name an ingredient the catalog lacks: match those by name.
+    wants = [{**w, "catalog_ref": w.get("catalog_ref") or _slug(w["name"])} for w in label["ingredients"]]
     ings = graph.get("ingredients", [])
     matched: dict[str, dict[str, Any]] = {}
-    for want in label["ingredients"]:
+    for want in wants:
         hit = next((g for g in ings if g["id"] not in {m["id"] for m in matched.values()}
                     and (_same(want["catalog_ref"], g.get("catalog_ref")) or _same(want["catalog_ref"], g["id"]))), None)
         if hit:
             matched[want["catalog_ref"]] = hit
-    essential = [w for w in label["ingredients"] if w.get("essential", True)]
+    essential = [w for w in wants if w.get("essential", True)]
     missing = [w["catalog_ref"] for w in essential if w["catalog_ref"] not in matched]
     extra = [g["id"] for g in ings if g not in matched.values()]
 
     quantity: list[dict[str, Any]] = []
-    for want in label["ingredients"]:
+    for want in wants:
         if not want.get("amount_stated", True):
             continue
         got = matched.get(want["catalog_ref"])
@@ -73,7 +80,7 @@ def score(graph: dict[str, Any], label: dict[str, Any]) -> dict[str, Any]:
         quantity.append({"ingredient": want["catalog_ref"], "true": true, "pred": pred, "ok": ok, "log2_err": err})
 
     pairs = [(w["t_added"], _first_use(graph, matched[w["catalog_ref"]]["id"]))
-             for w in label["ingredients"] if w["catalog_ref"] in matched and w.get("t_added") is not None]
+             for w in wants if w["catalog_ref"] in matched and w.get("t_added") is not None]
     pairs = [(a, b) for a, b in pairs if b is not None]
     tau = kendalltau([a for a, _ in pairs], [b for _, b in pairs]).statistic if len(pairs) >= 3 else None
 

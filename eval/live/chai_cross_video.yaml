@@ -1,0 +1,17 @@
+# Mom and learner are different people: mom's "done" is another channel's kadak chai (close-up, steel pan,
+# 112 s milky brown), the learner is the Kitchen Of Mom saucepan. Same dish, different pan, light and camera.
+id: chai_cross_video
+learner: {video: live_chai_milk_01, from_s: 26, to_s: 100}
+mom_ref: {video: live_chai_kadak_01, t: 112}
+step:
+  instruction: Boil the chai till it is kadak and light brown.
+  ingredient: tea
+  check: doneness
+  delta_e: 8
+  expected_s: 30
+  heat: high
+# Checked: the phone finds no rim on mom's close-up, so there is no colour to compare with. A recipe like this
+# gets no doneness check (W7 has nothing to measure either) and live mode must stay quiet about colour.
+expect:
+  mom_ref_found: false
+  done_said: false

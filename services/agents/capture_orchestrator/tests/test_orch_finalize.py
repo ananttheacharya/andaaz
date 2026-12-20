@@ -290,3 +290,21 @@ def test_a_written_recipe_page_has_no_times(answered, segments, catalog, setting
     finalize_recipe(answered, segments, catalog=catalog, bedrock=fake, written=True)  # type: ignore[arg-type]
     prompt = fake.calls[0]["messages"][0]["content"][0]["text"]
     assert prompt.startswith("RECIPE PAGE") and "[15.4-18.9]" not in prompt
+
+
+def test_a_unit_with_no_fixed_size_is_kept_as_written(answered, segments, catalog, settings):
+    reply = good_reply()
+    reply["ingredients"][2].update(amount=2, unit="packet")  # quote still "two tablespoons of oil": the number matches
+    result, _ = run(answered, segments, catalog, settings, reply)
+    oil = next(i for i in result.graph.ingredients if i.id == "oil")
+    assert (oil.quantity.value, oil.quantity.unit, oil.quantity.ml) == (2, "packet", None)
+
+
+def test_replacing_wrong_draft_guesses_is_allowed(answered, segments, catalog, settings):
+    """A corrected reply keeps few draft ids but enough real ingredients: that is not a gutted reply."""
+    reply = good_reply()
+    for item in reply["ingredients"]:
+        if item["id"] in ("cumin", "ajwain"):
+            item["id"] = item["id"] + "_seeds"
+    result, _ = run(answered, segments, catalog, settings, reply)
+    assert result.status == "applied", result.reason

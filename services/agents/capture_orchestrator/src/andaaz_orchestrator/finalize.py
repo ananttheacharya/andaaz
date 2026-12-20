@@ -379,10 +379,11 @@ def apply_final(
             alias[ing.id] = ing.id
     if not ingredients:
         raise FinalizeRejected("no ingredients")
+    # Catch a gutted reply, not a corrected one: the rules' guesses may all be wrong ("french beans" for
+    # refried beans) and Nova may replace them, since every new ingredient is already quote-checked.
     known_old = [i for i in graph.ingredients if i.catalog_ref]
-    kept_old = [i for i in known_old if i.id in used_ids]
-    if known_old and len(kept_old) < max(1, len(known_old) // 2):
-        raise FinalizeRejected(f"dropped too many known ingredients ({len(kept_old)}/{len(known_old)} kept)")
+    if known_old and len(ingredients) < max(1, len(known_old) // 2):
+        raise FinalizeRejected(f"too few ingredients left ({len(ingredients)} for {len(known_old)} in the draft)")
     by_id = {i.id: i for i in ingredients}
 
     # Steps.
@@ -508,11 +509,13 @@ def _quantity(ing: Ingredient, item: dict[str, Any], quote: str | None, vocab: _
             notes.append(f"{ing.id}: amount {amount:g} disagrees with her words {quote!r}, kept the draft amount")
             return current
         parsed = parser.parse(f"{amount:g} {unit or ''}".strip(), density)
+        if unit and (parsed.unit_code is None or (parsed.value is None and parsed.count is None)):
+            # A unit with no fixed size ("1 package", "1 can"): keep it as written, with no ml/g guess.
+            notes.append(f"{ing.id}: unit {unit!r} kept as written")
+            return Quantity(value=float(amount), unit=unit.lower(), display=f"{amount:g} {unit}", confidence=0.7,
+                            method="speech")
         if parsed.value is None and parsed.count is None:
             notes.append(f"{ing.id}: could not read {amount} {unit}, kept the draft amount")
-            return current
-        if unit and parsed.unit_code is None:
-            notes.append(f"{ing.id}: unknown unit {unit!r}, kept the draft amount")
             return current
         return quantity_from_parsed(parsed, density=density, piece_g=(rec or {}).get("typical_piece_g"),
                                     method="speech", confidence=0.8)

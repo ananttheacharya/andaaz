@@ -129,10 +129,18 @@ def test_s3_session_is_created_lazily() -> None:
         session.assert_not_called()
         assert store.uri_for("a/b.json") == "s3://bkt/a/b.json"
         session.assert_not_called()
+        session.return_value.available_profiles = ["bharat-builds"]
         client = store.client
-        session.assert_called_once_with(profile_name="bharat-builds", region_name="us-east-1")
+        session.assert_called_with(profile_name="bharat-builds", region_name="us-east-1")
         assert client is session.return_value.client.return_value
         assert store.client is client
+
+
+def test_s3_without_that_profile_uses_the_default_credentials() -> None:
+    with patch("boto3.Session") as session:
+        session.return_value.available_profiles = []
+        S3Storage("bkt", "ap-southeast-2", "bharat-builds").client  # noqa: B018
+        session.assert_called_with(profile_name=None, region_name="ap-southeast-2")
 
 
 def test_s3_refuses_lear_deploy_and_empty_bucket() -> None:

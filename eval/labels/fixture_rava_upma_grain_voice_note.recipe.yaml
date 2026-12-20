@@ -1,12 +1,12 @@
 title: Rava Upma (voice note)
-dish_id: null
+dish_id: rava_upma
 dish_hint: rava upma (voice note)
 modality: audio_only
 servings_base: null
 gt_status: verified
 ground_truth_basis: authored scenario for synthetic fixture rava_upma_grain_voice_note
 ingredients:
-- catalog_ref: null
+- catalog_ref: rava_coarse
   name: Rava (semolina), coarse
   raw_quantity: ek katori mota rava
   g: null
@@ -158,7 +158,7 @@ ingredients:
   expect_nyquist_limited: false
   essential: true
   notes: null
-- catalog_ref: null
+- catalog_ref: urad_dal
   name: Urad dal
   raw_quantity: urad dal
   g: null

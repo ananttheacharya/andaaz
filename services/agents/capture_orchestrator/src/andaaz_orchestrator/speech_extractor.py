@@ -62,7 +62,7 @@ from .lexicon import (
     strip_parenthetical,
     tokenize_text,
 )
-from .resolver import UNKNOWN_DISPLAY_NAMES, get_resolver, strict_ratio
+from .resolver import UNKNOWN_DISPLAY_NAMES, get_resolver, long_enough, strict_ratio
 
 if TYPE_CHECKING:
     from andaaz_catalog import CatalogStore
@@ -767,7 +767,7 @@ def _content(tok: str, consumed: bool, qty: bool) -> bool:
         and not qty
         and tok not in STOPWORDS
         and tok not in _QTY_MODIFIERS
-        and len(tok) >= 3
+        and long_enough(tok)
         and not tok.isdigit()
     )
 

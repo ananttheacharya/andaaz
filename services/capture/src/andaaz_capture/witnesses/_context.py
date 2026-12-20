@@ -46,8 +46,11 @@ class WitnessContext:
             if service not in self.clients:
                 import boto3
 
+                # The profile is optional: with no such profile, use the default chain (env keys, role).
+                profile = self.settings.aws_profile
+                known = boto3.Session().available_profiles
                 session = boto3.Session(
-                    profile_name=self.settings.aws_profile, region_name=self.settings.aws_region
+                    profile_name=profile if profile in known else None, region_name=self.settings.aws_region
                 )
                 self.clients[service] = session.client(service)
             return self.clients[service]

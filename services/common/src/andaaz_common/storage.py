@@ -170,7 +170,9 @@ class S3Storage:
         if self._client is None:
             import boto3
 
-            session = boto3.Session(profile_name=self.profile, region_name=self.region)
+            known = boto3.Session().available_profiles
+            profile = self.profile if self.profile in known else None  # else env keys / role
+            session = boto3.Session(profile_name=profile, region_name=self.region)
             self._client = session.client("s3")
         return self._client
 

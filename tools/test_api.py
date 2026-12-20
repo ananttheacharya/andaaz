@@ -124,3 +124,74 @@ def test_silent_video_then_mom_tells_the_recipe(client, tmp_path, monkeypatch):
     refs = {i["catalog_ref"] for i in after["graph"]["ingredients"]}
     assert {"water", "tea_leaves", "milk", "sugar"} <= refs, refs
     assert after["video"] == f"/assets/{cid}/video.mp4"  # her video stays with the recipe
+
+
+def test_recipe_voice(client, tmp_path, monkeypatch):
+    import io
+    import json as js
+    from unittest.mock import MagicMock
+
+    import tools.api
+    from andaaz_common import voice as v
+    from andaaz_common.config import get_settings
+
+    folder = tools.api.DATA / "r1"
+    folder.mkdir(parents=True)
+    assert client.get("/recipes/r1/voice").status_code == 404
+    (folder / "capture.json").write_text(js.dumps({"status": "processing", "dish_hint": "chai"}), "utf-8")
+    assert client.get("/recipes/r1/voice").status_code == 409
+    graph = {"meta": {"id": "r1", "title": "Chai", "languages": ["hi-IN"], "servings_base": 2, "status": "draft"},
+             "ingredients": [], "steps": [{"id": "s1", "index": 0, "kind": "cook", "instruction": "Add 1½ cup (~360 ml) water."}],
+             "edges": [], "open_questions": [{"id": "q1", "question": "Small or big spoon?",
+                                              "question_native": "chhota chammach ya bada?", "status": "open"}]}
+    (folder / "graph.json").write_text(js.dumps(graph), "utf-8")
+
+    monkeypatch.delenv("ANDAAZ_ENABLE_POLLY", raising=False)
+    get_settings.cache_clear()
+    off = client.get("/recipes/r1/voice").json()
+    assert off["voice"] == "Kajal"
+    assert [(x["key"], x["text"], x["audio_url"]) for x in off["lines"]] == [
+        ("step:s1", "Add 1 and a half cup water.", None), ("question:q1", "chhota chammach ya bada?", None)]
+
+    polly = MagicMock()
+    polly.synthesize_speech.side_effect = lambda **kw: {"AudioStream": io.BytesIO(b"ID3audio")}
+    monkeypatch.setattr(v, "polly_client", lambda region, profile=None: polly)
+    monkeypatch.setenv("ANDAAZ_ENABLE_POLLY", "1")
+    get_settings.cache_clear()
+    on = client.get("/recipes/r1/voice").json()
+    url = on["lines"][0]["audio_url"]
+    assert url.startswith("/assets/r1/voice/") and url.endswith(".mp3")
+    resp = client.get(url)
+    assert resp.content == b"ID3audio" and resp.headers["content-type"] == "audio/mpeg"
+    assert client.get("/assets/r1/voice/capture.json").status_code == 404
+    get_settings.cache_clear()
+
+
+def test_no_bedrock_mode_runs_only_the_free_plan_witnesses(tmp_path, monkeypatch):
+    monkeypatch.delenv("ANDAAZ_API_MODE", raising=False)
+    monkeypatch.setenv("ANDAAZ_API_DIR", str(tmp_path / "api"))
+    monkeypatch.setenv("ANDAAZ_API_MOCK", "0")
+    monkeypatch.setenv("ANDAAZ_API_NO_BEDROCK", "1")
+    import andaaz_orchestrator.pipeline as pipeline
+    import tools.api
+
+    api = importlib.reload(tools.api)
+    seen = {}
+    real = pipeline.run_capture_pipeline
+
+    def spy(source, **kw):
+        seen.update(kw)
+        kw.update(mock=True, offline=True)  # stand in for the AWS calls
+        return real(source, **kw)
+
+    monkeypatch.setattr(pipeline, "run_capture_pipeline", spy)
+    client = TestClient(api.app)
+    clip = tmp_path / "clip.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=d=4:s=320x240:r=15",
+                    "-f", "lavfi", "-i", "sine=d=4", "-shortest", str(clip)], check=True)
+    cid = client.post("/captures", json={"capture_id": "nb1"}).json()["capture_id"]
+    client.post(f"/captures/{cid}/video", content=clip.read_bytes())
+    client.post(f"/captures/{cid}/start")
+    assert client.get(f"/recipes/{cid}").json()["status"] == "ready"
+    assert seen["mock"] is False and seen["offline"] is True and seen["bedrock"] is None
+    assert seen["enabled_witnesses"] == {"w0_captions", "w7_geometry", "w10_whisper"}

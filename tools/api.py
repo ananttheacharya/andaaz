@@ -3,6 +3,8 @@
 Run:  uv run uvicorn tools.api:app --host 0.0.0.0 --port 8000
 Env:  ANDAAZ_API_DIR (default .andaaz_cache/api), ANDAAZ_API_MODE=mock|offline|live (default mock;
       ANDAAZ_API_MOCK=0 means live).
+      ANDAAZ_API_MOCK=0 ANDAAZ_API_NO_BEDROCK=1: real AWS without Bedrock (Free plan): Whisper on SageMaker
+      (W10, needs ANDAAZ_ENABLE_WHISPER=1 and the endpoint up), local geometry, the rule-based builder.
 
 shortcut: state lives in a local folder and the pipeline runs in-process; move captures/recipes
 to S3 + DynamoDB and the pipeline to an async worker when this is deployed behind API Gateway.
@@ -36,6 +38,9 @@ MODE = os.environ.get("ANDAAZ_API_MODE") or ("mock" if os.environ.get("ANDAAZ_AP
 if MODE not in ("mock", "offline", "live"):
     raise ValueError(f"ANDAAZ_API_MODE must be mock, offline or live, not {MODE!r}")
 MOCK = MODE == "mock"
+NO_BEDROCK = MODE == "live" and os.environ.get("ANDAAZ_API_NO_BEDROCK", "0") == "1"
+# The witnesses that work without Bedrock or Transcribe.
+NO_BEDROCK_WITNESSES = {"w0_captions", "w7_geometry", "w10_whisper"}
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _lock = threading.Lock()
 _catalog: Any = None
@@ -203,13 +208,13 @@ def _run(capture_id: str) -> None:
     try:
         _catalog = _catalog or CatalogStore()
         bedrock = None
-        if MODE == "live":
+        if MODE == "live" and not NO_BEDROCK:
             from andaaz_common.bedrock import BedrockClient
 
             bedrock = BedrockClient()
         video, url = _dir(capture_id) / "video.mp4", record.get("source_url")
         source: Any = video if video.exists() else url
-        extra: dict[str, Any] = {}
+        extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if NO_BEDROCK else {}
         if not video.exists() and not _is_video_link(url):  # a recipe web page: build from its text
             title, text = _recipe_text(_fetch_page(url))
             record.setdefault("dish_hint", title)
@@ -217,7 +222,7 @@ def _run(capture_id: str) -> None:
         result = run_capture_pipeline(
             source, out_dir=_dir(capture_id) / "bundle", catalog=_catalog,
             dish_hint=record.get("dish_hint"), servings_hint=_servings(record.get("servings")),
-            languages=record.get("languages"), mock=MOCK, offline=MODE != "live", bedrock=bedrock, **extra,
+            languages=record.get("languages"), mock=MOCK, offline=MODE != "live" or NO_BEDROCK, bedrock=bedrock, **extra,
         )
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
         mock_note = ["mock models (ANDAAZ_API_MOCK=1): this is sample data, not this video's recipe"] if MOCK else []
@@ -332,14 +337,14 @@ def _rebuild_from_words(capture_id: str, words: str) -> None:
 
     record = _record(capture_id)
     bedrock = None
-    if MODE == "live":
+    if MODE == "live" and not NO_BEDROCK:
         from andaaz_common.bedrock import BedrockClient
 
         bedrock = BedrockClient()
     result = run_capture_pipeline(
         None, out_dir=_dir(capture_id) / "bundle", catalog=_catalog, dish_hint=record.get("dish_hint"),
         servings_hint=_servings(record.get("servings")), languages=record.get("languages"), mock=False,
-        offline=MODE != "live", bedrock=bedrock, preloaded_witnesses={}, transcript_override=words,
+        offline=MODE != "live" or NO_BEDROCK, bedrock=bedrock, preloaded_witnesses={}, transcript_override=words,
         modality_override="audio_only",
     )
     with _lock:
@@ -347,6 +352,41 @@ def _rebuild_from_words(capture_id: str, words: str) -> None:
         record = _record(capture_id)
         record.update(status="ready", warnings=result.warnings, told=words[:5000])
         _save(capture_id, record)
+
+
+@app.get("/recipes/{recipe_id}/voice")
+def voice(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
+    """Each step line and open question as Polly Kajal audio. ``audio_url`` is null when voice is off
+    (ANDAAZ_ENABLE_POLLY) or Polly fails, so the app can speak that line on-device instead."""
+    from andaaz_common import voice as v
+    from andaaz_common.config import get_settings
+    from andaaz_common.models import RecipeGraph
+
+    graph = recipe(recipe_id, servings)["graph"]
+    if graph is None:
+        raise HTTPException(409, "recipe not ready")
+    settings = get_settings()
+    lines = v.recipe_lines(RecipeGraph.model_validate(graph))
+    factory = (lambda: v.polly_client(settings.polly_region, settings.aws_profile)) if settings.enable_polly else None
+    names = v.render(lines, _dir(recipe_id) / "voice", factory)
+    return {
+        "voice": v.VOICE,
+        "lines": [
+            {"key": line.key, "kind": line.kind, "ref": line.ref, "text": line.text, "language": line.language,
+             "audio_url": f"/assets/{recipe_id}/voice/{names[line.key]}" if names[line.key] else None}
+            for line in lines
+        ],
+    }
+
+
+@app.get("/assets/{capture_id}/voice/{name}")
+def voice_asset(capture_id: str, name: str) -> FileResponse:
+    from andaaz_common.voice import is_audio_name
+
+    path = _dir(capture_id) / "voice" / name
+    if not is_audio_name(name) or not path.exists():
+        raise HTTPException(404, "no such asset")
+    return FileResponse(path, media_type="audio/mpeg")
 
 
 @app.get("/assets/{capture_id}/{name}")

@@ -98,7 +98,7 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
 
     override suspend fun accept(token: String): AcceptResult = try {
         val id = withContext(Dispatchers.IO) { JSONObject(call("POST", "/shares/$token/accept", "{}")).getString("id") }
-        sync() // the recipe now belongs in this person's list
+        withContext(Dispatchers.IO) { sync() } // the recipe now belongs in this person's list (off the main thread: a link can cold-start the app here)
         AcceptResult.Opened(id)
     } catch (e: HttpStatusException) {
         when (e.code) { 410 -> AcceptResult.TurnedOff; 404 -> AcceptResult.NotFound; else -> AcceptResult.Offline }

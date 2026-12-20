@@ -186,3 +186,20 @@ Estimated 1.5–2 hours, excluding section 9.
   - `PreventUserExistenceErrors: ENABLED`: sign-up still reports `UsernameExistsException`; sign-in only reveals "not confirmed" when the password is right, which is when the app moves to the code screen. Kept on: it stops strangers testing which emails have accounts.
   - Existing sign-in is untouched (same pool, client and flows).
   - **Known limit, left as is:** `COGNITO_DEFAULT` email sends at most 50 emails a day. That's enough for family use; moving to SES needs a verified sender and is a later change. Settings to save before that: today's `EmailConfiguration` is `{EmailSendingAccount: COGNITO_DEFAULT}`; to go back, run `aws cognito-idp update-user-pool` with that block. Note that `update-user-pool` resets any setting you leave out, so pass the full current config.
+
+### Deployed to the live server (21 Dec 2026, ~03:45 IST)
+
+Parth asked to deploy now (with a backup and a way back), and to give every account one or two starter recipes.
+
+- **Starter recipes:** a record with `"sample": true` is visible to every signed-in account, read-only (`_can_view`; test `test_sample_recipe_is_visible_to_everyone_but_only_owner_changes_it`). Marked on the server: **Black tea** (`07c886bf…`, from Mom's video) and **Authentic German Potato Salad** (`5c36c411…`, from a website). Others see them labelled "Shared by family" and can't share, answer or re-finalize them.
+- **Backups taken first** (on the instance, `/opt/andaaz/backup/`): `app-20261221-share.tgz` (code without `.venv`), `data-json-20261221-share.tgz` (every recipe's JSON; videos untouched by this change), `andaaz.env-20261221-share`. Previous code package kept in S3: `deploy/andaaz-prev-20261221-share.tgz`.
+- **Deployed:** commit `afe0cc6` packaged with `git archive` (no `android/`, `docs/`), uploaded to `deploy/andaaz.tgz`, `andaaz-update` over SSM (AndaazOps). Health OK, service active.
+- **Checked live:** `/health` OK; `/recipes` without sign-in 401; `/shares/x/accept` without sign-in 401; unknown `/r/…` 404. Parth's account still signs in and sees all his recipes. Share recipe made a link; `/r/<token>` page loads with no sign-in (ingredients, steps, Open in Andaaz); opening the link in the app (cold and warm start) lands on the recipe.
+- **Bug found and fixed while checking:** a link that cold-started the app crashed it (`NetworkOnMainThreadException`: `accept()` refreshed the list on the main thread). Now `withContext(Dispatchers.IO) { sync() }`; re-tested cold and warm, no crash.
+- **Not checked live: a second account accepting the link.** It needs a second Cognito account, whose password only Parth may set. To finish: sign up a second email in the app, open the link, confirm the recipe appears with "Shared by family".
+- **Known limit:** on Android 12+, tapping a plain `http://` link opens the browser page, not the app (app links are only opened directly when verified, which needs HTTPS and `assetlinks.json`). The page's **Open in Andaaz** button opens the app. Fix later with the CloudFront/HTTPS domain (section 9).
+
+**Rollback** (old code ignores `share`, `shared_with`, `sample`, so the data can stay):
+1. `aws s3 cp s3://andaaz-media-926663363479-ap-southeast-2/deploy/andaaz-prev-20261221-share.tgz s3://andaaz-media-926663363479-ap-southeast-2/deploy/andaaz.tgz`
+2. Over SSM (AndaazOps): `/usr/local/bin/andaaz-update`, then `curl localhost:8000/health`.
+3. Only if recipe JSON must go back too: `tar -xzf /opt/andaaz/backup/data-json-20261221-share.tgz -C /opt/andaaz/data && chown -R andaaz:andaaz /opt/andaaz/data` (this also drops any shares made since).

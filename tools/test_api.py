@@ -168,4 +168,4 @@ def test_no_bedrock_mode_runs_only_the_free_plan_witnesses(tmp_path, monkeypatch
     client.post(f"/captures/{cid}/start")
     assert client.get(f"/recipes/{cid}").json()["status"] == "ready"
     assert seen["mock"] is False and seen["offline"] is True and seen["bedrock"] is None
-    assert seen["enabled_witnesses"] == {"w0_captions", "w7_geometry", "w10_whisper"}
+    assert seen["enabled_witnesses"] == {"w0_captions", "w4_saaras", "w7_geometry", "w10_whisper", "w11_gpu_asr"}

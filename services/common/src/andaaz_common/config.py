@@ -134,11 +134,31 @@ class Settings(BaseSettings):
     sm_saaras_endpoint: str = Field(
         "andaaz-saaras", validation_alias=_env("ANDAAZ_SM_SAARAS_ENDPOINT", field="sm_saaras_endpoint")
     )
+    # W4 through Sarvam's own REST API ("api") instead of a Marketplace SageMaker endpoint ("sagemaker").
+    saaras_backend: Literal["sagemaker", "api"] = Field(
+        "sagemaker", validation_alias=_env("ANDAAZ_SAARAS_BACKEND", field="saaras_backend")
+    )
+    sarvam_api_url: str = Field(
+        "https://api.sarvam.ai/speech-to-text", validation_alias=_env("ANDAAZ_SARVAM_API_URL", field="sarvam_api_url")
+    )
+    # The key. In a cloud session the network proxy adds the real one, so any placeholder works there.
+    sarvam_api_key: str = Field("", validation_alias=_env("SARVAM_API_KEY", field="sarvam_api_key"))
+    saaras_model: str = Field("saaras:v3", validation_alias=_env("ANDAAZ_SAARAS_MODEL", field="saaras_model"))
+    saaras_mode: str = Field("codemix", validation_alias=_env("ANDAAZ_SAARAS_MODE", field="saaras_mode"))
     # Open-source Whisper on our own SageMaker endpoint (W10): the speech witness when Transcribe is blocked.
     enable_whisper: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_WHISPER", field="enable_whisper"))
     sm_whisper_endpoint: str = Field(
         "andaaz-whisper", validation_alias=_env("ANDAAZ_SM_WHISPER_ENDPOINT", field="sm_whisper_endpoint")
     )
+    # W11: a speech model on our own GPU server (Colab A100 notebook in tools/colab/), over HTTP.
+    enable_gpu_asr: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_GPU_ASR", field="enable_gpu_asr"))
+    gpu_asr_url: str = Field("", validation_alias=_env("ANDAAZ_GPU_ASR_URL", field="gpu_asr_url"))
+    # Names the model in the cache key and the envelope; set it to what the server runs.
+    gpu_asr_model: str = Field(
+        "Oriserve/Whisper-Hindi2Hinglish-Prime", validation_alias=_env("ANDAAZ_GPU_ASR_MODEL", field="gpu_asr_model")
+    )
+    # Same values as ANDAAZ_WHISPER_LANGUAGE; "" lets the model pick (right for the Hinglish model).
+    gpu_asr_language: str = Field("", validation_alias=_env("ANDAAZ_GPU_ASR_LANGUAGE", field="gpu_asr_language"))
     # "" = Whisper picks (Hinglish usually comes out in English); "hindi" = transcribe as Hindi with word
     # times; "capture" = the capture's first language (hi-IN -> hindi, en -> english).
     whisper_language: str = Field("", validation_alias=_env("ANDAAZ_WHISPER_LANGUAGE", field="whisper_language"))

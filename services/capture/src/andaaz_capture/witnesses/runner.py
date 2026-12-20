@@ -23,6 +23,7 @@ from . import (
     w7_geometry,
     w8_marengo,
     w10_whisper,
+    w11_gpu_asr,
 )
 from ._cache import failed_envelope
 from ._context import WitnessContext
@@ -40,6 +41,7 @@ STAGE1: dict[str, Callable[[PreprocessResult, WitnessContext], WitnessEnvelope]]
     w6_transcribe.WITNESS: w6_transcribe.run,
     w8_marengo.WITNESS: w8_marengo.run,
     w10_whisper.WITNESS: w10_whisper.run,
+    w11_gpu_asr.WITNESS: w11_gpu_asr.run,
 }
 GEOMETRY = w7_geometry.WITNESS
 ALL_WITNESSES: tuple[str, ...] = (*STAGE1, GEOMETRY)

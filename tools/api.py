@@ -32,7 +32,7 @@ DATA = Path(os.environ.get("ANDAAZ_API_DIR", ".andaaz_cache/api")).resolve()
 MOCK = os.environ.get("ANDAAZ_API_MOCK", "1") != "0"
 NO_BEDROCK = not MOCK and os.environ.get("ANDAAZ_API_NO_BEDROCK", "0") == "1"
 # The witnesses that work without Bedrock or Transcribe.
-NO_BEDROCK_WITNESSES = {"w0_captions", "w7_geometry", "w10_whisper"}
+NO_BEDROCK_WITNESSES = {"w0_captions", "w4_saaras", "w7_geometry", "w10_whisper", "w11_gpu_asr"}
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _lock = threading.Lock()
 _catalog: Any = None

@@ -70,20 +70,34 @@ def synthesize(polly: Any, text: str, out: Path) -> Path:
     return out
 
 
+def mode_witnesses(mode: str) -> set[str]:
+    """``sarvam``: W4 through Sarvam's API; ``sarvam+auto``: W4 and W10 fused; anything else: W10 alone."""
+    parts = mode.split("+")
+    out = {"w4_saaras"} if "sarvam" in parts else set()
+    if any(p != "sarvam" for p in parts):
+        out.add("w10_whisper")
+    return out
+
+
 def mode_settings(mode: str, work: Path) -> Settings:
-    base = offline_settings()
-    return base.model_copy(
+    whisper = next((p for p in mode.split("+") if p != "sarvam"), "auto")
+    return offline_settings().model_copy(
         update={
             "aws_region": REGION,
             "local_storage_dir": work / "store",
             "enable_whisper": True,
-            "whisper_language": "" if mode == "auto" else mode,
+            "whisper_language": "" if whisper == "auto" else whisper,
+            "enable_saaras": True,
+            "saaras_backend": "api",
+            "sarvam_api_key": os.environ.get("SARVAM_API_KEY", ""),
             "media_bucket": os.environ.get("ANDAAZ_MEDIA_BUCKET", ""),
         }
     )
 
 
-def run_voice(fx: Fixture, audio: Path, settings: Settings, catalog: CatalogStore) -> tuple[Score, str, float]:
+def run_voice(
+    fx: Fixture, audio: Path, settings: Settings, catalog: CatalogStore, witnesses: set[str]
+) -> tuple[Score, str, float]:
     from andaaz_orchestrator.pipeline import run_capture_pipeline
 
     started = time.monotonic()
@@ -93,16 +107,20 @@ def run_voice(fx: Fixture, audio: Path, settings: Settings, catalog: CatalogStor
         catalog=catalog,
         offline=True,
         verify=False,
-        enabled_witnesses={"w10_whisper"},
+        enabled_witnesses=witnesses,
         dish_hint=fx.data.get("dish_hint"),
         servings_hint=fx.data.get("servings_hint"),
         languages=fx.data.get("languages"),
         modality_override="audio_only",
     )
-    env = result.witnesses.get("w10_whisper")
-    heard = " ".join(str(i.data.get("word", "")) for i in env.items) if env else ""
-    if env is None or env.status != "done":
-        heard = f"[{env.status if env else 'missing'}: {env.skip_reason if env else ''}]"
+    heard_parts = []
+    for name in sorted(witnesses):
+        env = result.witnesses.get(name)
+        if env is None or env.status != "done":
+            heard_parts.append(f"[{name} {env.status if env else 'missing'}: {env.skip_reason if env else ''}]")
+        else:
+            heard_parts.append(f"{name}: " + " ".join(str(i.data.get("word", "")) for i in env.items))
+    heard = " | ".join(heard_parts)
     return score_graph(result.graph, load_label(fx.label_path)), heard, time.monotonic() - started
 
 
@@ -131,7 +149,7 @@ def run_all(modes: list[str], work: Path, script: str = "devanagari") -> dict[st
         rows["perfect transcript"].append(perfect)
         entry: dict[str, Any] = {"script": text, "perfect": perfect.to_dict()}
         for mode in modes:
-            score, heard, seconds = run_voice(fx, audio, mode_settings(mode, work), catalog)
+            score, heard, seconds = run_voice(fx, audio, mode_settings(mode, work), catalog, mode_witnesses(mode))
             rows[mode].append(score)
             entry[mode] = {"heard": heard, "seconds": round(seconds, 1), "score": score.to_dict()}
             print(f"{fx.id:34} {mode:8} recall {score.recall:.2f}  {seconds:5.1f} s  {heard[:90]}", file=sys.stderr)
@@ -149,7 +167,7 @@ def print_table(report: dict[str, Any], out: Any = sys.stdout) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--modes", nargs="+", default=["auto", "capture"], help='"auto", "capture" or a Whisper language')
+    parser.add_argument("--modes", nargs="+", default=["auto", "capture"], help='"auto", "capture" or a Whisper language (W10); "sarvam" (W4 API); "sarvam+auto" (both)')
     parser.add_argument("--script", choices=["devanagari", "roman"], default="devanagari",
                         help="what Polly reads for the Indic fixtures")
     parser.add_argument("--out", type=Path, default=None)

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_title">आपकी रेसिपी</string>
-    <string name="home_sub">चाय का मौसम। आज क्या बना रही हैं?</string>
+    <string name="home_sub">आज क्या बना रही हैं?</string>
     <string name="home_record">रेसिपी रिकॉर्ड करें</string>
     <string name="home_empty">अभी कुछ रिकॉर्ड नहीं हुआ। बटन दबाइए और हमेशा की तरह खाना बनाइए।</string>
     <plurals name="home_questions">
@@ -59,7 +59,7 @@
 
     <string name="question_counter">सवाल %1$d / %2$d</string>
     <string name="tap_picture_to_play">वो पल देखने के लिए फ़ोटो दबाइए</string>
-    <string name="thanks">धन्यवाद!</string>
+    <string name="thanks">धन्यवाद</string>
 
     <string name="ingredients">सामग्री</string>
     <string name="steps">विधि</string>
@@ -94,25 +94,22 @@
     <string name="signin_offline">इंटरनेट नहीं है। कनेक्ट करके फिर से कोशिश करें।</string>
     <string-array name="progress_uploading">
         <item>वीडियो भेजा जा रहा है…</item>
-        <item>ध्यान से पैक हो रहा है…</item>
+        <item>अभी भी भेजा जा रहा है…</item>
     </string-array>
     <string-array name="progress_preparing">
         <item>वीडियो सीधा किया जा रहा है…</item>
-        <item>कैमरे का लेंस पोंछा जा रहा है…</item>
-        <item>अच्छे पल चुने जा रहे हैं…</item>
+                <item>खाना बनाने के पल चुने जा रहे हैं…</item>
     </string-array>
     <string-array name="progress_listening">
-        <item>माँ की बातें सुनी जा रही हैं…</item>
-        <item>हर \'थोड़ा सा\' पकड़ा जा रहा है…</item>
-        <item>अंदाज़ लिखा जा रहा है…</item>
+        <item>रेसिपी सुनी जा रही है…</item>
+                <item>मात्रा लिखी जा रही है…</item>
     </string-array>
     <string-array name="progress_writing">
         <item>रेसिपी लिखी जा रही है…</item>
-        <item>चम्मच नापे जा रहे हैं…</item>
-        <item>कदम सही क्रम में लगाए जा रहे हैं…</item>
+                <item>कदम सही क्रम में लगाए जा रहे हैं…</item>
     </string-array>
     <string-array name="progress_voicing">
-        <item>कदम पढ़कर सुनाए जा रहे हैं…</item>
+        <item>बोलकर सुनाने के कदम तैयार हो रहे हैं…</item>
         <item>बस तैयार है…</item>
     </string-array>
     <string name="moms_way">माँ का तरीका</string>

@@ -1,0 +1,20 @@
+# Steel pan in close-up with a red spatula stirring all the time; the rim is mostly out of the shot.
+# Checked by eye: 20-110 s white diced onion, 120 s turning translucent, 130-170 s golden to brown, 180 s cut to the host.
+id: onion_saute_closeup
+learner: {video: live_onion_saute_01, from_s: 20, to_s: 172}
+mom_ref: {video: live_onion_saute_01, t: 150}
+step:
+  instruction: Saute the onions, stirring, till they are golden brown.
+  ingredient: onion
+  check: doneness
+  delta_e: 8
+  expected_s: 140
+  heat: medium
+  extra_ingredient: butter
+  extra_amount: 1 tbsp
+voice:
+  - {t: 60, heard: how much butter}
+  - {t: 100, heard: phir se bolo}
+expect:
+  done_said: {after_s: 125, before_s: 172}
+  answers: [{t: 60, contains: butter}, {t: 100, contains: step 1}]

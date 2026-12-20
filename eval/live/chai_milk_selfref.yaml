@@ -1,0 +1,21 @@
+# Steel saucepan, fixed camera from above, whole rim in view (Kitchen Of Mom). Checked by eye: 26 s hot water,
+# 28-34 s tea powder darkens it, 36-46 s a hand pours milk, 48 s red-brown, 54-122 s milky tan and boiling.
+id: chai_milk_selfref
+learner: {video: live_chai_milk_01, from_s: 26, to_s: 100}
+mom_ref: {video: live_chai_milk_01, t: 72}
+step:
+  instruction: Add the tea and the milk and boil till it turns a light brown.
+  ingredient: tea
+  check: doneness
+  delta_e: 8
+  expected_s: 30
+  heat: high
+  extra_ingredient: milk
+  extra_amount: 2 cups
+voice:
+  - {t: 30, heard: kitna doodh}
+  - {t: 40, heard: show me mom}
+expect:
+  pan_found_min: 0.8
+  done_said: {after_s: 56, before_s: 100}
+  answers: [{t: 30, contains: milk}]

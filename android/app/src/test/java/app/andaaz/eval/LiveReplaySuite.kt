@@ -9,15 +9,21 @@ import app.andaaz.live.Command
 import app.andaaz.live.LiveCook
 import app.andaaz.live.asksAmount
 import app.andaaz.live.parseCommand
+import app.andaaz.vision.Ellipse
 import app.andaaz.vision.Lab
 import app.andaaz.vision.PanColor
 import app.andaaz.vision.RimFinder
 import app.andaaz.vision.VisionEngine
+import app.andaaz.vision.ciede2000
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.opencv.core.Mat
+import org.opencv.core.Point
+import org.opencv.core.RotatedRect
+import org.opencv.core.Scalar
+import org.opencv.core.Size
 import org.opencv.imgcodecs.Imgcodecs
 import org.opencv.imgproc.Imgproc
 import java.io.File
@@ -28,6 +34,7 @@ import java.io.File
  * with the scenario's timed voice lines through [parseCommand]. Everything the phone would say or show
  * is written to events.tsv beside the frames; `andaaz_eval.live_score` checks it against the scenario's eval/live/<scenario>.yaml.
  *
+ * debug/ gets the rim the phone used on mom's frame and every 2 s, for a person to check.
  * Skips when no scenario has been prepared (the frames are not in git). The voice corpus test always runs.
  */
 class LiveReplaySuite {
@@ -77,14 +84,29 @@ class LiveReplaySuite {
     }
 
     /** Mom's "done" colour, measured the phone's way on her reference frame (rim, then surround-balanced Lab). */
-    private fun momColour(frame: File): Lab? {
+    private fun momColour(frame: File, debug: File): Lab? {
         val bgr = Imgcodecs.imread(frame.path)
         val gray = Mat()
         try {
             Imgproc.cvtColor(bgr, gray, Imgproc.COLOR_BGR2GRAY)
-            val rim = RimFinder().let { it.outermost(it.find(gray)) }?.ellipse ?: return null
-            return PanColor.measure(bgr, rim)
+            val rim = RimFinder().let { it.outermost(it.find(gray)) }?.ellipse
+            saveDebug(bgr, rim, File(debug, "mom_ref.jpg"))
+            return rim?.let { PanColor.measure(bgr, it) }
         } finally { bgr.release(); gray.release() }
+    }
+
+    /** The frame with the rim the phone used (green) and the colour area inside it (yellow), for a person to check. */
+    private fun saveDebug(bgr: Mat, rim: Ellipse?, file: File) {
+        val img = bgr.clone()
+        rim?.let {
+            val box = RotatedRect(Point(it.cx, it.cy), Size(it.a * 2, it.b * 2), it.angleDeg)
+            Imgproc.ellipse(img, box, Scalar(0.0, 255.0, 0.0), 2)
+            Imgproc.ellipse(img, RotatedRect(box.center, Size(it.a * 2 * PanColor.SHRINK, it.b * 2 * PanColor.SHRINK), it.angleDeg),
+                Scalar(0.0, 255.0, 255.0), 1)
+        }
+        file.parentFile.mkdirs()
+        Imgcodecs.imwrite(file.path, img)
+        img.release()
     }
 
     private fun recipe(s: Scenario, momLab: Lab?): Recipe {
@@ -95,18 +117,19 @@ class LiveReplaySuite {
                 "portion" -> add(Check("c_fill", "portion", "warn", "i_main", s["amount"],
                     targetMl = s["target_ml"]?.toDouble(), rel = 0.15))
             }
-            s["oil_amount"]?.let { add(Check("c_oil", "portion", "info", "i_oil", it, targetMl = 15.0)) }
+            s["extra_amount"]?.let { add(Check("c_extra", "portion", "info", "i_extra", it, targetMl = 15.0)) }
         }
         val step = Step("s1", s["instruction"] ?: "Cook.", null, expectedS = s["expected_s"]?.toDouble(),
             maxS = s["max_s"]?.toDouble(), heat = s["heat"], doneVisual = listOfNotNull(s["done_visual"]), checks = checks)
         return Recipe("replay", s["id"] ?: "replay", null, 2, null,
-            listOf(Ingredient("i_main", s["ingredient"] ?: "onion", null), Ingredient("i_oil", "oil", null, s["oil_amount"])),
+            listOf(Ingredient("i_main", s["ingredient"] ?: "onion", null),
+                Ingredient("i_extra", s["extra_ingredient"] ?: "oil", null, s["extra_amount"])),
             listOf(step, Step("s2", "Serve it hot.", null)), RecipeStatus.Ready, video = "mom.mp4")
     }
 
     private fun replay(dir: File): Int {
         val s = load(dir)
-        val momLab = s["mom_ref_frame"]?.let { momColour(File(dir, it)) }
+        val momLab = s["mom_ref_frame"]?.let { momColour(File(dir, it), File(dir, "debug")) }
         val out = StringBuilder("t_ms\tkind\tvalue\n")
         fun log(t: Long, kind: String, value: Any?) { out.append(t).append('\t').append(kind).append('\t').append(value ?: "").append('\n') }
         log(0, "mom_lab", momLab?.let { "%.1f,%.1f,%.1f".format(it.l, it.a, it.b) } ?: "none")
@@ -122,7 +145,8 @@ class LiveReplaySuite {
         var lastIndex = 0
         try {
             frames.firstOrNull()?.let { (t, _) -> now = t; cook.start(t) }
-            for ((t, file) in frames) {
+            for ((i, pair) in frames.withIndex()) {
+                val (t, file) = pair
                 now = t
                 while (voice.isNotEmpty() && voice.first().first <= t) {
                     val heard = voice.removeFirst().second
@@ -133,17 +157,24 @@ class LiveReplaySuite {
                 if (cook.finished) break
                 val bgr = Imgcodecs.imread(file.path)
                 val o = engine.process(bgr, t, cook.index)
+                if (i % DEBUG_EVERY == 0) saveDebug(bgr, o.rim, File(dir, "debug/$t.jpg"))
+                // Raw (unsmoothed) ΔE00 to mom's colour on this frame's rim, to see why "done" did or didn't come.
+                val de = if (momLab != null && o.rim != null) PanColor.measure(bgr, o.rim!!)?.let { ciede2000(it, momLab) } else null
                 bgr.release()
                 o.interventions.forEach { log(t, "intervention", "${it.checkId}|${it.severity}|${it.text}"); cook.receive(it) }
                 o.resolved.forEach { log(t, "resolved", it); cook.resolve(it) }
                 cook.tick(t, userSpeaking = false)
                 log(t, "frame", listOf(if (o.rim != null) 1 else 0, o.quality.issue?.name ?: "-", o.overlay?.match ?: "",
-                    "%.3f".format(o.quality.motion)).joinToString(","))
+                    "%.3f".format(o.quality.motion), de?.let { "%.1f".format(it) } ?: "").joinToString(","))
                 if (o.status != lastStatus) { log(t, "status", o.status); lastStatus = o.status }
                 if (cook.index != lastIndex) { log(t, "step", cook.index); lastIndex = cook.index }
             }
         } finally { engine.release() }
         File(dir, "events.tsv").writeText(out.toString())
         return frames.size
+    }
+
+    private companion object {
+        const val DEBUG_EVERY = 8 // one picture every 2 s at 4 fps
     }
 }

@@ -4,6 +4,8 @@
 
     <!-- Home -->
     <string name="home_title">Your recipes</string>
+    <string name="home_title_a">Your </string>
+    <string name="home_title_b">recipes</string>
     <string name="home_sub">What are you cooking today?</string>
     <string name="home_record">Record a recipe</string>
     <string name="home_empty">Nothing recorded yet. Tap the button and cook as you always do.</string>

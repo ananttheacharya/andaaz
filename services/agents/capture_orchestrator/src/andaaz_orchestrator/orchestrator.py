@@ -1313,9 +1313,21 @@ def _enrich(
                              schema_name="emit_recipe_enrichment", max_tokens=4096)
     log_info["models"].append(final.model_id)
     patch = final.data
+    # "applied" means the *wording* patch below (_apply_patch) parsed and validated -- not that
+    # Nova changed anything structural. _apply_patch only ever touches title/title_native, step
+    # title/instruction/instruction_native/tips/warnings, ingredient name/name_native/catalog_ref
+    # and question text: ingredients, step structure, quantities and the optional flag are never
+    # in its scope, by design ("structure, numbers and evidence are untouchable" -- _apply_patch's
+    # own docstring). So "applied" with an unchanged step/ingredient shape, as seen live
+    # 2026-12-20, is not a bug: it means those fields had nothing Nova was allowed to change, not
+    # that the patch failed to reach the graph. Logged here so a raw-reply mismatch is visible
+    # without needing to re-run the capture.
+    log.info("orchestrator_synthesis raw reply for %s: %s", capture_id, final.text[:2000])
+    log_info["raw_reply"] = final.text[:2000]
     if not isinstance(patch, dict):
         log_info["status"] = "fallback_no_patch"
         return graph, log_info
+    log_info["patch"] = patch
     candidate = _apply_patch(graph, patch, builder)
     for q in toolchain.questions:
         candidate = _append_question(candidate, q)

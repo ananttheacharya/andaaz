@@ -277,42 +277,33 @@ def test_custom_schema_name_and_user_tools_merge_with_forced_choice() -> None:
     assert response.data == {"tier": "a"}
 
 
-def test_json_schema_with_reasoning_prefers_native_output_config_never_with_tool_config() -> None:
-    client, runtime, _ = make_client([text_response('{"tier": "nova_pro_low"}')])
-    response = client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort="medium")
-    assert response.data == {"tier": "nova_pro_low"}
-    call = runtime.converse_calls[0]
-    assert "toolConfig" not in call
-    assert call["outputConfig"] == {
-        "textFormat": {
-            "type": "json_schema",
-            "structure": {"jsonSchema": {"name": "emit", "schema": json.dumps(SCHEMA)}},
-        }
-    }
-    assert call["additionalModelRequestFields"]["reasoningConfig"]["maxReasoningEffort"] == "medium"
-
-
-def test_output_config_validation_error_falls_back_to_auto_tool() -> None:
-    client, runtime, ledger = make_client(
-        [client_error("ValidationException", "outputConfig is not supported"), tool_response({"tier": "x"})]
-    )
-    response = client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort="low")
-    assert response.data == {"tier": "x"}
-    first, second = runtime.converse_calls
-    assert "outputConfig" in first and "toolConfig" not in first
-    assert "outputConfig" not in second
-    assert second["toolConfig"]["toolChoice"] == {"auto": {}}
-    assert any("`emit` tool" in block["text"] for block in second["system"])
-    assert ledger.summary()["failed_calls"] == 1
-
-
-def test_high_reasoning_skips_native_output_config() -> None:
+@pytest.mark.parametrize("effort", ["low", "medium", "high"])
+def test_reasoning_never_uses_native_output_config(effort: str) -> None:
+    # outputConfig is rejected (ValidationException) by every model confirmed working in this
+    # account, at every reasoning effort -- trying it first would waste a Bedrock call on every
+    # such request, so it is never attempted (reported live, 2026-12-20).
     client, runtime, _ = make_client([tool_response({"tier": "h"})])
-    response = client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort="high")
+    response = client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort=effort)  # type: ignore[arg-type]
     call = runtime.converse_calls[0]
     assert response.data == {"tier": "h"}
     assert "outputConfig" not in call and call["toolConfig"]["toolChoice"] == {"auto": {}}
-    assert "temperature" not in call["inferenceConfig"]
+    assert ("temperature" in call["inferenceConfig"]) == (effort != "high")
+    assert ("maxTokens" in call["inferenceConfig"]) == (effort != "high")
+
+
+def test_reasoning_config_only_sent_to_nova2_models() -> None:
+    # Nova Pro v1 ("apac.amazon.nova-pro-v1:0") rejects additionalModelRequestFields.reasoningConfig
+    # outright ("reasoning config value is invalid") -- confirmed live, 2026-12-20. A non-Nova-2
+    # model id must get a plain forced-tool call, with no reasoningConfig and no maxTokens omission.
+    client, runtime, _ = make_client([tool_response({"tier": "x"})])
+    response = client.converse(
+        messages=MESSAGES, model_id="apac.amazon.nova-pro-v1:0", json_schema=SCHEMA, reasoning_effort="high"
+    )
+    assert response.data == {"tier": "x"}
+    call = runtime.converse_calls[0]
+    assert "additionalModelRequestFields" not in call
+    assert call["toolConfig"]["toolChoice"] == {"tool": {"name": "emit"}}
+    assert call["inferenceConfig"] == {"maxTokens": 4096, "temperature": 0.1}
 
 
 def test_json_in_text_extraction_is_the_last_resort() -> None:
@@ -330,17 +321,17 @@ def test_json_in_text_extraction_is_the_last_resort() -> None:
 
 
 def test_json_extraction_failure_raises_after_all_modes() -> None:
-    client, runtime, _ = make_client([text_response("no json here")] * 3)
+    client, runtime, _ = make_client([text_response("no json here")] * 2)
     with pytest.raises(JsonExtractionError):
         client.converse(messages=MESSAGES, json_schema=SCHEMA)
-    assert len(runtime.converse_calls) == 3
-    kinds = ["toolConfig" in c for c in runtime.converse_calls], ["outputConfig" in c for c in runtime.converse_calls]
-    assert kinds == ([True, False, False], [False, True, False])
+    assert len(runtime.converse_calls) == 2
+    kinds = ["toolConfig" in c for c in runtime.converse_calls]
+    assert kinds == [True, False]
 
 
 def test_validation_error_in_every_mode_is_raised() -> None:
     cfg = Settings(_env_file=None, nova_pro_fallback_to_lite=False)
-    client, _, _ = make_client([client_error("ValidationException", "nope")] * 3, settings=cfg)
+    client, _, _ = make_client([client_error("ValidationException", "nope")] * 2, settings=cfg)
     with pytest.raises(ClientError):
         client.converse(messages=MESSAGES, json_schema=SCHEMA)
 
@@ -430,7 +421,7 @@ def test_validation_exception_unrelated_to_model_tries_other_json_modes_first() 
     response = client.converse(messages=MESSAGES, json_schema=SCHEMA)
     assert response.model_id == PRO and response.data == {"tier": "t"}
     assert [c["modelId"] for c in runtime.converse_calls] == [PRO, PRO]
-    assert "outputConfig" in runtime.converse_calls[1]
+    assert "outputConfig" not in runtime.converse_calls[1] and "toolConfig" not in runtime.converse_calls[1]
 
 
 def test_fallback_can_be_disabled() -> None:
@@ -551,15 +542,3 @@ def test_high_reasoning_leaves_max_tokens_unset() -> None:
     assert "maxTokens" not in runtime.converse_calls[0]["inferenceConfig"]
     client.converse(messages=MESSAGES, reasoning_effort="medium", max_tokens=512)
     assert runtime.converse_calls[1]["inferenceConfig"]["maxTokens"] == 512
-
-
-def test_a_model_that_refuses_output_config_is_not_asked_again() -> None:
-    # Live: "This model doesn't support the outputConfig field. Remove outputConfig and try again."
-    refused = client_error("ValidationException", "This model doesn't support the outputConfig field.")
-    client, runtime, ledger = make_client(
-        [refused, tool_response({"tier": "a"}), tool_response({"tier": "b"})]
-    )
-    assert client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort="low").data == {"tier": "a"}
-    assert client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort="low").data == {"tier": "b"}
-    assert ["outputConfig" in c for c in runtime.converse_calls] == [True, False, False]
-    assert ledger.summary()["failed_calls"] == 1

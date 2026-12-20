@@ -154,9 +154,18 @@ def verify_recipe_graph(
     _check_ids(ctx)
 
     diffs: list[str] = []
-    online = not offline and bedrock is not None and not getattr(bedrock, "dry_run", True)
+    cfg = settings or getattr(bedrock, "settings", None)
+    # The falsify pass always uses reasoning_effort="high" on Nova Pro, which rejected every
+    # attempt in text-only mode before this model even had reasoningConfig support sorted out
+    # (4 calls, all failing, confirmed live 2026-12-20) -- on top of being a call text-only mode
+    # exists to avoid in the first place.
+    online = (
+        not offline
+        and bedrock is not None
+        and not getattr(bedrock, "dry_run", True)
+        and not getattr(cfg, "nova_text_only", False)
+    )
     if online:
-        cfg = settings or getattr(bedrock, "settings", None)
         envs = coerce_envelopes(witnesses or {})
         try:
             _falsify(ctx, bedrock, cfg, envs)  # type: ignore[arg-type]

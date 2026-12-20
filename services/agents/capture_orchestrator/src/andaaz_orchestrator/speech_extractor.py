@@ -1111,12 +1111,22 @@ def _drop_dish_name_words(catalog: CatalogStore, result: SpeechExtraction) -> li
 
 
 def _is_dish_name(catalog: CatalogStore, name: str) -> bool:
-    """"some masala tea" at the end of a video is the dish, not an ingredient."""
+    """"some masala tea" at the end of a video is the dish, not an ingredient.
+
+    85, not 95: a plain English plural of the dish name ("parathas" vs. "paratha", 93.3;
+    "pohas" vs. "poha", 88.9) scored just under the old 95 floor and slipped through as an
+    unresolved "ingredient" (confirmed live, 2026-12-20). Real ingredient words score far
+    below this even for their closest dish match (checked against this catalog: "aloo" 60.0,
+    "ghee" 66.7, "wheat flour" 78.6, "water" 47.6) -- 85 catches the former without risking
+    the latter. This only ever prunes a mention the ingredient resolver already failed to
+    resolve (see its one caller), so a genuine, resolved ingredient that happens to share the
+    dish's name (kanda poha's own "poha") is never touched by this at any threshold.
+    """
     try:
-        hits = catalog.lookup_dish(name, limit=1, min_score=95.0)
+        hits = catalog.lookup_dish(name, limit=1, min_score=85.0)
     except Exception:
         return False
-    return bool(hits) and strict_ratio(name, hits[0].matched_term) >= 95
+    return bool(hits) and strict_ratio(name, hits[0].matched_term) >= 85
 
 
 def _dish_candidates(catalog: CatalogStore, dish_hint: str | None, words: list[SpeechWord]) -> list[dict[str, Any]]:

@@ -130,9 +130,8 @@ def run_capture_pipeline(
     graph = build.graph
     verification: VerificationResult | None = None
     if verify:
-        # Text-only mode runs the rule checks only: the Nova falsifier is several calls per recipe.
         verification = verify_recipe_graph(graph, catalog=catalog, witnesses=witnesses, bedrock=bedrock,
-                                           settings=settings, offline=offline or settings.nova_text_only)
+                                           settings=settings, offline=offline)
         graph = verification.graph
         warnings += [f"verifier: {v.code} {v.path} {v.message}" for v in verification.violations
                      if v.severity == "error" and not v.auto_fixed]

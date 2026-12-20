@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from andaaz_catalog import CatalogStore
 from andaaz_orchestrator.resolver import get_resolver
+from andaaz_orchestrator.speech_extractor import _is_dish_name, extract_speech
 
 
 def _ids(catalog: CatalogStore, text: str) -> list[str]:
@@ -41,3 +42,49 @@ def test_youtube_outro_boilerplate_is_not_an_ingredient(catalog: CatalogStore) -
     # Real multi-word phrases containing those words still resolve.
     assert resolver.resolve("bell pepper") is not None
     assert resolver.resolve("plain flour") is not None
+
+
+def test_plural_dish_name_is_still_recognized_as_the_dish(catalog: CatalogStore) -> None:
+    # Reproduced live, 2026-12-20: "ye thi meri parathas" ("these were my parathas") left
+    # "parathas" unresolved, and the old 95-point floor didn't recognize it as the dish name
+    # (it scores 93.3 against "paratha"), so it became a garbage "Parathas" ingredient. A real
+    # ingredient word stays well clear of this floor even at its closest dish match.
+    assert _is_dish_name(catalog, "parathas")
+    assert _is_dish_name(catalog, "pohas")
+    assert not _is_dish_name(catalog, "aloo")
+    assert not _is_dish_name(catalog, "wheat flour")
+
+
+def test_comparative_filler_after_a_number_is_not_an_unseen_ingredient(catalog: CatalogStore) -> None:
+    # Reproduced live, 2026-12-20: the "unseen ingredient introduced by an amount" heuristic
+    # ("2 sabzi" -> an unknown ingredient "Sabzi") also fired on ordinary comparative filler
+    # right after a number ("2 thicker than before" -> unknown "Thicker than"; "2 try it" ->
+    # unknown "Try"), since neither word was in the stopword list. Confirmed this reproduces
+    # against the pre-fix lexicon before adding them.
+    def unknown_names(text: str) -> list[str]:
+        return [m.name for m in extract_speech(text, catalog=catalog).mentions if m.unknown]
+
+    assert unknown_names("cook for 2 thicker than before") == []
+    assert unknown_names("add 2 try it") == []
+    assert unknown_names("mix 1 thinner than normal") == []
+
+
+def test_knead_rest_roll_clauses_get_their_technique(catalog: CatalogStore) -> None:
+    # Reproduced live, 2026-12-20: these three steps were silently merging into the previous
+    # "Add X" step's summary instead of becoming their own step. Root cause: db/seeds/techniques.yaml
+    # already has goondhna/rest_dough/belna_roll with full synonym lists, but TECHNIQUE_STEMS in
+    # lexicon.py never had stems pointing to them, so a clause with only a knead/rest/roll verb and
+    # no add_verb/heat failed _speech_segments()'s "verbs" check and was treated as a fragment.
+    text = ("knead the dough for 5 minutes then let it rest for 20 minutes "
+            "then roll out the dough with a rolling pin")
+    clauses = extract_speech(text, catalog=catalog).clauses
+    techniques = [t for c in clauses for t in c.techniques]
+    assert "goondhna" in techniques
+    assert "rest_dough" in techniques
+    assert "belna_roll" in techniques
+
+    hindi = "atta gundho aur phir use dhak kar rakho phir belan se roti belna karo"
+    hindi_techniques = [t for c in extract_speech(hindi, catalog=catalog).clauses for t in c.techniques]
+    assert "goondhna" in hindi_techniques
+    assert "rest_dough" in hindi_techniques
+    assert "belna_roll" in hindi_techniques

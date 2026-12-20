@@ -91,7 +91,11 @@ class JevRouter:
         trail: dict[str, Any] = {}
 
         decision = self._try_jev(point, state, questions, capture_id, trail, started)
-        if decision is None:
+        if decision is None and not getattr(self.settings, "nova_text_only", False):
+            # In text-only mode every J1/J5 decision point falls through to Nova whenever Jev is
+            # unavailable, burning a Bedrock call each time against a tight per-minute quota
+            # (confirmed live, 2026-12-20: 5 of these in one 25s build). The static rule is cheap
+            # and good enough there.
             decision = self._try_nova(point, state_text, questions, capture_id, trail, started)
         if decision is None:
             decision = self._static(point, questions, static_fallback, trail, started)
@@ -186,10 +190,6 @@ class JevRouter:
     ) -> JevDecision | None:
         if self.bedrock is None or self.bedrock.dry_run:
             trail["nova_skipped"] = "unavailable"
-            return None
-        if getattr(self.settings, "nova_text_only", False):
-            # Text-only mode spends its small Nova budget on the recipe itself, not on routing.
-            trail["nova_skipped"] = "nova_text_only"
             return None
         try:
             result = self.bedrock.invoke_json(

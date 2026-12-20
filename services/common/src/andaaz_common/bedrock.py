@@ -27,7 +27,7 @@ from .config import Settings, get_settings
 from .ledger import CostLedger
 
 ReasoningEffort = Literal["low", "medium", "high"]
-_JsonMode = Literal["tool", "tool_auto", "output_config", "text"]
+_JsonMode = Literal["tool", "tool_auto", "text"]
 
 RETRYABLE_CODES = frozenset({"ThrottlingException", "ServiceUnavailableException", "ModelTimeoutException"})
 FALLBACK_CODES = frozenset(
@@ -91,6 +91,14 @@ class _ConverseRequest:
     tool_choice: dict[str, Any] | None
     json_schema: dict[str, Any] | None
     schema_name: str
+
+
+def _supports_reasoning_config(model: str) -> bool:
+    """Only Nova 2 models accept ``additionalModelRequestFields.reasoningConfig``. Nova Pro v1
+    (e.g. ``apac.amazon.nova-pro-v1:0``, confirmed live 2026-12-20) rejects it outright with
+    "reasoning config value is invalid", so a reasoning_effort meant for a Nova 2 model must not
+    be sent when the caller falls back to, or is explicitly given, a non-Nova-2 model id."""
+    return "nova-2" in model.lower()
 
 
 def _error_code(err: BaseException) -> str:
@@ -257,11 +265,16 @@ class BedrockClient:
         """Call the Converse API.
 
         With ``json_schema`` the structured result is returned in ``BedrockResponse.data``. The
-        strategy is chosen so incompatible request fields are never sent together:
+        strategy is chosen so incompatible request fields are never sent together (native
+        ``outputConfig`` JSON schema is never used: every model confirmed working in this account
+        rejects it):
 
         * default: a single forced tool named ``schema_name`` (``toolConfig`` only);
-        * reasoning enabled (forced tools are unsupported): native ``outputConfig`` JSON schema
-          (not for ``high``), then an auto-choice ``emit`` tool, then JSON-in-text extraction.
+        * reasoning enabled (forced tools are unsupported): an auto-choice ``emit`` tool, then
+          JSON-in-text extraction.
+        * ``reasoning_effort`` is only sent as ``additionalModelRequestFields.reasoningConfig`` when
+          ``model_id`` is a Nova 2 model; other models (e.g. Nova Pro v1) reject it outright, so it
+          is silently dropped for them rather than sent and retried.
 
         A ``ValidationException`` moves on to the next strategy. If ``model_id`` is Nova 2 Pro and
         is not usable, the request is retried once on Nova 2 Lite when
@@ -313,19 +326,21 @@ class BedrockClient:
         return code == "ValidationException" and any(h in message for h in _MODEL_UNAVAILABLE_HINTS)
 
     @staticmethod
-    def _json_modes(request: _ConverseRequest) -> list[_JsonMode]:
+    def _json_modes(model: str, request: _ConverseRequest) -> list[_JsonMode]:
+        # outputConfig (native JSON-schema structured output) is never tried: both models
+        # confirmed working in this account reject it outright (ValidationException), so trying
+        # it first would waste a call on every reasoning-effort request.
+        effort = request.reasoning_effort if _supports_reasoning_config(model) else None
         if request.tools:
-            return ["tool_auto"] if request.reasoning_effort else ["tool"]
-        if request.reasoning_effort is None:
-            return ["tool", "output_config", "text"]
-        if request.reasoning_effort == "high":
-            return ["tool_auto", "text"]
-        return ["output_config", "tool_auto", "text"]
+            return ["tool_auto"] if effort else ["tool"]
+        if effort is None:
+            return ["tool", "text"]
+        return ["tool_auto", "text"]
 
     def _converse_on(self, model: str, request: _ConverseRequest) -> BedrockResponse:
         if request.json_schema is None:
             return self._converse_once(model, request, None)
-        modes = self._json_modes(request)
+        modes = self._json_modes(model, request)
         for index, mode in enumerate(modes):
             last = index == len(modes) - 1
             try:
@@ -363,8 +378,12 @@ class BedrockClient:
     def _build_kwargs(
         self, model: str, request: _ConverseRequest, mode: _JsonMode | None
     ) -> dict[str, Any]:
-        effort = request.reasoning_effort
-        inference: dict[str, Any] = {"maxTokens": request.max_tokens}
+        effort = request.reasoning_effort if _supports_reasoning_config(model) else None
+        inference: dict[str, Any] = {}
+        # Nova 2 rejects maxTokens alongside reasoningConfig at maxReasoningEffort "high"
+        # ("maxTokens must be unset when reasoningConfig is enabled with maxReasoningEffort high").
+        if effort != "high":
+            inference["maxTokens"] = request.max_tokens
         if request.temperature is not None and effort != "high":
             inference["temperature"] = request.temperature
         kwargs: dict[str, Any] = {
@@ -400,13 +419,6 @@ class BedrockClient:
             kwargs["toolConfig"] = {"tools": [*(request.tools or []), emit_tool], "toolChoice": choice}
             if mode == "tool_auto":
                 system.append({"text": f"Return your final answer by calling the `{name}` tool."})
-        elif mode == "output_config":
-            kwargs["outputConfig"] = {
-                "textFormat": {
-                    "type": "json_schema",
-                    "structure": {"jsonSchema": {"name": name, "schema": json.dumps(schema)}},
-                }
-            }
         else:  # text
             system.append(
                 {

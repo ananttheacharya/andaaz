@@ -33,6 +33,28 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import app.andaaz.ui.theme.DarkWhileShown
+import app.andaaz.ui.components.card
+import app.andaaz.ui.components.Pill
+import app.andaaz.ui.components.Eyebrow
+import app.andaaz.ui.components.DishPicture
+import app.andaaz.ui.components.CircleButton
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
@@ -77,32 +99,78 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun FamilyRecipesScreen(recipes: List<Recipe>, onOpen: (Recipe) -> Unit, onSwitch: () -> Unit) {
-    Column(Modifier.fillMaxSize().rajai().padding(horizontal = 22.dp, vertical = 20.dp)) {
-        Text(stringResource(R.string.learner_title), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
-        Text(stringResource(R.string.learner_sub), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
-        Spacer(Modifier.height(12.dp))
-        if (recipes.isEmpty()) {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.learner_empty), style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Sub, textAlign = TextAlign.Center)
-            }
-        } else LazyColumn(Modifier.weight(1f)) {
-            items(recipes, key = { it.id }) { r ->
-                Row(Modifier.fillMaxWidth().clickable { onOpen(r) }.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FramePicture(r.finalPhoto, Modifier.size(62.dp), corner = 14.dp)
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Text(r.titleNative ?: r.title, style = MaterialTheme.typography.titleLarge, color = AndaazColors.Text)
-                        Text(pluralStringResource(R.plurals.learner_steps, r.steps.size, r.steps.size), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+    val featured = recipes.firstOrNull()
+    Column(Modifier.fillMaxSize().background(AndaazColors.Bg).verticalScroll(rememberScrollState()).padding(vertical = 20.dp)) {
+        Column(Modifier.padding(horizontal = 24.dp)) {
+            Text(stringResource(R.string.learner_sub), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+            Text(
+                buildAnnotatedString {
+                    append(stringResource(R.string.family_kitchen_a))
+                    withStyle(SpanStyle(color = AndaazColors.Accent)) { append(stringResource(R.string.family_kitchen_b)) }
+                },
+                color = AndaazColors.Text,
+                style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp),
+            )
+        }
+        if (featured == null) {
+            Text(stringResource(R.string.learner_empty), style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Sub,
+                modifier = Modifier.padding(24.dp))
+        } else {
+            Featured(featured) { onOpen(featured) }
+            if (recipes.size > 1) {
+                Text(stringResource(R.string.from_the_family), style = MaterialTheme.typography.titleLarge, color = AndaazColors.Text,
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 10.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    recipes.drop(1).forEach { r ->
+                        Column(Modifier.width(152.dp).card().clickable(role = Role.Button) { onOpen(r) }.padding(10.dp)) {
+                            DishPicture(r.finalPhoto, r.title, Modifier.fillMaxWidth().height(112.dp), corner = 18.dp)
+                            Text(r.titleNative ?: r.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp), color = AndaazColors.Text,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp))
+                            Text(pluralStringResource(R.plurals.learner_steps, r.steps.size, r.steps.size), style = MaterialTheme.typography.bodySmall,
+                                color = AndaazColors.Sub, modifier = Modifier.padding(horizontal = 4.dp))
+                        }
                     }
                 }
-                HorizontalDivider(color = AndaazColors.Line)
             }
         }
+        Spacer(Modifier.height(24.dp))
         TextAction(stringResource(R.string.switch_to_record), onSwitch, Modifier.align(Alignment.CenterHorizontally))
     }
 }
 
-/** Classic mode: servings changer, amounts in ml/g and in mom's words, steps with mom's clips. */
+/** The newest recipe, on the amber card. */
+@Composable
+private fun Featured(r: Recipe, onOpen: () -> Unit) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp).fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(AndaazColors.Pri).padding(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(AndaazColors.OnPri))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.newest_from_family), style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold), color = AndaazColors.OnPri)
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(r.titleNative ?: r.title, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 30.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold),
+                    color = AndaazColors.OnPri, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                r.steps.firstNotNullOfOrNull { it.momQuote }?.let {
+                    Text("“$it”", style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp), color = AndaazColors.OnPri,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                }
+                Text(listOfNotNull(r.servings?.let { stringResource(R.string.for_people, it.toString()) },
+                    pluralStringResource(R.plurals.learner_steps, r.steps.size, r.steps.size)).joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), color = AndaazColors.OnPri.copy(alpha = 0.85f),
+                    modifier = Modifier.padding(top = 8.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            DishPicture(r.finalPhoto, r.title, Modifier.size(112.dp), corner = 56.dp)
+        }
+        Spacer(Modifier.height(14.dp))
+        Pill(stringResource(R.string.open_recipe), onClick = onOpen, modifier = Modifier.fillMaxWidth(), height = 46.dp,
+            container = AndaazColors.OnPri, content = AndaazColors.Pri)
+    }
+}
+
+/** Classic mode, as on the design canvas: hero, stats, "Cooking for", ingredients, "How Mom makes it". */
 @Composable
 fun ClassicRecipeScreen(base: Recipe, repository: AndaazRepository, onCook: (Recipe) -> Unit) {
     val baseServings = base.servings ?: 2
@@ -120,81 +188,133 @@ fun ClassicRecipeScreen(base: Recipe, repository: AndaazRepository, onCook: (Rec
         recipe = scaled ?: base
     }
 
-    Column(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 22.dp, vertical = 16.dp)) {
+    Column(Modifier.fillMaxSize().background(AndaazColors.Bg)) {
+        LazyColumn(Modifier.weight(1f)) {
             item {
-                FramePicture(recipe.finalPhoto, Modifier.fillMaxWidth().height(200.dp), corner = 24.dp)
-                Spacer(Modifier.height(18.dp))
-                Text(recipe.titleNative ?: recipe.title, style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
-                Text("${stringResource(R.string.learner_title)} · ${pluralStringResource(R.plurals.learner_steps, recipe.steps.size, recipe.steps.size)}",
-                    style = MaterialTheme.typography.titleMedium, color = AndaazColors.Sub)
-                recipe.video?.let {
-                    // Her own recording, kept beside the recipe: the whole video, or just her voice.
-                    Spacer(Modifier.height(16.dp))
-                    Text(stringResource(R.string.moms_recording), style = MaterialTheme.typography.labelMedium, color = AndaazColors.Sub)
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        QuietButton(stringResource(R.string.watch_video), onClick = { listen = false; watchAll = true },
-                            modifier = Modifier.weight(1f), icon = Icons.Filled.PlayArrow)
-                        QuietButton(stringResource(R.string.listen), onClick = { listen = true },
-                            modifier = Modifier.weight(1f), icon = Icons.Filled.Headphones)
+                Box(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(bottomStart = 44.dp, bottomEnd = 44.dp)).background(AndaazColors.Chip),
+                    contentAlignment = Alignment.Center) {
+                    DishPicture(recipe.finalPhoto, recipe.title, Modifier.padding(top = 20.dp).size(230.dp), corner = 115.dp)
+                }
+                Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 22.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(24.dp).clip(CircleShape).background(AndaazColors.Chip), contentAlignment = Alignment.Center) {
+                            Text("M", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = AndaazColors.Accent)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.from_mom), style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), color = AndaazColors.Sub)
+                    }
+                    Text(recipe.titleNative ?: recipe.title, color = AndaazColors.Text, modifier = Modifier.padding(top = 10.dp),
+                        style = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp, lineHeight = 42.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.2).sp))
+                    if (recipe.titleNative != null) Text(recipe.title, style = MaterialTheme.typography.titleMedium, color = AndaazColors.Sub)
+                    recipe.steps.firstNotNullOfOrNull { it.momQuote }?.let {
+                        Text("“$it”", style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp), color = AndaazColors.Accent, modifier = Modifier.padding(top = 14.dp))
+                    }
+                    Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val total = recipe.steps.mapNotNull { it.expectedS }.sum()
+                        Stat(stringResource(R.string.stat_time), if (total > 0) approx(total).removePrefix("~") else "–", Modifier.weight(1f))
+                        Stat(stringResource(R.string.stat_steps), "${recipe.steps.size}", Modifier.weight(1f))
+                        Stat(stringResource(R.string.stat_ingredients), "${recipe.ingredients.size}", Modifier.weight(1f))
+                    }
+                    if (recipe.video != null) {
+                        // Her own recording, kept beside the recipe: the whole video, or just her voice.
+                        Eyebrow(stringResource(R.string.moms_recording), Modifier.padding(top = 20.dp, bottom = 8.dp), color = AndaazColors.Sub)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Pill(stringResource(R.string.watch_video), onClick = { listen = false; watchAll = true }, modifier = Modifier.weight(1f),
+                                icon = Icons.Filled.PlayArrow, filled = false, height = 48.dp)
+                            Pill(stringResource(R.string.listen), onClick = { listen = true }, modifier = Modifier.weight(1f),
+                                icon = Icons.Filled.Headphones, filled = false, height = 48.dp)
+                        }
                     }
                 }
-                Spacer(Modifier.height(18.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.servings), style = MaterialTheme.typography.titleLarge, color = AndaazColors.Text, modifier = Modifier.weight(1f))
-                    RoundIcon(Icons.Filled.Remove, stringResource(R.string.fewer_servings), enabled = servings > 1) { servings-- }
-                    Text("$servings", style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Text,
-                        textAlign = TextAlign.Center, modifier = Modifier.width(56.dp))
-                    RoundIcon(Icons.Filled.Add, stringResource(R.string.more_servings), enabled = servings < 20) { servings++ }
+                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp).fillMaxWidth().card(26.dp).padding(18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Eyebrow(stringResource(R.string.cooking_for), color = AndaazColors.Sub)
+                            Text("$servings ${stringResource(if (servings == 1) R.string.person else R.string.people)}",
+                                style = MaterialTheme.typography.headlineMedium.copy(fontSize = 26.sp, fontWeight = FontWeight.SemiBold), color = AndaazColors.Text)
+                        }
+                        Row(Modifier.clip(RoundedCornerShape(26.dp)).background(AndaazColors.Chip).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            RoundIcon(Icons.Filled.Remove, stringResource(R.string.fewer_servings), enabled = servings > 1, size = 44.dp) { servings-- }
+                            RoundIcon(Icons.Filled.Add, stringResource(R.string.more_servings), enabled = servings < 20, size = 44.dp,
+                                container = AndaazColors.Pri, tint = AndaazColors.OnPri) { servings++ }
+                        }
+                    }
+                    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        repeat(servings.coerceAtMost(12)) { Icon(Icons.Filled.Person, null, tint = AndaazColors.Pri, modifier = Modifier.size(22.dp)) }
+                    }
+                    if (offline) { Spacer(Modifier.height(8.dp)); Chip(stringResource(R.string.offline_amounts, baseServings)) }
                 }
-                if (offline) { Spacer(Modifier.height(8.dp)); Chip(stringResource(R.string.offline_amounts, baseServings)) }
-                SectionTitle(stringResource(R.string.ingredients))
+                Row(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
+                    Text(stringResource(R.string.ingredients), style = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, fontWeight = FontWeight.SemiBold),
+                        color = AndaazColors.Text, modifier = Modifier.weight(1f))
+                    Text("${recipe.ingredients.size}", style = MaterialTheme.typography.labelMedium, color = AndaazColors.Sub)
+                }
             }
             items(recipe.ingredients, key = { it.id }) { ing ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                    Text(ing.amount.orEmpty(), style = MaterialTheme.typography.titleMedium, color = AndaazColors.Accent, modifier = Modifier.width(100.dp))
-                    Column {
-                        Text(ing.name, style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text)
-                        ing.saidAs?.let { Text(stringResource(R.string.mom_said, it), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub) }
+                Column(Modifier.padding(horizontal = 16.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(54.dp).clip(RoundedCornerShape(16.dp)).background(AndaazColors.Chip), contentAlignment = Alignment.Center) {
+                            Text(ing.name.take(1).uppercase(), style = MaterialTheme.typography.titleLarge, color = AndaazColors.Accent)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(ing.name, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), color = AndaazColors.Text)
+                            ing.saidAs?.let { Text(stringResource(R.string.mom_said, it), style = MaterialTheme.typography.bodySmall, color = AndaazColors.Sub) }
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text(ing.amount.orEmpty(), style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp), color = AndaazColors.Text,
+                            textAlign = TextAlign.End, modifier = Modifier.widthIn(max = 120.dp))
                     }
+                    HorizontalDivider(color = AndaazColors.Line)
                 }
-                HorizontalDivider(color = AndaazColors.Line)
             }
-            item { SectionTitle(stringResource(R.string.steps)) }
+            item {
+                Text(stringResource(R.string.how_mom_makes_it), style = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, fontWeight = FontWeight.SemiBold),
+                    color = AndaazColors.Text, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 12.dp))
+            }
             itemsIndexed(recipe.steps, key = { _, s -> s.id }) { i, step ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
-                    Text("${i + 1}", style = MaterialTheme.typography.titleLarge, color = AndaazColors.Accent, modifier = Modifier.width(36.dp))
-                    Column {
-                        Text(step.instruction, style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Text)
-                        step.momQuote?.let {
-                            Spacer(Modifier.height(4.dp))
-                            Text(stringResource(R.string.mom_said, it), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+                Row(Modifier.padding(horizontal = 24.dp).height(IntrinsicSize.Min)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(34.dp).clip(CircleShape).background(AndaazColors.Pri), contentAlignment = Alignment.Center) {
+                            Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = AndaazColors.OnPri)
                         }
-                        val meta = listOfNotNull(step.expectedS?.let(::approx), step.heat?.takeIf { it in setOf("low", "medium", "high") }?.let { stringResource(R.string.flame, it.replaceFirstChar(Char::uppercase)) })
-                        if (meta.isNotEmpty() || (recipe.video != null && step.startS != null)) {
-                            Spacer(Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                meta.forEach { Chip(it) }
-                                if (recipe.video != null && step.startS != null) {
-                                    QuietButton(stringResource(R.string.moms_clip), onClick = { clip = step }, icon = Icons.Filled.PlayArrow)
-                                }
-                            }
+                        if (i < recipe.steps.lastIndex) Box(Modifier.padding(vertical = 4.dp).width(2.dp).weight(1f).background(AndaazColors.Line))
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f).padding(bottom = 20.dp)) {
+                        Text(step.title ?: step.instruction, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold),
+                            color = AndaazColors.Text, modifier = Modifier.padding(top = 6.dp))
+                        if (step.title != null) Text(step.instruction, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Text)
+                        val meta = listOfNotNull(step.expectedS?.let(::approx), step.heat?.takeIf { it in setOf("low", "medium", "high") }
+                            ?.let { stringResource(R.string.flame, it.replaceFirstChar(Char::uppercase)) })
+                        if (meta.isNotEmpty()) Text(meta.joinToString("   "), style = MaterialTheme.typography.bodySmall, color = AndaazColors.Sub,
+                            modifier = Modifier.padding(top = 4.dp))
+                        step.momQuote?.let { Text("“$it”", style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Accent, modifier = Modifier.padding(top = 6.dp)) }
+                        if (recipe.video != null && step.startS != null) {
+                            Pill(stringResource(R.string.moms_clip), onClick = { clip = step }, icon = Icons.Filled.PlayArrow, filled = false, height = 40.dp,
+                                modifier = Modifier.padding(top = 8.dp))
                         }
                     }
                 }
-                HorizontalDivider(color = AndaazColors.Line)
             }
         }
         if (listen && recipe.video != null) ListenBar(recipe.video!!, onClose = { listen = false })
-        Box(Modifier.padding(horizontal = 22.dp, vertical = 14.dp)) {
-            BigButton(stringResource(R.string.cook_live), onClick = { listen = false; onCook(recipe) }, icon = Icons.Filled.Videocam)
+        Box(Modifier.fillMaxWidth().background(AndaazColors.Bg).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp)) {
+            Pill(stringResource(R.string.cook_live), onClick = { listen = false; onCook(recipe) }, modifier = Modifier.fillMaxWidth(), icon = Icons.Filled.Videocam)
         }
     }
     clip?.let { s ->
         ClipDialog(recipe.video!!, onClose = { clip = null }, startMs = (s.startS!! * 1000).toLong(), endMs = s.endS?.let { (it * 1000).toLong() })
     }
     if (watchAll) ClipDialog(recipe.video!!, onClose = { watchAll = false }, controls = true)
+}
+
+@Composable
+private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier.clip(RoundedCornerShape(18.dp)).border(1.dp, AndaazColors.Line, RoundedCornerShape(18.dp)).padding(12.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.sp), color = AndaazColors.Sub)
+        Text(value, style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = AndaazColors.Text, maxLines = 1)
+    }
 }
 
 /** Mom's voice from her recording, sound only: play or pause, how far along, close. */
@@ -235,44 +355,75 @@ private fun ListenBar(url: String, onClose: () -> Unit) {
     }
 }
 
-/** Set up and ingredients check in one screen; Start always works (the level is a guide). */
+/** Set-up, as the canvas's "Live · set up": prop the phone, check it's level, start. Ingredients come per step. */
 @Composable
 fun GetReadyScreen(recipe: Recipe, speaker: Speaker, onStart: () -> Unit) {
-    val title = stringResource(R.string.get_ready)
-    val body = stringResource(R.string.get_ready_body)
+    DarkWhileShown()
+    val title = stringResource(R.string.prop_phone)
+    val body = stringResource(R.string.prop_phone_body)
     LaunchedEffect(Unit) { speaker.speak("$title. $body") }
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).padding(horizontal = 22.dp, vertical = 16.dp)) {
-            Text(title, style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
-            Spacer(Modifier.height(6.dp))
-            Text(body, style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Sub)
-            Spacer(Modifier.height(28.dp))
-            val level by rememberLevel()
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { LevelGuide(level) }
-            Spacer(Modifier.height(28.dp))
-            // No up-front checklist: each step shows the ingredients it uses when it comes up (live mode).
-            Text(pluralStringResource(R.plurals.learner_steps, recipe.steps.size, recipe.steps.size) +
-                " · " + stringResource(R.string.ingredients_as_you_go),
-                style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text)
+    val level by rememberLevel()
+    Box(Modifier.fillMaxSize().background(AndaazColors.Cam)) {
+        Column(Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Eyebrow(stringResource(R.string.set_up), color = AndaazColors.Text)
+            }
+            Spacer(Modifier.height(18.dp))
+            Text(title, style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp, fontWeight = FontWeight.SemiBold), color = AndaazColors.Text, textAlign = TextAlign.Center)
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
+            Spacer(Modifier.height(18.dp))
+            LevelGuide(level)
+            Text(stringResource(if (level.ok) R.string.steady_level else R.string.tilt_level), style = MaterialTheme.typography.labelMedium,
+                color = if (level.ok) AndaazColors.Ok else AndaazColors.Ov, modifier = Modifier.padding(top = 8.dp))
         }
-        Box(Modifier.padding(horizontal = 22.dp, vertical = 14.dp)) {
-            BigButton(stringResource(R.string.start_cooking), onClick = { speaker.stop(); onStart() })
+        Column(Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth().clip(RoundedCornerShape(30.dp))
+            .background(Color(0xE617110C)).border(1.dp, AndaazColors.Ov.copy(alpha = 0.22f), RoundedCornerShape(30.dp)).padding(18.dp)) {
+            SetupCheck(stringResource(R.string.check_level), stringResource(if (level.ok) R.string.level_ok else R.string.level_tilted), level.ok)
+            SetupCheck(stringResource(R.string.check_steps), "${recipe.steps.size}", true)
+            SetupCheck(stringResource(R.string.check_ingredients), stringResource(R.string.check_ingredients_value), true)
+            Spacer(Modifier.height(12.dp))
+            Pill(stringResource(R.string.start_cooking), onClick = { speaker.stop(); onStart() }, modifier = Modifier.fillMaxWidth(),
+                trailing = Icons.AutoMirrored.Filled.ArrowForward, container = AndaazColors.Ov, content = Color(0xFF21160E))
         }
     }
 }
 
 @Composable
+private fun SetupCheck(label: String, value: String, ok: Boolean) {
+    Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(24.dp).clip(CircleShape).background(if (ok) AndaazColors.Ok else AndaazColors.Ov), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Check, null, tint = Color(0xFF17110C), modifier = Modifier.size(14.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = AndaazColors.Text, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodySmall, color = AndaazColors.Sub)
+    }
+}
+
+/** Finished, as the canvas's "Finished": the dish, how long it took, back to the recipes. */
+@Composable
 fun DoneScreen(recipe: Recipe, cookedMs: Long, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().rajai().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.weight(1f))
-        Steam(Modifier.size(140.dp, 80.dp))
-        FramePicture(recipe.finalPhoto, Modifier.size(220.dp), corner = 110.dp)
-        Spacer(Modifier.height(28.dp))
-        Text(stringResource(R.string.well_done), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
+    Column(Modifier.fillMaxSize().background(AndaazColors.Bg).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth()) { CircleButton(Icons.Filled.Close, stringResource(R.string.close), onBack) }
+        Spacer(Modifier.height(24.dp))
+        Box(Modifier.size(196.dp).clip(CircleShape).background(AndaazColors.Chip).border(3.dp, AndaazColors.Surf, CircleShape), contentAlignment = Alignment.Center) {
+            DishPicture(recipe.finalPhoto, recipe.title, Modifier.size(172.dp), corner = 86.dp)
+        }
+        Spacer(Modifier.height(26.dp))
+        Text(
+            buildAnnotatedString {
+                append(stringResource(R.string.you_cooked)); append(" ")
+                withStyle(SpanStyle(color = AndaazColors.Accent)) { append(recipe.titleNative ?: recipe.title) }
+            },
+            style = MaterialTheme.typography.displaySmall.copy(fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp),
+            color = AndaazColors.Text, textAlign = TextAlign.Center,
+        )
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.cooked_in, approx(cookedMs / 1000.0).removePrefix("~")), style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Sub)
         Spacer(Modifier.weight(1f))
-        BigButton(stringResource(R.string.back_to_recipes), onClick = onBack)
+        Pill(stringResource(R.string.back_to_recipes), onClick = onBack, modifier = Modifier.fillMaxWidth())
     }
 }
 

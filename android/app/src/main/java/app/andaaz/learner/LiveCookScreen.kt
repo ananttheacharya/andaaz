@@ -432,11 +432,20 @@ private fun Header(live: LiveCook, status: String?, cameraOn: Boolean, hasMom: B
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text(step.title ?: step.instruction, style = type.titleMedium.copy(shadow = OnCamera), color = AndaazColors.Text,
-            maxLines = 2, overflow = TextOverflow.Ellipsis)
-        if (step.title != null) {
-            Text(step.instruction, style = type.bodySmall.copy(shadow = OnCamera), color = AndaazColors.Text.copy(alpha = 0.92f),
-                maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // Long steps fold to two lines; a tap opens the whole text (and folds it again).
+        var expanded by remember(step.id) { mutableStateOf(false) }
+        var clipped by remember(step.id) { mutableStateOf(false) }
+        val lines = if (expanded) Int.MAX_VALUE else 2
+        Column(Modifier.clickable(enabled = clipped || expanded, onClickLabel = stringResource(R.string.show_tap_more)) { expanded = !expanded }) {
+            Text(step.title ?: step.instruction, style = type.titleMedium.copy(shadow = OnCamera), color = AndaazColors.Text,
+                maxLines = lines, overflow = TextOverflow.Ellipsis, onTextLayout = { if (it.hasVisualOverflow) clipped = true })
+            if (step.title != null) {
+                Text(step.instruction, style = type.bodySmall.copy(shadow = OnCamera), color = AndaazColors.Text.copy(alpha = 0.92f),
+                    maxLines = lines, overflow = TextOverflow.Ellipsis, onTextLayout = { if (it.hasVisualOverflow) clipped = true })
+            }
+            if (clipped && !expanded) {
+                Text(stringResource(R.string.show_tap_more), style = type.labelSmall.copy(shadow = OnCamera), color = AndaazColors.Ov)
+            }
         }
         if (step.needs.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
@@ -573,7 +582,7 @@ private fun SmallRound(icon: androidx.compose.ui.graphics.vector.ImageVector, la
 private fun Toast(text: String) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
         Text(
-            text, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            text, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Text, maxLines = 4, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.6f))
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         )

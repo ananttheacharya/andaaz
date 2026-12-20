@@ -4,6 +4,8 @@
 
     <!-- Home -->
     <string name="home_title">Your recipes</string>
+    <string name="home_title_a">"Your "</string>
+    <string name="home_title_b">recipes</string>
     <string name="home_sub">What are you cooking today?</string>
     <string name="home_record">Record a recipe</string>
     <string name="home_empty">Nothing recorded yet. Tap the button and cook as you always do.</string>
@@ -86,6 +88,43 @@
     <string name="hold_and_answer">Hold and answer</string>
 
     <!-- Learner side (Andaaz Cook) -->
+    <string name="welcome_eyebrow">For everyone far from home</string>
+    <string name="welcome_title_a">"Ghar ka swaad, "</string>
+    <string name="welcome_title_b">ab door nahi.</string>
+    <string name="welcome_body">Mom cooks the way she always has. Andaaz turns her video into a recipe you can scale, follow and cook live.</string>
+    <string name="get_started">Get started</string>
+    <string name="role_title_a">"Who\'s in the "</string>
+    <string name="role_title_b">kitchen?</string>
+    <string name="role_body">We\'ll set Andaaz up around you. You can switch any time.</string>
+    <string name="role_cook">I miss ghar ka khana</string>
+    <string name="role_cook_sub">Cook Mom\'s recipes in your hostel or flat, exactly like home.</string>
+    <string name="role_record">I cook for family far away</string>
+    <string name="role_record_sub">Record as you cook. They get a recipe that tastes like yours.</string>
+    <string name="continue_">Continue</string>
+    <string name="family_kitchen_a">"Family "</string>
+    <string name="family_kitchen_b">kitchen</string>
+    <string name="newest_from_family">Newest from the family</string>
+    <string name="open_recipe">Open recipe</string>
+    <string name="from_the_family">From the family</string>
+    <string name="from_mom">From Mom</string>
+    <string name="stat_time">Time</string>
+    <string name="stat_steps">Steps</string>
+    <string name="stat_ingredients">Ingredients</string>
+    <string name="cooking_for">Cooking for</string>
+    <string name="people">people</string>
+    <string name="person">person</string>
+    <string name="how_mom_makes_it">How Mom makes it</string>
+    <string name="set_up">Set up</string>
+    <string name="prop_phone">Prop the phone up</string>
+    <string name="prop_phone_body">Against the wall, facing the stove, so the pan and your hands stay in view.</string>
+    <string name="steady_level">Steady and level</string>
+    <string name="tilt_level">Tilt until the bubble is centred</string>
+    <string name="check_steps">Steps</string>
+    <string name="check_ingredients">Ingredients</string>
+    <string name="check_ingredients_value">Shown at each step</string>
+    <string name="check_level">Phone</string>
+    <string name="you_cooked">You cooked it.</string>
+    <string name="show_tap_more">Tap to read all</string>
     <string name="welcome_sub">Mom\'s cooking, kept the way she makes it.</string>
     <string name="welcome_record">Record a recipe</string>
     <string name="welcome_record_sub">Just cook and talk. The phone does the rest.</string>

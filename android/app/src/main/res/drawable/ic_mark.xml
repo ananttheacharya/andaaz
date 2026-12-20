@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The andaaz mark from the design canvas: a kadhai with three lines of steam. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M8,3c-1.5,2 1.5,3 0,5M12,2c-1.5,2 1.5,3 0,5M16,3c-1.5,2 1.5,3 0,5"
+        android:strokeColor="#D49A3A" android:strokeWidth="1.8" android:strokeLineCap="round" />
+    <path android:pathData="M3,12h18a9,9 0,0 1,-18 0z" android:fillColor="#D49A3A" />
+</vector>

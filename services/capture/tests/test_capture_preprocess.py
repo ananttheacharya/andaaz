@@ -254,11 +254,30 @@ def test_youtube_download_uses_double_dash_and_argument_list(
     cmd = seen["cmd"]
     assert cmd[-2:] == ["--", url]
     assert cmd[1:3] == ["-m", "yt_dlp"]
-    assert cmd[cmd.index("-f") + 1] == "best[height<=720][ext=mp4]/best[ext=mp4]/best"
+    # YouTube serves separate video/audio streams: ask for them and merge, never a single-file-only format.
+    assert cmd[cmd.index("-f") + 1] == preprocess.YTDLP_FORMAT and "+ba" in preprocess.YTDLP_FORMAT
+    assert cmd[cmd.index("--merge-output-format") + 1] == "mp4" and "--ignore-errors" in cmd
     assert cmd[cmd.index("--sub-lang") + 1] == "en,hi,kn,mr,ta,te"
     assert result.source_type == "youtube"
     assert result.source_uri == url
     assert result.captions_path is not None and result.captions_path.name == "source.en.vtt"
+
+
+def test_youtube_subtitle_error_keeps_the_video(tmp_path: Path, landscape_clip: Path,
+                                                monkeypatch: pytest.MonkeyPatch) -> None:
+    """yt-dlp exits non-zero when only the subtitles failed (HTTP 429); the downloaded video still counts."""
+    def fake_run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
+        if "yt_dlp" in cmd:
+            dl = Path(cmd[cmd.index("-o") + 1]).parent
+            dl.mkdir(parents=True, exist_ok=True)
+            (dl / "source.mp4").write_bytes(landscape_clip.read_bytes())
+            return subprocess.CompletedProcess(cmd, 1, "", "ERROR: Unable to download video subtitles: HTTP Error 429")
+        return real_run(cmd, **kw)  # type: ignore[arg-type]
+
+    real_run = preprocess._run
+    monkeypatch.setattr(preprocess, "_run", fake_run)
+    result = preprocess_input("https://youtu.be/abc", tmp_path / "w", stabilize=False)
+    assert result.source_type == "youtube" and result.captions_path is None
 
 
 def test_youtube_download_failure_is_a_clean_runtime_error(

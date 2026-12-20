@@ -118,6 +118,15 @@ class Settings(BaseSettings):
     enable_transcribe: bool = Field(
         True, validation_alias=_env("ANDAAZ_ENABLE_TRANSCRIBE", field="enable_transcribe")
     )
+    # Prefix of the vocabularies made by `python -m andaaz_capture.transcribe_vocab --create`; "" = none.
+    transcribe_vocabulary: str = Field(
+        "", validation_alias=_env("ANDAAZ_TRANSCRIBE_VOCABULARY", field="transcribe_vocabulary")
+    )
+    # Polly Kajal for recipe lines (GET /recipes/{id}/voice). Off: the app speaks on-device instead.
+    enable_polly: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_POLLY", field="enable_polly"))
+    polly_region: str = Field(
+        "ap-southeast-2", validation_alias=_env("ANDAAZ_POLLY_REGION", field="polly_region")
+    )
     enable_saaras: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_SAARAS", field="enable_saaras"))
     enable_deepgram: bool = Field(
         False, validation_alias=_env("ANDAAZ_ENABLE_DEEPGRAM", field="enable_deepgram")
@@ -125,6 +134,14 @@ class Settings(BaseSettings):
     sm_saaras_endpoint: str = Field(
         "andaaz-saaras", validation_alias=_env("ANDAAZ_SM_SAARAS_ENDPOINT", field="sm_saaras_endpoint")
     )
+    # Open-source Whisper on our own SageMaker endpoint (W10): the speech witness when Transcribe is blocked.
+    enable_whisper: bool = Field(False, validation_alias=_env("ANDAAZ_ENABLE_WHISPER", field="enable_whisper"))
+    sm_whisper_endpoint: str = Field(
+        "andaaz-whisper", validation_alias=_env("ANDAAZ_SM_WHISPER_ENDPOINT", field="sm_whisper_endpoint")
+    )
+    # "" = Whisper picks (Hinglish usually comes out in English); "hindi" = transcribe as Hindi with word
+    # times; "capture" = the capture's first language (hi-IN -> hindi, en -> english).
+    whisper_language: str = Field("", validation_alias=_env("ANDAAZ_WHISPER_LANGUAGE", field="whisper_language"))
     sm_deepgram_endpoint: str = Field(
         "andaaz-deepgram",
         validation_alias=_env("ANDAAZ_SM_DEEPGRAM_ENDPOINT", field="sm_deepgram_endpoint"),

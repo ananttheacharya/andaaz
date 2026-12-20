@@ -486,3 +486,12 @@ def test_parser_works_with_the_full_catalog_unit_table() -> None:
         assert (rich.value, rich.unit_code, rich.modifier_factor, rich.is_vague, rich.remainder_text) == (
             builtin.value, builtin.unit_code, builtin.modifier_factor, builtin.is_vague, builtin.remainder_text,
         ), text  # fmt: skip
+
+
+def test_devanagari_spoon_names_and_marathi_numbers() -> None:
+    from andaaz_common.quantities import parse_andaaz
+
+    tbsp = parse_andaaz("दो टेबलस्पून घी")
+    assert (tbsp.value, tbsp.unit_code, tbsp.remainder_text) == (2.0, "tbsp", "घी")
+    assert parse_andaaz("एक टीस्पून नमक").unit_code == "tsp"
+    assert parse_andaaz("दोन कटोरी पोहे").value == 2.0

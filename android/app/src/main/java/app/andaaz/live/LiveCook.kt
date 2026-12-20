@@ -103,11 +103,16 @@ class LiveCook(private val recipe: Recipe, private val say: (String) -> Unit) {
         else line("Okay, carrying on.", nowMs)
     }
 
-    private fun goTo(i: Int, nowMs: Long) {
+    /** The voice companion moved the step (it already said it out loud, so [announce] is usually false). */
+    fun jumpTo(i: Int, nowMs: Long, announce: Boolean = true) {
+        if (i in steps.indices && i != index) goTo(i, nowMs, announce)
+    }
+
+    private fun goTo(i: Int, nowMs: Long, announce: Boolean = true) {
         index = i
         stepElapsedMs = 0
         active = null
-        announce(nowMs)
+        if (announce) announce(nowMs) else gate.spoke(nowMs)
     }
 
     private fun finish() { finished = true; active = null; say("Well done! That's mom's recipe, made by you.") }

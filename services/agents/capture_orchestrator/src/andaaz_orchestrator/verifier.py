@@ -132,7 +132,7 @@ def verify_recipe_graph(
     bedrock: BedrockClient | None = None,
     settings: Settings | None = None,
     offline: bool = False,
-    max_questions: int = 5,
+    max_questions: int = 3,
     run_self_consistency: bool = False,
 ) -> VerificationResult:
     """Verify (and safely repair) a Recipe Graph without mutating the caller's object."""

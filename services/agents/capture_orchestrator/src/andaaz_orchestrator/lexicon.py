@@ -93,7 +93,7 @@ pahle baad baadme saath sath liye wala wali wale jaisa jitna utna itna kitna kai
 kam bahut bohot bhot ekdum sirf keval upar neeche niche andar bahar beech taraf dono sabhi koi kabhi
 hamesha shuru last end agar warna varna nahi_to chalo chaliye dekhiye dekho suno samjho bolo shayad
 lagbhag kareeb qareeb takriban approx about around roughly almost bhaiya didi beta mummy mumma mummyji
-maa mom baar bar dafa dafaa martaba andaaz andaz andaza andaze andaaze aaj kal din raat subah shaam waqt samay time minit minute minutes second seconds sec
+maa mom baar bar dafa dafaa martaba min mins hr hrs sec secs andaaz andaz andaza andaze andaaze aaj kal din raat subah shaam waqt samay time minit minute minutes second seconds sec
 """
 _HINDI_VERBS = """
 karo karna karke kar kare karte karti karein kijiye kiya kiye karenge karunga karungi karega karegi
@@ -131,15 +131,18 @@ reserved drizzle boil boiling boiled done ready minute minutes seconds hot cold 
 nicely gently slowly quickly evenly properly enough really okay ok alright yes no not dont don't do does
 did doing one two three four five six seven eight nine ten half quarter first second third next last
 finally until till salted plus extra some any every per like look looks see show set
+but want wants leave left couple really thing things stuff way lot lots kind sort sure thanks thank enjoy
+love going gonna wanna gotta guys everyone today video channel subscribe friends hope comforting fragrant
+smelling squeeze strain whatever favorite favourite better much enough already actually basically
 """
 _KITCHEN_NOT_INGREDIENT = """
 gas chulha stove burner flame aanch aanch_par tez dheemi dheeme dheema dheere dheere_dheere sim medium high
-low full band chalu garam thanda gunguna kaccha pakka naram sakht pan kadhai kadai karahi patila bhagona
+low lower higher full band chalu garam thanda gunguna kaccha pakka naram sakht pan kadhai kadai karahi patila bhagona
 tawa tava cooker kukar bartan plate thali katori chammach chamach chammache spoon cup glass bowl
 jar dabba ladle karchi chimta belan chakla mixie grinder mixer lid dhakkan kitchen recipe dish chai
 khana khaana nashta tiffin ras leaves leaf seeds seed powder paste flakes juice pieces piece tukde
 tukda dana daane dane daana daal_do colour color rang gehra halka bhoora bhura sunehra golden brown
-dark light thick thin gaadha patla smooth texture smell khushboo swaad taste mazedaar tasty dal
+spices spice ingredients ingredient dark light thick thin gaadha patla smooth texture smell khushboo swaad taste mazedaar tasty dal
 """
 STOPWORDS: frozenset[str] = frozenset(
     w for block in (_HINDI_FUNCTION, _HINDI_VERBS, _MARATHI, _DRAVIDIAN, _ENGLISH, _KITCHEN_NOT_INGREDIENT)

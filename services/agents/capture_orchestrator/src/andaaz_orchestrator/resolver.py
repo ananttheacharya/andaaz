@@ -16,6 +16,7 @@ Ties between ids sharing a key (``sarson`` = mustard seeds or greens) are broken
 
 from __future__ import annotations
 
+import re
 import threading
 import weakref
 from dataclasses import dataclass
@@ -32,6 +33,11 @@ if TYPE_CHECKING:
 
 MIN_CATALOG_SCORE = 82.0
 MIN_STRICT_RATIO = 85.0
+# Everyday English words a speech model writes when it renders Hinglish in English. They are a letter or
+# two from an ingredient ("turn" ~ "toor", "dine" ~ "dhaniya"?), so never fuzzy-match them.
+NO_FUZZY_WORDS = frozenset(
+    ["turn", "turns", "then", "than", "them", "they", "this", "that", "these", "those", "when", "what", "with", "till", "until", "into", "onto", "over", "make", "made", "take", "keep", "kept", "just", "very", "nice", "good", "well", "done", "side", "time", "also", "once", "more", "less", "same", "each", "both", "much", "some", "till", "heat", "high", "flame", "boil", "boils", "stir", "mix", "pour", "cook", "cooks", "serve", "wash", "dish", "bowl", "plate", "spoon", "cups", "glass", "lid", "water", "from", "your", "here", "there", "gets", "come", "comes", "goes", "look", "looks", "fine"]
+)
 
 # Generic words the catalog cannot settle on its own -> candidate ids in preference order.
 _GENERIC_INGREDIENTS: dict[str, tuple[str, ...]] = {
@@ -41,6 +47,10 @@ _GENERIC_INGREDIENTS: dict[str, tuple[str, ...]] = {
     "chili": ("green_chilli", "red_chilli_powder"),
     "chillies": ("green_chilli", "red_chilli_powder"),
     "chilies": ("green_chilli", "red_chilli_powder"),
+    "pepper": ("black_pepper",),  # Indian home kitchens: "pepper" is kali mirch, not capsicum
+    "loose tea": ("tea_leaves",),
+    "loose leaf tea": ("tea_leaves",),
+    "tea leaf": ("tea_leaves",),
 }
 # Unknown-but-common phrases -> a readable display name (catalog_ref stays None).
 UNKNOWN_DISPLAY_NAMES: dict[str, str] = {
@@ -64,6 +74,13 @@ class Resolution:
     record: dict[str, Any]
 
 
+def long_enough(token: str) -> bool:
+    """At least 3 letters, or 2 in an Indic script, where a vowel sign is its own code point ("घी" is ghee)."""
+    if len(token) >= 3:
+        return True
+    return len(token) == 2 and any("\u0900" <= ch <= "\u0dff" for ch in token)
+
+
 def _keys(term: str) -> tuple[str, str]:
     return normalize_indic_roman(term), phonetic_key(term)
 
@@ -80,6 +97,37 @@ def strict_ratio(a: str, b: str) -> float:
         return 0.0
     phonetic = fuzz.ratio(pa, pb) if pa and pb else 0.0
     return max(fuzz.ratio(na, nb), phonetic - 7.0)
+
+
+_SOUND_CLASSES = ("aeiou", "jz", "vw", "kqc", "fp")
+_ENGLISH_SUFFIXES = ("y", "ly", "er", "ed", "ing", "ish", "ness")
+STRONG_FUZZY_RATIO = 90.0
+
+
+def _sound(ch: str) -> str:
+    return next((cls for cls in _SOUND_CLASSES if ch in cls), ch)
+
+
+def _skeleton(word: str) -> str:
+    return re.sub(r"[aeiou\s]+", "", word)
+
+
+def plausible_variant(spoken: str, term: str, ratio: float) -> bool:
+    """A fuzzy hit must be a spelling of the term, not a different (often English) word.
+
+    Romanized variants fold to the same phonetic key (heeng = hing, haldee = haldi, pyaaz = pyaz) or
+    differ only in vowels (namk = namak).
+    Anything else needs a strong match that starts with the same sound and is not the term plus an
+    English suffix: "thing" is not hing, "lower" is not flower, "creamy" is not cream.
+    """
+    (ns, ps), (nt, pt) = _keys(spoken), _keys(term)
+    if (ps and ps == pt) or (ns.startswith(nt) and ns[len(nt):] in ("s", "es")):
+        return True
+    if _skeleton(ns) and _skeleton(ns) == _skeleton(nt) and ns[0] == nt[0]:  # schwa deletion: namk = namak
+        return True
+    if ratio < STRONG_FUZZY_RATIO or not ns or not nt or _sound(ns[0]) != _sound(nt[0]):
+        return False
+    return not (ns.startswith(nt) and ns[len(nt):] in _ENGLISH_SUFFIXES)
 
 
 class _AliasIndex:
@@ -199,6 +247,8 @@ class IngredientResolver:
             return None
         if all(t in STOPWORDS for t in tokens) or (len(tokens) == 1 and len(tokens[0]) < 4):
             return None
+        if len(tokens) == 1 and tokens[0] in NO_FUZZY_WORDS:
+            return None
         key = " ".join(tokens)
         with self._lock:
             if key in self._fuzzy_cache:
@@ -216,7 +266,7 @@ class IngredientResolver:
         verified = [
             (h, strict_ratio(key, h.matched_term)) for h in hits if h.id in self.records
         ]
-        verified = [(h, r) for h, r in verified if r >= MIN_STRICT_RATIO]
+        verified = [(h, r) for h, r in verified if r >= MIN_STRICT_RATIO and plausible_variant(key, h.matched_term, r)]
         if not verified:
             return None
         verified.sort(key=lambda hr: (hr[0].id not in prefer, -hr[1], -hr[0].score, len(hr[0].id)))
@@ -244,7 +294,7 @@ class IngredientResolver:
             matched = False
             for n in range(min(self.max_tokens, len(tokens) - i), 0, -1):
                 window = tokens[i : i + n]
-                if n == 1 and (window[0] in STOPWORDS or len(window[0]) < 3):
+                if n == 1 and (window[0] in STOPWORDS or not long_enough(window[0])):
                     continue
                 phrase = " ".join(window)
                 hit = self.resolve_exact(phrase, prefer=prefer)

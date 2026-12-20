@@ -30,10 +30,10 @@ def _router(lang_mix: str = "hinglish", dense: bool = False) -> MagicMock:
 def test_priors_cover_every_lang_mix() -> None:
     for mix in ("hi", "hinglish", "kn", "kanglish"):
         assert DEFAULT_WITNESS_PRIORS[mix] == {
-            "w4_saaras": 1.25, "w5_deepgram": 1.1, "w6_transcribe": 0.95, "w0_captions": 0.7,
+            "w4_saaras": 1.25, "w5_deepgram": 1.1, "w6_transcribe": 0.95, "w10_whisper": 0.9, "w0_captions": 0.7,
         }  # fmt: skip
     assert DEFAULT_WITNESS_PRIORS["en"] == {
-        "w5_deepgram": 1.2, "w6_transcribe": 1.1, "w4_saaras": 0.95, "w0_captions": 0.75,
+        "w5_deepgram": 1.2, "w6_transcribe": 1.1, "w4_saaras": 0.95, "w10_whisper": 1.0, "w0_captions": 0.75,
     }  # fmt: skip
     for mix in ("mr", "ta", "te", "other"):
         assert set(DEFAULT_WITNESS_PRIORS[mix]) >= {"w4_saaras", "w5_deepgram", "w6_transcribe", "w0_captions"}

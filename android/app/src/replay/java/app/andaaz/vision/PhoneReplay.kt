@@ -14,7 +14,7 @@ import java.util.Locale
 object PhoneReplay {
     fun recipe(): Recipe {
         val step = Step("milk", "Add milk", null, checks = listOf(
-            Check("milk", "portion", "warn", "milk", "63 ml", targetMl = 63.2, rel = 0.4)))
+            Check("milk", "portion", "warn", "milk", "65 ml", targetMl = 65.0, rel = 0.4)))
         return Recipe("r", "Tea", null, 1, null, listOf(Ingredient("milk", "Milk", null)), listOf(step), RecipeStatus.Ready)
     }
 

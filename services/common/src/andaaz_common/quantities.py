@@ -68,7 +68,7 @@ DEFAULT_UNITS: dict[str, dict[str, Any]] = {
             "tsp", "volume",
             {
                 "en": ["teaspoon", "tsp", "small spoon", "chai spoon"],
-                "hi": ["chhota chammach", "chai ka chammach", "छोटा चम्मच"],
+                "hi": ["chhota chammach", "chai ka chammach", "छोटा चम्मच", "टीस्पून", "टी स्पून", "चाय का चम्मच"],
                 "kn": ["chikka chamacha", "ಚಿಕ್ಕ ಚಮಚ"],
                 "mr": ["chhota chamcha", "लहान चमचा"],
                 "ta": ["thekkarandi", "தேக்கரண்டி"],
@@ -91,7 +91,7 @@ DEFAULT_UNITS: dict[str, dict[str, Any]] = {
             "tbsp", "volume",
             {
                 "en": ["tablespoon", "tbsp", "big spoon"],
-                "hi": ["bada chammach", "बड़ा चम्मच"],
+                "hi": ["bada chammach", "बड़ा चम्मच", "टेबलस्पून", "टेबल स्पून"],
                 "kn": ["dodda chamacha", "ದೊಡ್ಡ ಚಮಚ"],
                 "mr": ["motha chamcha", "मोठा चमचा"],
                 "ta": ["mesaikarandi", "மேசைக்கரண்டி"],
@@ -273,6 +273,7 @@ def _expand_chars(text: str) -> str:
 
 def _tokenize(text: str) -> list[str]:
     text = _expand_chars(unicodedata.normalize("NFC", text)).lower()
+    text = re.sub(r"\b[a-z]+['’](?:t|s|re|ve|ll|d|m)\b", " ", text)  # "don't" is not "don" (Marathi two)
     text = re.sub(r"(?<=\d)(?=[^\W\d_])", " ", text)  # 100g -> 100 g
     text = re.sub(r"[‐-―−]", "-", text)
     text = text.replace("~", " ")
@@ -292,13 +293,13 @@ _NUMBER_WORDS: dict[str, float] = {
     # 1
     "ek": 1, "aik": 1, "ik": 1, "ondu": 1, "oru": 1, "okati": 1, "ondhu": 1, "one": 1, "एक": 1,
     # 2
-    "do": 2, "dono": 2, "eradu": 2, "rendu": 2, "don": 2, "two": 2, "दो": 2,
+    "do": 2, "dono": 2, "eradu": 2, "rendu": 2, "don": 2, "two": 2, "दो": 2, "दोन": 2,
     # 3
     "teen": 3, "tin": 3, "mooru": 3, "moodu": 3, "moonu": 3, "three": 3, "तीन": 3,
     # 4
     "char": 4, "chaar": 4, "naalku": 4, "nalku": 4, "naalugu": 4, "naalu": 4, "four": 4, "चार": 4,
     # 5
-    "paanch": 5, "panch": 5, "paach": 5, "aidu": 5, "aindu": 5, "five": 5, "पांच": 5, "पाँच": 5,
+    "paanch": 5, "panch": 5, "paach": 5, "aidu": 5, "aindu": 5, "five": 5, "पांच": 5, "पाँच": 5, "पाच": 5,
     # 6
     "chheh": 6, "chhe": 6, "che": 6, "chah": 6, "cheh": 6, "chhah": 6, "aaru": 6, "six": 6, "छह": 6, "छः": 6,
     # 7
@@ -556,6 +557,11 @@ def _single(toks: list[str], i: int, index: _Index) -> tuple[float, int] | None:
         frac = _RE_FRACTION.match(toks[end])
         if frac and int(frac.group(2)) and int(frac.group(1)) < int(frac.group(2)):
             return value + int(frac.group(1)) / int(frac.group(2)), end + 1
+        if toks[end] in ("and", "aur", "&") and end + 1 < len(toks):  # "1 and 1/2", "one and a half"
+            k = end + 2 if toks[end + 1] in ("a", "an", "ek") else end + 1
+            part = _atom(toks, k, index)
+            if part is not None and 0 < part[0] < 1:
+                return value + part[0], part[1]
     return value, end
 
 

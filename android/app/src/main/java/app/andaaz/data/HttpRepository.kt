@@ -187,19 +187,28 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
     private companion object {
         const val TAG = "HttpRepository"
 
-        /** A quantity or check target in metric for the learner: "960 ml", "4.2 g", "3", or the display text. */
+        /** A quantity or check target for the learner: "960 ml", "3" (whole items), "4 g", or the display text. */
         fun amount(q: JSONObject): String? {
             if (q.optBoolean("to_taste")) return "to taste"
             val unit = q.str("unit")
             val ml = q.num("ml") ?: q.num("value")?.takeIf { unit == "ml" }
             val g = q.num("g") ?: q.num("value")?.takeIf { unit == "g" }
+            val count = q.num("count")
             return when {
-                ml != null -> "${fmt(ml)} ml"
-                g != null -> "${fmt(g)} g"
+                ml != null -> "${fmt(kitchen(ml))} ml"
+                count != null -> fmt(count) // "2" cloves, not "0.2 g"
+                g != null -> "${fmt(kitchen(g))} g"
                 q.num("value") != null && unit != null -> "${fmt(q.num("value")!!)} $unit"
-                q.num("count") != null -> fmt(q.num("count")!!)
                 else -> q.str("display")
             }
+        }
+
+        /** Kitchen precision for display only (checks keep the exact value): 5.4 -> 5.5, 63.2 -> 65, 349 -> 350. */
+        fun kitchen(v: Double): Double = when {
+            v < 1 -> v // a pinch stays "0.3 ml", never "0 ml"
+            v < 10 -> Math.round(v * 2) / 2.0
+            v < 100 -> Math.round(v / 5) * 5.0
+            else -> Math.round(v / 10) * 10.0
         }
 
         fun fmt(v: Double): String = if (v < 10) "%.1f".format(java.util.Locale.ROOT, v).removeSuffix(".0") else Math.round(v).toString()

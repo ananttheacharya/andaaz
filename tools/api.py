@@ -1,7 +1,10 @@
 """Mom's side REST API (docs/api-contract.md, the subset the Android app calls).
 
 Run:  uv run uvicorn tools.api:app --host 0.0.0.0 --port 8000
-Env:  ANDAAZ_API_DIR (default .andaaz_cache/api), ANDAAZ_API_MOCK=0 to call real AWS models.
+Env:  ANDAAZ_API_DIR (default .andaaz_cache/api), ANDAAZ_API_MODE=mock|offline|live (default mock;
+      ANDAAZ_API_MOCK=0 means live).
+      ANDAAZ_API_MOCK=0 ANDAAZ_API_NO_BEDROCK=1: real AWS without Bedrock (Free plan): Whisper on SageMaker
+      (W10, needs ANDAAZ_ENABLE_WHISPER=1 and the endpoint up), local geometry, the rule-based builder.
 
 shortcut: state lives in a local folder and the pipeline runs in-process; move captures/recipes
 to S3 + DynamoDB and the pipeline to an async worker when this is deployed behind API Gateway.
@@ -9,6 +12,8 @@ to S3 + DynamoDB and the pipeline to an async worker when this is deployed behin
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import html
 import ipaddress
 import json
@@ -22,12 +27,20 @@ from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 import httpx
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 DATA = Path(os.environ.get("ANDAAZ_API_DIR", ".andaaz_cache/api")).resolve()
-MOCK = os.environ.get("ANDAAZ_API_MOCK", "1") != "0"
+# mock: scripted witnesses (tests, UI work); offline: the real pipeline without cloud calls (captions,
+# on-device geometry); live: real AWS models. ANDAAZ_API_MOCK=0 still means live.
+MODE = os.environ.get("ANDAAZ_API_MODE") or ("mock" if os.environ.get("ANDAAZ_API_MOCK", "1") != "0" else "live")
+if MODE not in ("mock", "offline", "live"):
+    raise ValueError(f"ANDAAZ_API_MODE must be mock, offline or live, not {MODE!r}")
+MOCK = MODE == "mock"
+NO_BEDROCK = MODE == "live" and os.environ.get("ANDAAZ_API_NO_BEDROCK", "0") == "1"
+# The witnesses that work without Bedrock or Transcribe.
+NO_BEDROCK_WITNESSES = {"w0_captions", "w7_geometry", "w10_whisper"}
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _lock = threading.Lock()
 _catalog: Any = None
@@ -158,6 +171,15 @@ def _steps(x: Any) -> list[str]:
     return []
 
 
+def _strip_notes(line: str) -> str:
+    """'2 tablespoon ghee ( or oil or butter)' -> '2 tablespoon ghee': bracketed notes hold alternatives
+    ('or oil'), translations ('(jeera)') and 'optional', which read as extra ingredients."""
+    prev = None
+    while prev != line:  # innermost brackets first: '((refer notes))', '(slit (optional))'
+        prev, line = line, re.sub(r"\([^()]*\)", " ", line)
+    return re.sub(r"\s+", " ", line).strip(" ,")
+
+
 def _recipe_text(page: str) -> tuple[str | None, str]:
     """(title, text) of a recipe page: the schema.org Recipe most cooking sites embed, else the visible text."""
     for block in re.findall(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", page, re.S | re.I):
@@ -168,7 +190,7 @@ def _recipe_text(page: str) -> tuple[str | None, str]:
         for node in _walk(data):
             kinds = node.get("@type")
             if "Recipe" in (kinds if isinstance(kinds, list) else [kinds]):
-                ingredients = [i for i in node.get("recipeIngredient") or [] if isinstance(i, str)]
+                ingredients = [_strip_notes(i) for i in node.get("recipeIngredient") or [] if isinstance(i, str)]
                 text = "\n".join(ingredients + _steps(node.get("recipeInstructions")))
                 if text.strip():
                     return node.get("name"), html.unescape(text)
@@ -186,13 +208,13 @@ def _run(capture_id: str) -> None:
     try:
         _catalog = _catalog or CatalogStore()
         bedrock = None
-        if not MOCK:
+        if MODE == "live" and not NO_BEDROCK:
             from andaaz_common.bedrock import BedrockClient
 
             bedrock = BedrockClient()
         video, url = _dir(capture_id) / "video.mp4", record.get("source_url")
         source: Any = video if video.exists() else url
-        extra: dict[str, Any] = {}
+        extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if NO_BEDROCK else {}
         if not video.exists() and not _is_video_link(url):  # a recipe web page: build from its text
             title, text = _recipe_text(_fetch_page(url))
             record.setdefault("dish_hint", title)
@@ -200,10 +222,11 @@ def _run(capture_id: str) -> None:
         result = run_capture_pipeline(
             source, out_dir=_dir(capture_id) / "bundle", catalog=_catalog,
             dish_hint=record.get("dish_hint"), servings_hint=_servings(record.get("servings")),
-            languages=record.get("languages"), mock=MOCK, offline=MOCK, bedrock=bedrock, **extra,
+            languages=record.get("languages"), mock=MOCK, offline=MODE != "live" or NO_BEDROCK, bedrock=bedrock, **extra,
         )
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
-        record.update(status="ready", warnings=result.warnings)
+        mock_note = ["mock models (ANDAAZ_API_MOCK=1): this is sample data, not this video's recipe"] if MOCK else []
+        record.update(status="ready", warnings=mock_note + result.warnings)
     except Exception as err:  # keep the upload; the capture can be re-run with POST /start
         record.update(status="failed", error=repr(err))
     with _lock:
@@ -231,7 +254,8 @@ def _summary(capture_id: str) -> dict[str, Any]:
     photo = f"/assets/{capture_id}/final.jpg" if (_dir(capture_id) / "final.jpg").exists() else None
     video = f"/assets/{capture_id}/video.mp4" if (_dir(capture_id) / "video.mp4").exists() else None
     return {"id": capture_id, "status": record["status"], "dish_hint": record.get("dish_hint"),
-            "final_photo": photo, "video": video, "graph": graph}
+            "final_photo": photo, "video": video, "graph": graph, "warnings": record.get("warnings", []),
+            "error": record.get("error")}
 
 
 @app.get("/recipes")
@@ -295,11 +319,74 @@ def answer(recipe_id: str, body: Answers) -> dict[str, Any]:
     if not graph_path.exists():
         raise HTTPException(409, "recipe not ready")
     _catalog = _catalog or CatalogStore()
+    # "We could not make out the recipe ... can you tell us?": her spoken answer is the recipe (a voice note).
+    told = next((str(a.get("text") or "").strip() for a in body.answers
+                 if a.get("question_id") == "q_recipe" and str(a.get("text") or "").strip()), None)
+    if told:
+        _rebuild_from_words(recipe_id, told)
+        return _summary(recipe_id)
     with _lock:
         graph = RecipeGraph.model_validate_json(graph_path.read_text("utf-8"))
         result = apply_answers(graph, body.answers, catalog=_catalog, offline=True)
         graph_path.write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
     return _summary(recipe_id)
+
+
+def _rebuild_from_words(capture_id: str, words: str) -> None:
+    from andaaz_orchestrator.pipeline import run_capture_pipeline
+
+    record = _record(capture_id)
+    bedrock = None
+    if MODE == "live" and not NO_BEDROCK:
+        from andaaz_common.bedrock import BedrockClient
+
+        bedrock = BedrockClient()
+    result = run_capture_pipeline(
+        None, out_dir=_dir(capture_id) / "bundle", catalog=_catalog, dish_hint=record.get("dish_hint"),
+        servings_hint=_servings(record.get("servings")), languages=record.get("languages"), mock=False,
+        offline=MODE != "live" or NO_BEDROCK, bedrock=bedrock, preloaded_witnesses={}, transcript_override=words,
+        modality_override="audio_only",
+    )
+    with _lock:
+        (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+        record = _record(capture_id)
+        record.update(status="ready", warnings=result.warnings, told=words[:5000])
+        _save(capture_id, record)
+
+
+@app.get("/recipes/{recipe_id}/voice")
+def voice(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
+    """Each step line and open question as Polly Kajal audio. ``audio_url`` is null when voice is off
+    (ANDAAZ_ENABLE_POLLY) or Polly fails, so the app can speak that line on-device instead."""
+    from andaaz_common import voice as v
+    from andaaz_common.config import get_settings
+    from andaaz_common.models import RecipeGraph
+
+    graph = recipe(recipe_id, servings)["graph"]
+    if graph is None:
+        raise HTTPException(409, "recipe not ready")
+    settings = get_settings()
+    lines = v.recipe_lines(RecipeGraph.model_validate(graph))
+    factory = (lambda: v.polly_client(settings.polly_region, settings.aws_profile)) if settings.enable_polly else None
+    names = v.render(lines, _dir(recipe_id) / "voice", factory)
+    return {
+        "voice": v.VOICE,
+        "lines": [
+            {"key": line.key, "kind": line.kind, "ref": line.ref, "text": line.text, "language": line.language,
+             "audio_url": f"/assets/{recipe_id}/voice/{names[line.key]}" if names[line.key] else None}
+            for line in lines
+        ],
+    }
+
+
+@app.get("/assets/{capture_id}/voice/{name}")
+def voice_asset(capture_id: str, name: str) -> FileResponse:
+    from andaaz_common.voice import is_audio_name
+
+    path = _dir(capture_id) / "voice" / name
+    if not is_audio_name(name) or not path.exists():
+        raise HTTPException(404, "no such asset")
+    return FileResponse(path, media_type="audio/mpeg")
 
 
 @app.get("/assets/{capture_id}/{name}")
@@ -310,3 +397,107 @@ def asset(capture_id: str, name: str) -> FileResponse:
     if not path.exists():
         raise HTTPException(404, "no such asset")
     return FileResponse(path)
+
+
+# ───────────────────────────── live voice ─────────────────────────────
+
+# Default engine when the phone doesn't pick one (nova | gemini). "mock" forces the offline engine for every
+# session, whatever the phone asks (demos and emulator runs without cloud access).
+VOICE_ENGINE = os.environ.get("ANDAAZ_VOICE_ENGINE", "nova")
+VOICE_FACTORIES: dict[str, Any] | None = None  # tests swap in fakes
+NARRATE_PREFIX = "Say this to the cook in your own words, briefly: "
+
+
+@app.websocket("/live/voice")
+async def live_voice(ws: WebSocket) -> None:
+    """The learner's voice companion. First text frame: {"type": "start", "recipe_id", "servings"?, "step"?,
+    "lang"?, "engine"?, "voice"?}. Then binary frames are 16 kHz mono PCM16 mic audio; text frames are
+    {"type": "step", "index"}, {"type": "text", "text"} (words from the cook), {"type": "narrate", "text"} (a line
+    the app wants spoken: step announcements, nudges, timers) or {"type": "stop"}.
+
+    Server -> phone: {"type": "ready", "engine", "sample_rate", "fallbacks"}; binary 24 kHz PCM16 speech;
+    {"type": "transcript", "role", "text"}, {"type": "interrupted"} (stop playback now), {"type": "turn_end"},
+    {"type": "step_update", "index"}, {"type": "timer", "seconds", "label"}, {"type": "show_mom_clip"},
+    {"type": "error", "code", "message"}. On "voice_unavailable" the phone falls back to on-device speech.
+    """
+    from tools.live_voice import Companion, VoiceUnavailable
+
+    await ws.accept()
+    try:
+        start = await ws.receive_json()
+        if start.get("type") != "start" or not isinstance(start.get("recipe_id"), str):
+            await ws.send_json({"type": "error", "code": "bad_start", "message": "first message must be start"})
+            await ws.close(code=1008)
+            return
+        try:
+            servings = start.get("servings")
+            body = await asyncio.to_thread(recipe, start["recipe_id"], float(servings) if servings else None)
+        except HTTPException as err:
+            await ws.send_json({"type": "error", "code": "no_recipe", "message": str(err.detail)})
+            await ws.close(code=1008)
+            return
+        if not body.get("graph"):
+            await ws.send_json({"type": "error", "code": "no_recipe", "message": "recipe not ready"})
+            await ws.close(code=1008)
+            return
+        companion = Companion(body["graph"], step=int(start.get("step") or 0), lang=str(start.get("lang") or "en-IN"),
+                              engine="mock" if VOICE_ENGINE == "mock" else str(start.get("engine") or VOICE_ENGINE),
+                              voice=start.get("voice"),
+                              factories=VOICE_FACTORIES)
+        try:
+            session = await companion.start()
+        except VoiceUnavailable as err:
+            await ws.send_json({"type": "error", "code": "voice_unavailable", "message": str(err)[:300]})
+            await ws.close()
+            return
+        await ws.send_json({"type": "ready", "engine": session.engine, "sample_rate": 24000,
+                            "fallbacks": companion.failures})
+    except WebSocketDisconnect:
+        return
+
+    async def to_phone() -> None:
+        async for ev in session.events():
+            if ev.type == "audio":
+                await ws.send_bytes(ev.pcm)
+            elif ev.type == "transcript":
+                if ev.role == "user" and ev.text.startswith(NARRATE_PREFIX):
+                    continue  # our own "say this" instruction, not something the cook said
+                await ws.send_json({"type": "transcript", "role": ev.role, "text": ev.text})
+            elif ev.type in ("interrupted", "turn_end"):
+                await ws.send_json({"type": ev.type})
+            elif ev.type == "tool":
+                message, result = companion.on_tool(ev.name, ev.args)
+                if message is not None:
+                    await ws.send_json(message)
+                if message and message["type"] == "step_update":
+                    await companion.move_to(message["index"])
+                await session.send_tool_result(ev.id, ev.name, result)
+            elif ev.type == "closed":
+                await ws.send_json({"type": "error", "code": "voice_closed", "message": ev.text})
+                return
+
+    pump = asyncio.create_task(to_phone())
+    try:
+        while not pump.done():
+            msg = await ws.receive()
+            if msg.get("type") == "websocket.disconnect":
+                break
+            if msg.get("bytes"):
+                await session.send_audio(msg["bytes"])
+            elif msg.get("text"):
+                data = json.loads(msg["text"])
+                if data.get("type") == "step":
+                    await companion.move_to(int(data.get("index") or 0))
+                elif data.get("type") == "text" and data.get("text"):
+                    await session.send_text(str(data["text"])[:500])
+                elif data.get("type") == "narrate" and data.get("text"):
+                    await session.send_text(NARRATE_PREFIX + str(data["text"])[:500])
+                elif data.get("type") == "stop":
+                    break
+    except (WebSocketDisconnect, ValueError):
+        pass
+    finally:
+        await session.close()  # never leave an upstream Nova/Gemini session open after the phone goes
+        pump.cancel()
+        with contextlib.suppress(asyncio.CancelledError, Exception):
+            await pump

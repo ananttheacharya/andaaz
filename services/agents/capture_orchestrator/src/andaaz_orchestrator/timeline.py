@@ -63,7 +63,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-ASR_WITNESSES = ("w0_", "w4_saaras", "w5_deepgram", "w6_transcribe")
+ASR_WITNESSES = ("w0_", "w4_saaras", "w5_deepgram", "w6_transcribe", "w10_whisper")
 VISUAL_PREFIXES = ("w1_", "w2_", "w3_", "w7_", "w8_", "w9_")
 DEDUPE_WINDOW_S = 15.0
 SPLIT_GAP_S = 20.0
@@ -448,6 +448,10 @@ def _local_asr_vote(envelopes: list[WitnessEnvelope]) -> FusedTranscript:
 
 
 def transcript_from_text(text: str, *, duration_s: float | None = None) -> FusedTranscript:
+    # A written recipe puts one ingredient or instruction per line: a line break ends a sentence, so
+    # "2 inch cinnamon piece / 4 cloves" doesn't read as "piece 4 cloves".
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    text = " ".join(ln if ln[-1] in ".!?;:" else ln + "." for ln in lines)
     pieces = text.split()
     span = duration_s if duration_s and duration_s > 0 else 0.5 * len(pieces)
     step = span / max(1, len(pieces))
@@ -574,11 +578,11 @@ def merge_witnesses(
         mentions += [_from_speech(m) for m in tl.speech.mentions]
         _speech_events(tl)
         if dish_ref is None:
-            for cand in tl.speech.dish_candidates:
-                if cand.get("source") == "transcript":
-                    dish_ref, dish_score = cand["id"], float(cand["score"])
-                    dish_record = catalog.get_dish(dish_ref)
-                    break
+            spoken = sorted((c for c in tl.speech.dish_candidates if c.get("source") in ("transcript", "transcript_mention")),
+                            key=lambda c: c["source"] != "transcript")  # "we'll make X" beats a passing mention
+            if spoken:
+                dish_ref, dish_score = spoken[0]["id"], float(spoken[0]["score"])
+                dish_record = catalog.get_dish(dish_ref)
 
     for name, env in envs.items():
         if is_asr_witness(name, env):
@@ -589,8 +593,9 @@ def merge_witnesses(
     for name, env in envs.items():
         if name.startswith("w7_") and not is_asr_witness(name, env):
             mentions = _geometry_items(tl, name, env, mentions, resolver)
-    mentions = _link_deictic(tl, mentions)
+    mentions = _link_deictic(tl, mentions, resolver)
     mentions = _unify_unknowns(mentions)
+    mentions = _merge_generic(mentions)
     tl.tracks = _build_tracks(mentions, resolver)
     _attach_hand_volume(tl)
 
@@ -978,24 +983,105 @@ def _mention_for(
 # ───────────────────────────── linking & tracks ─────────────────────────────
 
 
-def _link_deictic(tl: MergedTimeline, mentions: list[ExtractedMention]) -> list[ExtractedMention]:
-    """"ab ye daal do": attach the spoken addition to what the camera saw being added."""
+def _link_deictic(tl: MergedTimeline, mentions: list[ExtractedMention],
+                  resolver: IngredientResolver | None = None) -> list[ExtractedMention]:
+    """"ab ye daal do": attach the spoken addition to what the camera saw being added.
+
+    Without a camera add, fall back to what she showed earlier ("I have two cloves ... now put these in"):
+    "this leaves" / "these spices" take the shown items they name, "these things" the latest group shown.
+    """
     out: list[ExtractedMention] = []
+    linked: set[str] = set()
     for m in mentions:
         if m.kind != "deictic":
             out.append(m)
             continue
         visuals = [v for v in mentions if v.kind == "ingredient" and v.visual_add
                    and abs(v.t - m.t) <= DEICTIC_WINDOW_S]
-        if not visuals:
-            tl.unresolved_deictic.append(m)
+        targets = visuals or _shown_targets(m, mentions, linked, resolver)
+        if not targets:
+            # Deferred intent, or "put this crushed spices in" for items already linked: nothing to ask.
+            if targets is not None and not _names_linked(m, mentions, linked, resolver):
+                tl.unresolved_deictic.append(m)
             continue
-        for v in visuals:
+        for v in targets:
+            linked.add(v.key)
             out.append(ExtractedMention(
                 source=m.source, channel="speech", key=v.key, catalog_ref=v.catalog_ref, name=v.name, t=m.t,
                 t_end=m.t_end, confidence=round(min(m.confidence, v.confidence), 3), quote=m.quote,
-                said_as=m.said_as, add_verb=True, unknown=v.unknown, detail={"deictic": True},
+                said_as=m.said_as, add_verb=True, unknown=v.unknown,
+                detail={"deictic": True, **({} if visuals else {"linked_to": "shown"})},
             ))
+    return out
+
+
+_DEICTIC_FILLER = frozenset({"this", "these", "that", "those", "ye", "yeh", "isko", "inko", "put", "in", "here",
+                             "into", "it", "them", "all", "now", "add", "daal", "daalo", "do", "the", "crushed"})
+
+
+def _deictic_words(m: ExtractedMention) -> set[str]:
+    return {w.rstrip("s") for w in tokenize_text(m.said_as or m.quote or "")} - _DEICTIC_FILLER
+
+
+def _deictic_names(m: ExtractedMention, x: ExtractedMention, resolver: IngredientResolver | None) -> bool:
+    """Does "this leaves" / "these spices" name ingredient x (by a word of its name, or spices by category)?"""
+    words = _deictic_words(m)
+    record = (resolver.record(x.catalog_ref) if resolver and x.catalog_ref else None) or {}
+    names = {w.rstrip("s") for w in tokenize_text(x.name)}
+    return bool(words & names) or ("spice" in words and str(record.get("category", "")).startswith("spice"))
+
+
+def _names_linked(m: ExtractedMention, mentions: list[ExtractedMention], linked: set[str],
+                  resolver: IngredientResolver | None) -> bool:
+    return bool(_deictic_words(m)) and any(
+        x.kind == "ingredient" and x.key in linked and _deictic_names(m, x, resolver) for x in mentions)
+
+
+def _shown_targets(m: ExtractedMention, mentions: list[ExtractedMention], linked: set[str],
+                   resolver: IngredientResolver | None) -> list[ExtractedMention] | None:
+    """Shown items a spoken "put these in" adds; ``None`` when it defers to a later, named add."""
+    added_before = {x.key for x in mentions if x.kind == "ingredient" and x.add_verb and x.t < m.t}
+    pool: dict[str, ExtractedMention] = {}
+    for x in sorted(mentions, key=lambda x: x.t):
+        if (x.kind == "ingredient" and x.channel == "speech" and x.measure_verb and not x.add_verb and x.t < m.t
+                and x.key not in added_before and x.key not in linked):
+            pool.setdefault(x.key, x)
+    if not pool:
+        return []
+    words = _deictic_words(m)
+    hits = [x for x in pool.values() if _deictic_names(m, x, resolver)]
+    if hits or words - {"thing", "cheez", "saman", "sab"}:
+        return hits  # it named something; only what it named
+    # "we're going to put these things in" ... "now put this crushed spices in": the later, named one is the add.
+    later = [d for d in mentions if d.kind == "deictic" and d.t > m.t]
+    pool = {k: x for k, x in pool.items()
+            if not any(_deictic_names(d, x, resolver) for d in later)}
+    if not pool:
+        return None  # only intent ("we're going to put these in"); the named adds come later
+    group = sorted(pool.values(), key=lambda x: x.t)
+    k = len(group) - 1
+    while k > 0 and group[k].t - group[k - 1].t <= 4.0:  # the latest run of things shown together
+        k -= 1
+    return group[k:]
+
+
+_NEVER_MERGE_GENERIC = frozenset({"water", "salt", "sugar", "milk"})  # "salt" after "black salt" is plain salt
+
+
+def _merge_generic(mentions: list[ExtractedMention]) -> list[ExtractedMention]:
+    """"1 1/2 cups basmati rice ... add the drained rice": a later generic name without an amount is the one
+    specific ingredient it is part of (rice -> basmati_rice, oil -> mustard_oil), not a second ingredient."""
+    refs = {m.catalog_ref for m in mentions if m.kind == "ingredient" and m.catalog_ref}
+    out: list[ExtractedMention] = []
+    for m in mentions:
+        g = m.catalog_ref
+        if m.kind == "ingredient" and g and g not in _NEVER_MERGE_GENERIC and not m.has_quantity and not m.cues:
+            parts = set(g.split("_"))
+            specific = {r for r in refs if r != g and parts < set(r.split("_"))}
+            if len(specific) == 1:
+                target = next(x for x in mentions if x.catalog_ref == next(iter(specific)))
+                m = m.model_copy(update={"key": target.key, "catalog_ref": target.catalog_ref, "name": target.name})
+        out.append(m)
     return out
 
 
@@ -1171,7 +1257,51 @@ def _speech_segments(tl: MergedTimeline) -> list[StepSegment]:
         if not ms and not verbs and not any(c.done_visual or c.done_audio or c.is_tip for c in sentence_clauses):
             continue
         segments.append(seg)
-    return segments
+    deictic_t = [m.t for tr in tl.tracks for m in tr.mentions if m.detail.get("deictic")]
+    deictic_t += [m.t for m in tl.unresolved_deictic]
+    return _coalesce_narration(segments, speech, deictic_t)
+
+
+_HEAT_TECHNIQUES = frozenset({
+    "bhunna", "tadka", "baghar", "dum", "dhungar", "ubaalna", "kadhna", "dheemi_aanch", "pressure_cook", "bhaap_steam",
+    "talna", "shallow_fry", "sekna_roast_tawa", "phulana_puff", "dry_roast", "saute", "stir_fry", "tandoor_roast",
+    "bake", "grill", "broil", "simmer", "blanch", "poach", "braise", "temper_oil", "caramelize", "deglaze",
+})
+
+
+def _coalesce_narration(segments: list[StepSegment], speech: SpeechExtraction,
+                        deictic_t: list[float]) -> list[StepSegment]:
+    """Narrated videos repeat themselves ("let it boil ... now it's boiling") and chat between steps.
+
+    A new step starts when something is first added (a new named or a "put these in" ingredient), when a prep technique
+    the step doesn't have yet begins (crush, strain), or when a step that already has a heat technique gets a
+    different one (fry, then simmer). Repeats, chatter and the first heat after an add ("add the milk ... let
+    it boil") continue the current step.
+    """
+    clauses = {c.index: c for c in speech.clauses}
+    out: list[StepSegment] = []
+    heat: set[str] = set()
+    prep: set[str] = set()
+    seen: set[str] = set()
+    for seg in segments:
+        cs = [clauses[i] for i in seg.clause_indices if i in clauses]
+        seg_tech = {t for c in cs for t in c.techniques}
+        seg_heat, seg_prep = seg_tech & _HEAT_TECHNIQUES, seg_tech - _HEAT_TECHNIQUES
+        # "now the water is boiling" names the water again; only a first mention is an addition.
+        # A "put these in" counts only when it was linked to something (or will be asked about), not mere intent.
+        adds = bool(set(seg.ingredient_refs) - seen) or any(seg.t - 0.5 <= t <= seg.t_end + 0.5 for t in deictic_t)
+        seen |= set(seg.ingredient_refs)
+        if out and not adds and seg_prep <= prep and (not heat or seg_heat <= heat):
+            prev = out[-1]
+            prev.summary = f"{prev.summary}; {seg.summary}"
+            prev.t_end = max(prev.t_end, seg.t_end)
+            prev.clause_indices += seg.clause_indices
+            prev.ingredient_refs += [r for r in seg.ingredient_refs if r not in prev.ingredient_refs]
+            heat |= seg_heat
+            continue
+        out.append(seg)
+        heat, prep = set(seg_heat), set(seg_prep)
+    return out
 
 
 def _is_seasoning(tl: MergedTimeline, ref: str | None) -> bool:

@@ -12,6 +12,29 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.Image
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import app.andaaz.ui.components.TextAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,7 +100,6 @@ import app.andaaz.live.Severity
 import app.andaaz.live.parseCommand
 import app.andaaz.ui.components.BigButton
 import app.andaaz.ui.components.Chip
-import app.andaaz.ui.components.ClipDialog
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.QuietButton
 import app.andaaz.ui.theme.AndaazColors
@@ -99,14 +121,19 @@ import kotlin.coroutines.resume
  * mom inset, intervention sheet, controls. Hands-free: it listens whenever it is not speaking.
  */
 @Composable
-fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinished: (cookedMs: Long) -> Unit) {
+fun LiveCookScreen(
+    recipe: Recipe, speaker: Speaker, voice: VoiceInput,
+    stepVoice: suspend () -> Map<String, String> = { emptyMap() },
+    onFinished: (cookedMs: Long) -> Unit,
+) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val camera = remember { CameraController(context) }
     var speaking by remember { mutableStateOf(false) }
     var userSpeaking by remember { mutableStateOf(false) }
     var heard by remember { mutableStateOf("") }
-    var showMom by remember { mutableStateOf(false) }
+    var showMom by remember { mutableStateOf(false) } // mom's video clip for this step
+    var peekRequest by remember { mutableIntStateOf(0) } // bumps to show mom's still again
     // Voice companion (Nova 2 Sonic / Gemini Live through the server): when it's up it owns the mic and speaks
     // everything in one voice; when it isn't, live mode keeps the on-device speaker and commands below.
     val prefs = remember { Prefs(context) }
@@ -116,7 +143,14 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     var companionEngine by remember { mutableStateOf<String?>(null) }
     var timerEndMs by remember { mutableStateOf<Long?>(null) }
     var timerLabel by remember { mutableStateOf("") }
-    fun sayLocally(text: String) { voice.cancel(); speaking = true; speaker.speak(text) { speaking = false } }
+    // Step announcements ("Step 2. ...") play mom's step in Polly's Kajal voice when the server has it.
+    var stepAudio by remember { mutableStateOf(emptyMap<String, String>()) }
+    LaunchedEffect(recipe.id) { stepAudio = stepVoice() }
+    fun sayLocally(text: String) {
+        voice.cancel(); speaking = true
+        val clip = recipe.steps.withIndex().firstOrNull { text.startsWith("Step ${it.index + 1}.") }?.let { stepAudio["step:${it.value.id}"] }
+        if (clip != null) speaker.play(clip, text) { speaking = false } else speaker.speak(text) { speaking = false }
+    }
     val live = remember {
         LiveCook(recipe) { text -> if (companionReady) companion?.narrate(text) else sayLocally(text) }
     }
@@ -212,7 +246,8 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
             heard = text
             when (val c = parseCommand(text)) {
                 null -> live.question(text, now())
-                Command.PlayMom, Command.ShowReference -> showMom = true
+                Command.PlayMom -> showMom = true
+                Command.ShowReference -> peekRequest++
                 else -> live.command(c, now())
             }
         }
@@ -220,6 +255,49 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
 
     val step = live.step
     val active = live.active
+    val video = recipe.video
+    val momStart = step.startS
+    val momAvailable = video != null && momStart != null
+    // Camera and scan messages change almost every frame; only show one once it has held for a moment.
+    val status = steady(
+        when {
+            scanning -> scanStatus ?: "Show the empty bowl"
+            analyzer == null -> null
+            else -> visionStatus
+        },
+    ) ?: scanResult
+    // What the mic heard: shown while someone talks and for a moment after, never as a permanent line.
+    var heardVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(heard, userSpeaking) {
+        heardVisible = heard.isNotBlank()
+        if (heardVisible && !userSpeaking) { delay(2_000); heardVisible = false }
+    }
+
+    // Mom's still for each step, picked from frames around her moment; it pops up briefly when a step starts.
+    val stills by produceState(emptyMap<String, ImageBitmap>(), video) {
+        value = video?.let { v -> momFrames(v, recipe.steps).mapValues { it.value.asImageBitmap() } }.orEmpty()
+    }
+    val still = stills[step.id]
+    var peek by remember { mutableStateOf(false) }
+    LaunchedEffect(live.index, still != null, scanning) {
+        peek = false
+        if (still == null || scanning) return@LaunchedEffect
+        delay(900); peek = true; delay(2_200); peek = false
+    }
+    LaunchedEffect(peekRequest) {
+        if (peekRequest == 0) return@LaunchedEffect
+        if (still == null) { if (momAvailable) showMom = true; return@LaunchedEffect }
+        peek = true; delay(4_000); peek = false
+    }
+
+    // Mom's video pauses guidance while it plays; a new step closes it.
+    LaunchedEffect(showMom) {
+        if (showMom && !momAvailable) { showMom = false; sayLocally("There's no clip of mom for this step.") }
+        else if (showMom) { peek = false; live.pause(PauseReason.User) }
+    }
+    LaunchedEffect(live.index) { showMom = false }
+    fun closeMom() { showMom = false; if (live.paused == PauseReason.User) live.resume(now()) }
+
     Box(Modifier.fillMaxSize().background(AndaazColors.Cam)) {
         if (scanning) {
             val scanId = step.id
@@ -228,12 +306,12 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
                     ArBowlScanView(ctx, onStatus = { scanStatus = it }, onDone = { bowl ->
                         engine?.useBowl(scanId, bowl)
                         scanResult = if (bowl == null) "Scan failed · estimated bowl"
-                            else "Scan complete · ${bowl.name} · ${bowl.capacityMl.toInt()} ml"
+                            else "Bowl measured · ${bowl.capacityMl.toInt()} ml"
                         scanning = false
                     }).also { v ->
                         if (!v.start()) v.post {
                             engine?.useBowl(scanId, null)
-                            scanResult = "Scan unavailable · estimated bowl"
+                            scanResult = "Using an estimated bowl"
                             scanning = false
                         }
                     }
@@ -249,77 +327,56 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
         active?.overlay?.let { OverlayLayer(it) }
         if (active?.severity == Severity.Urgent) Box(Modifier.fillMaxSize().border(6.dp, AndaazColors.Rec))
 
-        Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            StepCard(live, cameraStatus = when {
-                analyzer == null -> null
-                scanning -> "Scanning"
-                else -> visionStatus ?: stringResource(R.string.camera_on)
-            })
-            Spacer(Modifier.height(6.dp))
-            val message = if (scanning) scanStatus ?: "Show the empty bowl" else scanResult
-            if (message != null) Chip(message)
-            // Mom inset: her reference for this step; tap (or "show me mom") plays her clip.
-            Box(Modifier.align(Alignment.End)) {
-                FramePicture(
-                    step.picture ?: recipe.finalPhoto, Modifier.size(width = 64.dp, height = 84.dp), corner = 12.dp,
-                    onClick = if (recipe.video != null && step.startS != null) ({ showMom = true }) else null,
-                )
-                Chip(stringResource(R.string.mom), Modifier.padding(6.dp))
-            }
+        Header(
+            live, status = status, cameraOn = analyzer != null, hasMom = still != null || momAvailable,
+            onMom = { peekRequest++ }, modifier = Modifier.align(Alignment.TopCenter),
+        )
+
+        // Mom's still: a small card on the right that appears for a moment, then gets out of the way.
+        AnimatedVisibility(
+            visible = peek && still != null && !showMom, enter = fadeIn() + scaleIn(initialScale = 0.9f), exit = fadeOut(),
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
+        ) {
+            still?.let { MomStill(it, canPlay = momAvailable, onPlay = { showMom = true }, onTap = { peek = false }) }
         }
 
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-            AnimatedVisibility(visible = active != null, enter = fadeIn(), exit = fadeOut()) {
+            AnimatedVisibility(visible = showMom && momAvailable, enter = fadeIn(), exit = fadeOut()) {
+                if (video != null && momStart != null) {
+                    MomClip(video, (momStart * 1000).toLong(), step.endS?.let { (it * 1000).toLong() }, onClose = ::closeMom)
+                }
+            }
+            AnimatedVisibility(visible = active != null && !showMom, enter = fadeIn(), exit = fadeOut()) {
                 active?.let { iv ->
-                    if (iv.severity <= Severity.Nudge) NudgeChip(iv) else InterventionSheet(iv, onMomClip = { showMom = true }, onOkay = live::dismiss)
+                    if (iv.severity <= Severity.Nudge) Toast(iv.text)
+                    else InterventionSheet(iv, onMomClip = { showMom = true }, onOkay = live::dismiss)
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                val left = timerEndMs?.let { ((it - now()).coerceAtLeast(0) / 1000).toInt() }
-                if (left != null) Chip("⏱ ${left / 60}:${"%02d".format(left % 60)} $timerLabel".trim())
-                Spacer(Modifier.weight(1f))
-                VoiceEngineChip(voiceEngine, companionEngine) {
-                    voiceEngine = when (voiceEngine) { Prefs.NOVA -> Prefs.GEMINI; Prefs.GEMINI -> Prefs.OFF; else -> Prefs.NOVA }
-                    prefs.voiceEngine = voiceEngine
-                }
+            AnimatedVisibility(visible = heardVisible && active == null && !showMom, enter = fadeIn(), exit = fadeOut()) {
+                HeardLine(heard)
             }
-            Controls(live, heard, onCommand = { live.command(it, now()) })
+            val left = timerEndMs?.let { ((it - now()).coerceAtLeast(0) / 1000).toInt() }
+            Controls(live, timer = left?.let { "${it / 60}:${"%02d".format(it % 60)} $timerLabel".trim() }, onCommand = { live.command(it, now()) })
         }
 
-        if (live.paused == PauseReason.User) {
+        if (live.paused == PauseReason.User && !showMom) {
             Box(Modifier.fillMaxSize().background(AndaazColors.Bg.copy(alpha = 0.75f)), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(28.dp)) {
-                    Text(stringResource(R.string.paused), style = MaterialTheme.typography.displaySmall, color = AndaazColors.Text)
-                    Spacer(Modifier.height(24.dp))
+                    Text(stringResource(R.string.paused), style = MaterialTheme.typography.headlineMedium, color = AndaazColors.Text)
+                    Spacer(Modifier.height(20.dp))
                     BigButton(stringResource(R.string.resume), onClick = { live.resume(now()) }, icon = Icons.Filled.PlayArrow)
                 }
             }
         }
     }
-
-    if (showMom) {
-        val video = recipe.video
-        val start = step.startS
-        if (video != null && start != null) {
-            LaunchedEffect(Unit) { live.pause(PauseReason.User) }
-            ClipDialog(video, startMs = (start * 1000).toLong(), endMs = step.endS?.let { (it * 1000).toLong() },
-                onClose = { showMom = false; live.resume(now()) })
-        } else {
-            LaunchedEffect(Unit) { showMom = false } // a link recipe has no video of mom
-        }
-    }
 }
 
-/** Tap to switch the voice: AI voice (Nova) -> AI voice (Gemini) -> on-device. Shows what is actually running. */
+/** [value] once it has stayed the same for [holdMs]; stops per-frame messages from flickering. */
 @Composable
-private fun VoiceEngineChip(engine: String, running: String?, onClick: () -> Unit) {
-    val text = when {
-        engine == Prefs.OFF -> stringResource(R.string.voice_off)
-        running != null -> stringResource(R.string.voice_ai, running.replaceFirstChar(Char::uppercase))
-        else -> stringResource(R.string.voice_on_device)
-    }
-    Chip(text, Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick), container = AndaazColors.Surf, content = AndaazColors.Sub)
+private fun <T> steady(value: T, holdMs: Long = 1_200): T {
+    var shown by remember { mutableStateOf(value) }
+    LaunchedEffect(value) { if (value != shown) { delay(holdMs); shown = value } }
+    return shown
 }
 
 /** Locale for the companion: Indian languages as xx-IN (Nova speaks hi-IN and en-IN; the server sends others to Gemini). */
@@ -328,92 +385,221 @@ private fun voiceLang(): String {
     return if (l in setOf("hi", "ta", "te", "kn", "ml", "mr", "bn", "gu", "pa", "or")) "$l-IN" else "en-IN"
 }
 
+/** Text drawn straight on the camera: a soft shadow keeps it readable without a box. */
+private val OnCamera = Shadow(Color.Black.copy(alpha = 0.95f), Offset(0f, 2f), blurRadius = 14f)
+
+/** Step info on a top fade instead of a card: where you are, what to do, the time, one quiet status line. */
 @Composable
-private fun StepCard(live: LiveCook, cameraStatus: String?) {
+private fun Header(live: LiveCook, status: String?, cameraOn: Boolean, hasMom: Boolean, onMom: () -> Unit, modifier: Modifier = Modifier) {
     val step = live.step
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(AndaazColors.Bg.copy(alpha = 0.5f)).padding(horizontal = 14.dp, vertical = 10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.step_of, live.index + 1, live.steps.size), style = MaterialTheme.typography.labelMedium,
-                color = AndaazColors.Sub, modifier = Modifier.weight(1f))
-            step.heat?.takeIf { it in setOf("low", "medium", "high") }?.let { Chip(stringResource(R.string.flame, it.replaceFirstChar(Char::uppercase))) }
-            Chip(cameraStatus ?: stringResource(R.string.on_device), container = AndaazColors.Surf, content = AndaazColors.Sub)
+    val type = MaterialTheme.typography
+    Column(
+        modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.75f), Color.Black.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.2f), Color.Transparent)))
+            .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 28.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.step_of, live.index + 1, live.steps.size),
+                style = type.labelMedium.copy(shadow = OnCamera), color = AndaazColors.Pri)
+            Spacer(Modifier.width(10.dp))
+            LinearProgressIndicator(
+                progress = { (live.index + 1f) / live.steps.size.coerceAtLeast(1) },
+                modifier = Modifier.weight(1f).height(3.dp).clip(CircleShape),
+                color = AndaazColors.Pri, trackColor = Color.White.copy(alpha = 0.2f), drawStopIndicator = {},
+            )
+            step.heat?.takeIf { it in setOf("low", "medium", "high") }?.let {
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.flame, it.replaceFirstChar(Char::uppercase)),
+                    style = type.labelMedium.copy(shadow = OnCamera), color = AndaazColors.Text)
+            }
+            if (hasMom) {
+                Spacer(Modifier.width(8.dp))
+                // Small and quiet: brings mom's still back for a few seconds.
+                Box(
+                    Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).clickable(onClick = onMom)
+                        .semantics { contentDescription = "Show mom" },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Filled.Image, null, tint = AndaazColors.Text, modifier = Modifier.size(17.dp)) }
+            }
         }
-        Spacer(Modifier.height(4.dp))
-        Text(step.title ?: step.instruction, style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(6.dp))
+        Text(step.title ?: step.instruction, style = type.titleMedium.copy(shadow = OnCamera), color = AndaazColors.Text,
+            maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (step.title != null) {
-            Text(step.instruction, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(step.instruction, style = type.bodySmall.copy(shadow = OnCamera), color = AndaazColors.Text.copy(alpha = 0.92f),
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        val limit = step.maxS ?: step.expectedS
-        if (limit != null) {
-            // Timer: a chai cup that fills over mom's time range; ember and steaming harder once past it.
-            val frac = (live.stepElapsedMs / (limit * 1000)).toFloat()
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ChaiCup(frac, Modifier.size(52.dp, 58.dp))
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val limit = step.maxS ?: step.expectedS
+            if (limit != null) {
+                val frac = (live.stepElapsedMs / (limit * 1000)).toFloat()
+                ChaiCup(frac, Modifier.size(18.dp, 20.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(clock(live.stepElapsedMs), style = type.labelLarge.copy(shadow = OnCamera),
+                    color = if (frac > 1f) AndaazColors.Rec else AndaazColors.Text)
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.mom_time, approx(step.expectedS ?: limit).removePrefix("~")),
+                    style = type.labelSmall.copy(shadow = OnCamera), color = AndaazColors.Text.copy(alpha = 0.88f))
                 Spacer(Modifier.width(14.dp))
-                Column {
-                    Text(clock(live.stepElapsedMs), style = MaterialTheme.typography.titleLarge, color = if (frac > 1f) AndaazColors.Rec else AndaazColors.Text)
-                    Text(stringResource(R.string.mom_time, approx(step.expectedS ?: limit).removePrefix("~")), style = MaterialTheme.typography.labelMedium, color = AndaazColors.Sub)
+            }
+            Box(Modifier.size(6.dp).clip(CircleShape).background(if (cameraOn) AndaazColors.Ok else AndaazColors.Idle))
+            Spacer(Modifier.width(6.dp))
+            Text(status ?: stringResource(if (cameraOn) R.string.camera_on else R.string.on_device),
+                style = type.labelSmall.copy(shadow = OnCamera), color = AndaazColors.Text.copy(alpha = 0.88f),
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** Mom's still for this step: a small framed photo with a tiny play button for her video. */
+@Composable
+private fun MomStill(image: ImageBitmap, canPlay: Boolean, onPlay: () -> Unit, onTap: () -> Unit) {
+    Box(
+        Modifier.width(150.dp).aspectRatio(image.width.toFloat() / image.height.coerceAtLeast(1)).clip(RoundedCornerShape(14.dp))
+            .border(1.5.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(14.dp)).clickable(onClick = onTap),
+    ) {
+        Image(image, contentDescription = "Mom at this step", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Text(stringResource(R.string.mom), style = MaterialTheme.typography.labelSmall, color = AndaazColors.Text,
+            modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 8.dp, vertical = 2.dp))
+        if (canPlay) {
+            Box(
+                Modifier.align(Alignment.BottomEnd).padding(4.dp).size(36.dp).clip(CircleShape).clickable(onClick = onPlay)
+                    .semantics { contentDescription = "Play mom's video" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(26.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.PlayArrow, null, tint = AndaazColors.Text, modifier = Modifier.size(16.dp))
                 }
             }
         }
     }
 }
 
+/** Mom's video for this step, only when asked: plays her t range above the controls, closes at the end or on X. */
 @Composable
-private fun NudgeChip(iv: Intervention) {
-    Row(
-        Modifier.padding(horizontal = 14.dp, vertical = 8.dp).clip(RoundedCornerShape(18.dp)).background(AndaazColors.Bg.copy(alpha = 0.92f))
-            .border(1.dp, AndaazColors.Pri, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) { Text(iv.text, style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text) }
-}
-
-/** warn and urgent: what happened, mom's reference, one fix; buttons work by voice too. */
-@Composable
-private fun InterventionSheet(iv: Intervention, onMomClip: () -> Unit, onOkay: () -> Unit) {
-    val urgent = iv.severity == Severity.Urgent
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-            .background(if (urgent) AndaazColors.Rec else AndaazColors.Bg).padding(20.dp),
-    ) {
-        Text(iv.text, style = if (urgent) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium,
-            color = if (urgent) AndaazColors.Bg else AndaazColors.Text)
-        iv.refImageUrl?.let { url ->
-            Spacer(Modifier.height(12.dp))
-            Box {
-                FramePicture(url, Modifier.fillMaxWidth().height(140.dp))
-                if (iv.refIsIllustration) Chip(stringResource(R.string.illustration), Modifier.padding(8.dp))
-            }
+private fun MomClip(url: String, startMs: Long, endMs: Long?, onClose: () -> Unit) {
+    val context = LocalContext.current
+    var failed by remember(url, startMs) { mutableStateOf(false) }
+    val player = remember(url, startMs) {
+        val clip = MediaItem.ClippingConfiguration.Builder().setStartPositionMs(startMs)
+            .apply { endMs?.takeIf { it > startMs }?.let { setEndPositionMs(it) } }.build()
+        ExoPlayer.Builder(context).build().apply {
+            setMediaItem(MediaItem.Builder().setUri(url).setClippingConfiguration(clip).build())
+            prepare(); playWhenReady = true
         }
-        Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (iv.offerMomClip) QuietButton(stringResource(R.string.moms_clip), onMomClip, icon = Icons.Filled.PlayArrow)
-            BigButton(stringResource(R.string.okay), onClick = onOkay, modifier = Modifier.weight(1f),
-                container = if (urgent) AndaazColors.Bg else AndaazColors.Pri, content = if (urgent) AndaazColors.Text else AndaazColors.OnPri)
+    }
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) onClose() }
+            override fun onPlayerError(error: PlaybackException) { failed = true }
+        }
+        player.addListener(listener)
+        onDispose { player.removeListener(listener); player.release() }
+    }
+    Box(
+        Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp))
+            .background(Color.Black),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (failed) {
+            Text(stringResource(R.string.moms_clip_failed), style = MaterialTheme.typography.bodySmall, color = AndaazColors.Sub)
+        } else {
+            AndroidView(factory = {
+                PlayerView(it).apply { this.player = player; useController = false; resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT }
+            }, modifier = Modifier.fillMaxSize())
+        }
+        Row(Modifier.align(Alignment.TopEnd).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SmallRound(Icons.Filled.Replay, stringResource(R.string.replay)) { player.seekTo(0); player.play() }
+            SmallRound(Icons.Filled.Close, stringResource(R.string.close), onClose)
         }
     }
 }
 
 @Composable
-private fun Controls(live: LiveCook, heard: String, onCommand: (Command) -> Unit) {
+private fun SmallRound(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(Modifier.size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)).clickable(onClick = onClick)
+        .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = AndaazColors.Text, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** A gentle nudge: two lines on a light pill, above the controls. */
+@Composable
+private fun Toast(text: String) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+        Text(
+            text, style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.6f))
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+        )
+    }
+}
+
+/** warn and urgent: what happened, mom's reference, one fix; buttons work by voice too. Compact so the pan stays visible. */
+@Composable
+private fun InterventionSheet(iv: Intervention, onMomClip: () -> Unit, onOkay: () -> Unit) {
+    val urgent = iv.severity == Severity.Urgent
+    Column(
+        Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(if (urgent) AndaazColors.Rec else Color.Black.copy(alpha = 0.78f)).padding(14.dp),
+    ) {
+        Text(iv.text, style = MaterialTheme.typography.titleMedium, color = if (urgent) AndaazColors.Bg else AndaazColors.Text,
+            maxLines = 3, overflow = TextOverflow.Ellipsis)
+        iv.refImageUrl?.let { url ->
+            Spacer(Modifier.height(8.dp))
+            Box {
+                FramePicture(url, Modifier.fillMaxWidth().height(96.dp), corner = 12.dp)
+                if (iv.refIsIllustration) Chip(stringResource(R.string.illustration), Modifier.padding(6.dp))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (iv.offerMomClip) TextAction(stringResource(R.string.moms_clip), onMomClip)
+            Spacer(Modifier.weight(1f))
+            Text(stringResource(R.string.okay), style = MaterialTheme.typography.labelLarge,
+                color = if (urgent) AndaazColors.Rec else AndaazColors.OnPri,
+                modifier = Modifier.clip(CircleShape).background(if (urgent) AndaazColors.Bg else AndaazColors.Pri)
+                    .clickable(onClick = onOkay).padding(horizontal = 22.dp, vertical = 10.dp))
+        }
+    }
+}
+
+/** What the mic just heard, one small line. */
+@Composable
+private fun HeardLine(heard: String) {
+    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.5f)).padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Filled.Mic, null, tint = AndaazColors.Pri, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("\u201C$heard\u201D", style = MaterialTheme.typography.labelMedium, color = AndaazColors.Text,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** Bottom fade with back · pause · next; a running timer sits just above, only while it runs. */
+@Composable
+private fun Controls(live: LiveCook, timer: String?, onCommand: (Command) -> Unit) {
     Column(
         Modifier.fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, AndaazColors.Bg.copy(alpha = 0.55f))))
-            .padding(top = 8.dp, bottom = 10.dp),
+            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
+            .padding(top = 20.dp, bottom = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Mic, null, tint = AndaazColors.Pri, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(heard.ifBlank { stringResource(R.string.listening_hint) }, style = MaterialTheme.typography.bodyMedium,
-                color = AndaazColors.Sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (timer != null) {
+            Text("\u23F1 $timer", style = MaterialTheme.typography.labelLarge.copy(shadow = OnCamera), color = AndaazColors.Text)
+            Spacer(Modifier.height(10.dp))
         }
-        Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), enabled = live.index > 0, size = 48.dp) { onCommand(Command.Back) }
-            RoundIcon(Icons.Filled.Pause, stringResource(R.string.pause), size = 48.dp) { onCommand(Command.Pause) }
-            RoundIcon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.next), size = 60.dp,
+            val glass = Color.White.copy(alpha = 0.14f)
+            RoundIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), enabled = live.index > 0, size = 48.dp, container = glass) { onCommand(Command.Back) }
+            RoundIcon(Icons.Filled.Pause, stringResource(R.string.pause), size = 48.dp, container = glass) { onCommand(Command.Pause) }
+            RoundIcon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.next), size = 58.dp,
                 container = AndaazColors.Pri, tint = AndaazColors.OnPri) { onCommand(Command.Next) }
         }
     }

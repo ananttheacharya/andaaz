@@ -13,6 +13,7 @@ data class CaptureDraft(
     val servings: String? = null,
     val finalPhoto: File? = null,
     val sourceUrl: String? = null,     // a video link or recipe website instead of a recording
+    val page: File? = null,            // the recipe page as the in-app browser showed it (HTML)
 )
 
 interface AndaazRepository {
@@ -23,4 +24,6 @@ interface AndaazRepository {
     suspend fun submitCapture(draft: CaptureDraft)
     suspend fun answer(recipeId: String, questionId: String, transcript: String?, optionId: String?)
     suspend fun reportProblem(recipeId: String, transcript: String)
+    /** Polly (Kajal) audio for the recipe's lines: "step:<id>" / "question:<id>" -> mp3 URL. Empty when voice is off or offline. */
+    suspend fun voiceLines(id: String, servings: Int?): Map<String, String> = emptyMap()
 }

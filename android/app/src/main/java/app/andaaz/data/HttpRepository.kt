@@ -23,9 +23,11 @@ import java.net.URL
  * REST client for tools/api.py. A finished capture is first written to [pending] on the phone and
  * only removed once the server has it, so a recording survives no network or an app restart.
  */
-class HttpRepository(private val base: String, filesDir: File) : AndaazRepository {
+class HttpRepository(private val base: String, filesDir: File, private val auth: Auth? = null) : AndaazRepository {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val pending = File(filesDir, "pending").apply { mkdirs() }
+    // shortcut: uploaded videos are kept forever so questions and clips play from the phone; prune them if storage matters.
+    private val videos = File(filesDir, "videos").apply { mkdirs() }
     private val syncLock = Mutex()
     private val state = MutableStateFlow(placeholders())
     override val recipes: StateFlow<List<Recipe>> = state.asStateFlow()
@@ -52,6 +54,7 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
             .put("dish_hint", draft.dishHint)
             .put("servings", draft.servings)
             .put("source_url", draft.sourceUrl)
+            .put("page", draft.page?.path)
             .put("prompts", JSONArray(draft.prompts.map {
                 JSONObject().put("question_id", it.questionId).put("prompt_t_ms", it.startMs)
                     .put("prompt_end_t_ms", it.endMs).put("ignored", it.ignored)
@@ -73,6 +76,16 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
         }
     }
 
+    override suspend fun voiceLines(id: String, servings: Int?): Map<String, String> = try {
+        val q = servings?.let { "?servings=$it" }.orEmpty()
+        val lines = withContext(Dispatchers.IO) { JSONObject(call("GET", "/recipes/$id/voice$q")) }.optJSONArray("lines").objects()
+        lines.filter { it.str("audio_url") != null }
+            .associate { "${it.getString("kind")}:${it.getString("ref")}" to base + it.getString("audio_url") }
+    } catch (e: Exception) { // offline, older server without the route, or a bad reply: speak on-device
+        Log.w(TAG, "no step voice", e)
+        emptyMap()
+    }
+
     // shortcut: no API for "something is wrong" yet; it needs an open question to patch.
     override suspend fun reportProblem(recipeId: String, transcript: String) = Unit
 
@@ -92,14 +105,20 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
         val id = job.getString("capture_id")
         val video = job.str("video")?.let(::File)
         val photo = job.str("photo")?.let(::File)
+        val page = job.str("page")?.let(::File)
         try {
-            call("POST", "/captures", JSONObject(job.toString()).apply { remove("video"); remove("photo") }.toString())
+            call("POST", "/captures", JSONObject(job.toString()).apply { remove("video"); remove("photo"); remove("page") }.toString())
             if (video != null && video.exists()) call("POST", "/captures/$id/video", file = video)
+            if (page != null && page.exists()) call("POST", "/captures/$id/page", file = page)
             if (photo != null && photo.exists()) call("POST", "/captures/$id/final_photo", file = photo)
             call("POST", "/captures/$id/start", "{}")
             jobFile.delete()
-            video?.delete()
+            video?.takeIf { it.exists() }?.let { v ->
+                val kept = File(videos, "$id.mp4")
+                if (!v.renameTo(kept)) { v.copyTo(kept, overwrite = true); v.delete() }
+            }
             photo?.delete()
+            page?.delete()
         } catch (e: IOException) {
             Log.w(TAG, "upload of $id failed, will retry", e)
         }
@@ -112,7 +131,7 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
         Recipe(
             id = job.getString("capture_id"), title = job.str("dish_hint") ?: "New recipe", titleNative = null,
             servings = null, finalPhoto = job.str("photo")?.let { p -> File(p).toURI().toString() },
-            ingredients = emptyList(), steps = emptyList(), status = RecipeStatus.Processing,
+            ingredients = emptyList(), steps = emptyList(), status = RecipeStatus.Processing, stage = "uploading",
         )
     }
 
@@ -122,12 +141,14 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
             conn.requestMethod = method
             conn.connectTimeout = 10_000
             conn.readTimeout = 60_000
+            auth?.idToken()?.let { conn.setRequestProperty("Authorization", "Bearer $it") }
             if (json != null || file != null) {
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", if (file != null) "application/octet-stream" else "application/json")
                 if (file != null) conn.setFixedLengthStreamingMode(file.length())
                 conn.outputStream.use { out -> if (file != null) file.inputStream().use { it.copyTo(out) } else out.write(json!!.toByteArray()) }
             }
+            if (conn.responseCode == 401) auth?.signOut() // back to the sign-in screen; pending uploads wait
             if (conn.responseCode !in 200..299) throw IOException("$method $path -> HTTP ${conn.responseCode}")
             return conn.inputStream.bufferedReader().use { it.readText() }
         } finally {
@@ -141,13 +162,17 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
         val photo = str("final_photo")?.let { base + it }
         // A failed capture shows as still processing: mom never sees errors (docs/mom-ux.md).
         val g = optJSONObject("graph")
-            ?: return Recipe(id, str("dish_hint") ?: "New recipe", null, null, photo, emptyList(), emptyList(), RecipeStatus.Processing)
+            ?: return Recipe(id, str("dish_hint") ?: "New recipe", null, null, photo, emptyList(), emptyList(), RecipeStatus.Processing,
+                stage = if (has("stage")) str("stage") else null)
         val meta = g.getJSONObject("meta")
+        // Mom's own copy on this phone first; the server's copy only when this phone didn't upload it.
+        val videoUrl = File(videos, "$id.mp4").takeIf { it.exists() }?.path ?: str("video")?.let { base + it }
         val questions = g.optJSONArray("open_questions").objects()
             .filter { it.optString("status") == "open" }
             .sortedBy { it.optInt("priority", 5) }
             .take(3) // mom gets at most 3 follow-up questions (docs/mom-ux.md)
-            .map { FollowUpQuestion(it.getString("id"), it.getString("question"), it.str("question_native"), null, null) }
+            // No frame asset from the server yet: the question screen pulls the frame at t from mom's video.
+            .map { FollowUpQuestion(it.getString("id"), it.getString("question"), it.str("question_native"), null, videoUrl, t = it.num("t")) }
         return Recipe(
             id = id, title = meta.getString("title"), titleNative = meta.str("title_native"),
             servings = meta.optDouble("servings_base").takeIf { !it.isNaN() }?.toInt(), finalPhoto = photo,
@@ -157,7 +182,7 @@ class HttpRepository(private val base: String, filesDir: File) : AndaazRepositor
             steps = g.getJSONArray("steps").objects().map { it.toStep() },
             status = if (questions.isEmpty()) RecipeStatus.Ready else RecipeStatus.NeedsAnswers,
             openQuestions = questions,
-            video = str("video")?.let { base + it },
+            video = videoUrl,
         )
     }
 

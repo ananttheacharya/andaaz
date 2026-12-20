@@ -20,6 +20,9 @@
     <string name="link_body">Copy a link from YouTube, Instagram or a recipe website, then tap Paste.</string>
     <string name="link_paste">Paste</string>
     <string name="link_none">No link copied yet</string>
+    <string name="web_use">Use this recipe</string>
+    <string name="web_reading">Reading the recipe…</string>
+    <string name="web_failed">Couldn\'t read this page. Wait for it to load, then try again.</string>
 
     <!-- Heads-up -->
     <string name="tip1_title">Place the phone</string>
@@ -125,4 +128,38 @@
     <string name="voice_ai">AI voice: %1$s</string>
     <string name="voice_on_device">Voice: on this phone</string>
     <string name="voice_off">AI voice off</string>
+    <string name="signin_sub">Sign in to keep your family\'s recipes.</string>
+    <string name="signin_email">Email</string>
+    <string name="signin_password">Password</string>
+    <string name="signin_go">Sign in</string>
+    <string name="signin_wrong">That email and password don\'t match. Check them and try again.</string>
+    <string name="signin_offline">No internet. Connect and try again.</string>
+    <string-array name="progress_uploading">
+        <item>Sending the video…</item>
+        <item>Packing it up carefully…</item>
+    </string-array>
+    <string-array name="progress_preparing">
+        <item>Steadying the video…</item>
+        <item>Wiping the camera lens…</item>
+        <item>Finding the best moments…</item>
+    </string-array>
+    <string-array name="progress_listening">
+        <item>Listening to mom…</item>
+        <item>Catching every \'thoda sa\'…</item>
+        <item>Noting down the andaaz…</item>
+    </string-array>
+    <string-array name="progress_writing">
+        <item>Writing the recipe…</item>
+        <item>Measuring the spoons…</item>
+        <item>Putting the steps in order…</item>
+    </string-array>
+    <string-array name="progress_voicing">
+        <item>Reading the steps aloud…</item>
+        <item>Almost ready…</item>
+    </string-array>
+    <string name="moms_way">Mom\'s way</string>
+    <string name="moms_way_step">Mom · step %1$d</string>
+    <string name="moms_clip_failed">Couldn\'t play mom\'s clip</string>
+    <string name="replay">Replay</string>
+    <string name="close">Close</string>
 </resources>

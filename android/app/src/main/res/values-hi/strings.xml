@@ -17,6 +17,9 @@
     <string name="link_body">YouTube, Instagram या किसी रेसिपी वेबसाइट से लिंक कॉपी करें, फिर "पेस्ट" दबाएँ।</string>
     <string name="link_paste">पेस्ट</string>
     <string name="link_none">अभी कोई लिंक कॉपी नहीं हुआ</string>
+    <string name="web_use">यह रेसिपी लें</string>
+    <string name="web_reading">रेसिपी पढ़ रहे हैं…</string>
+    <string name="web_failed">यह पेज पढ़ा नहीं जा सका। पेज खुलने दें, फिर दोबारा दबाएँ।</string>
 
     <string name="tip1_title">फ़ोन रखिए</string>
     <string name="tip1_body">फ़ोन को दीवार या स्टैंड से टिकाइए, चूल्हे की तरफ़, ताकि बर्तन और आपके हाथ दिखें।</string>
@@ -83,4 +86,38 @@
     <string name="voice_ai">AI आवाज़: %1$s</string>
     <string name="voice_on_device">आवाज़: इसी फ़ोन पर</string>
     <string name="voice_off">AI आवाज़ बंद</string>
+    <string name="signin_sub">परिवार की रेसिपी रखने के लिए साइन इन करें।</string>
+    <string name="signin_email">ईमेल</string>
+    <string name="signin_password">पासवर्ड</string>
+    <string name="signin_go">साइन इन करें</string>
+    <string name="signin_wrong">ईमेल और पासवर्ड मेल नहीं खाते। जाँचकर फिर से कोशिश करें।</string>
+    <string name="signin_offline">इंटरनेट नहीं है। कनेक्ट करके फिर से कोशिश करें।</string>
+    <string-array name="progress_uploading">
+        <item>वीडियो भेजा जा रहा है…</item>
+        <item>ध्यान से पैक हो रहा है…</item>
+    </string-array>
+    <string-array name="progress_preparing">
+        <item>वीडियो सीधा किया जा रहा है…</item>
+        <item>कैमरे का लेंस पोंछा जा रहा है…</item>
+        <item>अच्छे पल चुने जा रहे हैं…</item>
+    </string-array>
+    <string-array name="progress_listening">
+        <item>माँ की बातें सुनी जा रही हैं…</item>
+        <item>हर \'थोड़ा सा\' पकड़ा जा रहा है…</item>
+        <item>अंदाज़ लिखा जा रहा है…</item>
+    </string-array>
+    <string-array name="progress_writing">
+        <item>रेसिपी लिखी जा रही है…</item>
+        <item>चम्मच नापे जा रहे हैं…</item>
+        <item>कदम सही क्रम में लगाए जा रहे हैं…</item>
+    </string-array>
+    <string-array name="progress_voicing">
+        <item>कदम पढ़कर सुनाए जा रहे हैं…</item>
+        <item>बस तैयार है…</item>
+    </string-array>
+    <string name="moms_way">माँ का तरीका</string>
+    <string name="moms_way_step">माँ · कदम %1$d</string>
+    <string name="moms_clip_failed">माँ का वीडियो नहीं चल पाया</string>
+    <string name="replay">फिर से चलाएँ</string>
+    <string name="close">बंद करें</string>
 </resources>

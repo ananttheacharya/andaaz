@@ -83,6 +83,24 @@ def test_chai_hinglish(built):
     assert any(e.utensil_ref == "patila" and e.measured for e in graph.equipment)
 
 
+def test_paratha_video_real_transcript(built):
+    # Real Rajshri Food paratha video, real word timings from the live capture c_631f428d78eb,
+    # relayed by the other agent working on this repo 2026-12-20. Covers three confirmed bugs:
+    # quantity doubling from a later vague mention, a YouTube outro / serving-suggestion ("bell"
+    # icon, "curd") becoming a garbage ingredient, and missing knead/rest/roll steps.
+    graph, _ = built["paratha_video_real_transcript"]
+    assert {"wheat_flour", "salt", "oil", "water"} <= refs(graph)
+    assert "curd" not in refs(graph), "a serving suggestion ('goes well with curd') is not an ingredient"
+    assert all(i.catalog_ref not in ("try", "thicker_than", "parathas") for i in graph.ingredients)
+    wheat_flour, oil = ing(graph, "wheat_flour"), ing(graph, "oil")
+    assert wheat_flour.quantity.value == pytest.approx(240, rel=0.02), \
+        "one cup + an unmeasured later dusting must not double to 480"
+    assert oil.quantity.value == pytest.approx(30, rel=0.02), \
+        "two tbsp + two unmeasured brushings must not triple to 90"
+    techniques = {t for s in graph.steps for t in (s.kind,)}
+    assert "prep" in techniques, "the knead step must not merge into an 'Add' step"
+
+
 def test_gajar_halwa_worst_case(built):
     graph, _ = built["gajar_halwa_worst_case_andaaz"]
     assert graph.meta.dish_ref == "gajar_ka_halwa"

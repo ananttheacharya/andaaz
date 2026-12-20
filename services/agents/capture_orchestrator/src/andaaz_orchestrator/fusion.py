@@ -709,15 +709,47 @@ def _part_sigma(part: FusedQuantity, dim: Dim, amount: float) -> float:
     return amount * math.sqrt(max(0.0, math.expm1(s * s)))
 
 
+_RESTATEMENT_REL_TOL = 0.02
+
+
+def _restated_quantity(parts: Sequence[FusedQuantity]) -> tuple[Quantity, list[float]] | None:
+    """If every part reports essentially the same amount, it is one addition restated (the cook
+    naming the amount, then repeating or confirming it later) rather than a genuine split (2 tbsp
+    + 1 tbsp, where the parts differ). Summing restated parts multiplies the real amount by how
+    many times it was said (confirmed live, 2026-12-20: 240 ml wheat flour named twice, 20+ s
+    apart, became 480 ml). A real split still has differing amounts and is unaffected.
+    """
+    dim: Dim | None = None
+    for candidate in ([parts[0].dim] if parts[0].dim else []) + list(_DIMS):
+        if candidate and all(_part_amount(p, candidate) is not None for p in parts):
+            dim = candidate
+            break
+    if dim is None:
+        return None
+    amounts = [_part_amount(p, dim) for p in parts]
+    assert all(a is not None for a in amounts)
+    biggest, smallest = max(amounts), min(amounts)  # type: ignore[type-var]
+    if biggest <= 0 or (biggest - smallest) / biggest > _RESTATEMENT_REL_TOL:
+        return None
+    lead = max(range(len(parts)), key=lambda i: parts[i].quantity.confidence)
+    fractions = [0.0] * len(parts)
+    fractions[lead] = 1.0
+    return parts[lead].quantity.model_copy(deep=True), fractions
+
+
 def sum_split_quantities(parts: Sequence[FusedQuantity]) -> tuple[Quantity, list[float]]:
     """Total of split additions (2 tbsp + 1 tbsp ghee) with per-addition ``amount_fraction``.
 
     Amounts add; their uncertainties add in quadrature. Fractions are normalized to sum to 1.
+    A restated amount (every part equal, see ``_restated_quantity``) is never summed.
     """
     if not parts:
         raise ValueError("sum_split_quantities needs at least one part")
     if len(parts) == 1:
         return parts[0].quantity.model_copy(deep=True), [1.0]
+    restated = _restated_quantity(parts)
+    if restated is not None:
+        return restated
 
     primary: Dim | None = None
     for dim in ([parts[0].dim] if parts[0].dim else []) + list(_DIMS):
@@ -733,7 +765,17 @@ def sum_split_quantities(parts: Sequence[FusedQuantity]) -> tuple[Quantity, list
     amounts: list[float | None] = [(_part_amount(p, primary) if primary else None) for p in parts]
     known = [a for a in amounts if a is not None]
     filler = sorted(known)[len(known) // 2] if known else 1.0
-    filled = [a if a is not None else filler for a in amounts]
+    # A part has no amount here either because it's genuinely vague ("a little bit of wheat flour"
+    # for dusting -- no measure was ever given) or for some other reason (a dim mismatch). Only the
+    # latter should borrow the known median: filling a vague mention with the full known amount
+    # assumes a dusting/brushing is the same size as the real addition, which inflated totals every
+    # time mom mentioned using a bit more later (confirmed live, 2026-12-20: "one cup" wheat flour
+    # + an unmeasured "a little bit" dusting -> 480 ml; "two tbsp" oil + two brushings -> 90 ml). A
+    # vague mention with no measure contributes nothing countable to the total.
+    filled = [
+        0.0 if (a is None and parts[i].quantity.to_taste) else (a if a is not None else filler)
+        for i, a in enumerate(amounts)
+    ]
     total_primary = sum(filled)
     fractions = [a / total_primary for a in filled] if total_primary > 0 else [1.0 / len(parts)] * len(parts)
     fractions = [round(min(1.0, max(0.0, f)), 4) for f in fractions]

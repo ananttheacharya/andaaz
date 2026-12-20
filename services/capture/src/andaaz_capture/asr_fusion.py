@@ -12,10 +12,10 @@ from andaaz_common import FusedTranscript, FusedWord, JevRouter, WitnessEnvelope
 
 _LOG = logging.getLogger(__name__)
 
-_INDIC_MIX = {"w4_saaras": 1.25, "w5_deepgram": 1.1, "w6_transcribe": 0.95, "w10_whisper": 0.9, "w0_captions": 0.7}
-_OTHER_INDIC = {"w4_saaras": 1.2, "w5_deepgram": 1.0, "w6_transcribe": 0.95, "w10_whisper": 0.9, "w0_captions": 0.7}
-_ENGLISH = {"w5_deepgram": 1.2, "w6_transcribe": 1.1, "w4_saaras": 0.95, "w10_whisper": 1.0, "w0_captions": 0.75}
-_NEUTRAL = {"w4_saaras": 1.0, "w5_deepgram": 1.0, "w6_transcribe": 1.0, "w10_whisper": 0.95, "w0_captions": 0.75}
+_INDIC_MIX = {"w4_saaras": 1.25, "w5_deepgram": 1.1, "w6_transcribe": 0.95, "w10_whisper": 0.9, "w11_gpu_asr": 1.15, "w0_captions": 0.7}
+_OTHER_INDIC = {"w4_saaras": 1.2, "w5_deepgram": 1.0, "w6_transcribe": 0.95, "w10_whisper": 0.9, "w11_gpu_asr": 1.05, "w0_captions": 0.7}
+_ENGLISH = {"w5_deepgram": 1.2, "w6_transcribe": 1.1, "w4_saaras": 0.95, "w10_whisper": 1.0, "w11_gpu_asr": 1.1, "w0_captions": 0.75}
+_NEUTRAL = {"w4_saaras": 1.0, "w5_deepgram": 1.0, "w6_transcribe": 1.0, "w10_whisper": 0.95, "w11_gpu_asr": 1.0, "w0_captions": 0.75}
 
 DEFAULT_WITNESS_PRIORS: dict[str, dict[str, float]] = {
     "hi": dict(_INDIC_MIX),

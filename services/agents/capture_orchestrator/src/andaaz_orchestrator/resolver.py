@@ -36,7 +36,12 @@ MIN_STRICT_RATIO = 85.0
 # Everyday English words a speech model writes when it renders Hinglish in English. They are a letter or
 # two from an ingredient ("turn" ~ "toor", "dine" ~ "dhaniya"?), so never fuzzy-match them.
 NO_FUZZY_WORDS = frozenset(
-    ["turn", "turns", "then", "than", "them", "they", "this", "that", "these", "those", "when", "what", "with", "till", "until", "into", "onto", "over", "make", "made", "take", "keep", "kept", "just", "very", "nice", "good", "well", "done", "side", "time", "also", "once", "more", "less", "same", "each", "both", "much", "some", "till", "heat", "high", "flame", "boil", "boils", "stir", "mix", "pour", "cook", "cooks", "serve", "wash", "dish", "bowl", "plate", "spoon", "cups", "glass", "lid", "water", "from", "your", "here", "there", "gets", "come", "comes", "goes", "look", "looks", "fine"]
+    ["turn", "turns", "then", "than", "them", "they", "this", "that", "these", "those", "when", "what", "with", "till", "until", "into", "onto", "over", "make", "made", "take", "keep", "kept", "just", "very", "nice", "good", "well", "done", "side", "time", "also", "once", "more", "less", "same", "each", "both", "much", "some", "till", "heat", "high", "flame", "boil", "boils", "stir", "mix", "pour", "cook", "cooks", "serve", "wash", "dish", "bowl", "plate", "spoon", "cups", "glass", "lid", "water", "from", "your", "here", "there", "gets", "come", "comes", "goes", "look", "looks", "fine",
+     # YouTube outro boilerplate ("hit the bell icon", "subscribe", "comment below") and bare
+     # qualifier words from a catalog canonical_name's parenthetical ("Breadcrumbs (plain / panko)",
+     # "Curd / plain yogurt"): real on their own, but only ever spoken as part of a longer phrase
+     # that already resolves correctly ("plain flour", "plain yogurt", "bell pepper").
+     "bell", "bells", "plain", "subscribe", "channel", "comment", "comments", "below", "icon", "notification", "notifications"]
 )
 
 # Generic words the catalog cannot settle on its own -> candidate ids in preference order.

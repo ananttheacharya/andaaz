@@ -169,6 +169,32 @@ def test_dry_run_never_touches_the_runtime() -> None:
         client.converse(messages=MESSAGES, model_id="astra")
 
 
+def test_runtime_never_passes_an_unknown_aws_profile(monkeypatch: pytest.MonkeyPatch) -> None:
+    """EC2 has no 'bharat-builds' profile (that's a developer's laptop config). Passing it to
+    boto3.Session anyway raises ProfileNotFound there, which every online call then swallowed as
+    a silent fallback to the deterministic draft -- this only exercises the real property, since
+    make_client()/FakeRuntime inject the client directly and never hit this code path."""
+    import boto3
+
+    calls: list[dict[str, Any]] = []
+
+    class FakeSession:
+        def __init__(self, profile_name: str | None = None, region_name: str | None = None) -> None:
+            calls.append({"profile_name": profile_name, "region_name": region_name})
+
+        @property
+        def available_profiles(self) -> list[str]:
+            return []  # no profiles configured, as on the EC2 box
+
+        def client(self, name: str, config: Any = None) -> object:
+            return object()
+
+    monkeypatch.setattr(boto3, "Session", FakeSession)
+    client = BedrockClient(Settings(_env_file=None, aws_profile="bharat-builds"))
+    assert client.runtime is not None
+    assert calls[-1] == {"profile_name": None, "region_name": client.settings.aws_region}
+
+
 # ───────────────────────────── converse ─────────────────────────────
 
 
@@ -251,42 +277,33 @@ def test_custom_schema_name_and_user_tools_merge_with_forced_choice() -> None:
     assert response.data == {"tier": "a"}
 
 
-def test_json_schema_with_reasoning_prefers_native_output_config_never_with_tool_config() -> None:
-    client, runtime, _ = make_client([text_response('{"tier": "nova_pro_low"}')])
-    response = client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort="medium")
-    assert response.data == {"tier": "nova_pro_low"}
-    call = runtime.converse_calls[0]
-    assert "toolConfig" not in call
-    assert call["outputConfig"] == {
-        "textFormat": {
-            "type": "json_schema",
-            "structure": {"jsonSchema": {"name": "emit", "schema": json.dumps(SCHEMA)}},
-        }
-    }
-    assert call["additionalModelRequestFields"]["reasoningConfig"]["maxReasoningEffort"] == "medium"
-
-
-def test_output_config_validation_error_falls_back_to_auto_tool() -> None:
-    client, runtime, ledger = make_client(
-        [client_error("ValidationException", "outputConfig is not supported"), tool_response({"tier": "x"})]
-    )
-    response = client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort="low")
-    assert response.data == {"tier": "x"}
-    first, second = runtime.converse_calls
-    assert "outputConfig" in first and "toolConfig" not in first
-    assert "outputConfig" not in second
-    assert second["toolConfig"]["toolChoice"] == {"auto": {}}
-    assert any("`emit` tool" in block["text"] for block in second["system"])
-    assert ledger.summary()["failed_calls"] == 1
-
-
-def test_high_reasoning_skips_native_output_config() -> None:
+@pytest.mark.parametrize("effort", ["low", "medium", "high"])
+def test_reasoning_never_uses_native_output_config(effort: str) -> None:
+    # outputConfig is rejected (ValidationException) by every model confirmed working in this
+    # account, at every reasoning effort -- trying it first would waste a Bedrock call on every
+    # such request, so it is never attempted (reported live, 2026-12-20).
     client, runtime, _ = make_client([tool_response({"tier": "h"})])
-    response = client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort="high")
+    response = client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort=effort)  # type: ignore[arg-type]
     call = runtime.converse_calls[0]
     assert response.data == {"tier": "h"}
     assert "outputConfig" not in call and call["toolConfig"]["toolChoice"] == {"auto": {}}
-    assert "temperature" not in call["inferenceConfig"]
+    assert ("temperature" in call["inferenceConfig"]) == (effort != "high")
+    assert ("maxTokens" in call["inferenceConfig"]) == (effort != "high")
+
+
+def test_reasoning_config_only_sent_to_nova2_models() -> None:
+    # Nova Pro v1 ("apac.amazon.nova-pro-v1:0") rejects additionalModelRequestFields.reasoningConfig
+    # outright ("reasoning config value is invalid") -- confirmed live, 2026-12-20. A non-Nova-2
+    # model id must get a plain forced-tool call, with no reasoningConfig and no maxTokens omission.
+    client, runtime, _ = make_client([tool_response({"tier": "x"})])
+    response = client.converse(
+        messages=MESSAGES, model_id="apac.amazon.nova-pro-v1:0", json_schema=SCHEMA, reasoning_effort="high"
+    )
+    assert response.data == {"tier": "x"}
+    call = runtime.converse_calls[0]
+    assert "additionalModelRequestFields" not in call
+    assert call["toolConfig"]["toolChoice"] == {"tool": {"name": "emit"}}
+    assert call["inferenceConfig"] == {"maxTokens": 4096, "temperature": 0.1}
 
 
 def test_json_in_text_extraction_is_the_last_resort() -> None:
@@ -304,17 +321,17 @@ def test_json_in_text_extraction_is_the_last_resort() -> None:
 
 
 def test_json_extraction_failure_raises_after_all_modes() -> None:
-    client, runtime, _ = make_client([text_response("no json here")] * 3)
+    client, runtime, _ = make_client([text_response("no json here")] * 2)
     with pytest.raises(JsonExtractionError):
         client.converse(messages=MESSAGES, json_schema=SCHEMA)
-    assert len(runtime.converse_calls) == 3
-    kinds = ["toolConfig" in c for c in runtime.converse_calls], ["outputConfig" in c for c in runtime.converse_calls]
-    assert kinds == ([True, False, False], [False, True, False])
+    assert len(runtime.converse_calls) == 2
+    kinds = ["toolConfig" in c for c in runtime.converse_calls]
+    assert kinds == [True, False]
 
 
 def test_validation_error_in_every_mode_is_raised() -> None:
     cfg = Settings(_env_file=None, nova_pro_fallback_to_lite=False)
-    client, _, _ = make_client([client_error("ValidationException", "nope")] * 3, settings=cfg)
+    client, _, _ = make_client([client_error("ValidationException", "nope")] * 2, settings=cfg)
     with pytest.raises(ClientError):
         client.converse(messages=MESSAGES, json_schema=SCHEMA)
 
@@ -404,7 +421,7 @@ def test_validation_exception_unrelated_to_model_tries_other_json_modes_first() 
     response = client.converse(messages=MESSAGES, json_schema=SCHEMA)
     assert response.model_id == PRO and response.data == {"tier": "t"}
     assert [c["modelId"] for c in runtime.converse_calls] == [PRO, PRO]
-    assert "outputConfig" in runtime.converse_calls[1]
+    assert "outputConfig" not in runtime.converse_calls[1] and "toolConfig" not in runtime.converse_calls[1]
 
 
 def test_fallback_can_be_disabled() -> None:

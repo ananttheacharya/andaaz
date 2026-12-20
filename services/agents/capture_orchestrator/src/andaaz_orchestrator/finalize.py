@@ -361,7 +361,9 @@ def apply_final(
             used_ids.add(base.id)
         ing = base.model_copy(deep=True)
         if name and base.id in old:
-            ing.name = old[base.id].name  # keep the catalog's name for a known ingredient
+            # A page's own words ("ground black pepper") over the catalog's ("Whole black peppercorns");
+            # for her speech the catalog name is the cleaner one.
+            ing.name = name[:1].upper() + name[1:] if written else old[base.id].name
         ing.optional = bool(item.get("optional"))
         ing.quantity = _quantity(ing, item, quote, vocab, parser, catalog, notes)
         if quote and base.id in old and _grounded(quote, vocab):

@@ -29,7 +29,7 @@ shorts (whose captions or descriptions contain the recipe) used as labelled data
   `AWS_REGION=us-east-1`, `ANDAAZ_STORAGE_BACKEND=s3`, `ANDAAZ_MEDIA_BUCKET`, `ANDAAZ_BUCKET_OWNER`.
 - Check first: `uv run python -c "import boto3; print(boto3.client('sts').get_caller_identity()['Arn'])"`.
 
-**The account is Parth's AWS project 926663363479, locked to Sydney (`ap-southeast-2`), Free plan.**
+**The account is Parth's AWS project <account-id>, locked to Sydney (`ap-southeast-2`), Free plan.**
 Every other region is denied, so the `us-east-1` values above are out of date (it was the region lock,
 not an SCP aimed at Polly). On the Free plan, Transcribe and Bedrock are unavailable until Parth upgrades
 the project to the Paid plan. Nobody can edit the project's SCPs, and nobody should widen IAM to work
@@ -40,7 +40,7 @@ Checked from this cloud session in `ap-southeast-2` with the `MadhavClaude` key 
 |---|---|
 | `sts:GetCallerIdentity` | works |
 | `polly:SynthesizeSpeech`, Kajal neural, `hi-IN` | **works** |
-| `s3:CreateBucket` `andaaz-media-926663363479-ap-southeast-2` | denied: no identity-based policy allows it; bucket not created |
+| `s3:CreateBucket` `andaaz-media-<account-id>-ap-southeast-2` | denied: no identity-based policy allows it; bucket not created |
 | `transcribe:ListTranscriptionJobs` / `ListVocabularies` | denied: no identity-based policy allows it |
 | `bedrock:InvokeModel` `global.amazon.nova-2-lite-v1:0` | denied: no identity-based policy allows it |
 
@@ -49,7 +49,7 @@ So for this key, Polly is the only real AWS service. S3, Transcribe and Bedrock 
 would then still need the Paid plan.
 
 **Rechecked later the same evening, after Parth added the IAM policy:** S3 works (bucket
-`andaaz-media-926663363479-ap-southeast-2` created; put, get and delete ok) and Polly works. Transcribe is
+`andaaz-media-<account-id>-ap-southeast-2` created; put, get and delete ok) and Polly works. Transcribe is
 now an explicit deny from SCP `p-azo520hl`, and Bedrock (`global.amazon.nova-2-lite-v1:0`,
 `apac.amazon.nova-pro-v1:0`, `amazon.titan-embed-text-v2:0`) returns `ValidationException: Operation not
 allowed`. Both are the Free plan: only the Paid-plan upgrade unblocks them.
@@ -98,7 +98,7 @@ open-source Whisper model (`openai/whisper-small`) in AWS's Hugging Face inferen
 witness: ROVER fusion weights it at 0.9 for Hindi/Hinglish and 1.0 for English. Opt in with
 `ANDAAZ_ENABLE_WHISPER=1` (endpoint name `ANDAAZ_SM_WHISPER_ENDPOINT`, default `andaaz-whisper`).
 
-    python -m andaaz_capture.whisper_endpoint deploy --role-arn arn:aws:iam::926663363479:role/AndaazSageMakerRole
+    python -m andaaz_capture.whisper_endpoint deploy --role-arn arn:aws:iam::<account-id>:role/AndaazSageMakerRole
     python -m andaaz_capture.whisper_endpoint test clip.flac
     python -m andaaz_capture.whisper_endpoint delete
 
@@ -117,7 +117,7 @@ voice-over of masala chai over a test video (W10 + W7, offline builder, no Bedro
 ingredients with the right amounts in 35 s. Fixed on the way: "turn" was fuzzy-matched to toor dal (now
 everyday English words never fuzzy-match), "tea powder" is now a tea_leaves synonym, and AWS clients fall
 back to env keys when the `bharat-builds` profile doesn't exist. The endpoint was **deleted** after the
-test, as Parth asked: redeploy with `--role-arn arn:aws:iam::926663363479:role/AndaazSageMakerExecutionRole`.
+test, as Parth asked: redeploy with `--role-arn arn:aws:iam::<account-id>:role/AndaazSageMakerExecutionRole`.
 
 Probe after Parth's changes: **Rekognition DetectLabels/DetectText work** (it read "HALDI 1 TSP" off a test
 image); Translate and Comprehend are PLAN-blocked.
@@ -128,7 +128,7 @@ Rekognition DetectLabels on keyframes is the candidate if IAM is added and the p
 
 ## Speech accuracy on AWS and the demo path (2026-12-20 early)
 
-`ANDAAZ_MEDIA_BUCKET=andaaz-media-926663363479-ap-southeast-2 uv run python -m andaaz_eval.voice_eval`
+`ANDAAZ_MEDIA_BUCKET=andaaz-media-<account-id>-ap-southeast-2 uv run python -m andaaz_eval.voice_eval`
 (endpoint up first). Polly Kajal reads each fixture's script, W10 hears it on SageMaker, the rule-based
 builder makes the recipe. The Indic scripts are hand-written in Devanagari (`eval/fixtures/devanagari/`)
 so Kajal's Hindi voice reads natural Hindi/Marathi. Clean studio speech, so treat these as upper bounds.
@@ -154,7 +154,7 @@ so Kajal's Hindi voice reads natural Hindi/Marathi. Clean studio speech, so trea
 
 **Demo path, all on AWS without Bedrock** (checked end to end):
 
-    uv run python -m andaaz_capture.whisper_endpoint deploy --role-arn arn:aws:iam::926663363479:role/AndaazSageMakerExecutionRole
+    uv run python -m andaaz_capture.whisper_endpoint deploy --role-arn arn:aws:iam::<account-id>:role/AndaazSageMakerExecutionRole
     ANDAAZ_API_MOCK=0 ANDAAZ_API_NO_BEDROCK=1 ANDAAZ_ENABLE_WHISPER=1 ANDAAZ_ENABLE_POLLY=1 \
       AWS_REGION=ap-southeast-2 ANDAAZ_STORAGE_BACKEND=local uv run uvicorn tools.api:app --port 8000
     # ...demo...

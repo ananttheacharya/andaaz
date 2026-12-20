@@ -214,6 +214,23 @@ def _steps(x: Any) -> list[str]:
     return []
 
 
+def _recipe_yield(page: str) -> str | None:
+    """The schema.org Recipe's yield ("4", "4 servings", ["4", "4 servings"]) as text, if the page has one."""
+    for block in re.findall(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", page, re.S | re.I):
+        try:
+            data = json.loads(block)
+        except ValueError:
+            continue
+        for node in _walk(data):
+            kinds = node.get("@type")
+            if "Recipe" in (kinds if isinstance(kinds, list) else [kinds]):
+                y = node.get("recipeYield")
+                y = next((v for v in y if re.search(r"\d", str(v))), None) if isinstance(y, list) else y
+                if y is not None and re.search(r"\d", str(y)):
+                    return str(y)
+    return None
+
+
 def _strip_notes(line: str) -> str:
     """'2 tablespoon ghee ( or oil or butter)' -> '2 tablespoon ghee': bracketed notes hold alternatives
     ('or oil'), translations ('(jeera)') and 'optional', which read as extra ingredients."""
@@ -296,8 +313,15 @@ def _run(capture_id: str) -> None:
         extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if (NO_BEDROCK or NOVA_TEXT_ONLY) else {}
         page = _dir(capture_id) / "page.html"
         if not video.exists() and (page.exists() or not _is_video_link(url)):  # a recipe web page: build from its text
-            title, text = _recipe_text(page.read_text("utf-8", errors="replace") if page.exists() else _fetch_page(url))
-            record.setdefault("dish_hint", title)
+            page_html = page.read_text("utf-8", errors="replace") if page.exists() else _fetch_page(url)
+            title, text = _recipe_text(page_html)
+            # The page names the dish and its servings; she isn't asked either (app sends neither).
+            if not record.get("dish_hint"):
+                record["dish_hint"] = title
+            if not record.get("servings"):
+                record["servings"] = _recipe_yield(page_html)
+            with _lock:
+                _save(capture_id, {**_record(capture_id), "dish_hint": record["dish_hint"], "servings": record["servings"]})
             source, extra = None, {"preloaded_witnesses": {}, "transcript_override": text, "modality_override": "audio_only"}
         result = run_capture_pipeline(
             source, out_dir=_dir(capture_id) / "bundle", catalog=_catalog,

@@ -196,9 +196,11 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
             })
         } }
         composable(Routes.WEB) { BackBar(onBack = { nav.popBackStack() }) {
-            WebPageScreen(webUrl, onUse = { page, title, shownUrl ->
-                draft[0] = CaptureDraft(sourceUrl = shownUrl, page = page, dishHint = title?.substringBefore(" | ")?.trim())
-                nav.navigate(Routes.FINISH) { popUpTo(Routes.HOME) }
+            WebPageScreen(webUrl, onUse = { page, photo, shownUrl ->
+                // The page has the dish name, servings and a photo: nothing to ask her, straight home.
+                val d = CaptureDraft(sourceUrl = shownUrl, page = page, finalPhoto = photo)
+                scope.launch { repository.submitCapture(d) }
+                nav.popBackStack(Routes.HOME, inclusive = false)
             })
         } }
         composable(Routes.FINISH) { BackBar(onBack = { nav.popBackStack() }) { PermissionGate {

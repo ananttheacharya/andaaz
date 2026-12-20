@@ -33,8 +33,11 @@ import app.andaaz.ui.theme.AndaazColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import org.json.JSONTokener
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 
 /** Largest page the server accepts (tools/api.py MAX_PAGE_BYTES). */
 private const val MAX_PAGE_BYTES = 5_000_000
@@ -46,7 +49,7 @@ private const val MAX_PAGE_BYTES = 5_000_000
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun WebPageScreen(url: String, onUse: (page: File, title: String?, url: String) -> Unit) {
+fun WebPageScreen(url: String, onUse: (page: File, photo: File?, url: String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var progress by remember { mutableIntStateOf(0) }
@@ -92,18 +95,22 @@ fun WebPageScreen(url: String, onUse: (page: File, title: String?, url: String) 
                 if (busy) return@click
                 busy = true
                 failed = false
-                // The page as it is on screen now, after its scripts ran (recipe data included).
-                view.evaluateJavascript("document.documentElement.outerHTML") { result ->
-                    val html = runCatching { JSONTokener(result).nextValue() as? String }.getOrNull()
-                    if (html.isNullOrBlank()) { busy = false; failed = true; return@evaluateJavascript }
-                    val title = view.title
+                // The page as it is on screen now, after its scripts ran (recipe data included), and the
+                // picture the site shares it with, which becomes the recipe's photo.
+                view.evaluateJavascript(PAGE_JS) { result ->
+                    val page = runCatching { JSONObject(JSONTokener(result).nextValue() as String) }.getOrNull()
+                    val html = page?.optString("html").orEmpty()
+                    if (html.isBlank()) { busy = false; failed = true; return@evaluateJavascript }
+                    val image = page?.optString("image")?.takeIf { it.startsWith("http") }
                     val shownUrl = view.url ?: url
                     scope.launch {
-                        val file = withContext(Dispatchers.IO) {
+                        val stamp = System.currentTimeMillis()
+                        val (file, photo) = withContext(Dispatchers.IO) {
                             val bytes = html.toByteArray().let { if (it.size > MAX_PAGE_BYTES) it.copyOf(MAX_PAGE_BYTES) else it }
-                            File(context.filesDir, "page_${System.currentTimeMillis()}.html").apply { writeBytes(bytes) }
+                            File(context.filesDir, "page_$stamp.html").apply { writeBytes(bytes) } to
+                                image?.let { downloadImage(it, File(context.filesDir, "photo_$stamp.jpg")) }
                         }
-                        onUse(file, title, shownUrl)
+                        onUse(file, photo, shownUrl)
                     }
                 }
             },
@@ -112,7 +119,37 @@ fun WebPageScreen(url: String, onUse: (page: File, title: String?, url: String) 
     }
 }
 
-private val VIDEO_HOSTS = listOf("youtube.com", "youtu.be", "instagram.com", "facebook.com", "fb.watch", "vimeo.com", "dailymotion.com")
+private const val PAGE_JS = "JSON.stringify({html: document.documentElement.outerHTML, " +
+    "image: (document.querySelector('meta[property=\"og:image\"]') || {}).content || null})"
+
+/** The page's share picture, or null: a photo is nice to have, never worth failing the import. */
+private fun downloadImage(link: String, dest: File): File? = runCatching {
+    val conn = URL(link).openConnection() as HttpURLConnection
+    conn.connectTimeout = 10_000
+    conn.readTimeout = 15_000
+    try {
+        if (conn.responseCode != 200 || conn.contentType?.startsWith("image/") != true) return null
+        conn.inputStream.use { input ->
+            dest.outputStream().use { out ->
+                val buf = ByteArray(64 * 1024)
+                var total = 0L
+                while (true) {
+                    val n = input.read(buf).takeIf { it >= 0 } ?: break
+                    total += n
+                    if (total > MAX_PHOTO_BYTES) { dest.delete(); return null }
+                    out.write(buf, 0, n)
+                }
+            }
+        }
+        dest
+    } finally {
+        conn.disconnect()
+    }
+}.getOrNull()
+
+private const val MAX_PHOTO_BYTES = 8_000_000
+
+private val VIDEO_HOSTS =listOf("youtube.com", "youtu.be", "instagram.com", "facebook.com", "fb.watch", "vimeo.com", "dailymotion.com")
 
 /** Video links go to the server as before; anything else is a recipe page she opens here (same list as tools/api.py). */
 fun isVideoLink(url: String): Boolean {

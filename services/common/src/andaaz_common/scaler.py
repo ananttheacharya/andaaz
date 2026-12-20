@@ -226,6 +226,30 @@ def round_kitchen_qty(value: float, unit: str) -> tuple[float, str]:
     return rounded, f"{_plain(rounded)} {unit}"
 
 
+def promote_spoon_unit(value: float, unit: str) -> tuple[float, str, str]:
+    """Step a big spoon count up to the unit a cook would actually reach for.
+
+    A large batch pushes small-spoon amounts past what anyone measures spoon by spoon
+    ("40 tbsp" of something): once it clears a full tbsp or cup, step up to tbsp or cup and
+    re-round there. "tsp"/"tbsp"/"cup" have a true 1:3 and 1:16 ratio (``quantities.py``'s
+    ``ml_nominal``), so this never approximates. "chammach" (a generic, ambiguous spoon
+    size) is deliberately left out -- it has no such exact ratio to tbsp/cup. The
+    thresholds (12 tsp, 16 tbsp) sit well above anything :func:`round_kitchen_qty` would
+    round a small recipe's amount to on its own (e.g. it leaves "7 tsp" alone), so this is
+    kept separate rather than folded into that function: its contract is that the returned
+    value stays expressed in the unit passed in, which promotion would break for any caller
+    that relies on it (see the idempotency test in ``test_common_scaler.py``). Returns
+    ``(value, unit, text)`` in whichever unit it ends up as.
+    """
+    if unit == "tsp" and value >= 12:
+        return promote_spoon_unit(round_kitchen_qty(value / 3, "tbsp")[0], "tbsp")
+    if unit == "tbsp" and value >= 16:
+        rounded, text = round_kitchen_qty(value / 16, "cup")
+        return rounded, "cup", text
+    rounded, text = round_kitchen_qty(value, unit)
+    return rounded, unit, text
+
+
 def render_in_utensils(
     ml: float, user_utensils: list[UserUtensil], *, preferred_class: str | None = None
 ) -> str | None:
@@ -290,6 +314,10 @@ def _meta_for(ingredient_meta: dict[str, dict] | None, ingredient_id: str, catal
 
 def _standard_display(value: float | None, unit: str | None, g: float | None, ml: float | None, count: float | None) -> str | None:
     if value is not None and unit:
+        if unit in ("tsp", "tbsp"):
+            # Same promotion as fmt_quantity (orchestrator.py), so the ingredient list never
+            # disagrees with its own step text on a big batch ("40 tbsp" vs "2½ cups").
+            return promote_spoon_unit(value, unit)[2]
         return round_kitchen_qty(value, unit)[1]
     if g is not None:
         return round_kitchen_qty(g, "g")[1]

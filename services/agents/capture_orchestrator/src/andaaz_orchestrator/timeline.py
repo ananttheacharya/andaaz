@@ -1380,7 +1380,7 @@ def _dish_prior(
         if fused.conflict or fused.median is None:
             continue
         first_pass[track.key] = fused
-    estimates: list[tuple[float, float]] = []
+    estimates: list[tuple[float, float, str]] = []
     anchor_k: float | None = None
     for target, rng in prior.ranges.items():
         fused = first_pass.get(target)
@@ -1398,21 +1398,34 @@ def _dish_prior(
         if target == prior.anchor_id or (prior.anchor_id and _family_match([target], prior.anchor_id)):
             anchor_k = ratio
         weight = 1.0 / (fused.sigma_log ** 2 + 0.15 ** 2)
-        estimates.append((math.log(ratio), weight))
+        estimates.append((math.log(ratio), weight, rng.dim))
     if anchor_k is not None:
         prior.k, prior.k_source = anchor_k, "anchor"
     elif estimates:
-        estimates.sort()
-        total = sum(w for _, w in estimates)
+        # Liquid volume (water, milk, stock...) is the batch-size signal a cook actually goes
+        # by -- "a cup of tea is 250-300 ml" -- and it is measured in amounts large enough that
+        # a transcription slip moves it by a few percent, not by 10x. A spice or seasoning
+        # measured in single-digit grams or a pod count has a narrow typical_ratios range, so
+        # the same absolute ASR error (e.g. "dedh" 1.5 misheard as a bigger number) turns into a
+        # huge ratio there; letting that alone set the whole dish's batch multiplier is how one
+        # misheard spice amount turns a 2-serving chai into a 24-36 serving one. Prefer the ml
+        # (liquid) estimates when there are any; fall back to everything otherwise.
+        liquid = [(lr, w) for lr, w, dim in estimates if dim == "ml"]
+        pool = liquid or [(lr, w) for lr, w, _ in estimates]
+        pool.sort()
+        total = sum(w for _, w in pool)
         acc = 0.0
-        for log_ratio, w in estimates:
+        for log_ratio, w in pool:
             acc += w
             if acc >= total / 2:
-                prior.k, prior.k_source = math.exp(log_ratio), f"weighted_median_{len(estimates)}"
+                source = "weighted_median_ml" if liquid else "weighted_median_all"
+                prior.k, prior.k_source = math.exp(log_ratio), f"{source}_{len(pool)}"
                 break
     elif servings_hint and prior.servings_base_dish:
         prior.k, prior.k_source = servings_hint / prior.servings_base_dish, "servings_hint"
-    prior.k = max(0.1, min(12.0, prior.k))
+    # A home cook filming one demo is not batching for a hall; a 6x pot is already generous and
+    # keeps one bad estimate from inflating "serves 2" into "serves 36" (see above).
+    prior.k = max(0.1, min(6.0, prior.k))
     for rng in prior.ranges.values():
         rng.lo, rng.hi = rng.raw_lo * prior.k, rng.raw_hi * prior.k
 

@@ -54,6 +54,7 @@ from andaaz_common.models import (
     WitnessProvenance,
     validate_recipe_graph,
 )
+from andaaz_common.scaler import promote_spoon_unit, round_kitchen_qty
 
 from .checks_compiler import compile_step_checks
 from .fusion import FusedQuantity, fuse_grain_prep, fuse_ingredient_quantity, sum_split_quantities
@@ -109,7 +110,7 @@ _COOK_WORDS = frozenset(
 _ASSEMBLE_WORDS = frozenset(["garnish", "toss", "tossed", "assemble", "mix", "mixed", "finish"])
 _REST_WORDS = frozenset(["rest", "resting", "ferment", "fermented", "overnight"])
 _HERB_CATEGORIES = frozenset({"herb", "herbs", "garnish", "leafy_green", "leaves", "aromatic_leaf"})
-_FRACTIONS = {0.25: "¼", 0.5: "½", 0.75: "¾", 0.33: "⅓", 0.67: "⅔"}
+_FRACTIONS = {0.125: "⅛", 0.25: "¼", 0.5: "½", 0.75: "¾", 0.33: "⅓", 0.67: "⅔"}
 _UNIT_LABELS = {
     "chammach": "chammach (spoon)", "tbsp": "tbsp", "tsp": "tsp", "katori": "katori", "cup": "cup", "l": "litre",
     "ml": "ml", "g": "g", "kg": "kg", "chutki": "pinch", "pinch": "pinch", "dhaar": "drizzle", "mutthi": "mutthi (fistful)",
@@ -263,7 +264,13 @@ def fmt_number(value: float | None) -> str:
 
 
 def fmt_quantity(q: Quantity) -> str:
-    """Kitchen-readable amount, e.g. ``"1 cup (~240 ml)"``, ``"2"``, ``"to taste"``."""
+    """Kitchen-readable amount, e.g. ``"1 cup (~240 ml)"``, ``"2"``, ``"to taste"``.
+
+    Amounts snap to what a cook can actually measure (quarter/half spoons, crisp grams and
+    ml) with :func:`round_kitchen_qty` -- the same rounding already used for the ingredient
+    list's ``quantity.display`` -- rather than a plain decimal, which after a non-linear
+    scale-up/down easily lands on something unmeasurable like "0.234 tsp" or "1.4 tbsp".
+    """
     if q.value is None and q.ml is None and q.g is None and q.count is None:
         return "to taste" if q.to_taste else "some"
     unit = q.unit or ""
@@ -272,12 +279,24 @@ def fmt_quantity(q: Quantity) -> str:
     if unit in ("piece", "kali", "") and (q.count or q.value):
         n = q.count or q.value
         return fmt_number(round(n) if n >= 2 else n)  # nobody adds 5.2 cardamom pods
+    value = q.value
+    if value is not None and unit in ("tsp", "tbsp", "chammach") and 0 < value < 0.09375:
+        return "a pinch"  # too little for even an eighth-spoon
+    if value is not None and value > 0 and unit in ("tsp", "tbsp"):
+        # A big batch's spoon count steps up to a bigger unit a cook would actually reach
+        # for ("40 tbsp" -> "2½ cups"); promote_spoon_unit's text already names whichever
+        # unit that ends up being, so it is used as-is rather than rebuilt below under the
+        # original (possibly now wrong) unit label.
+        text = promote_spoon_unit(value, unit)[2]
+        return f"{text} (~{fmt_number(q.ml)} ml)" if q.ml else text
+    if value is not None and value > 0 and unit not in ("", "piece", "kali"):
+        value = round_kitchen_qty(value, unit)[0]
     if unit in ("ml", "g"):
-        return f"{fmt_number(q.value)} {unit}"
+        return f"{fmt_number(value)} {unit}"
     label = _UNIT_LABELS.get(unit, unit)
-    text = f"{fmt_number(q.value)} {label}".strip()
+    text = f"{fmt_number(value)} {label}".strip()
     if unit in ("chutki", "pinch", "dhaar"):
-        return f"a {label}" if (q.value or 1) == 1 else text
+        return f"a {label}" if (value or 1) <= 1 else text
     if unit in ("inch", "cm", "kg") and q.g:
         text += f" (~{fmt_number(q.g)} g)"
     elif q.ml and unit not in ("l",):

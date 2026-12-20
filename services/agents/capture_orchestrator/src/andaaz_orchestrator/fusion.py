@@ -765,7 +765,17 @@ def sum_split_quantities(parts: Sequence[FusedQuantity]) -> tuple[Quantity, list
     amounts: list[float | None] = [(_part_amount(p, primary) if primary else None) for p in parts]
     known = [a for a in amounts if a is not None]
     filler = sorted(known)[len(known) // 2] if known else 1.0
-    filled = [a if a is not None else filler for a in amounts]
+    # A part has no amount here either because it's genuinely vague ("a little bit of wheat flour"
+    # for dusting -- no measure was ever given) or for some other reason (a dim mismatch). Only the
+    # latter should borrow the known median: filling a vague mention with the full known amount
+    # assumes a dusting/brushing is the same size as the real addition, which inflated totals every
+    # time mom mentioned using a bit more later (confirmed live, 2026-12-20: "one cup" wheat flour
+    # + an unmeasured "a little bit" dusting -> 480 ml; "two tbsp" oil + two brushings -> 90 ml). A
+    # vague mention with no measure contributes nothing countable to the total.
+    filled = [
+        0.0 if (a is None and parts[i].quantity.to_taste) else (a if a is not None else filler)
+        for i, a in enumerate(amounts)
+    ]
     total_primary = sum(filled)
     fractions = [a / total_primary for a in filled] if total_primary > 0 else [1.0 / len(parts)] * len(parts)
     fractions = [round(min(1.0, max(0.0, f)), 4) for f in fractions]

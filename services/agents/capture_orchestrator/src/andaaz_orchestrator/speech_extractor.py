@@ -48,6 +48,7 @@ from .lexicon import (
     PREP_PHRASES,
     RINSE_WORDS,
     SEASON_WORDS,
+    SERVING_SUGGESTION_RE,
     STOPWORDS,
     TECHNIQUE_STEMS,
     TIP_MARKERS,
@@ -592,6 +593,7 @@ def extract_speech(
     result.dish_candidates = _dish_candidates(catalog, dish_hint, all_words)
     result.mentions = [m for m in result.mentions if not (m.unknown and _is_dish_name(catalog, m.name))]
     result.mentions = _drop_dish_name_words(catalog, result)
+    result.mentions = _drop_serving_suggestions(result)
     return result
 
 
@@ -1108,6 +1110,39 @@ def _drop_dish_name_words(catalog: CatalogStore, result: SpeechExtraction) -> li
             continue
         kept.append(m)
     return kept
+
+
+_SERVING_LIST_LOOKAHEAD = 6
+
+
+def _drop_serving_suggestions(result: SpeechExtraction) -> list[SpeechMention]:
+    """"These go well with curd or raita": what a dish is served alongside is not an ingredient.
+
+    Reproduced live, 2026-12-20: a paratha recipe's closing "these go very very well with any
+    curries, dal, vegetables, curd or just a simple raita" resolved "curd" as a real catalog
+    ingredient (it is one) and added it to the recipe, even though nothing was ever added. The
+    comma-separated list that follows the trigger phrase is split into its own one- or two-word
+    clauses (_sentences() splits on commas too, by design, so this can't be matched at the
+    "sentence" level either) -- so once a clause matches, every clause right after it is also
+    covered, up to the next real action (an add/measure verb, a technique or a heat cue) or a
+    bounded number of clauses, whichever comes first, so an unrelated later instruction with its
+    own ingredient is never swept in. Only mentions that were never actually added or measured are
+    dropped.
+    """
+    clauses = result.clauses
+    drop_idx: set[int] = set()
+    for i, c in enumerate(clauses):
+        if not SERVING_SUGGESTION_RE.search(" ".join(c.tokens)):
+            continue
+        drop_idx.add(c.index)
+        for nxt in clauses[i + 1 : i + 1 + _SERVING_LIST_LOOKAHEAD]:
+            if nxt.add_verb or nxt.measure_verb or nxt.techniques or nxt.heat:
+                break
+            drop_idx.add(nxt.index)
+    if not drop_idx:
+        return result.mentions
+    return [m for m in result.mentions if not (m.clause_index in drop_idx and not m.add_verb
+                                                and not m.has_quantity)]
 
 
 def _is_dish_name(catalog: CatalogStore, name: str) -> bool:

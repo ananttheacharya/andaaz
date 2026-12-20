@@ -237,6 +237,16 @@ def _phrase_tuple(phrases: Iterable[str]) -> tuple[tuple[str, ...], ...]:
     return tuple(sorted((p for p in out if p), key=len, reverse=True))
 
 
+_GAP = r"(?:\s+\w+){0,3}"
+SERVING_SUGGESTION_RE = re.compile(
+    r"\bgo(?:es)?" + _GAP + r"\s+(?:well|good)\s+with\b"
+    r"|\bpairs?" + _GAP + r"\s+well\s+with\b"
+    r"|\bserved?" + _GAP + r"\s+with\b"
+    r"|\benjoy(?:ed)?" + _GAP + r"\s+with\b"
+    r"|\btastes?" + _GAP + r"\s+(?:great|good)\s+with\b"
+)
+
+
 VAGUE_PHRASES: dict[VagueKind, tuple[tuple[str, ...], ...]] = {
     "to_taste": _phrase_tuple(_VAGUE_TO_TASTE),
     "small": _phrase_tuple(_VAGUE_SMALL),

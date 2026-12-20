@@ -88,3 +88,26 @@ def test_knead_rest_roll_clauses_get_their_technique(catalog: CatalogStore) -> N
     assert "goondhna" in hindi_techniques
     assert "rest_dough" in hindi_techniques
     assert "belna_roll" in hindi_techniques
+
+
+def test_what_a_dish_is_served_with_is_not_an_ingredient(catalog: CatalogStore) -> None:
+    # Reproduced live, 2026-12-20 (real paratha transcript): a closing "these go very very well
+    # with any curries, dal, vegetables, curd or just a simple raita" resolved "curd" as a real
+    # catalog ingredient (it is one) and added it to the recipe, even though nothing was added --
+    # the clause has no add_verb and no measure_verb at all. The comma list after the trigger
+    # phrase splits into its own one-word clauses, so the fix has to look past the clause that
+    # matched, not just filter that one clause.
+    def names(text: str) -> list[str]:
+        return [m.name for m in extract_speech(text, catalog=catalog).mentions]
+
+    text = ("these go very very well with any curries, dal, vegetables, curd or just a simple raita. "
+            "But they taste even more delicious just by themselves as well.")
+    assert names(text) == []
+
+    # A real add right before or after a pairing mention must still survive.
+    assert names("add 2 tsp of jeera to the dough; it goes well with curd.") == ["Cumin seeds"]
+    assert names("this goes well with curd and raita. now add 2 tsp of turmeric and cook "
+                 "for 5 minutes.") == ["Turmeric powder"]
+    # "with" is common in genuine add instructions and must not be caught by this on its own.
+    assert set(names("mix the flour with water and knead well.")) == {"Water"}
+    assert set(names("add turmeric along with salt and stir.")) == {"Turmeric powder", "Salt"}

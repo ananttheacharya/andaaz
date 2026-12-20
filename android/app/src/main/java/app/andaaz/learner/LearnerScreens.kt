@@ -46,7 +46,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.andaaz.R
@@ -145,7 +144,7 @@ fun ClassicRecipeScreen(base: Recipe, repository: AndaazRepository, onCook: (Rec
                         Text(step.instruction, style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Text)
                         step.momQuote?.let {
                             Spacer(Modifier.height(4.dp))
-                            Text("“$it”", style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, color = AndaazColors.Sub)
+                            Text(stringResource(R.string.mom_said, it), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
                         }
                         val meta = listOfNotNull(step.expectedS?.let(::approx), step.heat?.takeIf { it in setOf("low", "medium", "high") }?.let { stringResource(R.string.flame, it.replaceFirstChar(Char::uppercase)) })
                         if (meta.isNotEmpty() || (recipe.video != null && step.startS != null)) {

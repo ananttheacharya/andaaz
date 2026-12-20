@@ -103,6 +103,7 @@ import app.andaaz.ui.components.Chip
 import app.andaaz.ui.components.FramePicture
 import app.andaaz.ui.components.QuietButton
 import app.andaaz.ui.theme.AndaazColors
+import app.andaaz.ui.theme.DarkWhileShown
 import app.andaaz.vision.OvalN
 import app.andaaz.vision.VisionAnalyzer
 import app.andaaz.vision.VisionEngine
@@ -126,6 +127,7 @@ fun LiveCookScreen(
     stepVoice: suspend () -> Map<String, String> = { emptyMap() },
     onFinished: (cookedMs: Long) -> Unit,
 ) {
+    DarkWhileShown()
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val camera = remember { CameraController(context) }

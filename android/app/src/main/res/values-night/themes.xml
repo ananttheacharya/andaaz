@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Andaaz" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/andaaz_bg</item>
+        <item name="android:statusBarColor">@color/andaaz_bg</item>
+        <item name="android:navigationBarColor">@color/andaaz_bg</item>
+    </style>
+    <color name="andaaz_bg">#FF17110C</color>
+    <color name="saffron">#FFE7B04F</color>
+</resources>

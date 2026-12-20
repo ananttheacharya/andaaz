@@ -2,6 +2,7 @@ package app.andaaz
 
 import android.content.Intent
 import android.net.Uri
+import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -10,7 +11,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -51,6 +51,7 @@ import app.andaaz.ui.screens.RecordScreen
 import app.andaaz.ui.screens.SignInScreen
 import app.andaaz.ui.screens.WelcomeScreen
 import app.andaaz.learner.CookApp
+import app.andaaz.ui.theme.AndaazColors
 import app.andaaz.ui.theme.AndaazTheme
 import app.andaaz.voice.rememberSpeaker
 import app.andaaz.voice.rememberVoiceInput
@@ -67,8 +68,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Dark theme on any system setting: light status-bar icons.
-        enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        // Light or dark follows the phone; AndaazTheme sets the status-bar icons to match (camera screens stay dark).
+        AndaazColors.systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        enableEdgeToEdge()
         setContent {
             AndaazTheme {
                 Surface(Modifier.fillMaxSize().safeDrawingPadding()) {

@@ -647,6 +647,103 @@ def _rebuild_from_words(capture_id: str, words: str) -> None:
         _save(capture_id, record)
 
 
+# ───────────────────────────── sharing (docs/share-links.md) ─────────────────────────────
+
+_shares: dict[str, tuple[str, bool]] | None = None  # token -> (recipe id, still active)
+
+
+def _share_index() -> dict[str, tuple[str, bool]]:
+    """Token lookup, rebuilt from the capture.json files on first use; call with _lock held."""
+    global _shares
+    if _shares is None:
+        _shares = {}
+        for folder in DATA.iterdir() if DATA.exists() else []:
+            path = folder / "capture.json"
+            if not path.exists():
+                continue
+            record = json.loads(path.read_text("utf-8"))
+            for token in record.get("revoked_tokens") or []:
+                _shares[token] = (folder.name, False)
+            if (record.get("share") or {}).get("token"):
+                _shares[record["share"]["token"]] = (folder.name, True)
+    return _shares
+
+
+def _share_url(request: Request, token: str) -> str:
+    base = os.environ.get("ANDAAZ_PUBLIC_BASE") or str(request.base_url)
+    return f"{base.rstrip('/')}/r/{token}"
+
+
+def _resolve(token: str) -> str:
+    """Recipe id for an active token; 404 unknown, 410 turned off. Call with _lock held."""
+    hit = _share_index().get(token)
+    if hit is None:
+        raise HTTPException(404, "no such link")
+    if not hit[1]:
+        raise HTTPException(410, "this link was turned off")
+    return hit[0]
+
+
+@app.post("/recipes/{recipe_id}/share")
+def share(recipe_id: str, request: Request) -> dict[str, str]:
+    """The recipe's share link: made once, the same link on every later call (owner only)."""
+    import secrets
+    from datetime import UTC, datetime
+
+    with _lock:
+        record = _owned(request, recipe_id)
+        if record.get("status") != "ready":
+            raise HTTPException(409, "the recipe isn't ready yet")
+        if not (record.get("share") or {}).get("token"):
+            token = secrets.token_urlsafe(32)
+            record["share"] = {"token": token, "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+                               "created_by": _user(request)}
+            _save(recipe_id, record)
+            _share_index()[token] = (recipe_id, True)
+        token = record["share"]["token"]
+    return {"url": _share_url(request, token), "token": token}
+
+
+@app.delete("/recipes/{recipe_id}/share")
+def stop_sharing(recipe_id: str, request: Request) -> dict[str, str]:
+    """Turn the link off; people who already accepted keep the recipe (owner only, idempotent)."""
+    with _lock:
+        record = _owned(request, recipe_id)
+        token = (record.pop("share", None) or {}).get("token")
+        if token:
+            record["revoked_tokens"] = [*(record.get("revoked_tokens") or []), token]
+            _save(recipe_id, record)
+            _share_index()[token] = (recipe_id, False)
+    return {"status": "off"}
+
+
+@app.post("/shares/{token}/accept")
+def accept_share(token: str, request: Request) -> dict[str, Any]:
+    """Add the signed-in caller to the recipe's family; harmless to repeat. Not under /r/, which is open."""
+    sub = _user(request)
+    with _lock:
+        recipe_id = _resolve(token)
+        record = _record(recipe_id)
+        if sub and sub != record.get("created_by") and sub not in (record.get("shared_with") or []):
+            record["shared_with"] = sorted({*(record.get("shared_with") or []), sub})
+            _save(recipe_id, record)
+    return _summary(recipe_id)
+
+
+@app.delete("/recipes/{recipe_id}/shared_with/{member}")
+def remove_member(recipe_id: str, member: str, request: Request) -> dict[str, str]:
+    """The owner removes someone, or a member removes themselves."""
+    sub = _user(request)
+    with _lock:
+        record = _viewable(request, recipe_id)
+        if sub is not None and sub != record.get("created_by") and sub != member:
+            raise HTTPException(403, "only the person who made this recipe can do that")
+        if member in (record.get("shared_with") or []):
+            record["shared_with"] = [m for m in record["shared_with"] if m != member]
+            _save(recipe_id, record)
+    return {"status": "removed"}
+
+
 @app.get("/recipes/{recipe_id}/voice")
 def voice(recipe_id: str, request: Request, servings: float | None = None) -> dict[str, Any]:
     """Each step line and open question as Polly Kajal audio. ``audio_url`` is null when voice is off

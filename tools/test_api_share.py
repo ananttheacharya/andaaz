@@ -69,3 +69,84 @@ def test_sign_in_off_keeps_everything_open(api, monkeypatch):
     monkeypatch.setattr(api, "_user", lambda request: None)
     client = TestClient(api.app)
     assert {r["id"] for r in client.get("/recipes").json()} == {"mine", "theirs", "legacy"}
+
+
+# ───────────────────────────── step 2: links ─────────────────────────────
+
+
+def test_share_link_is_made_once_and_reused(api):
+    client = TestClient(api.app)
+    first = client.post("/recipes/mine/share", headers=as_("alice")).json()
+    again = client.post("/recipes/mine/share", headers=as_("alice")).json()
+    assert first == again and first["url"].endswith("/r/" + first["token"]) and len(first["token"]) >= 40
+    assert client.post("/recipes/theirs/share", headers=as_("alice")).status_code == 404
+    assert client.post("/recipes/legacy/share", headers=as_("alice")).status_code == 403
+
+
+def test_accept_adds_you_once_and_owner_is_unchanged(api):
+    client = TestClient(api.app)
+    token = client.post("/recipes/mine/share", headers=as_("alice")).json()["token"]
+    for _ in range(2):
+        assert client.post(f"/shares/{token}/accept", headers=as_("carol")).json()["id"] == "mine"
+    client.post(f"/shares/{token}/accept", headers=as_("alice"))
+    record = json.loads((api.DATA / "mine" / "capture.json").read_text("utf-8"))
+    assert record["shared_with"] == ["carol"]
+    assert "mine" in {r["id"] for r in client.get("/recipes", headers=as_("carol")).json()}
+    assert client.get("/recipes/mine/voice", headers=as_("carol")).status_code != 404
+    assert client.post("/recipes/mine/answers", headers=as_("carol"), json={"answers": []}).status_code == 403
+
+
+def test_turned_off_and_unknown_links(api):
+    client = TestClient(api.app)
+    token = client.post("/recipes/mine/share", headers=as_("alice")).json()["token"]
+    client.post(f"/shares/{token}/accept", headers=as_("carol"))
+    assert client.delete("/recipes/mine/share", headers=as_("alice")).json() == {"status": "off"}
+    assert client.delete("/recipes/mine/share", headers=as_("alice")).status_code == 200, "idempotent"
+    assert client.post(f"/shares/{token}/accept", headers=as_("dave")).status_code == 410
+    assert client.post("/shares/nope/accept", headers=as_("dave")).status_code == 404
+    assert "mine" in {r["id"] for r in client.get("/recipes", headers=as_("carol")).json()}, "carol keeps it"
+    new = client.post("/recipes/mine/share", headers=as_("alice")).json()["token"]
+    assert new != token
+
+
+def test_remove_member_by_owner_or_self(api):
+    client = TestClient(api.app)
+    token = client.post("/recipes/mine/share", headers=as_("alice")).json()["token"]
+    for who in ("carol", "dave"):
+        client.post(f"/shares/{token}/accept", headers=as_(who))
+    assert client.delete("/recipes/mine/shared_with/dave", headers=as_("carol")).status_code == 403
+    client.delete("/recipes/mine/shared_with/carol", headers=as_("alice"))
+    client.delete("/recipes/mine/shared_with/dave", headers=as_("dave"))
+    assert client.get("/recipes/mine", headers=as_("carol")).status_code == 404
+    assert client.get("/recipes/mine", headers=as_("dave")).status_code == 404
+
+
+def test_many_accepts_at_once(api):
+    import threading
+    from types import SimpleNamespace
+
+    token = TestClient(api.app).post("/recipes/mine/share", headers=as_("alice")).json()["token"]
+    threads = [threading.Thread(target=api.accept_share, args=(token, SimpleNamespace(headers=as_(f"u{i}"))))
+               for i in range(20)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    record = json.loads((api.DATA / "mine" / "capture.json").read_text("utf-8"))
+    assert sorted(record["shared_with"]) == sorted(f"u{i}" for i in range(20))
+
+
+def test_links_survive_a_restart(api):
+    client = TestClient(api.app)
+    token = client.post("/recipes/mine/share", headers=as_("alice")).json()["token"]
+    client.post("/recipes/theirs/share", headers=as_("bob"))
+    client.delete("/recipes/theirs/share", headers=as_("bob"))
+    api._shares = None  # what a restart does
+    assert client.post(f"/shares/{token}/accept", headers=as_("carol")).status_code == 200
+    old = json.loads((api.DATA / "theirs" / "capture.json").read_text("utf-8"))["revoked_tokens"][0]
+    assert client.post(f"/shares/{old}/accept", headers=as_("carol")).status_code == 410
+
+
+def test_recipe_still_processing_cannot_be_shared(api):
+    record = json.loads((api.DATA / "mine" / "capture.json").read_text("utf-8"))
+    record["status"] = "processing"
+    (api.DATA / "mine" / "capture.json").write_text(json.dumps(record), "utf-8")
+    assert TestClient(api.app).post("/recipes/mine/share", headers=as_("alice")).status_code == 409

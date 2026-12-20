@@ -142,3 +142,12 @@ Manual end-to-end with **two real accounts**:
 8. Deploy, install, two-account manual test, AGENTS.md contract log, PR.
 
 Estimated 1.5–2 hours, excluding section 9.
+
+## 12. Build log and decisions taken while building
+
+- **Step 1 done** (`90bb361`): private lists, 404 for others' recipes, 403 for non-owner changes; `tools/test_api_share.py`.
+- **Step 2 done:** share, turn off, accept, remove, token lookup, 11 tests. Decisions:
+  - **Accept moved to `POST /shares/{token}/accept`** (not `/r/{token}/accept` as in 5.7). Step 3 adds `/r/` to the sign-in-free prefixes, and an accept under that prefix would run with no user and do nothing useful, or worse. Only `GET /r/{token}` is open.
+  - **Turned-off tokens are kept** in `capture.json` as `revoked_tokens`, so an old link answers 410 ("turned off") instead of 404, also after a restart.
+  - **`ANDAAZ_PUBLIC_BASE` falls back to the request's own base URL** when unset, so links work locally and on the server without config.
+  - **Share on a recipe with no owner** (legacy) is refused (403), like every other owner action.

@@ -199,6 +199,7 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
             FollowUpScreen(
                 questions = remember(id) { recipe?.openQuestions.orEmpty() },
                 speaker = speaker, voice = voice,
+                voiceLines = { repository.voiceLines(id, null) },
                 onAnswer = { qid, text, option -> scope.launch { repository.answer(id, qid, text, option) } },
                 onFinished = { nav.navigate(Routes.recipe(id)) { popUpTo(Routes.HOME) } },
             )

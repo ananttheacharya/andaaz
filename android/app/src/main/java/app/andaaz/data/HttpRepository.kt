@@ -75,11 +75,11 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
         }
     }
 
-    override suspend fun stepVoice(id: String, servings: Int?): Map<String, String> = try {
+    override suspend fun voiceLines(id: String, servings: Int?): Map<String, String> = try {
         val q = servings?.let { "?servings=$it" }.orEmpty()
         val lines = withContext(Dispatchers.IO) { JSONObject(call("GET", "/recipes/$id/voice$q")) }.optJSONArray("lines").objects()
-        lines.filter { it.optString("kind") == "step" && it.str("audio_url") != null }
-            .associate { it.getString("ref") to base + it.getString("audio_url") }
+        lines.filter { it.str("audio_url") != null }
+            .associate { "${it.getString("kind")}:${it.getString("ref")}" to base + it.getString("audio_url") }
     } catch (e: Exception) { // offline, older server without the route, or a bad reply: speak on-device
         Log.w(TAG, "no step voice", e)
         emptyMap()

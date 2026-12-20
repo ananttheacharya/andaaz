@@ -28,6 +28,7 @@ import android.util.Log
 import app.andaaz.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import app.andaaz.data.FollowUpQuestion
 import app.andaaz.ui.components.ChoiceGrid
 import app.andaaz.ui.components.ClipDialog
@@ -46,6 +47,7 @@ fun FollowUpScreen(
     questions: List<FollowUpQuestion>,
     speaker: Speaker,
     voice: VoiceInput,
+    voiceLines: suspend () -> Map<String, String> = { emptyMap() },
     onAnswer: (questionId: String, transcript: String?, optionId: String?) -> Unit,
     onFinished: () -> Unit,
 ) {
@@ -57,7 +59,12 @@ fun FollowUpScreen(
     }
     val q = questions[index]
     val spoken = q.questionNative ?: q.question
-    LaunchedEffect(q.id) { speaker.speak(spoken) }
+    // Kajal (Polly) reads the question when the server has it; first render can be slow, so don't wait long.
+    val lines by produceState<Map<String, String>?>(null) { value = withTimeoutOrNull(5_000) { voiceLines() } ?: emptyMap() }
+    LaunchedEffect(q.id, lines != null) {
+        val l = lines ?: return@LaunchedEffect
+        l["question:${q.id}"]?.let { speaker.play(it, spoken) } ?: speaker.speak(spoken)
+    }
     val still by produceState<Any?>(q.frame, q.id) { if (value == null) value = frameAt(q.clip, q.t) }
     fun next() { index++ }
 

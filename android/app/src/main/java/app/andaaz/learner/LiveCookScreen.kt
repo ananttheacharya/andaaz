@@ -125,7 +125,7 @@ fun LiveCookScreen(
     LaunchedEffect(recipe.id) { stepAudio = stepVoice() }
     fun sayLocally(text: String) {
         voice.cancel(); speaking = true
-        val clip = recipe.steps.withIndex().firstOrNull { text.startsWith("Step ${it.index + 1}.") }?.let { stepAudio[it.value.id] }
+        val clip = recipe.steps.withIndex().firstOrNull { text.startsWith("Step ${it.index + 1}.") }?.let { stepAudio["step:${it.value.id}"] }
         if (clip != null) speaker.play(clip, text) { speaking = false } else speaker.speak(text) { speaking = false }
     }
     val live = remember {

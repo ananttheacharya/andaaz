@@ -47,7 +47,7 @@ fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit) {
         } }
         composable("live") {
             val r = cooking ?: return@composable
-            LiveCookScreen(r, speaker, voice, stepVoice = { repository.stepVoice(r.id, r.servings) }, onFinished = { ms ->
+            LiveCookScreen(r, speaker, voice, stepVoice = { repository.voiceLines(r.id, r.servings) }, onFinished = { ms ->
                 cookedMs = ms
                 nav.navigate("done") { popUpTo("recipe/{id}") }
             })

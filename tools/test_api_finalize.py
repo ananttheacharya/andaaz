@@ -204,3 +204,29 @@ def test_finalize_is_told_a_page_is_written_text(api, fake_nova, monkeypatch):
     api._finalize_if_due("r1")
     assert seen["written"] is True
     assert fake_nova == [{"segments": 39, "open": []}]
+
+
+def test_the_page_gives_the_dish_name_and_servings(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANDAAZ_API_DIR", str(tmp_path / "api"))
+    monkeypatch.setenv("ANDAAZ_API_MODE", "offline")
+    import tools.api
+
+    api = importlib.reload(tools.api)
+    page = PAGE.replace('"name": "Taco Bake",', '"name": "Taco Bake", "recipeYield": ["8", "8 servings"],')
+    client = TestClient(api.app)
+    cid = client.post("/captures", json={"capture_id": "web3", "source_url": "https://e.com/r/1"}).json()["capture_id"]
+    client.post(f"/captures/{cid}/page", content=page.encode())
+    client.post(f"/captures/{cid}/start")
+    item = client.get(f"/recipes/{cid}").json()
+    assert item["status"] == "ready" and item["dish_hint"] == "Taco Bake"
+    assert item["graph"]["meta"]["servings_base"] == 8
+
+
+def test_recipe_yield_forms():
+    import tools.api as api
+
+    ld = '<script type="application/ld+json">{"@type": "Recipe", "recipeYield": %s}</script>'
+    assert api._recipe_yield(ld % '"4 servings"') == "4 servings"
+    assert api._recipe_yield(ld % '["Serves many", "6"]') == "6"
+    assert api._recipe_yield(ld % "null") is None
+    assert api._recipe_yield("<html>no data</html>") is None

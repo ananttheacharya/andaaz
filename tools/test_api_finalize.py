@@ -173,6 +173,7 @@ def test_a_page_from_the_phone_is_read_instead_of_fetched(tmp_path, monkeypatch)
     names = " ".join(i["name"].lower() for i in item["graph"]["ingredients"])
     assert "salsa" in names and "cheese" in names, "built from the page the phone sent"
     assert (api.DATA / cid / "transcript.json").exists()
+    assert all(q["status"] != "open" for q in item["graph"].get("open_questions") or []), "no questions about a website"
 
 
 def test_a_page_is_enough_to_start_and_big_pages_are_refused(api, monkeypatch):
@@ -199,9 +200,7 @@ def test_finalize_is_told_a_page_is_written_text(api, fake_nova, monkeypatch):
     record = json.loads((folder / "capture.json").read_text("utf-8"))
     record["source_url"] = "https://www.example-recipes.com/recipe/1/"
     (folder / "capture.json").write_text(json.dumps(record), "utf-8")
-    data = json.loads((folder / "graph.json").read_text("utf-8"))
-    for q in data["open_questions"]:
-        q.update(status="answered", answer=q.get("answer") or "ek chammach")
-    (folder / "graph.json").write_text(json.dumps(data), "utf-8")
+    # The rules' open questions don't hold a page import: nobody can answer them about a website.
     api._finalize_if_due("r1")
     assert seen["written"] is True
+    assert fake_nova == [{"segments": 39, "open": []}]

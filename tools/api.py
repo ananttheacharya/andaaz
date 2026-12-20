@@ -304,10 +304,17 @@ def _run(capture_id: str) -> None:
             dish_hint=record.get("dish_hint"), servings_hint=_servings(record.get("servings")),
             languages=record.get("languages"), mock=MOCK, offline=MODE != "live" or NO_BEDROCK, bedrock=bedrock, **extra,
         )
+        page_import = page.exists() and not video.exists()
+        if page_import:  # nobody can answer the rules' questions about a website's recipe: the page is the answer
+            for q in result.graph.open_questions or []:
+                if q.status == "open":
+                    q.status = "dismissed"
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
         _save_transcript(capture_id, result.transcript)
+        if page_import:
+            _finalize_if_due(capture_id)  # before "ready", so the first recipe she sees is Nova's
         mock_note = ["mock models (ANDAAZ_API_MOCK=1): this is sample data, not this video's recipe"] if MOCK else []
-        record.update(status="ready", warnings=mock_note + result.warnings)
+        record = {**_record(capture_id), "status": "ready", "warnings": mock_note + result.warnings}
     except Exception as err:  # keep the upload; the capture can be re-run with POST /start
         record.update(status="failed", error=repr(err))
     with _lock:
@@ -467,14 +474,22 @@ def _finalize_if_due(recipe_id: str, again: bool = False) -> None:
             return
         text = graph_path.read_text("utf-8")
         graph = RecipeGraph.model_validate_json(text)
+        record = _record(recipe_id)
+        # A recipe page (no video, not a voice note): Nova reads it as written text, with no times.
+        written = not (folder / "video.mp4").exists() and bool(record.get("source_url")) and not record.get("told")
         if again and rules_path.exists():
             graph = RecipeGraph.model_validate_json(rules_path.read_text("utf-8"))
-        elif not needs_finalize(graph):
+        if written:
+            # Nobody can answer questions about a stranger's written recipe: the page itself is the
+            # answer, so the rules' questions are set aside and Nova finalizes from the full text now.
+            for q in graph.open_questions or []:
+                if q.status == "open":
+                    q.status = "dismissed"
+        if not again and not needs_finalize(graph):
             return
         if any(q.status == "open" for q in graph.open_questions or []):
             return
         _finalizing.add(recipe_id)
-        record = _record(recipe_id)
         record["finalize"] = {"status": "running"}
         _save(recipe_id, record)
     try:
@@ -482,8 +497,6 @@ def _finalize_if_due(recipe_id: str, again: bool = False) -> None:
         from andaaz_common.bedrock import BedrockClient
 
         _catalog = _catalog or CatalogStore()
-        # A recipe page (no video, not a voice note): Nova reads it as written text, with no times.
-        written = not (folder / "video.mp4").exists() and bool(record.get("source_url")) and not record.get("told")
         result = finalize_recipe(graph, _transcript(recipe_id, graph), catalog=_catalog, bedrock=BedrockClient(),
                                  written=written)
         summary = result.summary()

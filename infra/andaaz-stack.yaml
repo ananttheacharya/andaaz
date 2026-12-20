@@ -134,14 +134,22 @@ Resources:
               - Sid: Bedrock
                 Effect: Allow
                 Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream, bedrock:Converse, bedrock:ConverseStream]
-                # Nova 2 Pro has no reachable inference profile in ap-southeast-2 as of 2026-12-20
-                # (us./apac./global. all "invalid model identifier"); only the Lite "global."
-                # profile works here -- confirmed with MadhavClaude via bedrock-runtime Converse.
+                # The repo's checked-in us.amazon.nova-2-* ids are invalid in ap-southeast-2.
+                # Confirmed working for this account's model access (2026-12-20): Nova 2 Lite via
+                # the "global." cross-region profile, Nova Pro via "apac." -- matches the live
+                # ANDAAZ_MODEL_NOVA_LITE/ANDAAZ_MODEL_NOVA_PRO env vars and the AndaazNovaTextOnly
+                # inline policy Parth applied directly to ServerRole for the first live deploy.
                 # Model access itself is granted per-account in the Bedrock console, separate
                 # from this IAM policy and from ANDAAZ_API_NO_BEDROCK on the server.
+                # NOTE: narrowed from a foundation-model/* + inference-profile/* wildcard to just
+                # these two -- not yet verified against Parth's hand-applied policy; confirm (or
+                # diff with `aws iam get-role-policy --role-name andaaz-ServerRole-... --policy-name
+                # AndaazNovaTextOnly`) before a stack update replaces it.
                 Resource:
-                  - "arn:aws:bedrock:*::foundation-model/*"
-                  - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*
+                  - "arn:aws:bedrock:*::foundation-model/amazon.nova-2-lite-v1:0"
+                  - "arn:aws:bedrock:*::foundation-model/amazon.nova-pro-v1:0"
+                  - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.amazon.nova-2-lite-v1:0
+                  - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/apac.amazon.nova-pro-v1:0
               - Sid: SarvamKey
                 Effect: Allow
                 Action: secretsmanager:GetSecretValue

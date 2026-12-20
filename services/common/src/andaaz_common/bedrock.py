@@ -162,8 +162,10 @@ class BedrockClient:
             import boto3
             from botocore.config import Config
 
+            profile = self.settings.aws_profile
+            known = boto3.Session().available_profiles
             session = boto3.Session(
-                profile_name=self.settings.aws_profile, region_name=self.settings.aws_region
+                profile_name=profile if profile in known else None, region_name=self.settings.aws_region
             )
             self._runtime = session.client(
                 "bedrock-runtime",

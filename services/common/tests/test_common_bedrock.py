@@ -169,6 +169,32 @@ def test_dry_run_never_touches_the_runtime() -> None:
         client.converse(messages=MESSAGES, model_id="astra")
 
 
+def test_runtime_never_passes_an_unknown_aws_profile(monkeypatch: pytest.MonkeyPatch) -> None:
+    """EC2 has no 'bharat-builds' profile (that's a developer's laptop config). Passing it to
+    boto3.Session anyway raises ProfileNotFound there, which every online call then swallowed as
+    a silent fallback to the deterministic draft -- this only exercises the real property, since
+    make_client()/FakeRuntime inject the client directly and never hit this code path."""
+    import boto3
+
+    calls: list[dict[str, Any]] = []
+
+    class FakeSession:
+        def __init__(self, profile_name: str | None = None, region_name: str | None = None) -> None:
+            calls.append({"profile_name": profile_name, "region_name": region_name})
+
+        @property
+        def available_profiles(self) -> list[str]:
+            return []  # no profiles configured, as on the EC2 box
+
+        def client(self, name: str, config: Any = None) -> object:
+            return object()
+
+    monkeypatch.setattr(boto3, "Session", FakeSession)
+    client = BedrockClient(Settings(_env_file=None, aws_profile="bharat-builds"))
+    assert client.runtime is not None
+    assert calls[-1] == {"profile_name": None, "region_name": client.settings.aws_region}
+
+
 # ───────────────────────────── converse ─────────────────────────────
 
 

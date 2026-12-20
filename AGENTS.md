@@ -62,12 +62,13 @@ If you rename, remove or change the meaning of any of these, write it in the con
 ## Branches and PRs
 | Branch | PR | What | Side |
 |---|---|---|---|
-| `integration/mega-merge-2` | (mega-merge #2) | Merges `recipe/live-aws-eval`, `claude/focused-dirac-k4r373`, `codex/hybrid-multiview` (#9), and `claude/bowl-ai` (#10) into `main` | both |
+| `integration/mega-merge-3` | (mega-merge #3) | Merges `claude/focused-dirac-k4r373` (#13), `claude/nova-finalize` (#14) and `claude/cognito-signin` (#12) into `main` | both |
+| `integration/mega-merge-2` | #11 | Merges `recipe/live-aws-eval`, `claude/focused-dirac-k4r373`, `codex/hybrid-multiview` (#9), and `claude/bowl-ai` (#10) into `main` | both |
 | `integration/ultra-merge` | #6 | Merged #1–#5 into `main` | both |
 | `claude/back-arrow` | #7 | Back arrow on screens below a home (merged) | learner |
 | `visual` | none | Plan v5 docs (Jev model routing) | recipe |
 
-#1–#10 and overnight work (`recipe/live-aws-eval`, `claude/focused-dirac-k4r373`) are merged into `main`. Start new work from `main`.
+#1–#14 are merged into `main` (#12–#14 via mega-merge #3). Start new work from `main`.
 
 ## Status
 

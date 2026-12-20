@@ -709,15 +709,47 @@ def _part_sigma(part: FusedQuantity, dim: Dim, amount: float) -> float:
     return amount * math.sqrt(max(0.0, math.expm1(s * s)))
 
 
+_RESTATEMENT_REL_TOL = 0.02
+
+
+def _restated_quantity(parts: Sequence[FusedQuantity]) -> tuple[Quantity, list[float]] | None:
+    """If every part reports essentially the same amount, it is one addition restated (the cook
+    naming the amount, then repeating or confirming it later) rather than a genuine split (2 tbsp
+    + 1 tbsp, where the parts differ). Summing restated parts multiplies the real amount by how
+    many times it was said (confirmed live, 2026-12-20: 240 ml wheat flour named twice, 20+ s
+    apart, became 480 ml). A real split still has differing amounts and is unaffected.
+    """
+    dim: Dim | None = None
+    for candidate in ([parts[0].dim] if parts[0].dim else []) + list(_DIMS):
+        if candidate and all(_part_amount(p, candidate) is not None for p in parts):
+            dim = candidate
+            break
+    if dim is None:
+        return None
+    amounts = [_part_amount(p, dim) for p in parts]
+    assert all(a is not None for a in amounts)
+    biggest, smallest = max(amounts), min(amounts)  # type: ignore[type-var]
+    if biggest <= 0 or (biggest - smallest) / biggest > _RESTATEMENT_REL_TOL:
+        return None
+    lead = max(range(len(parts)), key=lambda i: parts[i].quantity.confidence)
+    fractions = [0.0] * len(parts)
+    fractions[lead] = 1.0
+    return parts[lead].quantity.model_copy(deep=True), fractions
+
+
 def sum_split_quantities(parts: Sequence[FusedQuantity]) -> tuple[Quantity, list[float]]:
     """Total of split additions (2 tbsp + 1 tbsp ghee) with per-addition ``amount_fraction``.
 
     Amounts add; their uncertainties add in quadrature. Fractions are normalized to sum to 1.
+    A restated amount (every part equal, see ``_restated_quantity``) is never summed.
     """
     if not parts:
         raise ValueError("sum_split_quantities needs at least one part")
     if len(parts) == 1:
         return parts[0].quantity.model_copy(deep=True), [1.0]
+    restated = _restated_quantity(parts)
+    if restated is not None:
+        return restated
 
     primary: Dim | None = None
     for dim in ([parts[0].dim] if parts[0].dim else []) + list(_DIMS):

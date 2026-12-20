@@ -163,6 +163,27 @@ def test_split_ghee_two_plus_one_tablespoon():
     assert 0 < width < linear, "variances add in quadrature, not linearly"
 
 
+def test_restated_quantity_is_not_summed_like_a_split():
+    # Confirmed live, 2026-12-20: 240 ml wheat flour named once, then restated/confirmed later
+    # (not a second physical addition), became two equal "parts" and 240+240=480 ml.
+    first = fuse_ingredient_quantity([speech(value=240, unit="ml", ml=240, ml_lo=220, ml_hi=260)])
+    second = fuse_ingredient_quantity(
+        [speech(value=240, unit="ml", ml=240, ml_lo=220, ml_hi=260, confidence=0.7)]
+    )
+    total, fractions = sum_split_quantities([first, second])
+    assert total.ml == pytest.approx(240, rel=0.01), "must not double the restated amount"
+    assert fractions == [1.0, 0.0], "the more confident mention is the one kept"
+
+
+def test_genuinely_different_split_amounts_still_sum():
+    # A real split addition (unlike the restatement above) keeps summing: the two amounts differ.
+    first = fuse_ingredient_quantity([speech(value=120, unit="ml", ml=120, ml_lo=110, ml_hi=130)])
+    second = fuse_ingredient_quantity([speech(value=150, unit="ml", ml=150, ml_lo=140, ml_hi=160)])
+    total, fractions = sum_split_quantities([first, second])
+    assert total.ml == pytest.approx(270, rel=0.01)
+    assert fractions[0] < 1.0 and fractions[1] < 1.0 and sum(fractions) == pytest.approx(1.0, abs=1e-6)
+
+
 def test_count_only_cardamom_with_piece_weight():
     fused = fuse_ingredient_quantity([speech(value=2, unit="piece", count=2), prior(count_lo=1, count_hi=3)],
                                      density_g_per_ml=0.38, typical_piece_g=0.25)

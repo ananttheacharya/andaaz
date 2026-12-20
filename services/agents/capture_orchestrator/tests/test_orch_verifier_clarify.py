@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from andaaz_orchestrator_helpers import FakeBedrock, StubRouter
+from andaaz_orchestrator_helpers import FakeBedrock, StubRouter, offline_settings
 
 from andaaz_common.models import (
     Check,
@@ -172,6 +172,17 @@ def test_online_falsification_adds_questions_via_nova_pro(catalog, settings):
     assert fake.ledger.astra_call_count() == 0
     assert any("ghee" in f for f in result.fixes)
     assert any(q.field_path == "/ingredients/2/quantity" for q in result.graph.open_questions)
+    assert validate_recipe_graph(result.graph) == []
+
+
+def test_nova_text_only_skips_the_falsify_pass(catalog):
+    # Confirmed live, 2026-12-20: with no reasoningConfig/maxTokens fix yet, the falsify pass's
+    # reasoning_effort="high" call failed outright every time in text-only mode (4 calls, all
+    # failing) -- and it is a Bedrock call text-only mode exists to avoid even once that is fixed.
+    settings = offline_settings(nova_text_only=True)
+    fake = FakeBedrock(settings)
+    result = verify_recipe_graph(make_graph(), catalog=catalog, bedrock=fake, settings=settings)
+    assert not any(c["purpose"] == "verifier_falsify" for c in fake.calls)
     assert validate_recipe_graph(result.graph) == []
 
 

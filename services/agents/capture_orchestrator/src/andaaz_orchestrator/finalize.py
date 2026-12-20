@@ -81,11 +81,14 @@ serve. One action per step, short imperative English instruction. Write every me
 `{id}` (the id in braces) where its amount should appear, e.g. "Add {wheat_flour} and {salt} to a bowl." \
 For an unmeasured use ("dust with a little flour") write the words without braces and give that use share 0.
 7. `uses`: the ingredients a step uses, with `share` = the fraction of the total amount used in that step \
-(shares of one ingredient add up to 1; 0 for unmeasured uses).
-8. `start_s` / `end_s`: where in the transcript she does this step. `duration_s` only if she says a time \
+(shares of one ingredient add up to 1; 0 for unmeasured uses). Every ingredient, optional ones too, is in \
+the `uses` and the text of the step where it goes in ("Add {cumin} to the flour if you like").
+8. `kind`: prep (measuring, mixing, kneading, shaping, rolling, folding), rest (waiting, resting, soaking), \
+cook (anything on the heat), assemble (putting cooked parts together), serve.
+9. `start_s` / `end_s`: where in the transcript she does this step. `duration_s` only if she says a time \
 ("rest for 15 minutes" = 900). `heat`: off, low, medium, high or null. `done_when`: what tells it is done, \
 in her words, or null. `tip`: one short tip she gives for this step, or null.
-9. Never invent ingredients, amounts, times or tips that she did not say."""
+10. Never invent ingredients, amounts, times or tips that she did not say."""
 
 FINAL_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -402,7 +405,8 @@ def apply_final(
         instruction = _render(str(s.get("instruction") or ""), {i.ref: i.amount_fraction for i in inputs}, by_id, alias)
         if not instruction:
             raise FinalizeRejected(f"step {index + 1} has no instruction")
-        kind = s.get("kind") if s.get("kind") in _STEP_KINDS else "cook"
+        kind = str(s.get("kind") or "").strip().lower()
+        kind = kind if kind in _STEP_KINDS else "cook"
         heat = s.get("heat") if s.get("heat") in _HEATS else None
         start, end = _clamp(s.get("start_s"), total), _clamp(s.get("end_s"), total)
         if start is not None and end is not None and end < start:

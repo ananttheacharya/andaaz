@@ -173,22 +173,30 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
             .take(3) // mom gets at most 3 follow-up questions (docs/mom-ux.md)
             // No frame asset from the server yet: the question screen pulls the frame at t from mom's video.
             .map { FollowUpQuestion(it.getString("id"), it.getString("question"), it.str("question_native"), null, videoUrl, t = it.num("t")) }
+        val ingredients = g.getJSONArray("ingredients").objects()
+        val byId = ingredients.associateBy { it.getString("id") }
         return Recipe(
             id = id, title = meta.getString("title"), titleNative = meta.str("title_native"),
             servings = meta.optDouble("servings_base").takeIf { !it.isNaN() }?.toInt(), finalPhoto = photo,
-            ingredients = g.getJSONArray("ingredients").objects().map {
+            ingredients = ingredients.map {
                 Ingredient(it.getString("id"), it.getString("name"), it.str("said_as"), amount(it.getJSONObject("quantity")))
             },
-            steps = g.getJSONArray("steps").objects().map { it.toStep() },
+            steps = g.getJSONArray("steps").objects().map { it.toStep(byId) },
             status = if (questions.isEmpty()) RecipeStatus.Ready else RecipeStatus.NeedsAnswers,
             openQuestions = questions,
             video = videoUrl,
         )
     }
 
-    private fun JSONObject.toStep(): Step {
+    private fun JSONObject.toStep(ingredients: Map<String, JSONObject>): Step {
         val t = optJSONObject("t")
         val dur = optJSONObject("duration")
+        // Inputs that are other steps' results (not ingredients) are left out: the step text already says them.
+        val needs = optJSONArray("inputs").objects().mapNotNull { input ->
+            val ing = ingredients[input.optString("ref")] ?: return@mapNotNull null
+            val share = input.num("amount_fraction") ?: 1.0
+            StepNeed(ing.getString("id"), ing.getString("name"), amount(scaled(ing.getJSONObject("quantity"), share)))
+        }.distinctBy { it.ingredientId }
         return Step(
             id = getString("id"), instruction = getString("instruction"), picture = null,
             title = str("title"), momQuote = str("mom_quote"),
@@ -206,6 +214,7 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
                     deltaE = tol?.num("delta_e"), rel = tol?.num("rel"),
                 )
             },
+            needs = needs,
         )
     }
 
@@ -225,6 +234,14 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
                 g != null -> "${fmt(kitchen(g))} g"
                 q.num("value") != null && unit != null -> "${fmt(q.num("value")!!)} $unit"
                 else -> q.str("display")
+            }
+        }
+
+        /** [q] with its amounts multiplied by [share] (a step that uses half the ghee); to-taste stays as it is. */
+        fun scaled(q: JSONObject, share: Double): JSONObject {
+            if (share >= 0.999 || q.optBoolean("to_taste")) return q
+            return JSONObject(q.toString()).apply {
+                for (key in listOf("ml", "g", "count", "value")) q.num(key)?.let { put(key, it * share) }
             }
         }
 

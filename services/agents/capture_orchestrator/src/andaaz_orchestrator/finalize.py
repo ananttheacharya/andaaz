@@ -233,8 +233,12 @@ def finalize_recipe(
     catalog: CatalogStore,
     bedrock: BedrockClient | None,
     model_id: str | None = None,
+    written: bool = False,
 ) -> FinalizeResult:
-    """One Nova call over transcript + draft + answers; returns the checked new graph or the old one."""
+    """One Nova call over transcript + draft + answers; returns the checked new graph or the old one.
+
+    ``written``: the source is a recipe page, not her speech: Nova is told so and steps get no times.
+    """
     if bedrock is None or getattr(bedrock, "dry_run", False):
         return FinalizeResult(graph, "skipped", "Bedrock is off")
     if not segments:
@@ -243,7 +247,7 @@ def finalize_recipe(
     capture_id = graph.meta.source.capture_id if graph.meta.source else None
     try:
         response = bedrock.converse(
-            messages=[{"role": "user", "content": [{"text": build_prompt(graph, segments)}]}],
+            messages=[{"role": "user", "content": [{"text": build_prompt(graph, segments, written=written)}]}],
             model_id=model, system=SYSTEM, purpose=PURPOSE, capture_id=capture_id,
             max_tokens=6000, temperature=0.1, json_schema=FINAL_SCHEMA, schema_name="final_recipe",
         )
@@ -256,14 +260,14 @@ def finalize_recipe(
     notes: list[str] = []
     try:
         out = apply_final(graph, response.data, segments, catalog=catalog, notes=notes,
-                          model_id=response.model_id or model)
+                          model_id=response.model_id or model, written=written)
     except FinalizeRejected as err:
         log.warning("Nova finalize reply rejected for %s: %s", capture_id, err)
         return FinalizeResult(graph, "kept", f"rejected: {err}"[:300], response.model_id or model, notes)
     return FinalizeResult(out, "applied", "", response.model_id or model, notes)
 
 
-def build_prompt(graph: RecipeGraph, segments: list[dict[str, Any]]) -> str:
+def build_prompt(graph: RecipeGraph, segments: list[dict[str, Any]], *, written: bool = False) -> str:
     fixed = {i.id for i in graph.ingredients if i.quantity.method == "author"}
     by_index = {idx: ing.id for idx, ing in enumerate(graph.ingredients)}
     draft = {
@@ -285,14 +289,16 @@ def build_prompt(graph: RecipeGraph, segments: list[dict[str, Any]]) -> str:
                         **({"ingredient_id": by_index.get(int(m.group(1)))} if m else {})})
     lines, used = [], 0
     for seg in segments:
-        line = f"[{seg['t']:.1f}-{seg['t_end']:.1f}] {seg['text']}"
+        line = seg["text"] if written else f"[{seg['t']:.1f}-{seg['t_end']:.1f}] {seg['text']}"
         if used + len(line) > MAX_TRANSCRIPT_CHARS:
             lines.append("[... transcript cut for length ...]")
             break
         lines.append(line)
         used += len(line) + 1
+    source = ("RECIPE PAGE (a written recipe she chose; quote its words; it has no times, so start_s and end_s "
+              "are null):\n" if written else "TRANSCRIPT (what she said while cooking):\n")
     return (
-        "TRANSCRIPT (what she said while cooking):\n" + "\n".join(lines)
+        source + "\n".join(lines)
         + "\n\nDRAFT (made by rules; amounts and steps may be wrong):\n" + json.dumps(draft, ensure_ascii=False)
         + "\n\nHER ANSWERS TO THE FOLLOW-UP QUESTIONS (these are the truth):\n"
         + (json.dumps(answers, ensure_ascii=False) if answers else "(none)")
@@ -311,6 +317,7 @@ def apply_final(
     catalog: CatalogStore,
     notes: list[str],
     model_id: str,
+    written: bool = False,
 ) -> RecipeGraph:
     """Turn a checked Nova reply into a new graph; raises ``FinalizeRejected`` when it can't be trusted."""
     old = {i.id: i for i in graph.ingredients}
@@ -424,7 +431,7 @@ def apply_final(
         kind = str(s.get("kind") or "").strip().lower()
         kind = kind if kind in _STEP_KINDS else "cook"
         heat = s.get("heat") if s.get("heat") in _HEATS else None
-        start, end = _clamp(s.get("start_s"), total), _clamp(s.get("end_s"), total)
+        start, end = (None, None) if written else (_clamp(s.get("start_s"), total), _clamp(s.get("end_s"), total))
         if start is not None and end is not None and end < start:
             start, end = end, start
         duration = _num(s.get("duration_s"), 0.0)

@@ -279,3 +279,14 @@ def test_waits_while_a_question_is_open(answered):
     waiting = copy.deepcopy(answered)
     waiting.open_questions[0].status = "open"
     assert not needs_finalize(waiting)
+
+
+def test_a_written_recipe_page_has_no_times(answered, segments, catalog, settings):
+    result = finalize_recipe(answered, segments, catalog=catalog, bedrock=FakeBedrock(settings, synthesis=good_reply()),  # type: ignore[arg-type]
+                             written=True)
+    assert result.status == "applied"
+    assert all(s.t is None for s in result.graph.steps)
+    fake = FakeBedrock(settings, synthesis=good_reply())
+    finalize_recipe(answered, segments, catalog=catalog, bedrock=fake, written=True)  # type: ignore[arg-type]
+    prompt = fake.calls[0]["messages"][0]["content"][0]["text"]
+    assert prompt.startswith("RECIPE PAGE") and "[15.4-18.9]" not in prompt

@@ -143,6 +143,22 @@ async def upload_video(capture_id: str, request: Request) -> dict[str, str]:
     return {"status": "ok"}
 
 
+MAX_PAGE_BYTES = 5_000_000
+
+
+@app.post("/captures/{capture_id}/page")
+async def upload_page(capture_id: str, request: Request) -> dict[str, str]:
+    """The recipe page as the phone's browser showed it (HTML). Sites that refuse servers still
+    open for a person on her phone; the server then reads the recipe from this copy, never fetching."""
+    _record(capture_id)
+    dest = _dir(capture_id) / "page.html"
+    await _receive(request, dest)
+    if dest.stat().st_size > MAX_PAGE_BYTES:
+        dest.unlink()
+        raise HTTPException(413, "page too large")
+    return {"status": "ok"}
+
+
 @app.post("/captures/{capture_id}/final_photo")
 async def upload_photo(capture_id: str, request: Request) -> dict[str, str]:
     _record(capture_id)
@@ -278,8 +294,9 @@ def _run(capture_id: str) -> None:
         # Text-only Bedrock still needs the no-video witness set: W3 Nova video, Pegasus (W1/W2) and
         # Marengo (W8) all cost a Bedrock call per use, which the per-minute quota can't afford.
         extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if (NO_BEDROCK or NOVA_TEXT_ONLY) else {}
-        if not video.exists() and not _is_video_link(url):  # a recipe web page: build from its text
-            title, text = _recipe_text(_fetch_page(url))
+        page = _dir(capture_id) / "page.html"
+        if not video.exists() and (page.exists() or not _is_video_link(url)):  # a recipe web page: build from its text
+            title, text = _recipe_text(page.read_text("utf-8", errors="replace") if page.exists() else _fetch_page(url))
             record.setdefault("dish_hint", title)
             source, extra = None, {"preloaded_witnesses": {}, "transcript_override": text, "modality_override": "audio_only"}
         result = run_capture_pipeline(
@@ -304,8 +321,9 @@ def _run(capture_id: str) -> None:
 def start(capture_id: str, tasks: BackgroundTasks) -> dict[str, str]:
     with _lock:
         record = _record(capture_id)
-        if not (_dir(capture_id) / "video.mp4").exists() and not record.get("source_url"):
-            raise HTTPException(409, "upload the video or give a source_url first")
+        folder = _dir(capture_id)
+        if not (folder / "video.mp4").exists() and not (folder / "page.html").exists() and not record.get("source_url"):
+            raise HTTPException(409, "upload the video or the page, or give a source_url first")
         if record["status"] in ("processing", "ready"):
             return {"status": record["status"]}
         record["status"] = "processing"
@@ -464,7 +482,10 @@ def _finalize_if_due(recipe_id: str, again: bool = False) -> None:
         from andaaz_common.bedrock import BedrockClient
 
         _catalog = _catalog or CatalogStore()
-        result = finalize_recipe(graph, _transcript(recipe_id, graph), catalog=_catalog, bedrock=BedrockClient())
+        # A recipe page (no video, not a voice note): Nova reads it as written text, with no times.
+        written = not (folder / "video.mp4").exists() and bool(record.get("source_url")) and not record.get("told")
+        result = finalize_recipe(graph, _transcript(recipe_id, graph), catalog=_catalog, bedrock=BedrockClient(),
+                                 written=written)
         summary = result.summary()
         with _lock:
             if graph_path.read_text("utf-8") != text:

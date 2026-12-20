@@ -38,7 +38,7 @@ def fake_nova(api, monkeypatch):
 
     calls = []
 
-    def fake(graph, segments, *, catalog, bedrock):
+    def fake(graph, segments, *, catalog, bedrock, written=False):
         calls.append({"segments": len(segments), "open": [q.id for q in graph.open_questions if q.status == "open"]})
         out = graph.model_copy(deep=True)
         out.meta.title = "Finalized"
@@ -139,3 +139,69 @@ def test_no_bedrock_means_no_finalize(tmp_path, monkeypatch):
     assert client.post("/recipes/r2/finalize").status_code == 409
     api._finalize_if_due("r2")
     assert "finalize" not in api._record("r2")
+
+
+PAGE = """<html><head><title>Taco Bake | Site</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Recipe", "name": "Taco Bake",
+"recipeIngredient": ["1 pound ground beef", "1 cup salsa", "2 cups shredded cheese"],
+"recipeInstructions": [{"@type": "HowToStep", "text": "Brown the beef in a skillet."},
+{"@type": "HowToStep", "text": "Stir in the salsa and top with cheese."},
+{"@type": "HowToStep", "text": "Bake at 350 degrees F for 20 minutes."}]}</script></head>
+<body>Taco Bake</body></html>"""
+
+
+def test_a_page_from_the_phone_is_read_instead_of_fetched(tmp_path, monkeypatch):
+    """Sites that refuse servers (403) still open on her phone: the app sends the page it showed."""
+    monkeypatch.setenv("ANDAAZ_API_DIR", str(tmp_path / "api"))
+    monkeypatch.setenv("ANDAAZ_API_MODE", "offline")
+    import tools.api
+
+    api = importlib.reload(tools.api)
+
+    def no_fetch(url):
+        raise AssertionError("the server must not fetch a page the phone already sent")
+
+    monkeypatch.setattr(api, "_fetch_page", no_fetch)
+    client = TestClient(api.app)
+    url = "https://www.example-recipes.com/recipe/1/taco-bake/"
+    cid = client.post("/captures", json={"capture_id": "web1", "source_url": url}).json()["capture_id"]
+    assert client.post(f"/captures/{cid}/page", content=b"").status_code == 400
+    assert client.post(f"/captures/{cid}/page", content=PAGE.encode()).json() == {"status": "ok"}
+    assert client.post(f"/captures/{cid}/start").json() == {"status": "processing"}
+    item = client.get(f"/recipes/{cid}").json()
+    assert item["status"] == "ready", item
+    names = " ".join(i["name"].lower() for i in item["graph"]["ingredients"])
+    assert "salsa" in names and "cheese" in names, "built from the page the phone sent"
+    assert (api.DATA / cid / "transcript.json").exists()
+
+
+def test_a_page_is_enough_to_start_and_big_pages_are_refused(api, monkeypatch):
+    client = TestClient(api.app)
+    cid = client.post("/captures", json={"capture_id": "web2"}).json()["capture_id"]
+    monkeypatch.setattr(api, "MAX_PAGE_BYTES", 10)
+    assert client.post(f"/captures/{cid}/page", content=b"x" * 11).status_code == 413
+    assert not (api.DATA / cid / "page.html").exists()
+    assert client.post(f"/captures/{cid}/start").status_code == 409
+
+
+def test_finalize_is_told_a_page_is_written_text(api, fake_nova, monkeypatch):
+    import andaaz_orchestrator.finalize as fin
+
+    seen = {}
+    real = fin.finalize_recipe
+
+    def spy(graph, segments, **kw):
+        seen.update(kw)
+        return real(graph, segments, **kw)
+
+    monkeypatch.setattr(fin, "finalize_recipe", spy)
+    folder = api.DATA / "r1"
+    record = json.loads((folder / "capture.json").read_text("utf-8"))
+    record["source_url"] = "https://www.example-recipes.com/recipe/1/"
+    (folder / "capture.json").write_text(json.dumps(record), "utf-8")
+    data = json.loads((folder / "graph.json").read_text("utf-8"))
+    for q in data["open_questions"]:
+        q.update(status="answered", answer=q.get("answer") or "ek chammach")
+    (folder / "graph.json").write_text(json.dumps(data), "utf-8")
+    api._finalize_if_due("r1")
+    assert seen["written"] is True

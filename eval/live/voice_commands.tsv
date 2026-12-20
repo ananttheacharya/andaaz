@@ -1,0 +1,59 @@
+# What the cook says in live mode -> what the phone must do (parseCommand / asksAmount, app.andaaz.live).
+# Columns: heard <TAB> want (next|back|repeat|pause|resume|quiet|playmom|help|end|question|none) <TAB> tier
+# tier "must": works today and must keep working (fails the JVM test). "gap": what a learner would say
+# that the phone gets wrong today; printed by LiveReplaySuite.voiceCommandCorpus, does not fail the build.
+next	next	must
+Next step	next	must
+next step please	next	must
+agla step	next	must
+agle step pe chalo	next	must
+aage chalo	next	must
+अगला स्टेप	next	must
+आगे	next	must
+go back	back	must
+previous step	back	must
+peeche jao	back	must
+पिछला स्टेप	back	must
+repeat	repeat	must
+say that again	repeat	must
+phir se bolo	repeat	must
+dobara batao	repeat	must
+फिर से बोलो	repeat	must
+pause	pause	must
+wait	pause	must
+ek minute ruko	pause	must
+रुको	pause	must
+continue	resume	must
+chalo shuru karo	resume	must
+be quiet	quiet	must
+chup	quiet	must
+show me mom	playmom	must
+mummy ka video dikhao	playmom	must
+play mom's clip	playmom	must
+मम्मी का वीडियो दिखाओ	playmom	must
+help	help	must
+madad karo	help	must
+stop	end	must
+finish	end	must
+khatam	end	must
+kitna namak dalna hai	question	must
+how much salt	question	must
+mom ne kitna tel dala	question	must
+कितना पानी	question	must
+how many chillies	question	must
+can I use jaggery instead	none	must
+the onions are getting brown	none	must
+I am waiting for the water to boil	none	must
+it's a bit too spicy	none	must
+chai ka rang dekho	none	must
+done	next	gap
+ho gaya	next	gap
+हो गया	next	gap
+what did you say	repeat	gap
+hold on	pause	gap
+how did mom do it	playmom	gap
+what can I say	help	gap
+stop the timer	none	gap
+don't stop	none	gap
+next to the stove	none	gap
+again the milk boiled over	none	gap

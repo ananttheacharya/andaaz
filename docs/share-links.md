@@ -178,3 +178,11 @@ Estimated 1.5–2 hours, excluding section 9.
   - **Not tested, on purpose:** the two-account end-to-end run on the real server. It needs this branch deployed to EC2 and a second email inbox for the sign-up code, and tonight's rules were no redeploy and no AWS changes. Run section 10's manual checklist after deploying.
   - **No PR opened** (keep it off main until that run passes). To ship: open a PR from `claude/share-links-plan`, deploy with `andaaz-update`, install the app, then run the checklist.
   - **Heads-up when deployed:** existing accounts (Anant, Madhav) stop seeing Parth's recipes unless he shares them.
+- **Step 4 revisited (21 Dec 2026, after Parth allowed live AWS changes "properly justified", with a way back to the old settings):** re-read the live pool `ap-southeast-2_uBxVBomnK` and app client (read-only `DescribeUserPool`, `DescribeUserPoolClient`). Sign-up already works as the app needs, so **no live change was made** and nothing needs rolling back:
+  - `AllowAdminCreateUserOnly: false`: anyone can create an account.
+  - `AutoVerifiedAttributes: [email]` and `UsernameAttributes: [email]`: Cognito emails the 6-digit code the app asks for.
+  - Password rule: at least 8 characters with a number (matches the app's hint and `err_password`).
+  - Client: no secret, `ALLOW_USER_PASSWORD_AUTH` + refresh, so the app's direct `SignUp` / `ConfirmSignUp` / `ResendConfirmationCode` calls work like today's sign-in.
+  - `PreventUserExistenceErrors: ENABLED`: sign-up still reports `UsernameExistsException`; sign-in only reveals "not confirmed" when the password is right, which is when the app moves to the code screen. Kept on: it stops strangers testing which emails have accounts.
+  - Existing sign-in is untouched (same pool, client and flows).
+  - **Known limit, left as is:** `COGNITO_DEFAULT` email sends at most 50 emails a day. That's enough for family use; moving to SES needs a verified sender and is a later change. Settings to save before that: today's `EmailConfiguration` is `{EmailSendingAccount: COGNITO_DEFAULT}`; to go back, run `aws cognito-idp update-user-pool` with that block. Note that `update-user-pool` resets any setting you leave out, so pass the full current config.

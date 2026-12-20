@@ -97,7 +97,7 @@ Settings live in `.env` (copy [.env.example](.env.example)); keys never go in gi
 | [perception-spec.md](docs/perception-spec.md) | On-device perception: fill line, doneness, framing |
 | [learner-bowl-ai.md](docs/learner-bowl-ai.md) | Measuring the learner's bowl (ARCore, multi-view, SAM prototype) |
 | [api-contract.md](docs/api-contract.md) | REST endpoints and the live WebSocket protocol |
-| [share-links.md](docs/share-links.md) | Sharing a recipe as a link: private recipes, share links, accept flow, sign-up (branch `claude/share-links-plan`, not deployed yet) |
+| [share-links.md](docs/share-links.md) | Sharing a recipe as a link: private recipes, share links, accept flow, sign-up (branch `claude/share-links-plan`, live on the server, not yet merged to main). Every account also sees two sample recipes: Black tea and Authentic German Potato Salad |
 | [PLAN.md](docs/PLAN.md), [tech-stack.md](docs/tech-stack.md), [model-selection.md](docs/model-selection.md) | The original plan and model research (the full design, beyond what is deployed) |
 
 ## Known limits

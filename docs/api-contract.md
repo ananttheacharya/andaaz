@@ -69,7 +69,7 @@ S→C session.summary {…}
 
 Same WebSocket endpoint as live mode. The phone sends `capture.start` instead of `session.start`, then streams events, keyframes and PCM audio as usual. The runtime may send `capture.question`; the phone plays it and replies with `capture.answer`, including the prompt's start and end times in recording time so the capture pipeline can cut the prompt out of the transcripts. Answers are written to `s3://<bucket>/captures/<capture_id>/witness/w10_live_answers.json`. See [mom-ux.md](mom-ux.md).
 
-## Sharing a recipe (21 Dec 2026, branch `claude/share-links-plan`, not deployed)
+## Sharing a recipe (21 Dec 2026, branch `claude/share-links-plan`, live on the server)
 
 Full design, decisions and tests: [share-links.md](share-links.md).
 
@@ -85,3 +85,5 @@ Full design, decisions and tests: [share-links.md](share-links.md).
 | `GET /r/{token}` | anyone, no sign-in | Read-only HTML page with an Open in Andaaz button; 404, 410, or "Still being written" |
 
 `capture.json` gains `shared_with` (list of Cognito subs), `share` ({token, created_at, created_by}) and `revoked_tokens`.
+
+A recipe whose `capture.json` has `"sample": true` is listed for every signed-in account with `role: "shared"` (read-only). Two are marked on the live server.

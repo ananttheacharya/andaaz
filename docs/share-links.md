@@ -1,6 +1,6 @@
 # Share a recipe as a link
 
-Status: **steps 1–7 built and tested on branch `claude/share-links-plan`; step 8's two-account run waits for a deploy** (Parth's Claude, 21 Dec 2026). Build log and decisions: section 12.
+Status: **built, tested and live on the server since 21 Dec ~03:45 IST (branch `claude/share-links-plan`, not yet on main); only a second account accepting a link is untested** (Parth's Claude, 21 Dec 2026). Build log and decisions: section 12.
 Owners: server changes in `tools/api.py` touch the shared contract, so they go through a PR, with an entry in the AGENTS.md contract log. The app side (share button, link opening, sign-up) is on the learner side (Parth).
 
 ## 1. Goal

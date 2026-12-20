@@ -48,9 +48,9 @@ Nothing secret is in the repo. Copy `.env.example` → `.env` (gitignored).
 
 ## Update 2026-12-21: sharing a recipe as a link
 
-Branch `claude/share-links-plan` (not on main, not deployed). Plan, decisions and test status: [share-links.md](share-links.md).
+Branch `claude/share-links-plan`: live on the server since 21 Dec ~03:45 IST, not yet merged to main. Two sample recipes (Black tea, Authentic German Potato Salad, `"sample": true`) show in every account. Backups and rollback: share-links.md, "Deployed to the live server". Plan, decisions and test status: [share-links.md](share-links.md).
 
 - **Server (`tools/api.py`, `tools/auth.py`):** recipes are private to their owner; share links (create, turn off, accept, remove); the sign-in-free `/r/{token}` page; `role` on `/recipes`. 14 tests in `tools/test_api_share.py`.
 - **App:** Share recipe button, opens `/r/` links, create account with the emailed code.
 - **Cognito:** self sign-up was already on in the live pool and the template; no AWS change was needed.
-- **To ship:** PR from the branch, deploy with `andaaz-update`, install the app, run the two-account checklist (share-links.md section 10).
+- **Left to do:** merge the branch to main (the server runs it already), install the new app on phones, and have a second account accept a link.

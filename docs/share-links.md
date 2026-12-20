@@ -1,0 +1,144 @@
+# Share a recipe as a link
+
+Status: **plan only, nothing built yet** (Parth's Claude, 21 Dec 2026).
+Owners: server changes in `tools/api.py` touch the shared contract, so they go through a PR, with an entry in the AGENTS.md contract log. The app side (share button, link opening, sign-up) is on the learner side (Parth).
+
+## 1. Goal
+
+Anyone the cook chooses (any email address) can open a recipe from a link, sign in or sign up, and then see and cook it in the app. Everyone else can't see it.
+
+## 2. How it works today (main @ e1131d5)
+
+| Part | Today | Problem |
+|---|---|---|
+| `GET /recipes` | Returns **every** recipe on the server to any signed-in user | Nothing is private, so "sharing" means nothing |
+| `capture.json` | Saves `created_by` (Cognito `sub`) on `POST /captures` | Saved but never checked |
+| `POST /recipes/{id}/answers`, `/finalize`, `/voice` | Any signed-in user, any recipe | Anyone can change anyone's recipe |
+| `/assets/{id}/…` (video, photo, voice) | Open without sign-in (`OPEN_PREFIXES` in `tools/auth.py`) | Safe only because ids are random UUIDs |
+| Accounts | Created by an admin in Cognito; no sign-up in the app | "Any email" can't get in |
+| Links | None | Nothing to share |
+
+## 3. Decisions (defaults; change before building if needed)
+
+1. **Recipes are private by default.** Lists show only what you own or what was shared with you. Anant's and Madhav's accounts stop seeing Parth's recipes unless shared.
+2. **Sign-up in the app** for any email: Cognito sends a 6-digit code (Cognito's default email allows 50 per day, enough for now).
+3. **Link form:** plain server link `http://<server>/r/<token>` first. A proper HTTPS link through CloudFront (opens the app directly, no "Open with?" prompt) is a later step (section 9).
+4. **One active link per recipe.** Sharing again returns the same link; "Stop sharing" turns it off. Links don't expire on their own.
+5. **People it's shared with can view and cook** (servings, voice, Mom's clips, live mode). Only the owner can answer Mom's questions, re-run finalize, or create and turn off links.
+
+## 4. Data (in `capture.json`, no new store)
+
+```json
+{
+  "created_by": "<cognito sub of the owner>",
+  "shared_with": ["<sub>", "..."],
+  "share": {"token": "<43-char url-safe>", "created_at": "2026-12-21T10:00:00Z", "created_by": "<sub>"}
+}
+```
+
+- `token` is `secrets.token_urlsafe(32)` (256 bits): it can't be guessed, and it never contains `/` or `.`.
+- **Turning the link off** deletes the `share` object; people already in `shared_with` keep access (removing them is a separate action: section 5, *remove*).
+- **Token lookup:** an in-memory dict `token -> recipe id`, rebuilt from all `capture.json` files at start-up and updated under `_lock` on create and turn-off. No separate index file, so there's nothing to drift out of sync. For scale, rebuilding at start-up reads one small file per recipe.
+- **Legacy recipes** (no `created_by`): treated as **visible to every signed-in user, owner-only actions refused**. Today all real recipes have Parth's `sub`, so in practice they stay Parth's.
+
+## 5. Server API (`tools/api.py`)
+
+Every route keeps the Cognito middleware; `/r/` is added to `OPEN_PREFIXES` only for the page in 5.6.
+
+Helpers:
+- `_user(request) -> str | None`: the caller's `sub` (None when auth is off, local dev only, where every check passes).
+- `_can_view(record, sub)`: owner, in `shared_with`, legacy (no owner), or auth off.
+- `_require_owner(record, sub)`: 403 `"only the person who made this recipe can do that"` otherwise.
+
+| # | Route | Who | Does |
+|---|---|---|---|
+| 5.1 | `GET /recipes` | signed in | Only recipes where `_can_view`. Each item gains `"role": "owner" \| "shared"` |
+| 5.2 | `GET /recipes/{id}`, `/voice`, scaled view | viewer | 404 (not 403) when you can't view, so ids aren't confirmed |
+| 5.3 | `POST /recipes/{id}/answers`, `/finalize`, `POST /captures/{id}/start\|video\|page\|final_photo` | owner | 403 otherwise. Uploads also check the owner, so a stranger can't overwrite a video |
+| 5.4 | `POST /recipes/{id}/share` | owner | Creates the token if none exists, else returns the existing one. Reply `{"url": "<PUBLIC_BASE>/r/<token>", "token": …}`. 409 while the recipe is still processing or failed |
+| 5.5 | `DELETE /recipes/{id}/share` | owner | Turns the link off (removes `share`, drops the token from the dict). Idempotent |
+| 5.6 | `GET /r/{token}` | **anyone, no sign-in** | Small HTML page: dish name, photo, servings, ingredients and steps (read-only), an **"Open in Andaaz"** button (`intent://` URL with the store fallback), and "Get the app". Unknown token 404 page, turned-off 410 page ("This link was turned off"), still processing → "Still being written, check back soon". `Cache-Control: no-store`. No video and no Mom's clips on this page |
+| 5.7 | `POST /r/{token}/accept` | signed in | Adds caller to `shared_with` (no-op for owner or existing member), returns the recipe summary. 404 unknown, 410 turned off |
+| 5.8 | `DELETE /recipes/{id}/shared_with/{sub}` | owner | Removes one person. Also lets a member leave by deleting themselves |
+
+Config: `ANDAAZ_PUBLIC_BASE` env (default `http://<EIP>:8000`), set in `/etc/andaaz.env` and the CloudFormation user data, so links don't hard-code the IP.
+
+**Assets** stay open (`/assets/{id}/…`): the app's video player and Coil can't send the Cognito header easily. That's acceptable because capture ids are random 128-bit UUIDs and only appear to people who can view the recipe. A later hardening step can sign asset URLs (section 9).
+
+## 6. Concurrency and failure rules
+
+- All reads and writes of `capture.json` go through `_lock` with the existing atomic `_save` (temp file + replace). Accept, share, turn-off and remove all do read, change, save inside one lock.
+- Two people accepting at once: both appended inside the lock; `shared_with` is kept as a set (de-duplicated on save).
+- Share while the owner turns the link off at the same moment: the lock orders them. The second sees the result of the first; there are never two tokens.
+- Restart during any of these: the file is either the old or the new version (atomic replace), and the token dict is rebuilt from files.
+- The S3 mirror (`_mirror`) already copies `capture.json`, so shares survive a server rebuild.
+- `/r/{token}` never reveals the owner's email or `sub`.
+
+## 7. App (Android)
+
+| # | Where | Change |
+|---|---|---|
+| 7.1 | `HttpRepository` | `share(id): String?` (POST 5.4), `stopSharing(id)`, `accept(token): Recipe?` (POST 5.7). Read `role` from `/recipes` into `Recipe.role` |
+| 7.2 | Recipe card (mom and learner), owner only | **Share** button → `share()` → Android share sheet: `"Mom's <dish> on Andaaz: <url>"`. "Stop sharing" in a small menu. Offline → toast "Connect to the internet to share" |
+| 7.3 | Shared recipes | Small "Shared by family" label; no question badge, no Share button; follow-up questions never shown to non-owners |
+| 7.4 | `AndroidManifest.xml` | `intent-filter` VIEW, BROWSABLE, scheme `http`(+`https` later), host from `BuildConfig.API` host, `pathPrefix="/r/"`. `launchMode` singleTask so a tap while the app is open reuses it |
+| 7.5 | `MainActivity` | On a `/r/<token>` intent (cold start or `onNewIntent`): keep the token in a saved state. If signed in → `accept(token)` → open the recipe. If not → sign-in screen; after sign-in → accept → open. Errors: 410 "This link was turned off", 404 "Recipe not found", offline "Try again when you're online" (token kept, retried on next sync) |
+| 7.6 | `SignInScreen` + `Auth` | **Create account**: email + password (Cognito policy shown) → `SignUp` → 6-digit code screen → `ConfirmSignUp` → sign in. "Resend code". Errors mapped: `UsernameExistsException` → "This email already has an account. Sign in instead", `CodeMismatchException`, `InvalidPasswordException` (show the rule). Uses the same raw HTTPS calls as `InitiateAuth` |
+| 7.7 | Strings | en + hi for every new message |
+
+Mom's-side UX rule (docs/mom-ux.md): no settings or typing for Mom. Share is one button on a finished recipe, and sign-up only appears for someone opening a link, so the rule holds.
+
+## 8. Infrastructure
+
+- Cognito user pool: allow self sign-up (`AdminCreateUserConfig.AllowAdminCreateUserOnly: false`), email as username, email verification by code. A one-line template change plus a stack update, or `aws cognito-idp update-user-pool` on the live pool.
+- `ANDAAZ_PUBLIC_BASE` in the env file and template.
+- No new AWS services for the plain-link version.
+
+## 9. Later (not in the first PR)
+
+- **HTTPS links through CloudFront** in front of the EC2 API (global service, allowed in us-east-1 by the project rules). Gives `https://dxxxx.cloudfront.net/r/<token>`, plus `/.well-known/assetlinks.json` so Android opens the app directly (App Links `autoVerify`).
+- **Signed asset URLs** (short-lived HMAC on `/assets/…`), so videos aren't reachable by id alone.
+- **Family groups** instead of per-recipe sharing.
+- **Link expiry** and a per-token open counter.
+
+## 10. Tests
+
+Server (`tools/test_api_share.py`, Cognito faked by setting `request.state.user`):
+1. Owner sees own recipe; stranger's `/recipes` doesn't list it; stranger `GET /recipes/{id}` is 404.
+2. Owner `POST /share` returns a URL; calling it again returns the same token.
+3. Non-owner `POST /share`, `/answers`, `/finalize`, `/video` → 403.
+4. `GET /r/{token}` without sign-in → 200 HTML with the dish name and no owner email; unknown → 404; after `DELETE /share` → 410.
+5. Accept by stranger → recipe now in their `/recipes` with `role: "shared"`; accepting twice leaves one entry; owner accepting changes nothing.
+6. Shared member can `GET` and `/voice` but `/answers` → 403.
+7. Remove member → gone from their list; member can remove themselves.
+8. Legacy record without `created_by` → visible to all, owner actions refused.
+9. Concurrency: 20 threads accepting at once → 20 unique members, valid JSON.
+10. Restart: rebuild the token dict from files → the same token still resolves.
+11. Processing recipe: `POST /share` → 409; `GET /r/` shows "Still being written".
+
+App (JVM tests):
+- link parsing (`/r/<token>` with and without trailing slash, query strings, wrong host ignored);
+- error-to-message mapping;
+- `Recipe.role` parsing.
+
+Manual end-to-end with **two real accounts**:
+1. Share from A on the phone.
+2. Open the link on B's phone (or the emulator) not signed in.
+3. Sign up with a new email and enter the code.
+4. The recipe opens.
+5. Cook live works.
+6. A turns the link off; a third person gets the 410 page; B still has it.
+7. A removes B; it disappears from B's list.
+
+## 11. Build order (easy first)
+
+1. Server: `_user`, `_can_view`, `_require_owner`, filtered `/recipes`, 404 and 403 checks + tests 1, 3, 8. *(Small, makes everything private.)*
+2. Server: share, turn off, accept, remove + token dict + tests 2, 5–7, 9–11.
+3. Server: `/r/{token}` HTML page + test 4.
+4. Cognito self sign-up on the live pool; `ANDAAZ_PUBLIC_BASE`.
+5. App: `HttpRepository` calls + Share button + role label.
+6. App: link opening + accept flow.
+7. App: Create account + code screen.
+8. Deploy, install, two-account manual test, AGENTS.md contract log, PR.
+
+Estimated 1.5–2 hours, excluding section 9.

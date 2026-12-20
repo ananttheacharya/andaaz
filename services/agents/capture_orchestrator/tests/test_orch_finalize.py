@@ -152,6 +152,7 @@ def test_good_reply_rebuilds_the_recipe(answered, segments, catalog, settings):
     # Step text carries the graph's own amounts, so the scaler can rewrite them.
     first = g.steps[0]
     assert "1 cup" in first.instruction and "{" not in first.instruction
+    assert "2 tbsp" in first.instruction, "the later \"brush a little oil\" is not a share of the 2 tbsp"
     for step, raw in zip(g.steps, good_reply()["steps"], strict=True):
         for inp in step.inputs or []:
             q = ing[inp.ref].quantity
@@ -218,9 +219,19 @@ def test_new_name_for_a_draft_ingredient_reuses_it(answered, segments, catalog, 
 def test_ingredient_used_in_no_step_still_reaches_the_pan(answered, segments, catalog, settings):
     reply = good_reply()
     reply["steps"][1]["uses"] = []
+    reply["steps"][1]["instruction"] = "Add water little by little and knead a soft dough."
     result, _ = run(answered, segments, catalog, settings, reply)
     assert result.status == "applied"
     assert any(i.ref == "water" for i in result.graph.steps[0].inputs)
+    assert "water" in result.graph.steps[0].instruction.lower(), "and the step says so"
+
+
+def test_amount_in_text_without_a_listed_use_counts_once(answered, segments, catalog, settings):
+    reply = good_reply()
+    reply["steps"][0]["uses"] = [u for u in reply["steps"][0]["uses"] if u["id"] != "salt"]
+    result, _ = run(answered, segments, catalog, settings, reply)
+    step = result.graph.steps[0]
+    assert [i.ref for i in step.inputs].count("salt") == 1 and step.instruction.lower().count("salt") == 1
 
 
 def test_mom_answered_ingredient_survives_being_dropped(answered, segments, catalog, settings):

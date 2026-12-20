@@ -381,11 +381,24 @@ def apply_final(
         raise FinalizeRejected(f"only {len(raw_steps)} step(s)")
     total = graph.meta.total_time_s or max((s["t_end"] for s in segments), default=None)
     shares: dict[str, float] = {}
-    for s in raw_steps:
+    placed = [{alias[m] for m in _PLACEHOLDER.findall(str(s.get("instruction") or "")) if m in alias} for s in raw_steps]
+    placed_any = set().union(*placed)
+    for s, here in zip(raw_steps, placed, strict=True):  # "{salt}" in the text but not in `uses` is still a use
+        listed = {alias.get(str(u.get("id"))) for u in s.get("uses") or [] if isinstance(u, dict)}
+        s["uses"] = [*(s.get("uses") or []), *({"id": ref, "share": 1.0} for ref in sorted(here - listed))]
+
+    def share_of(use: Any, ref: str, index: int) -> float:
+        # Where the amount is written ({oil}) is the measured use; "brush a little oil" elsewhere is not,
+        # whatever share the model gave it (live: it split 2 tbsp in the dough with the later brushing).
+        if ref in placed_any and ref not in placed[index]:
+            return 0.0
+        return max(0.0, _num(use.get("share") if isinstance(use, dict) else None, 1.0))
+
+    for index, s in enumerate(raw_steps):
         for use in s.get("uses") or []:
             ref = alias.get(str(use.get("id") if isinstance(use, dict) else ""))
             if ref:
-                shares[ref] = shares.get(ref, 0.0) + max(0.0, _num(use.get("share"), 1.0))
+                shares[ref] = shares.get(ref, 0.0) + share_of(use, ref, index)
     steps: list[Step] = []
     step_ids: set[str] = set()
     used_in_steps: set[str] = set()
@@ -398,7 +411,7 @@ def apply_final(
             if not ref or ref in seen:
                 continue
             seen.add(ref)
-            share = max(0.0, _num(use.get("share"), 1.0))
+            share = share_of(use, ref, index)
             fraction = share / shares[ref] if shares.get(ref) else (1.0 if share else 0.0)
             inputs.append(StepInput(ref=ref, amount_fraction=round(min(1.0, fraction), 4)))
         used_in_steps.update(i.ref for i in inputs if i.amount_fraction > 0)
@@ -428,11 +441,15 @@ def apply_final(
             reference=_reference(graph, start, end),
         ))
 
-    # A kept, measured ingredient no step uses still has to reach the pan.
+    # A kept ingredient no step uses still has to reach the pan: the first prep step gets it, in words too.
+    first = next((st for st in steps if st.kind == "prep"), steps[0])
     for ing in ingredients:
         if ing.id not in used_in_steps and not any(i.ref == ing.id for st in steps for i in st.inputs or []):
-            notes.append(f"{ing.id} was in no step; added to step 1")
-            steps[0].inputs = [*(steps[0].inputs or []), StepInput(ref=ing.id, amount_fraction=1.0)]
+            notes.append(f"{ing.id} was in no step; added to {first.id}")
+            first.inputs = [*(first.inputs or []), StepInput(ref=ing.id, amount_fraction=1.0)]
+            amount, name = input_amount(ing.quantity, 1.0), short_name(ing.name, ing.id).lower()
+            phrase = f"{name} ({amount})" if amount in ("to taste", "some") else f"{amount} {name}"
+            first.instruction = f"{first.instruction.rstrip('.')}. {'Optionally add' if ing.optional else 'Add'} {phrase}."
 
     out = graph.model_copy(deep=True)
     out.ingredients = ingredients

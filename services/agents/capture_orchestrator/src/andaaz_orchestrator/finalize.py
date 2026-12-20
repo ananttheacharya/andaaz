@@ -76,8 +76,11 @@ amount, use null and set `to_taste` when she says to taste / as needed.
 marks an ingredient `fixed_by_mom`, keep her amount.
 4. `optional`: true when she says "you could also add", "if you like", "optional", or answered that it is optional.
 5. `quote`: copy her exact words (from the transcript or her answer) that name the ingredient or the step.
-6. Steps: every real action in order: mix, knead, rest, divide, roll, fold, oil, cook/roast each side, \
-serve. One action per step, short imperative English instruction. Write every measured ingredient as \
+6. Steps: the method in order, as a cook would follow it: usually 6 to 10 steps. One step is one stage \
+(make the dough, rest it, shape and roll, cook, serve); small actions of the same stage ("dust with flour", \
+"brush oil", "fold twice", "flip and oil the other side") go together in that stage's step, in order. Never \
+drop an action she does; never split a stage into one-line steps. Short imperative English, at most 2 \
+sentences per step. Write every measured ingredient as \
 `{id}` (the id in braces) where its amount should appear, e.g. "Add {wheat_flour} and {salt} to a bowl." \
 For an unmeasured use ("dust with a little flour") write the words without braces and give that use share 0.
 7. `uses`: the ingredients a step uses, with `share` = the fraction of the total amount used in that step \

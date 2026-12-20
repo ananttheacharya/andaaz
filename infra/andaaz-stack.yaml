@@ -13,7 +13,7 @@ Parameters:
   CodeKey:
     Type: String
     Default: deploy/andaaz.tgz
-    Description: S3 key of the code package made by infra/package.sh.
+    Description: S3 key of the code package made by infra/package.py.
   InstanceType:
     Type: String
     Default: t3.medium

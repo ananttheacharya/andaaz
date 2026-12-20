@@ -264,31 +264,38 @@ private fun mixed(v: Double): String {
     return if (whole == 0L) glyph else "$whole$glyph"
 }
 
+private fun roundSpoon(value: Double) = when {
+    value < 0.5 -> nearest(value, SPOON_SMALL)
+    value < 1 -> nearest(value, SPOON_MID)
+    value < 6 -> snap(value, HALVES)
+    else -> Math.round(value).toDouble()
+}
+
+private fun roundVessel(value: Double) = when {
+    value < 1 -> nearest(value, if (value < 0.1875) VESSEL_SMALL else VESSEL_FRACTIONS.copyOfRange(1, VESSEL_FRACTIONS.size))
+    value < 4 -> snap(value, VESSEL_FRACTIONS)
+    value < 10 -> snap(value, HALVES)
+    else -> Math.round(value).toDouble()
+}
+
 /**
- * A spoon or cup amount the way a cook reads it ("1½ tsp", "¾ cup", "a pinch", never "0.234 tsp").
- * Mirrors the server's round_kitchen_qty (services/common/.../scaler.py) so the ingredient list and the
+ * A spoon or cup amount the way a cook reads it ("1½ tsp", "¾ cup", "a pinch", never "0.234 tsp"),
+ * with a big spoon count stepped up to what she would reach for ("40 tbsp" -> "2½ cups"; 12 tsp = 4 tbsp,
+ * 16 tbsp = 1 cup exactly; chammach has no exact ratio, so it stays). Mirrors the server's
+ * round_kitchen_qty + promote_spoon_unit (services/common/.../scaler.py) so the ingredient list and the
  * step text say the same thing; other units ("piece", "package") keep one decimal.
  */
 internal fun kitchenAmount(value: Double, unit: String): String {
     val u = unit.lowercase()
     if (value <= 0) return "0 $unit"
+    if (u == "tsp" && value >= 12) return kitchenAmount(roundSpoon(value / 3), "tbsp")
+    if (u == "tbsp" && value >= 16) return kitchenAmount(value / 16, "cup")
     if (u in SPOONS) {
         if (u == "tsp" && value < 0.09375) return "a pinch"
-        val r = when {
-            value < 0.5 -> nearest(value, SPOON_SMALL)
-            value < 1 -> nearest(value, SPOON_MID)
-            value < 6 -> snap(value, HALVES)
-            else -> Math.round(value).toDouble()
-        }
-        return "${mixed(r)} $unit"
+        return "${mixed(roundSpoon(value))} $unit"
     }
     if (u in VESSELS) {
-        val r = when {
-            value < 1 -> nearest(value, if (value < 0.1875) VESSEL_SMALL else VESSEL_FRACTIONS.copyOfRange(1, VESSEL_FRACTIONS.size))
-            value < 4 -> snap(value, VESSEL_FRACTIONS)
-            value < 10 -> snap(value, HALVES)
-            else -> Math.round(value).toDouble()
-        }
+        val r = roundVessel(value)
         return "${mixed(r)} ${if (u == "cup" && r > 1) "cups" else unit}"
     }
     return "${if (value < 10) "%.1f".format(java.util.Locale.ROOT, value).removeSuffix(".0") else Math.round(value)} $unit"

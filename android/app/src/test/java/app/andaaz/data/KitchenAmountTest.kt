@@ -24,6 +24,18 @@ class KitchenAmountTest {
     }
 
     @Test
+    fun bigSpoonCountsStepUpLikeTheServer() { // promote_spoon_unit's own answers
+        assertEquals("1¼ cups", kitchenAmount(20.0, "tbsp"))
+        assertEquals("2½ cups", kitchenAmount(40.0, "tbsp"))
+        assertEquals("2 cups", kitchenAmount(90.0, "tsp"))
+        assertEquals("4 tbsp", kitchenAmount(12.0, "tsp"))
+        assertEquals("10 tbsp", kitchenAmount(30.0, "tsp"))
+        assertEquals("7 tsp", kitchenAmount(7.0, "tsp"))
+        assertEquals("15 tbsp", kitchenAmount(15.0, "tbsp"))
+        assertEquals("20 chammach", kitchenAmount(20.0, "chammach")) // no exact ratio: stays
+    }
+
+    @Test
     fun otherUnitsKeepOneDecimal() {
         assertEquals("1 package", kitchenAmount(1.0, "package"))
         assertEquals("2.5 slice", kitchenAmount(2.5, "slice"))

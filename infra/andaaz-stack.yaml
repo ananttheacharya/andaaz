@@ -172,8 +172,12 @@ Resources:
           - |
             #!/bin/bash
             set -euxo pipefail
-            # t3.micro has only 1 GB of RAM; give it swap before anything heavier runs.
-            fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+            # t3.micro has only 1 GB of RAM; give it swap before anything heavier runs. Idempotent
+            # and written to /etc/fstab so a reboot (e.g. from a later stack update) keeps it --
+            # swapon alone doesn't survive one, and user data itself only runs on first boot.
+            if [ ! -f /swapfile ]; then fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile; fi
+            swapon /swapfile || true
+            grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -y
             apt-get install -y ffmpeg curl jq python3.12 python3.12-venv
@@ -219,6 +223,10 @@ Resources:
             UV_PYTHON_PREFERENCE=only-system UV_CACHE_DIR=/opt/andaaz/.uv-cache /usr/local/bin/uv sync --frozen --no-dev --python python3.12
             KEY=$(aws secretsmanager get-secret-value --secret-id andaaz/sarvam-api-key --region ${AWS::Region} --query SecretString --output text 2>/dev/null || true)
             umask 077 && printf 'SARVAM_API_KEY=%s\n' "$KEY" > /etc/andaaz.secret
+            # /etc/andaaz.env's ANDAAZ_ENABLE_SAARAS was only ever set from user data, which runs
+            # once at first boot: a later SarvamApiKey change needs the flag flipped here too, or
+            # it never takes effect without manually editing the env file.
+            sed -i "s/^ANDAAZ_ENABLE_SAARAS=.*/ANDAAZ_ENABLE_SAARAS=$([ -n "$KEY" ] && echo 1 || echo 0)/" /etc/andaaz.env
             chown -R andaaz:andaaz /opt/andaaz /etc/andaaz.secret
             systemctl restart andaaz
             UPD

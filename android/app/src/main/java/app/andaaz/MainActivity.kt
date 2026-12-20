@@ -12,6 +12,7 @@ import androidx.core.content.IntentCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
@@ -73,9 +74,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AndaazTheme {
-                Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    val signedIn by auth.signedIn.collectAsState()
-                    if (signedIn) AndaazApp(repository, intent) else SignInScreen(auth)
+                // The bars' strips take the screen's own colour (camera screens are dark, the rest follow the phone).
+                Surface(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                        val signedIn by auth.signedIn.collectAsState()
+                        if (signedIn) AndaazApp(repository, intent) else SignInScreen(auth)
+                    }
                 }
             }
         }

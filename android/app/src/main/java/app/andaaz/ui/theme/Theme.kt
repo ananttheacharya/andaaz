@@ -68,6 +68,8 @@ object AndaazColors {
     val Rec get() = palette.rec
     val Chip get() = palette.chip
     val OnChip get() = palette.onChip
+    /** Accent for text, icons and outlines on the page: Pri is a fill colour and too light for text on cream. */
+    val Accent get() = if (dark) palette.pri else palette.onChip
     val Ok get() = palette.ok
     val Idle get() = palette.idle
     val Fog get() = palette.fog // steam

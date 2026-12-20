@@ -54,7 +54,7 @@ fun WelcomeScreen(onPick: (String) -> Unit) {
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SideCard(stringResource(R.string.welcome_record), stringResource(R.string.welcome_record_sub), Icons.Filled.Videocam, AndaazColors.Rec) { onPick(Prefs.RECORD) }
-            SideCard(stringResource(R.string.welcome_cook), stringResource(R.string.welcome_cook_sub), Icons.Filled.Restaurant, AndaazColors.Pri) { onPick(Prefs.COOK) }
+            SideCard(stringResource(R.string.welcome_cook), stringResource(R.string.welcome_cook_sub), Icons.Filled.Restaurant, AndaazColors.Accent) { onPick(Prefs.COOK) }
         }
     }
 }

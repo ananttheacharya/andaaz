@@ -153,7 +153,7 @@ fun FramePicture(model: Any?, modifier: Modifier = Modifier, corner: Dp = 20.dp,
     Box(
         modifier
             .clip(RoundedCornerShape(corner))
-            .background(AndaazColors.Cam)
+            .background(AndaazColors.Chip)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
@@ -264,7 +264,7 @@ fun ChoiceGrid(labels: List<String>, onPick: (Int) -> Unit, modifier: Modifier =
                 row.forEach { i ->
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(AndaazColors.Surf)
-                            .border(2.dp, if (picked == i) AndaazColors.Pri else Color.Transparent, RoundedCornerShape(18.dp))
+                            .border(2.dp, if (picked == i) AndaazColors.Accent else Color.Transparent, RoundedCornerShape(18.dp))
                             .clickable { picked = i; onPick(i) }.heightIn(min = 68.dp).padding(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,

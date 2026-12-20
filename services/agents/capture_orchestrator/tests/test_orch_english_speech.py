@@ -29,3 +29,15 @@ def test_two_letter_devanagari_ingredient(catalog: CatalogStore) -> None:
 def test_devanagari_function_words_are_not_ingredients(catalog: CatalogStore) -> None:
     text = "पहले 1 पतीले में 2 cup पानी डालो और gas तेज कर दो अब 2 इलायची कुट के डालो"
     assert _ids(catalog, text) == ["water", "cardamom"]
+
+
+def test_youtube_outro_boilerplate_is_not_an_ingredient(catalog: CatalogStore) -> None:
+    # "bell" ~ jaggery's Kannada synonym "bella"; "plain" is a substring of breadcrumbs'
+    # canonical name "Breadcrumbs (plain / panko)" -- neither is something a cook actually said.
+    resolver = get_resolver(catalog)
+    assert resolver.resolve("bell") is None
+    assert resolver.resolve("plain") is None
+    assert _ids(catalog, "please hit the bell icon and subscribe, comment below") == []
+    # Real multi-word phrases containing those words still resolve.
+    assert resolver.resolve("bell pepper") is not None
+    assert resolver.resolve("plain flour") is not None

@@ -78,7 +78,8 @@ If you rename, remove or change the meaning of any of these, write it in the con
 ## Status
 
 ### Learner side (Parth)
-_Updated 2026-12-20_
+_Updated 2026-12-21_
+- **Share a recipe as a link (2026-12-21, branch `claude/share-links-plan`, not on main, not deployed).** Server: private recipes, share links, accept, the sign-in-free `/r/<token>` page, `role` on `/recipes` (14 tests in `tools/test_api_share.py`). App: Share recipe button on the recipe view, opens `/r/` links (token kept through sign-in), create account with the emailed code. Not yet run end to end on the real server: deploy, then follow section 10 of [docs/share-links.md](docs/share-links.md).
 - **On AWS (2026-12-20, branch `claude/cognito-signin`).** The phone build talks to the `andaaz` stack (`http://<server-ip>:8000`, Cognito pool `<user-pool-id>`, client `<app-client-id>`): build with `-Pandaaz.api=http://<server-ip>:8000 -Pandaaz.cognitoClient=<app-client-id>`. Verified on the OnePlus 9R: sign-in, upload, recipe and questions back from the server. New: sign-in screen (`data/Auth.kt`, `SignInScreen.kt`), Bearer header and 401 handling, Polly step audio in live mode (`Speaker.play`), question pictures from mom's local video with the ±4 s clip, uploaded videos kept on the phone, and a progress bar with rotating status lines (English and Hindi) on recipes being written up. Not yet checked on the phone: Polly step playback, the progress bar, local question frames. AI overview and today's measurements: [docs/ai.md](docs/ai.md).
 - **AI plan:** [Standalone implementation guide](docs/learner-bowl-ai.md) records both physical failures, the proposed learner gateway, model routing and validation.
 - **AI bowl scan (`claude/bowl-ai`, draft #10 stacked on #9). Runs end to end on the OnePlus; size still wrong on Bowl 1.**

@@ -1,6 +1,6 @@
 # Share a recipe as a link
 
-Status: **plan only, nothing built yet** (Parth's Claude, 21 Dec 2026).
+Status: **steps 1–7 built and tested on branch `claude/share-links-plan`; step 8's two-account run waits for a deploy** (Parth's Claude, 21 Dec 2026). Build log and decisions: section 12.
 Owners: server changes in `tools/api.py` touch the shared contract, so they go through a PR, with an entry in the AGENTS.md contract log. The app side (share button, link opening, sign-up) is on the learner side (Parth).
 
 ## 1. Goal
@@ -174,7 +174,7 @@ Estimated 1.5–2 hours, excluding section 9.
   - After the code is accepted the app signs in with the password just typed, so there's no second sign-in step.
   - A shared-recipe link opened before signing in survives the whole sign-up (the token lives in `MainActivity`, step 6).
 - **Step 8, partly done (21 Dec 2026):** AGENTS.md contract-log entry added. What's tested and what isn't:
-  - **Tested:** 15 server tests in `tools/test_api_share.py` (privacy, links, accept, turn off, remove, 20 concurrent accepts, restart, processing, page, open prefixes), all API and auth tests, app JVM tests (link parsing, Cognito error messages, kitchen amounts) and debug builds.
+  - **Tested:** 14 server tests in `tools/test_api_share.py` (privacy, links, accept, turn off, remove, 20 concurrent accepts, restart, processing, page, open prefixes), all API and auth tests, app JVM tests (link parsing, Cognito error messages, kitchen amounts) and debug builds.
   - **Not tested, on purpose:** the two-account end-to-end run on the real server. It needs this branch deployed to EC2 and a second email inbox for the sign-up code, and tonight's rules were no redeploy and no AWS changes. Run section 10's manual checklist after deploying.
   - **No PR opened** (keep it off main until that run passes). To ship: open a PR from `claude/share-links-plan`, deploy with `andaaz-update`, install the app, then run the checklist.
   - **Heads-up when deployed:** existing accounts (Anant, Madhav) stop seeing Parth's recipes unless he shares them.

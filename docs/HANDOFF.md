@@ -45,3 +45,12 @@ Nothing secret is in the repo. Copy `.env.example` → `.env` (gitignored).
 - Cross-package contracts live in `docs/core-pipeline-contracts.md`; the `recipe_graph` schema changes are additive and backward-compatible.
 - Budgets: `$3` per session, `$8` per capture (`session_budget_usd`, `capture_budget_usd`), enforced in the ledger before every Bedrock call.
 - Media and secrets are gitignored (`eval/data/`, `.env`); a pre-commit check during the build confirmed none were staged.
+
+## Update 2026-12-21: sharing a recipe as a link
+
+Branch `claude/share-links-plan` (not on main, not deployed). Plan, decisions and test status: [share-links.md](share-links.md).
+
+- **Server (`tools/api.py`, `tools/auth.py`):** recipes are private to their owner; share links (create, turn off, accept, remove); the sign-in-free `/r/{token}` page; `role` on `/recipes`. 14 tests in `tools/test_api_share.py`.
+- **App:** Share recipe button, opens `/r/` links, create account with the emailed code.
+- **Cognito:** self sign-up was already on in the live pool and the template; no AWS change was needed.
+- **To ship:** PR from the branch, deploy with `andaaz-update`, install the app, run the two-account checklist (share-links.md section 10).

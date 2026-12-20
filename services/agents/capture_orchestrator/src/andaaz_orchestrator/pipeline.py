@@ -148,7 +148,8 @@ def run_capture_pipeline(
     if not settings.enable_astra and ledger.astra_call_count(capture_id) != 0:
         raise AstraInvariantError(f"capture {capture_id!r} made Astra calls while ANDAAZ_ENABLE_ASTRA=false")
     summary["witness_cost_usd"] = round(sum(float(e.usage.cost_usd or 0.0) for e in witnesses.values()), 6)
-    summary["enrichment"] = {k: v for k, v in build.enrichment.items() if k in ("status", "tier", "model_id")}
+    summary["enrichment"] = {k: v for k, v in build.enrichment.items()
+                             if k in ("status", "tier", "model_id", "nova_text_only")}
     summary["enrichment"]["probes"] = [
         {"ingredient": p.get("ingredient"), "action": p.get("action")} for p in build.enrichment.get("probes", [])
     ]

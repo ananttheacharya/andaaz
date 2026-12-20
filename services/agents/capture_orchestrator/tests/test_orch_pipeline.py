@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from andaaz_orchestrator_helpers import FakeBedrock, StubRouter
+from andaaz_orchestrator_helpers import FakeBedrock, StubRouter, offline_settings
 
 from andaaz_common.bedrock import BedrockResponse
 from andaaz_common.ledger import CostLedger
@@ -146,6 +146,42 @@ def test_voice_note_end_to_end_maps_visual_escalations_to_ask_mom(catalog, setti
     assert result.cost_summary["jev_decisions"]["static_rule"] >= len(result.cost_summary["enrichment"]["probes"])
     assert len(result.graph.open_questions or []) <= 5
     assert fake.ledger.astra_call_count() == 0
+
+
+def test_nova_text_only_bounds_calls_and_skips_visual_tools(catalog, fixtures):
+    fx = fixtures["chai_hinglish"]  # has video witnesses (W1/W3/W7); text-only must skip them anyway
+    text_only_settings = offline_settings(nova_text_only=True)
+    fake = FakeBedrock(text_only_settings, synthesis={"steps": []})
+    router = JevRouter(text_only_settings, bedrock=None, ledger=fake.ledger)  # static rules, real J5 mapping
+    result = run(fx, catalog, text_only_settings, bedrock=fake, router=router)
+    assert validate_recipe_graph(result.graph) == []
+    assert result.cost_summary["enrichment"]["nova_text_only"] is True
+    tool_calls = [c for c in fake.calls if c.get("purpose") == "orchestrator_tools"]
+    synthesis = [c for c in fake.calls if c.get("purpose") == "orchestrator_synthesis"]
+    assert len(tool_calls) == 1, "text-only takes exactly one tool turn, never the full budget"
+    assert len(synthesis) == 1
+    assert len(tool_calls) + len(synthesis) <= 4, "stay inside the tight Bedrock per-minute quota"
+    offered = {t["toolSpec"]["name"] for c in tool_calls for t in c["tools"]}
+    assert offered and not offered & {"inspect_clip", "second_opinion", "inspect_frames", "measure"}
+    actions = {p["action"] for p in result.cost_summary["enrichment"]["probes"]}
+    assert actions <= {"accept", "ask_mom"}, "text-only never escalates to a visual tool"
+
+
+def test_nova_text_only_falls_back_to_rule_builder_on_throttle(catalog, fixtures):
+    fx = fixtures["chai_hinglish"]
+    text_only_settings = offline_settings(nova_text_only=True)
+    offline_graph = run(fx, catalog, text_only_settings, offline=True, verify=False).graph
+
+    class ThrottledBedrock(FakeBedrock):
+        def converse(self, **kwargs):
+            raise RuntimeError("ThrottlingException: rate exceeded")
+
+    fake = ThrottledBedrock(text_only_settings)
+    result = run(fx, catalog, text_only_settings, bedrock=fake, router=StubRouter(), verify=False)
+    assert validate_recipe_graph(result.graph) == []
+    assert result.graph.meta.title == offline_graph.meta.title, "mom never sees the throttle error"
+    nova = next(w for w in result.graph.provenance.witnesses if w.name == "orchestrator_nova")
+    assert nova.version.startswith("fallback")
 
 
 def test_transcript_override_voice_note(catalog, settings):

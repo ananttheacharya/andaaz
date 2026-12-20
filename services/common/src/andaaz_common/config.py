@@ -99,6 +99,11 @@ class Settings(BaseSettings):
         True,
         validation_alias=_env("ANDAAZ_NOVA_PRO_FALLBACK_TO_LITE", field="nova_pro_fallback_to_lite"),
     )
+    # With ANDAAZ_API_NO_BEDROCK=0: enrich with Nova on the fused transcript + W7 evidence only, never
+    # video. Bedrock's per-minute quota is tight, so this keeps a recipe to a handful of calls.
+    nova_text_only: bool = Field(
+        False, validation_alias=_env("ANDAAZ_NOVA_TEXT_ONLY", field="nova_text_only")
+    )
     model_embed_text: str = Field(
         "amazon.titan-embed-text-v2:0",
         validation_alias=_env("ANDAAZ_MODEL_EMBED_TEXT", field="model_embed_text"),

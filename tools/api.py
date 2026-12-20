@@ -42,6 +42,9 @@ if MODE not in ("mock", "offline", "live"):
     raise ValueError(f"ANDAAZ_API_MODE must be mock, offline or live, not {MODE!r}")
 MOCK = MODE == "mock"
 NO_BEDROCK = MODE == "live" and os.environ.get("ANDAAZ_API_NO_BEDROCK", "0") == "1"
+# ANDAAZ_API_NO_BEDROCK=0 ANDAAZ_NOVA_TEXT_ONLY=1: Bedrock stays on, but only for text (the fused
+# transcript + W7 geometry) -- never video -- to keep each recipe to a handful of Bedrock calls.
+NOVA_TEXT_ONLY = MODE == "live" and not NO_BEDROCK and os.environ.get("ANDAAZ_NOVA_TEXT_ONLY", "0") == "1"
 # The witnesses that work without Bedrock or Transcribe.
 NO_BEDROCK_WITNESSES = {"w0_captions", "w4_saaras", "w7_geometry", "w10_whisper", "w11_gpu_asr"}
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -55,7 +58,8 @@ install_auth(app, AUTH)
 
 @app.get("/health")
 def health() -> dict[str, Any]:
-    return {"ok": True, "mock": MOCK, "no_bedrock": NO_BEDROCK, "auth": AUTH is not None}
+    return {"ok": True, "mock": MOCK, "no_bedrock": NO_BEDROCK, "nova_text_only": NOVA_TEXT_ONLY,
+            "auth": AUTH is not None}
 
 
 @app.get("/me")
@@ -271,7 +275,9 @@ def _run(capture_id: str) -> None:
             bedrock = BedrockClient()
         video, url = _dir(capture_id) / "video.mp4", record.get("source_url")
         source: Any = video if video.exists() else url
-        extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if NO_BEDROCK else {}
+        # Text-only Bedrock still needs the no-video witness set: W3 Nova video, Pegasus (W1/W2) and
+        # Marengo (W8) all cost a Bedrock call per use, which the per-minute quota can't afford.
+        extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if (NO_BEDROCK or NOVA_TEXT_ONLY) else {}
         if not video.exists() and not _is_video_link(url):  # a recipe web page: build from its text
             title, text = _recipe_text(_fetch_page(url))
             record.setdefault("dish_hint", title)
@@ -383,9 +389,17 @@ def answer(recipe_id: str, body: Answers) -> dict[str, Any]:
     if told:
         _rebuild_from_words(recipe_id, told)
         return _summary(recipe_id)
+    bedrock = None
+    if MODE == "live" and not NO_BEDROCK:
+        from andaaz_common.bedrock import BedrockClient
+
+        bedrock = BedrockClient()
     with _lock:
         graph = RecipeGraph.model_validate_json(graph_path.read_text("utf-8"))
-        result = apply_answers(graph, body.answers, catalog=_catalog, offline=True)
+        # Rules first, always; Nova is only a fallback when the deterministic parse finds nothing
+        # (apply_answers tries _apply_value/_apply_order before ever calling the model).
+        result = apply_answers(graph, body.answers, catalog=_catalog, bedrock=bedrock,
+                               offline=MODE != "live" or NO_BEDROCK)
         graph_path.write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
     return _summary(recipe_id)
 

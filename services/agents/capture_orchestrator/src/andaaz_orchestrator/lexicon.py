@@ -134,6 +134,23 @@ finally until till salted plus extra some any every per like look looks see show
 but want wants leave left couple really thing things stuff way lot lots kind sort sure thanks thank enjoy
 love going gonna wanna gotta guys everyone today video channel subscribe friends hope comforting fragrant
 smelling squeeze strain whatever favorite favourite better much enough already actually basically
+try tries trying tried thicker thinner than
+"""
+# Devanagari, as Sarvam/Whisper write Hindi and Marathi speech: function words, cooking verbs, kitchen words.
+_DEVANAGARI = """
+और या तो भी ही अब फिर पहले बाद में से को का की के ने पर तक जब जैसे ऐसे यह ये वह वो इस इसमें उसमें
+इसे उसे इसको हम आप तुम मैं है हैं था थी थे हो होगा होगी हुआ हुई ना नहीं मत बस चलो आज थोड़ा थोड़ी
+थोड़े थोडा ज़्यादा ज्यादा कम सा सी से अच्छा अच्छे अच्छी अच्छे से लगभग करीब ऊपर नीचे साथ बिना वाला
+वाली वाले जो कि क्या कैसे कितना कितनी एकदम बिल्कुल हाँ हां
+डालो डाल डालें डालिए डालना डालने डाला डाली दो दे दीजिए देना दिया लो ले लीजिए लेना लिया रखो रख
+रखें रखना रहो रहे रही रहा करो कर करें करना करके करते किया की करिए पकाओ पका पकाना पकने भूनो भून
+भूनना भुनें उबालो उबाल उबालें उबलने उबलने उबलना चलाओ चला चलाते चलाना मिलाओ मिला मिलाना मिलाकर
+निकालो निकाल निकालना निकालें छानो छान छानना छान लो काटो काट काटना काटके काट के कूट कूटके कुट पीस
+पीसो पीसके पीस के घोटो घोटते घोटते घोटे ढको ढक ढकना बनाओ बना बनाते बनाना बनाएं परोसो परोसें सर्व
+होने होना जाए जाने जाता जाती आने आए लगे लगने लगाओ लगाना छोड़ो छोड़ दें देखो देख देखना
+घ्या घाला घालून करून आणि मग नंतर वर वरून मध्ये टाका टाकून धुवा धुवून भाजून पिळा
+गैस गास चूल्हा आंच आँच तेज धीमी धीमे मध्यम गरम ठंडा पतीला पतीले पतीली कड़ाही कढ़ाई तवा कुकर बर्तन
+प्लेट थाली कटोरी चम्मच कप गिलास ढक्कन रंग गहरा हल्का भूरा सुनहरा मिनट मिनिट सेकंड बार टुकड़े टुकड़ा
 """
 _KITCHEN_NOT_INGREDIENT = """
 gas chulha stove burner flame aanch aanch_par tez dheemi dheeme dheema dheere dheere_dheere sim medium high
@@ -145,7 +162,7 @@ tukda dana daane dane daana daal_do colour color rang gehra halka bhoora bhura s
 spices spice ingredients ingredient dark light thick thin gaadha patla smooth texture smell khushboo swaad taste mazedaar tasty dal
 """
 STOPWORDS: frozenset[str] = frozenset(
-    w for block in (_HINDI_FUNCTION, _HINDI_VERBS, _MARATHI, _DRAVIDIAN, _ENGLISH, _KITCHEN_NOT_INGREDIENT)
+    w for block in (_HINDI_FUNCTION, _HINDI_VERBS, _MARATHI, _DRAVIDIAN, _ENGLISH, _KITCHEN_NOT_INGREDIENT, _DEVANAGARI)
     for w in block.split()
 )
 # Tokens that are fine at the edge of a multi-word ingredient phrase ("urad dal", "chai patti").
@@ -218,6 +235,16 @@ _VAGUE_ARBITRARY = (
 def _phrase_tuple(phrases: Iterable[str]) -> tuple[tuple[str, ...], ...]:
     out = {tuple(tokenize_text(p)) for p in phrases}
     return tuple(sorted((p for p in out if p), key=len, reverse=True))
+
+
+_GAP = r"(?:\s+\w+){0,3}"
+SERVING_SUGGESTION_RE = re.compile(
+    r"\bgo(?:es)?" + _GAP + r"\s+(?:well|good)\s+with\b"
+    r"|\bpairs?" + _GAP + r"\s+well\s+with\b"
+    r"|\bserved?" + _GAP + r"\s+with\b"
+    r"|\benjoy(?:ed)?" + _GAP + r"\s+with\b"
+    r"|\btastes?" + _GAP + r"\s+(?:great|good)\s+with\b"
+)
 
 
 VAGUE_PHRASES: dict[VagueKind, tuple[tuple[str, ...], ...]] = {
@@ -441,6 +468,22 @@ _TECHNIQUE_STEMS: tuple[tuple[str, str], ...] = (
     ("garnish", "garnish"), ("upar se", "garnish"),
     ("fry", "shallow_fry"), ("talna", "talna"), ("deep fry", "talna"),
     ("seeti", "pressure_cook"), ("pressure cook", "pressure_cook"),
+    # db/seeds/techniques.yaml already has goondhna/belna_roll/rest_dough with full synonym lists
+    # (catalog ids + hi synonyms quoted below); these stems were just never added here, so
+    # resolver.technique(tech) always returned a real record but find_phrases() never found these
+    # words in the first place -- confirmed live, 2026-12-20, as the missing knead/rest/roll steps.
+    ("gundho", "goondhna"), ("goondhna", "goondhna"), ("goondh", "goondhna"), ("gundhkar", "goondhna"),
+    ("aata lagana", "goondhna"), ("knead", "goondhna"), ("kneaded", "goondhna"), ("kneading", "goondhna"),
+    ("bel", "belna_roll"), ("belo", "belna_roll"), ("belna", "belna_roll"), ("belkar", "belna_roll"),
+    ("roti belna", "belna_roll"), ("roll out", "belna_roll"), ("rolled out", "belna_roll"),
+    ("rolling out", "belna_roll"), ("roll chapati", "belna_roll"), ("roll flatbread", "belna_roll"),
+    # Bare "rakho"/"rakhna" is the generic Hindi "keep" verb (see _HINDI_VERBS, line ~101) and is
+    # used for far more than resting dough ("side mein rakho", "dhak ke rakho"), so it is left out
+    # here to avoid over-segmenting unrelated instructions into a false "rest" step. Only the
+    # unambiguous phrases from the catalog's own synonym list are mapped.
+    ("dhak kar rakhna", "rest_dough"), ("dhak kar rakho", "rest_dough"), ("aata set hone dena", "rest_dough"),
+    ("rest dough", "rest_dough"), ("let batter rest", "rest_dough"), ("rest the dough", "rest_dough"),
+    ("rest", "rest_dough"), ("resting", "rest_dough"), ("rested", "rest_dough"),
 )
 TECHNIQUE_STEMS: tuple[tuple[tuple[str, ...], str], ...] = tuple(
     sorted(((tuple(tokenize_text(p)), t) for p, t in _TECHNIQUE_STEMS), key=lambda x: len(x[0]), reverse=True)

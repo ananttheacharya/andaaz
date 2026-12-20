@@ -14,6 +14,7 @@ FIXTURE_DIR = REPO_ROOT / "eval" / "fixtures"
 FIXTURE_NAMES = (
     "chai_hinglish",
     "gajar_halwa_worst_case_andaaz",
+    "paratha_video_real_transcript",
     "poha_marathi_hinglish",
     "rava_upma_grain_voice_note",
     "unseen_aglio_olio",

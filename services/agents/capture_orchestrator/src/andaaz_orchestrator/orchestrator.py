@@ -1230,7 +1230,13 @@ def _enrich(
         from andaaz_common.router import JevRouter
 
         router = JevRouter(settings, bedrock=bedrock, ledger=getattr(bedrock, "ledger", None))
-    log_info: dict[str, Any] = {"status": "started", "probes": [], "tool_calls": [], "models": []}
+    text_only = bool(getattr(settings, "nova_text_only", False))
+    # In text-only mode, tell the toolchain and J5 the capture is audio_only: both already refuse
+    # inspect_clip/second_opinion/inspect_frames/measure (VISUAL_TOOLS) and map those escalations to
+    # ask_mom in that mode, so this alone keeps Nova off video without a second gate to keep in sync.
+    escalation_modality = "audio_only" if text_only else tl.modality
+    log_info: dict[str, Any] = {"status": "started", "probes": [], "tool_calls": [], "models": [],
+                                 "nova_text_only": text_only}
 
     # J1: model tier.
     tier_decision = router.route_tier(_state_summary(draft, builder), needs_strict_schema=True, capture_id=capture_id)
@@ -1240,8 +1246,8 @@ def _enrich(
     log_info.update(tier=tier, tier_provider=tier_decision.provider, model_id=model_id, reasoning_effort=effort)
 
     toolchain = OrchestratorToolchain(catalog=builder.catalog, timeline=tl, witnesses=builder.envs, settings=settings,
-                                      bedrock=bedrock, router=router, prep=builder.prep, modality=tl.modality,
-                                      capture_id=capture_id)
+                                      bedrock=bedrock, router=router, prep=builder.prep,
+                                      modality=escalation_modality, capture_id=capture_id)
     builder.toolchain = toolchain
 
     # J5: one targeted probe per uncertain ingredient.
@@ -1252,7 +1258,7 @@ def _enrich(
         state = (f"ingredient={plan.track.name}; reason={plan.question_reason}; conflict={plan.conflict}; "
                  f"said={plan.question_quote!r}; amount={fmt_quantity(plan.quantity)}; "
                  f"sensitivity={plan.track.sensitivity}; quantity={plan.quantity.model_dump(exclude_none=True)}")
-        decision = router.route_escalation(state, modality=tl.modality, capture_id=capture_id)
+        decision = router.route_escalation(state, modality=escalation_modality, capture_id=capture_id)
         action = str(decision.answers.get("escalate") or "accept")
         t = plan.question_t or 0.0
         probe: dict[str, Any] = {"ingredient": plan.ingredient_id, "action": action, "provider": decision.provider}
@@ -1271,11 +1277,14 @@ def _enrich(
                 question.priority = min(5, (question.priority or 3) + 1)
         log_info["probes"].append(probe)
 
-    # Bounded Nova tool loop, then one strict structured synthesis.
+    # Bounded Nova tool loop, then one strict structured synthesis. Text-only mode has no visual
+    # tools to call (see escalation_modality above), so one turn is enough to see that and stop;
+    # this just keeps a slow or chatty model from burning the per-minute Bedrock quota regardless.
+    max_tool_turns = 1 if text_only else MAX_TOOL_TURNS
     context = _nova_context(graph, builder, log_info["probes"])
     messages: list[dict[str, Any]] = [{"role": "user", "content": [{"text": context}]}]
     tool_log: list[dict[str, Any]] = []
-    for _ in range(MAX_TOOL_TURNS):
+    for _ in range(max_tool_turns):
         resp = bedrock.converse(messages=messages, model_id=model_id, system=_SYSTEM, purpose="orchestrator_tools",
                                 capture_id=capture_id, reasoning_effort=effort,  # type: ignore[arg-type]
                                 tools=toolchain.bedrock_tool_specs(), max_tokens=2048)
@@ -1304,9 +1313,21 @@ def _enrich(
                              schema_name="emit_recipe_enrichment", max_tokens=4096)
     log_info["models"].append(final.model_id)
     patch = final.data
+    # "applied" means the *wording* patch below (_apply_patch) parsed and validated -- not that
+    # Nova changed anything structural. _apply_patch only ever touches title/title_native, step
+    # title/instruction/instruction_native/tips/warnings, ingredient name/name_native/catalog_ref
+    # and question text: ingredients, step structure, quantities and the optional flag are never
+    # in its scope, by design ("structure, numbers and evidence are untouchable" -- _apply_patch's
+    # own docstring). So "applied" with an unchanged step/ingredient shape, as seen live
+    # 2026-12-20, is not a bug: it means those fields had nothing Nova was allowed to change, not
+    # that the patch failed to reach the graph. Logged here so a raw-reply mismatch is visible
+    # without needing to re-run the capture.
+    log.info("orchestrator_synthesis raw reply for %s: %s", capture_id, final.text[:2000])
+    log_info["raw_reply"] = final.text[:2000]
     if not isinstance(patch, dict):
         log_info["status"] = "fallback_no_patch"
         return graph, log_info
+    log_info["patch"] = patch
     candidate = _apply_patch(graph, patch, builder)
     for q in toolchain.questions:
         candidate = _append_question(candidate, q)

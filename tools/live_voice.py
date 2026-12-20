@@ -211,7 +211,8 @@ class NovaSonicSession(VoiceSession):
             from smithy_aws_core.identity import StaticCredentialsResolver
         except ImportError as err:  # pragma: no cover - dependency missing
             raise VoiceUnavailable(f"Nova Sonic SDK not installed: {err}") from err
-        creds = boto3.Session(profile_name=self.profile).get_credentials()
+        known = boto3.Session().available_profiles
+        creds = boto3.Session(profile_name=self.profile if self.profile in known else None).get_credentials()
         if creds is None:
             raise VoiceUnavailable(f"no AWS credentials for profile {self.profile!r}")
         frozen = creds.get_frozen_credentials()

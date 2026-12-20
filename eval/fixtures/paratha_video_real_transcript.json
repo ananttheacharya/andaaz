@@ -1,0 +1,3531 @@
+{
+  "fixture_id": "paratha_video_real_transcript",
+  "synthetic": false,
+  "description": "Real Rajshri Food paratha video, transcribed with real word timings from the live capture c_631f428d78eb (W4 Sarvam saaras:v3), relayed by the other agent working on this repo (Parth's Claude), 2026-12-20. Only the speech witness is reconstructed here (as w4_saaras word items, one witness, same shape real ASR output takes); no visual witness, so modality is audio_only even though the original capture was a video. Covers three real bugs: quantity doubling from a later vague 'a little bit of X' mention (wheat_flour, oil), a YouTube outro (bell icon, subscribe) and a serving suggestion (curd, raita) that must not become ingredients, and missing knead/rest/roll steps. The \"could also add jeera or ajwain\" -> optional and the merged-steps symptom are intentionally not asserted on below -- both still need deliberate new logic, not confirmed safe to add without further reproduction (see AGENTS.md).",
+  "modality": "audio_only",
+  "capture_id": "c_631f428d78eb",
+  "duration_s": 240.14,
+  "dish_hint": "paratha",
+  "servings_hint": null,
+  "languages": [
+    "en-IN"
+  ],
+  "input": {},
+  "witnesses": {
+    "w4_saaras": {
+      "witness": "w4_saaras",
+      "witness_version": "v3",
+      "capture_id": "c_631f428d78eb",
+      "model_id": "saaras:v3",
+      "input": {},
+      "items": [
+        {
+          "kind": "word",
+          "t": 0.0,
+          "t_end": 0.358,
+          "confidence": 0.9,
+          "data": {
+            "word": "subscribe"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 0.358,
+          "t_end": 0.715,
+          "confidence": 0.9,
+          "data": {
+            "word": "to"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 0.715,
+          "t_end": 1.073,
+          "confidence": 0.9,
+          "data": {
+            "word": "rajshri"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 1.073,
+          "t_end": 1.431,
+          "confidence": 0.9,
+          "data": {
+            "word": "food"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 1.431,
+          "t_end": 1.788,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 1.788,
+          "t_end": 2.146,
+          "confidence": 0.9,
+          "data": {
+            "word": "click"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 2.146,
+          "t_end": 2.504,
+          "confidence": 0.9,
+          "data": {
+            "word": "on"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 2.504,
+          "t_end": 2.862,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 2.862,
+          "t_end": 3.219,
+          "confidence": 0.9,
+          "data": {
+            "word": "bell"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 3.219,
+          "t_end": 3.577,
+          "confidence": 0.9,
+          "data": {
+            "word": "icon"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 3.577,
+          "t_end": 3.935,
+          "confidence": 0.9,
+          "data": {
+            "word": "for"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 3.935,
+          "t_end": 4.292,
+          "confidence": 0.9,
+          "data": {
+            "word": "more"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 4.292,
+          "t_end": 4.65,
+          "confidence": 0.9,
+          "data": {
+            "word": "updates."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 4.65,
+          "t_end": 5.007,
+          "confidence": 0.9,
+          "data": {
+            "word": "today"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 5.007,
+          "t_end": 5.365,
+          "confidence": 0.9,
+          "data": {
+            "word": "i'm"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 5.365,
+          "t_end": 5.722,
+          "confidence": 0.9,
+          "data": {
+            "word": "going"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 5.722,
+          "t_end": 6.079,
+          "confidence": 0.9,
+          "data": {
+            "word": "to"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 6.079,
+          "t_end": 6.437,
+          "confidence": 0.9,
+          "data": {
+            "word": "show"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 6.437,
+          "t_end": 6.794,
+          "confidence": 0.9,
+          "data": {
+            "word": "you"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 6.794,
+          "t_end": 7.151,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 7.151,
+          "t_end": 7.508,
+          "confidence": 0.9,
+          "data": {
+            "word": "very"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 7.508,
+          "t_end": 7.866,
+          "confidence": 0.9,
+          "data": {
+            "word": "plain"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 7.866,
+          "t_end": 8.223,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 8.223,
+          "t_end": 8.58,
+          "confidence": 0.9,
+          "data": {
+            "word": "simple"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 8.58,
+          "t_end": 8.938,
+          "confidence": 0.9,
+          "data": {
+            "word": "basic"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 8.938,
+          "t_end": 9.295,
+          "confidence": 0.9,
+          "data": {
+            "word": "recipe"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 9.295,
+          "t_end": 9.652,
+          "confidence": 0.9,
+          "data": {
+            "word": "of"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 9.652,
+          "t_end": 10.01,
+          "confidence": 0.9,
+          "data": {
+            "word": "plain"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 10.01,
+          "t_end": 10.367,
+          "confidence": 0.9,
+          "data": {
+            "word": "paratha"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 10.367,
+          "t_end": 10.724,
+          "confidence": 0.9,
+          "data": {
+            "word": "which"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 10.724,
+          "t_end": 11.082,
+          "confidence": 0.9,
+          "data": {
+            "word": "is"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 11.082,
+          "t_end": 11.439,
+          "confidence": 0.9,
+          "data": {
+            "word": "consumed"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 11.439,
+          "t_end": 11.796,
+          "confidence": 0.9,
+          "data": {
+            "word": "in"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 11.796,
+          "t_end": 12.153,
+          "confidence": 0.9,
+          "data": {
+            "word": "every"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 12.153,
+          "t_end": 12.511,
+          "confidence": 0.9,
+          "data": {
+            "word": "household"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 12.511,
+          "t_end": 12.868,
+          "confidence": 0.9,
+          "data": {
+            "word": "on"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 12.868,
+          "t_end": 13.225,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 13.225,
+          "t_end": 13.583,
+          "confidence": 0.9,
+          "data": {
+            "word": "regular"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 13.583,
+          "t_end": 13.94,
+          "confidence": 0.9,
+          "data": {
+            "word": "basis."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 13.94,
+          "t_end": 14.297,
+          "confidence": 0.9,
+          "data": {
+            "word": "so"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 14.297,
+          "t_end": 14.655,
+          "confidence": 0.9,
+          "data": {
+            "word": "let's"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 14.655,
+          "t_end": 15.012,
+          "confidence": 0.9,
+          "data": {
+            "word": "see"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 15.012,
+          "t_end": 15.37,
+          "confidence": 0.9,
+          "data": {
+            "word": "how."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 15.37,
+          "t_end": 15.728,
+          "confidence": 0.9,
+          "data": {
+            "word": "for"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 15.728,
+          "t_end": 16.086,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 16.086,
+          "t_end": 16.444,
+          "confidence": 0.9,
+          "data": {
+            "word": "dough"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 16.444,
+          "t_end": 16.802,
+          "confidence": 0.9,
+          "data": {
+            "word": "i've"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 16.802,
+          "t_end": 17.16,
+          "confidence": 0.9,
+          "data": {
+            "word": "taken"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 17.16,
+          "t_end": 17.518,
+          "confidence": 0.9,
+          "data": {
+            "word": "one"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 17.518,
+          "t_end": 17.876,
+          "confidence": 0.9,
+          "data": {
+            "word": "cup"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 17.876,
+          "t_end": 18.234,
+          "confidence": 0.9,
+          "data": {
+            "word": "of"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 18.234,
+          "t_end": 18.592,
+          "confidence": 0.9,
+          "data": {
+            "word": "wheat"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 18.592,
+          "t_end": 18.95,
+          "confidence": 0.9,
+          "data": {
+            "word": "flour."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 18.95,
+          "t_end": 19.307,
+          "confidence": 0.9,
+          "data": {
+            "word": "you"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 19.307,
+          "t_end": 19.664,
+          "confidence": 0.9,
+          "data": {
+            "word": "can"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 19.664,
+          "t_end": 20.021,
+          "confidence": 0.9,
+          "data": {
+            "word": "make"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 20.021,
+          "t_end": 20.378,
+          "confidence": 0.9,
+          "data": {
+            "word": "around"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 20.378,
+          "t_end": 20.735,
+          "confidence": 0.9,
+          "data": {
+            "word": "four"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 20.735,
+          "t_end": 21.092,
+          "confidence": 0.9,
+          "data": {
+            "word": "to"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 21.092,
+          "t_end": 21.449,
+          "confidence": 0.9,
+          "data": {
+            "word": "five"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 21.449,
+          "t_end": 21.806,
+          "confidence": 0.9,
+          "data": {
+            "word": "parathas"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 21.806,
+          "t_end": 22.163,
+          "confidence": 0.9,
+          "data": {
+            "word": "with"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 22.163,
+          "t_end": 22.52,
+          "confidence": 0.9,
+          "data": {
+            "word": "this."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 22.52,
+          "t_end": 22.878,
+          "confidence": 0.9,
+          "data": {
+            "word": "into"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 22.878,
+          "t_end": 23.235,
+          "confidence": 0.9,
+          "data": {
+            "word": "this"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 23.235,
+          "t_end": 23.593,
+          "confidence": 0.9,
+          "data": {
+            "word": "i'm"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 23.593,
+          "t_end": 23.951,
+          "confidence": 0.9,
+          "data": {
+            "word": "going"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 23.951,
+          "t_end": 24.308,
+          "confidence": 0.9,
+          "data": {
+            "word": "to"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 24.308,
+          "t_end": 24.666,
+          "confidence": 0.9,
+          "data": {
+            "word": "add"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 24.666,
+          "t_end": 25.024,
+          "confidence": 0.9,
+          "data": {
+            "word": "some"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 25.024,
+          "t_end": 25.382,
+          "confidence": 0.9,
+          "data": {
+            "word": "salt"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 25.382,
+          "t_end": 25.739,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 25.739,
+          "t_end": 26.097,
+          "confidence": 0.9,
+          "data": {
+            "word": "two"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 26.097,
+          "t_end": 26.455,
+          "confidence": 0.9,
+          "data": {
+            "word": "tablespoons"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 26.455,
+          "t_end": 26.812,
+          "confidence": 0.9,
+          "data": {
+            "word": "of"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 26.812,
+          "t_end": 27.17,
+          "confidence": 0.9,
+          "data": {
+            "word": "oil."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 27.17,
+          "t_end": 28.465,
+          "confidence": 0.9,
+          "data": {
+            "word": "give"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 28.465,
+          "t_end": 29.76,
+          "confidence": 0.9,
+          "data": {
+            "word": "this"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 29.76,
+          "t_end": 31.055,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 31.055,
+          "t_end": 32.35,
+          "confidence": 0.9,
+          "data": {
+            "word": "mix."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 32.35,
+          "t_end": 33.645,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 33.645,
+          "t_end": 34.939,
+          "confidence": 0.9,
+          "data": {
+            "word": "now"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 34.939,
+          "t_end": 36.234,
+          "confidence": 0.9,
+          "data": {
+            "word": "let's"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 36.234,
+          "t_end": 37.528,
+          "confidence": 0.9,
+          "data": {
+            "word": "start"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 37.528,
+          "t_end": 38.823,
+          "confidence": 0.9,
+          "data": {
+            "word": "mixing"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 38.823,
+          "t_end": 40.117,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 40.117,
+          "t_end": 41.412,
+          "confidence": 0.9,
+          "data": {
+            "word": "water"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 41.412,
+          "t_end": 42.706,
+          "confidence": 0.9,
+          "data": {
+            "word": "to"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 42.706,
+          "t_end": 44.001,
+          "confidence": 0.9,
+          "data": {
+            "word": "make"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 44.001,
+          "t_end": 45.295,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 45.295,
+          "t_end": 46.59,
+          "confidence": 0.9,
+          "data": {
+            "word": "dough."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 46.59,
+          "t_end": 47.884,
+          "confidence": 0.9,
+          "data": {
+            "word": "knead"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 47.884,
+          "t_end": 49.179,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 49.179,
+          "t_end": 50.473,
+          "confidence": 0.9,
+          "data": {
+            "word": "dough"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 50.473,
+          "t_end": 51.767,
+          "confidence": 0.9,
+          "data": {
+            "word": "nicely"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 51.767,
+          "t_end": 53.061,
+          "confidence": 0.9,
+          "data": {
+            "word": "while"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 53.061,
+          "t_end": 54.356,
+          "confidence": 0.9,
+          "data": {
+            "word": "mixing"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 54.356,
+          "t_end": 55.65,
+          "confidence": 0.9,
+          "data": {
+            "word": "only."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 55.65,
+          "t_end": 56.188,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 56.188,
+          "t_end": 56.725,
+          "confidence": 0.9,
+          "data": {
+            "word": "dough"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 56.725,
+          "t_end": 57.262,
+          "confidence": 0.9,
+          "data": {
+            "word": "is"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 57.262,
+          "t_end": 57.8,
+          "confidence": 0.9,
+          "data": {
+            "word": "ready."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 57.8,
+          "t_end": 58.387,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 58.387,
+          "t_end": 58.975,
+          "confidence": 0.9,
+          "data": {
+            "word": "now"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 58.975,
+          "t_end": 59.562,
+          "confidence": 0.9,
+          "data": {
+            "word": "i'm"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 59.562,
+          "t_end": 60.149,
+          "confidence": 0.9,
+          "data": {
+            "word": "going"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 60.149,
+          "t_end": 60.736,
+          "confidence": 0.9,
+          "data": {
+            "word": "to"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 60.736,
+          "t_end": 61.324,
+          "confidence": 0.9,
+          "data": {
+            "word": "leave"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 61.324,
+          "t_end": 61.911,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 61.911,
+          "t_end": 62.498,
+          "confidence": 0.9,
+          "data": {
+            "word": "for"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 62.498,
+          "t_end": 63.085,
+          "confidence": 0.9,
+          "data": {
+            "word": "minutes"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 63.085,
+          "t_end": 63.673,
+          "confidence": 0.9,
+          "data": {
+            "word": "to"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 63.673,
+          "t_end": 64.26,
+          "confidence": 0.9,
+          "data": {
+            "word": "rest."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 64.26,
+          "t_end": 64.846,
+          "confidence": 0.9,
+          "data": {
+            "word": "so"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 64.846,
+          "t_end": 65.433,
+          "confidence": 0.9,
+          "data": {
+            "word": "minutes"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 65.433,
+          "t_end": 66.019,
+          "confidence": 0.9,
+          "data": {
+            "word": "are"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 66.019,
+          "t_end": 66.605,
+          "confidence": 0.9,
+          "data": {
+            "word": "up"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 66.605,
+          "t_end": 67.192,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 67.192,
+          "t_end": 67.778,
+          "confidence": 0.9,
+          "data": {
+            "word": "now"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 67.778,
+          "t_end": 68.365,
+          "confidence": 0.9,
+          "data": {
+            "word": "let's"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 68.365,
+          "t_end": 68.951,
+          "confidence": 0.9,
+          "data": {
+            "word": "start"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 68.951,
+          "t_end": 69.537,
+          "confidence": 0.9,
+          "data": {
+            "word": "rolling"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 69.537,
+          "t_end": 70.124,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 70.124,
+          "t_end": 70.71,
+          "confidence": 0.9,
+          "data": {
+            "word": "parathas."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 70.71,
+          "t_end": 71.248,
+          "confidence": 0.9,
+          "data": {
+            "word": "so"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 71.248,
+          "t_end": 71.787,
+          "confidence": 0.9,
+          "data": {
+            "word": "take"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 71.787,
+          "t_end": 72.325,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 72.325,
+          "t_end": 72.863,
+          "confidence": 0.9,
+          "data": {
+            "word": "big"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 72.863,
+          "t_end": 73.402,
+          "confidence": 0.9,
+          "data": {
+            "word": "portion"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 73.402,
+          "t_end": 73.94,
+          "confidence": 0.9,
+          "data": {
+            "word": "of"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 73.94,
+          "t_end": 74.478,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 74.478,
+          "t_end": 75.017,
+          "confidence": 0.9,
+          "data": {
+            "word": "dough"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 75.017,
+          "t_end": 75.555,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 75.555,
+          "t_end": 76.093,
+          "confidence": 0.9,
+          "data": {
+            "word": "make"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 76.093,
+          "t_end": 76.632,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 76.632,
+          "t_end": 77.17,
+          "confidence": 0.9,
+          "data": {
+            "word": "ball."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 77.17,
+          "t_end": 77.708,
+          "confidence": 0.9,
+          "data": {
+            "word": "dust"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 77.708,
+          "t_end": 78.246,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 78.246,
+          "t_end": 78.784,
+          "confidence": 0.9,
+          "data": {
+            "word": "little"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 78.784,
+          "t_end": 79.321,
+          "confidence": 0.9,
+          "data": {
+            "word": "bit"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 79.321,
+          "t_end": 79.859,
+          "confidence": 0.9,
+          "data": {
+            "word": "of"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 79.859,
+          "t_end": 80.397,
+          "confidence": 0.9,
+          "data": {
+            "word": "dry"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 80.397,
+          "t_end": 80.935,
+          "confidence": 0.9,
+          "data": {
+            "word": "wheat"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 80.935,
+          "t_end": 81.473,
+          "confidence": 0.9,
+          "data": {
+            "word": "flour"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 81.473,
+          "t_end": 82.011,
+          "confidence": 0.9,
+          "data": {
+            "word": "over"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 82.011,
+          "t_end": 82.549,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 82.549,
+          "t_end": 83.086,
+          "confidence": 0.9,
+          "data": {
+            "word": "dough"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 83.086,
+          "t_end": 83.624,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 83.624,
+          "t_end": 84.162,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 84.162,
+          "t_end": 84.7,
+          "confidence": 0.9,
+          "data": {
+            "word": "board."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 84.7,
+          "t_end": 85.512,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 85.512,
+          "t_end": 86.323,
+          "confidence": 0.9,
+          "data": {
+            "word": "now"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 86.323,
+          "t_end": 87.135,
+          "confidence": 0.9,
+          "data": {
+            "word": "let's"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 87.135,
+          "t_end": 87.947,
+          "confidence": 0.9,
+          "data": {
+            "word": "start"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 87.947,
+          "t_end": 88.758,
+          "confidence": 0.9,
+          "data": {
+            "word": "rolling"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 88.758,
+          "t_end": 89.57,
+          "confidence": 0.9,
+          "data": {
+            "word": "it."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 89.57,
+          "t_end": 90.381,
+          "confidence": 0.9,
+          "data": {
+            "word": "roll"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 90.381,
+          "t_end": 91.191,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 91.191,
+          "t_end": 92.002,
+          "confidence": 0.9,
+          "data": {
+            "word": "into"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 92.002,
+          "t_end": 92.812,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 92.812,
+          "t_end": 93.623,
+          "confidence": 0.9,
+          "data": {
+            "word": "small"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 93.623,
+          "t_end": 94.433,
+          "confidence": 0.9,
+          "data": {
+            "word": "round"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 94.433,
+          "t_end": 95.244,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 95.244,
+          "t_end": 96.054,
+          "confidence": 0.9,
+          "data": {
+            "word": "over"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 96.054,
+          "t_end": 96.865,
+          "confidence": 0.9,
+          "data": {
+            "word": "this"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 96.865,
+          "t_end": 97.676,
+          "confidence": 0.9,
+          "data": {
+            "word": "now"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 97.676,
+          "t_end": 98.486,
+          "confidence": 0.9,
+          "data": {
+            "word": "i'm"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 98.486,
+          "t_end": 99.297,
+          "confidence": 0.9,
+          "data": {
+            "word": "gonna"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 99.297,
+          "t_end": 100.107,
+          "confidence": 0.9,
+          "data": {
+            "word": "brush"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 100.107,
+          "t_end": 100.918,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 100.918,
+          "t_end": 101.728,
+          "confidence": 0.9,
+          "data": {
+            "word": "little"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 101.728,
+          "t_end": 102.539,
+          "confidence": 0.9,
+          "data": {
+            "word": "bit"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 102.539,
+          "t_end": 103.349,
+          "confidence": 0.9,
+          "data": {
+            "word": "of"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 103.349,
+          "t_end": 104.16,
+          "confidence": 0.9,
+          "data": {
+            "word": "oil."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 104.16,
+          "t_end": 104.971,
+          "confidence": 0.9,
+          "data": {
+            "word": "also"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 104.971,
+          "t_end": 105.782,
+          "confidence": 0.9,
+          "data": {
+            "word": "sprinkle"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 105.782,
+          "t_end": 106.594,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 106.594,
+          "t_end": 107.405,
+          "confidence": 0.9,
+          "data": {
+            "word": "little"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 107.405,
+          "t_end": 108.216,
+          "confidence": 0.9,
+          "data": {
+            "word": "bit"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 108.216,
+          "t_end": 109.028,
+          "confidence": 0.9,
+          "data": {
+            "word": "of"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 109.028,
+          "t_end": 109.839,
+          "confidence": 0.9,
+          "data": {
+            "word": "wheat"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 109.839,
+          "t_end": 110.65,
+          "confidence": 0.9,
+          "data": {
+            "word": "flour."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 110.65,
+          "t_end": 111.3,
+          "confidence": 0.9,
+          "data": {
+            "word": "let's"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 111.3,
+          "t_end": 111.95,
+          "confidence": 0.9,
+          "data": {
+            "word": "fold"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 111.95,
+          "t_end": 112.6,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 112.6,
+          "t_end": 113.25,
+          "confidence": 0.9,
+          "data": {
+            "word": "into"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 113.25,
+          "t_end": 113.9,
+          "confidence": 0.9,
+          "data": {
+            "word": "half."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 113.9,
+          "t_end": 114.55,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 114.55,
+          "t_end": 115.2,
+          "confidence": 0.9,
+          "data": {
+            "word": "then"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 115.2,
+          "t_end": 115.85,
+          "confidence": 0.9,
+          "data": {
+            "word": "once"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 115.85,
+          "t_end": 116.5,
+          "confidence": 0.9,
+          "data": {
+            "word": "again"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 116.5,
+          "t_end": 117.15,
+          "confidence": 0.9,
+          "data": {
+            "word": "fold"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 117.15,
+          "t_end": 117.8,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 117.8,
+          "t_end": 118.45,
+          "confidence": 0.9,
+          "data": {
+            "word": "into"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 118.45,
+          "t_end": 119.1,
+          "confidence": 0.9,
+          "data": {
+            "word": "half."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 119.1,
+          "t_end": 119.75,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 119.75,
+          "t_end": 120.4,
+          "confidence": 0.9,
+          "data": {
+            "word": "we"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 120.4,
+          "t_end": 121.05,
+          "confidence": 0.9,
+          "data": {
+            "word": "have"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 121.05,
+          "t_end": 121.7,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 121.7,
+          "t_end": 122.35,
+          "confidence": 0.9,
+          "data": {
+            "word": "triangle"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 122.35,
+          "t_end": 123.0,
+          "confidence": 0.9,
+          "data": {
+            "word": "shape."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 123.0,
+          "t_end": 123.65,
+          "confidence": 0.9,
+          "data": {
+            "word": "dust"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 123.65,
+          "t_end": 124.3,
+          "confidence": 0.9,
+          "data": {
+            "word": "this"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 124.3,
+          "t_end": 124.95,
+          "confidence": 0.9,
+          "data": {
+            "word": "again"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 124.95,
+          "t_end": 125.6,
+          "confidence": 0.9,
+          "data": {
+            "word": "into"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 125.6,
+          "t_end": 126.25,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 126.25,
+          "t_end": 126.9,
+          "confidence": 0.9,
+          "data": {
+            "word": "dry"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 126.9,
+          "t_end": 127.55,
+          "confidence": 0.9,
+          "data": {
+            "word": "wheat"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 127.55,
+          "t_end": 128.2,
+          "confidence": 0.9,
+          "data": {
+            "word": "flour."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 128.2,
+          "t_end": 128.85,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 128.85,
+          "t_end": 129.5,
+          "confidence": 0.9,
+          "data": {
+            "word": "let's"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 129.5,
+          "t_end": 130.15,
+          "confidence": 0.9,
+          "data": {
+            "word": "roll"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 130.15,
+          "t_end": 130.8,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 130.8,
+          "t_end": 131.45,
+          "confidence": 0.9,
+          "data": {
+            "word": "again."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 131.45,
+          "t_end": 131.909,
+          "confidence": 0.9,
+          "data": {
+            "word": "so"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 131.909,
+          "t_end": 132.368,
+          "confidence": 0.9,
+          "data": {
+            "word": "we"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 132.368,
+          "t_end": 132.827,
+          "confidence": 0.9,
+          "data": {
+            "word": "have"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 132.827,
+          "t_end": 133.286,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 133.286,
+          "t_end": 133.744,
+          "confidence": 0.9,
+          "data": {
+            "word": "nice"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 133.744,
+          "t_end": 134.203,
+          "confidence": 0.9,
+          "data": {
+            "word": "triangle"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 134.203,
+          "t_end": 134.662,
+          "confidence": 0.9,
+          "data": {
+            "word": "shaped"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 134.662,
+          "t_end": 135.121,
+          "confidence": 0.9,
+          "data": {
+            "word": "paratha"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 135.121,
+          "t_end": 135.58,
+          "confidence": 0.9,
+          "data": {
+            "word": "here."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 135.58,
+          "t_end": 136.07,
+          "confidence": 0.9,
+          "data": {
+            "word": "parathas"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 136.07,
+          "t_end": 136.56,
+          "confidence": 0.9,
+          "data": {
+            "word": "are"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 136.56,
+          "t_end": 137.05,
+          "confidence": 0.9,
+          "data": {
+            "word": "like"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 137.05,
+          "t_end": 137.54,
+          "confidence": 0.9,
+          "data": {
+            "word": "about"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 137.54,
+          "t_end": 138.03,
+          "confidence": 0.9,
+          "data": {
+            "word": "mm"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 138.03,
+          "t_end": 138.52,
+          "confidence": 0.9,
+          "data": {
+            "word": "thick"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 138.52,
+          "t_end": 139.01,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 139.01,
+          "t_end": 139.5,
+          "confidence": 0.9,
+          "data": {
+            "word": "they"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 139.5,
+          "t_end": 139.99,
+          "confidence": 0.9,
+          "data": {
+            "word": "are"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 139.99,
+          "t_end": 140.48,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 140.48,
+          "t_end": 140.97,
+          "confidence": 0.9,
+          "data": {
+            "word": "bit"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 140.97,
+          "t_end": 141.46,
+          "confidence": 0.9,
+          "data": {
+            "word": "thicker"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 141.46,
+          "t_end": 141.95,
+          "confidence": 0.9,
+          "data": {
+            "word": "than"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 141.95,
+          "t_end": 142.44,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 142.44,
+          "t_end": 142.93,
+          "confidence": 0.9,
+          "data": {
+            "word": "rotis."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 142.93,
+          "t_end": 143.389,
+          "confidence": 0.9,
+          "data": {
+            "word": "so"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 143.389,
+          "t_end": 143.848,
+          "confidence": 0.9,
+          "data": {
+            "word": "time"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 143.848,
+          "t_end": 144.306,
+          "confidence": 0.9,
+          "data": {
+            "word": "to"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 144.306,
+          "t_end": 144.765,
+          "confidence": 0.9,
+          "data": {
+            "word": "roast"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 144.765,
+          "t_end": 145.224,
+          "confidence": 0.9,
+          "data": {
+            "word": "them"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 145.224,
+          "t_end": 145.683,
+          "confidence": 0.9,
+          "data": {
+            "word": "now"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 145.683,
+          "t_end": 146.142,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 146.142,
+          "t_end": 146.601,
+          "confidence": 0.9,
+          "data": {
+            "word": "onto"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 146.601,
+          "t_end": 147.059,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 147.059,
+          "t_end": 147.518,
+          "confidence": 0.9,
+          "data": {
+            "word": "hot"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 147.518,
+          "t_end": 147.977,
+          "confidence": 0.9,
+          "data": {
+            "word": "pan"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 147.977,
+          "t_end": 148.436,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 148.436,
+          "t_end": 148.895,
+          "confidence": 0.9,
+          "data": {
+            "word": "cook"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 148.895,
+          "t_end": 149.354,
+          "confidence": 0.9,
+          "data": {
+            "word": "this"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 149.354,
+          "t_end": 149.812,
+          "confidence": 0.9,
+          "data": {
+            "word": "on"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 149.812,
+          "t_end": 150.271,
+          "confidence": 0.9,
+          "data": {
+            "word": "medium"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 150.271,
+          "t_end": 150.73,
+          "confidence": 0.9,
+          "data": {
+            "word": "flame."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 150.73,
+          "t_end": 151.213,
+          "confidence": 0.9,
+          "data": {
+            "word": "let"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 151.213,
+          "t_end": 151.696,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 151.696,
+          "t_end": 152.179,
+          "confidence": 0.9,
+          "data": {
+            "word": "cook"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 152.179,
+          "t_end": 152.663,
+          "confidence": 0.9,
+          "data": {
+            "word": "on"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 152.663,
+          "t_end": 153.146,
+          "confidence": 0.9,
+          "data": {
+            "word": "each"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 153.146,
+          "t_end": 153.629,
+          "confidence": 0.9,
+          "data": {
+            "word": "side"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 153.629,
+          "t_end": 154.112,
+          "confidence": 0.9,
+          "data": {
+            "word": "for"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 154.112,
+          "t_end": 154.595,
+          "confidence": 0.9,
+          "data": {
+            "word": "about"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 154.595,
+          "t_end": 155.078,
+          "confidence": 0.9,
+          "data": {
+            "word": "seconds"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 155.078,
+          "t_end": 155.562,
+          "confidence": 0.9,
+          "data": {
+            "word": "flip"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 155.562,
+          "t_end": 156.045,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 156.045,
+          "t_end": 156.528,
+          "confidence": 0.9,
+          "data": {
+            "word": "over"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 156.528,
+          "t_end": 157.011,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 157.011,
+          "t_end": 157.494,
+          "confidence": 0.9,
+          "data": {
+            "word": "apply"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 157.494,
+          "t_end": 157.977,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 157.977,
+          "t_end": 158.461,
+          "confidence": 0.9,
+          "data": {
+            "word": "little"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 158.461,
+          "t_end": 158.944,
+          "confidence": 0.9,
+          "data": {
+            "word": "bit"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 158.944,
+          "t_end": 159.427,
+          "confidence": 0.9,
+          "data": {
+            "word": "of"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 159.427,
+          "t_end": 159.91,
+          "confidence": 0.9,
+          "data": {
+            "word": "oil."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 159.91,
+          "t_end": 160.803,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 160.803,
+          "t_end": 161.695,
+          "confidence": 0.9,
+          "data": {
+            "word": "flip"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 161.695,
+          "t_end": 162.587,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 162.587,
+          "t_end": 163.48,
+          "confidence": 0.9,
+          "data": {
+            "word": "again."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 163.48,
+          "t_end": 164.372,
+          "confidence": 0.9,
+          "data": {
+            "word": "press"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 164.372,
+          "t_end": 165.264,
+          "confidence": 0.9,
+          "data": {
+            "word": "slightly"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 165.264,
+          "t_end": 166.156,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 166.156,
+          "t_end": 167.048,
+          "confidence": 0.9,
+          "data": {
+            "word": "cook"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 167.048,
+          "t_end": 167.94,
+          "confidence": 0.9,
+          "data": {
+            "word": "it."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 167.94,
+          "t_end": 168.832,
+          "confidence": 0.9,
+          "data": {
+            "word": "apply"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 168.832,
+          "t_end": 169.723,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 169.723,
+          "t_end": 170.615,
+          "confidence": 0.9,
+          "data": {
+            "word": "little"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 170.615,
+          "t_end": 171.507,
+          "confidence": 0.9,
+          "data": {
+            "word": "bit"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 171.507,
+          "t_end": 172.398,
+          "confidence": 0.9,
+          "data": {
+            "word": "of"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 172.398,
+          "t_end": 173.29,
+          "confidence": 0.9,
+          "data": {
+            "word": "oil"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 173.29,
+          "t_end": 174.182,
+          "confidence": 0.9,
+          "data": {
+            "word": "on"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 174.182,
+          "t_end": 175.073,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 175.073,
+          "t_end": 175.965,
+          "confidence": 0.9,
+          "data": {
+            "word": "other"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 175.965,
+          "t_end": 176.857,
+          "confidence": 0.9,
+          "data": {
+            "word": "side"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 176.857,
+          "t_end": 177.748,
+          "confidence": 0.9,
+          "data": {
+            "word": "as"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 177.748,
+          "t_end": 178.64,
+          "confidence": 0.9,
+          "data": {
+            "word": "well."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 178.64,
+          "t_end": 179.532,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 179.532,
+          "t_end": 180.424,
+          "confidence": 0.9,
+          "data": {
+            "word": "cook"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 180.424,
+          "t_end": 181.317,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 181.317,
+          "t_end": 182.209,
+          "confidence": 0.9,
+          "data": {
+            "word": "till"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 182.209,
+          "t_end": 183.101,
+          "confidence": 0.9,
+          "data": {
+            "word": "you"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 183.101,
+          "t_end": 183.993,
+          "confidence": 0.9,
+          "data": {
+            "word": "get"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 183.993,
+          "t_end": 184.886,
+          "confidence": 0.9,
+          "data": {
+            "word": "nice"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 184.886,
+          "t_end": 185.778,
+          "confidence": 0.9,
+          "data": {
+            "word": "brown"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 185.778,
+          "t_end": 186.67,
+          "confidence": 0.9,
+          "data": {
+            "word": "spots."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 186.67,
+          "t_end": 187.793,
+          "confidence": 0.9,
+          "data": {
+            "word": "this"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 187.793,
+          "t_end": 188.916,
+          "confidence": 0.9,
+          "data": {
+            "word": "is"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 188.916,
+          "t_end": 190.039,
+          "confidence": 0.9,
+          "data": {
+            "word": "done"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 190.039,
+          "t_end": 191.161,
+          "confidence": 0.9,
+          "data": {
+            "word": "let's"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 191.161,
+          "t_end": 192.284,
+          "confidence": 0.9,
+          "data": {
+            "word": "get"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 192.284,
+          "t_end": 193.407,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 193.407,
+          "t_end": 194.53,
+          "confidence": 0.9,
+          "data": {
+            "word": "out."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 194.53,
+          "t_end": 195.654,
+          "confidence": 0.9,
+          "data": {
+            "word": "let's"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 195.654,
+          "t_end": 196.778,
+          "confidence": 0.9,
+          "data": {
+            "word": "make"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 196.778,
+          "t_end": 197.902,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 197.902,
+          "t_end": 199.026,
+          "confidence": 0.9,
+          "data": {
+            "word": "few"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 199.026,
+          "t_end": 200.15,
+          "confidence": 0.9,
+          "data": {
+            "word": "more."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 200.15,
+          "t_end": 201.272,
+          "confidence": 0.9,
+          "data": {
+            "word": "so"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 201.272,
+          "t_end": 202.394,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 202.394,
+          "t_end": 203.516,
+          "confidence": 0.9,
+          "data": {
+            "word": "parathas"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 203.516,
+          "t_end": 204.638,
+          "confidence": 0.9,
+          "data": {
+            "word": "are"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 204.638,
+          "t_end": 205.76,
+          "confidence": 0.9,
+          "data": {
+            "word": "done."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 205.76,
+          "t_end": 206.883,
+          "confidence": 0.9,
+          "data": {
+            "word": "this"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 206.883,
+          "t_end": 208.007,
+          "confidence": 0.9,
+          "data": {
+            "word": "is"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 208.007,
+          "t_end": 209.13,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 209.13,
+          "t_end": 210.253,
+          "confidence": 0.9,
+          "data": {
+            "word": "last"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 210.253,
+          "t_end": 211.377,
+          "confidence": 0.9,
+          "data": {
+            "word": "one"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 211.377,
+          "t_end": 212.5,
+          "confidence": 0.9,
+          "data": {
+            "word": "let's"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 212.5,
+          "t_end": 213.623,
+          "confidence": 0.9,
+          "data": {
+            "word": "get"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 213.623,
+          "t_end": 214.747,
+          "confidence": 0.9,
+          "data": {
+            "word": "it"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 214.747,
+          "t_end": 215.87,
+          "confidence": 0.9,
+          "data": {
+            "word": "out."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 215.87,
+          "t_end": 216.281,
+          "confidence": 0.9,
+          "data": {
+            "word": "you"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 216.281,
+          "t_end": 216.692,
+          "confidence": 0.9,
+          "data": {
+            "word": "could"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 216.692,
+          "t_end": 217.104,
+          "confidence": 0.9,
+          "data": {
+            "word": "also"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 217.104,
+          "t_end": 217.515,
+          "confidence": 0.9,
+          "data": {
+            "word": "add"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 217.515,
+          "t_end": 217.926,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 217.926,
+          "t_end": 218.337,
+          "confidence": 0.9,
+          "data": {
+            "word": "teaspoon"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 218.337,
+          "t_end": 218.748,
+          "confidence": 0.9,
+          "data": {
+            "word": "of"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 218.748,
+          "t_end": 219.159,
+          "confidence": 0.9,
+          "data": {
+            "word": "jeera"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 219.159,
+          "t_end": 219.571,
+          "confidence": 0.9,
+          "data": {
+            "word": "or"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 219.571,
+          "t_end": 219.982,
+          "confidence": 0.9,
+          "data": {
+            "word": "ajwain"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 219.982,
+          "t_end": 220.393,
+          "confidence": 0.9,
+          "data": {
+            "word": "in"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 220.393,
+          "t_end": 220.804,
+          "confidence": 0.9,
+          "data": {
+            "word": "the"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 220.804,
+          "t_end": 221.215,
+          "confidence": 0.9,
+          "data": {
+            "word": "dough"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 221.215,
+          "t_end": 221.626,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 221.626,
+          "t_end": 222.038,
+          "confidence": 0.9,
+          "data": {
+            "word": "they"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 222.038,
+          "t_end": 222.449,
+          "confidence": 0.9,
+          "data": {
+            "word": "taste"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 222.449,
+          "t_end": 222.86,
+          "confidence": 0.9,
+          "data": {
+            "word": "delicious."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 222.86,
+          "t_end": 223.271,
+          "confidence": 0.9,
+          "data": {
+            "word": "these"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 223.271,
+          "t_end": 223.683,
+          "confidence": 0.9,
+          "data": {
+            "word": "go"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 223.683,
+          "t_end": 224.094,
+          "confidence": 0.9,
+          "data": {
+            "word": "very"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 224.094,
+          "t_end": 224.505,
+          "confidence": 0.9,
+          "data": {
+            "word": "very"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 224.505,
+          "t_end": 224.916,
+          "confidence": 0.9,
+          "data": {
+            "word": "well"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 224.916,
+          "t_end": 225.328,
+          "confidence": 0.9,
+          "data": {
+            "word": "with"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 225.328,
+          "t_end": 225.739,
+          "confidence": 0.9,
+          "data": {
+            "word": "any"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 225.739,
+          "t_end": 226.15,
+          "confidence": 0.9,
+          "data": {
+            "word": "curries"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 226.15,
+          "t_end": 226.561,
+          "confidence": 0.9,
+          "data": {
+            "word": "dal"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 226.561,
+          "t_end": 226.972,
+          "confidence": 0.9,
+          "data": {
+            "word": "vegetables"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 226.972,
+          "t_end": 227.384,
+          "confidence": 0.9,
+          "data": {
+            "word": "curd"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 227.384,
+          "t_end": 227.795,
+          "confidence": 0.9,
+          "data": {
+            "word": "or"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 227.795,
+          "t_end": 228.206,
+          "confidence": 0.9,
+          "data": {
+            "word": "just"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 228.206,
+          "t_end": 228.618,
+          "confidence": 0.9,
+          "data": {
+            "word": "a"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 228.618,
+          "t_end": 229.029,
+          "confidence": 0.9,
+          "data": {
+            "word": "simple"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 229.029,
+          "t_end": 229.44,
+          "confidence": 0.9,
+          "data": {
+            "word": "raita."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 229.44,
+          "t_end": 229.852,
+          "confidence": 0.9,
+          "data": {
+            "word": "but"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 229.852,
+          "t_end": 230.264,
+          "confidence": 0.9,
+          "data": {
+            "word": "they"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 230.264,
+          "t_end": 230.675,
+          "confidence": 0.9,
+          "data": {
+            "word": "taste"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 230.675,
+          "t_end": 231.087,
+          "confidence": 0.9,
+          "data": {
+            "word": "even"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 231.087,
+          "t_end": 231.499,
+          "confidence": 0.9,
+          "data": {
+            "word": "more"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 231.499,
+          "t_end": 231.911,
+          "confidence": 0.9,
+          "data": {
+            "word": "delicious"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 231.911,
+          "t_end": 232.323,
+          "confidence": 0.9,
+          "data": {
+            "word": "just"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 232.323,
+          "t_end": 232.735,
+          "confidence": 0.9,
+          "data": {
+            "word": "by"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 232.735,
+          "t_end": 233.146,
+          "confidence": 0.9,
+          "data": {
+            "word": "themselves"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 233.146,
+          "t_end": 233.558,
+          "confidence": 0.9,
+          "data": {
+            "word": "as"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 233.558,
+          "t_end": 233.97,
+          "confidence": 0.9,
+          "data": {
+            "word": "well."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 233.97,
+          "t_end": 234.382,
+          "confidence": 0.9,
+          "data": {
+            "word": "so"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 234.382,
+          "t_end": 234.793,
+          "confidence": 0.9,
+          "data": {
+            "word": "do"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 234.793,
+          "t_end": 235.205,
+          "confidence": 0.9,
+          "data": {
+            "word": "try"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 235.205,
+          "t_end": 235.616,
+          "confidence": 0.9,
+          "data": {
+            "word": "this"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 235.616,
+          "t_end": 236.028,
+          "confidence": 0.9,
+          "data": {
+            "word": "at"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 236.028,
+          "t_end": 236.439,
+          "confidence": 0.9,
+          "data": {
+            "word": "home"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 236.439,
+          "t_end": 236.851,
+          "confidence": 0.9,
+          "data": {
+            "word": "comment"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 236.851,
+          "t_end": 237.262,
+          "confidence": 0.9,
+          "data": {
+            "word": "below"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 237.262,
+          "t_end": 237.674,
+          "confidence": 0.9,
+          "data": {
+            "word": "and"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 237.674,
+          "t_end": 238.085,
+          "confidence": 0.9,
+          "data": {
+            "word": "i'll"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 238.085,
+          "t_end": 238.497,
+          "confidence": 0.9,
+          "data": {
+            "word": "see"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 238.497,
+          "t_end": 238.908,
+          "confidence": 0.9,
+          "data": {
+            "word": "you"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 238.908,
+          "t_end": 239.32,
+          "confidence": 0.9,
+          "data": {
+            "word": "soon."
+          }
+        },
+        {
+          "kind": "word",
+          "t": 239.32,
+          "t_end": 239.73,
+          "confidence": 0.9,
+          "data": {
+            "word": "bye"
+          }
+        },
+        {
+          "kind": "word",
+          "t": 239.73,
+          "t_end": 240.14,
+          "confidence": 0.9,
+          "data": {
+            "word": "bye."
+          }
+        }
+      ],
+      "raw_uri": null,
+      "status": "done",
+      "skip_reason": null,
+      "usage": {},
+      "created_at": "2026-12-20T13:00:00Z"
+    }
+  }
+}

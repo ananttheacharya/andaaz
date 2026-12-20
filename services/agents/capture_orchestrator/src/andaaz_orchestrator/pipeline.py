@@ -24,6 +24,7 @@ from andaaz_common.config import Settings, get_settings
 from andaaz_common.ledger import CostLedger
 from andaaz_common.models import RecipeGraph, WitnessEnvelope, validate_recipe_graph
 
+from .finalize import transcript_segments
 from .lexicon import slugify
 from .orchestrator import build_recipe_graph_with_context
 from .timeline import coerce_envelopes, detect_modality, usable
@@ -52,6 +53,7 @@ class PipelineResult(BaseModel):
     bundle_paths: dict[str, Path] = Field(default_factory=dict)
     cost_summary: dict[str, Any] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
+    transcript: list[dict[str, Any]] = Field(default_factory=list)  # timed sentences, for the finalize pass
 
 
 def _filter(witnesses: dict[str, WitnessEnvelope], enabled: set[str] | None) -> dict[str, WitnessEnvelope]:
@@ -148,13 +150,16 @@ def run_capture_pipeline(
     if not settings.enable_astra and ledger.astra_call_count(capture_id) != 0:
         raise AstraInvariantError(f"capture {capture_id!r} made Astra calls while ANDAAZ_ENABLE_ASTRA=false")
     summary["witness_cost_usd"] = round(sum(float(e.usage.cost_usd or 0.0) for e in witnesses.values()), 6)
-    summary["enrichment"] = {k: v for k, v in build.enrichment.items() if k in ("status", "tier", "model_id")}
+    summary["enrichment"] = {k: v for k, v in build.enrichment.items()
+                             if k in ("status", "tier", "model_id", "nova_text_only")}
     summary["enrichment"]["probes"] = [
         {"ingredient": p.get("ingredient"), "action": p.get("action")} for p in build.enrichment.get("probes", [])
     ]
     summary["enrichment"]["tool_calls"] = [t.get("tool") for t in build.enrichment.get("tool_calls", [])]
+    fused = build.timeline.transcript
     return PipelineResult(capture_id=capture_id, modality=modality, graph=graph, verification=verification,  # type: ignore[arg-type]
-                          witnesses=witnesses, bundle_paths=bundle, cost_summary=summary, warnings=warnings)
+                          witnesses=witnesses, bundle_paths=bundle, cost_summary=summary, warnings=warnings,
+                          transcript=transcript_segments(fused.words) if fused is not None else [])
 
 
 def _capture_id(source: Any) -> str:

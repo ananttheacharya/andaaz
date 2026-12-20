@@ -31,6 +31,9 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, WebSocket,
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from tools.auth import install as install_auth
+from tools.auth import verifier_from_env
+
 DATA = Path(os.environ.get("ANDAAZ_API_DIR", ".andaaz_cache/api")).resolve()
 # mock: scripted witnesses (tests, UI work); offline: the real pipeline without cloud calls (captions,
 # on-device geometry); live: real AWS models. ANDAAZ_API_MOCK=0 still means live.
@@ -39,13 +42,34 @@ if MODE not in ("mock", "offline", "live"):
     raise ValueError(f"ANDAAZ_API_MODE must be mock, offline or live, not {MODE!r}")
 MOCK = MODE == "mock"
 NO_BEDROCK = MODE == "live" and os.environ.get("ANDAAZ_API_NO_BEDROCK", "0") == "1"
+# ANDAAZ_API_NO_BEDROCK=0 ANDAAZ_NOVA_TEXT_ONLY=1: Bedrock stays on, but only for text (the fused
+# transcript + W7 geometry) -- never video -- to keep each recipe to a handful of Bedrock calls.
+NOVA_TEXT_ONLY = MODE == "live" and not NO_BEDROCK and os.environ.get("ANDAAZ_NOVA_TEXT_ONLY", "0") == "1"
 # The witnesses that work without Bedrock or Transcribe.
-NO_BEDROCK_WITNESSES = {"w0_captions", "w7_geometry", "w10_whisper"}
+NO_BEDROCK_WITNESSES = {"w0_captions", "w4_saaras", "w7_geometry", "w10_whisper", "w11_gpu_asr"}
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _lock = threading.Lock()
 _catalog: Any = None
 
 app = FastAPI(title="Andaaz mom API")
+AUTH = verifier_from_env()
+install_auth(app, AUTH)
+
+
+@app.get("/health")
+def health() -> dict[str, Any]:
+    return {"ok": True, "mock": MOCK, "no_bedrock": NO_BEDROCK, "nova_text_only": NOVA_TEXT_ONLY,
+            "auth": AUTH is not None}
+
+
+@app.get("/me")
+def me(request: Request) -> dict[str, Any]:
+    """Who is signed in (Cognito claims), or ``{"user": null}`` when sign-in is off."""
+    claims = request.state.user or {}
+    if not claims:
+        return {"user": None}
+    return {"user": {"sub": claims.get("sub"), "username": claims.get("cognito:username") or claims.get("username"),
+                     "email": claims.get("email")}}
 
 
 def _dir(capture_id: str) -> Path:
@@ -83,7 +107,7 @@ class NewCapture(BaseModel):
 
 
 @app.post("/captures")
-def create_capture(body: NewCapture) -> dict[str, str]:
+def create_capture(body: NewCapture, request: Request) -> dict[str, str]:
     if body.source_url is not None and urlsplit(body.source_url).scheme not in ("http", "https"):
         raise HTTPException(400, "source_url must be an http(s) link")
     capture_id = body.capture_id or uuid.uuid4().hex
@@ -94,6 +118,9 @@ def create_capture(body: NewCapture) -> dict[str, str]:
         if record.get("status") in ("processing", "ready"):
             return {"capture_id": capture_id}  # retried upload of a capture already started
         record.update(body.model_dump(exclude_none=True), capture_id=capture_id, status="uploading")
+        user = getattr(request.state, "user", None) or {}
+        if user.get("sub"):
+            record.setdefault("created_by", user["sub"])
         _save(capture_id, record)
     return {"capture_id": capture_id}
 
@@ -113,6 +140,22 @@ async def _receive(request: Request, dest: Path) -> None:
 async def upload_video(capture_id: str, request: Request) -> dict[str, str]:
     _record(capture_id)
     await _receive(request, _dir(capture_id) / "video.mp4")
+    return {"status": "ok"}
+
+
+MAX_PAGE_BYTES = 5_000_000
+
+
+@app.post("/captures/{capture_id}/page")
+async def upload_page(capture_id: str, request: Request) -> dict[str, str]:
+    """The recipe page as the phone's browser showed it (HTML). Sites that refuse servers still
+    open for a person on her phone; the server then reads the recipe from this copy, never fetching."""
+    _record(capture_id)
+    dest = _dir(capture_id) / "page.html"
+    await _receive(request, dest)
+    if dest.stat().st_size > MAX_PAGE_BYTES:
+        dest.unlink()
+        raise HTTPException(413, "page too large")
     return {"status": "ok"}
 
 
@@ -199,6 +242,40 @@ def _recipe_text(page: str) -> tuple[str | None, str]:
     return (html.unescape(title.group(1)).strip() if title else None), re.sub(r"\s+", " ", html.unescape(body))[:20_000]
 
 
+_mirrored: dict[str, tuple[int, int]] = {}
+_storage: Any = None
+
+
+def _mirror(capture_id: str) -> None:
+    """With ``ANDAAZ_STORAGE_BACKEND=s3``, copy the capture's files to ``api/<id>/`` in the media bucket.
+
+    The local folder stays the working copy (the server reads it); S3 is the durable store. Files are
+    re-sent only when their size or mtime changed. Failures are logged, never raised.
+    """
+    global _storage
+    from andaaz_common.config import get_settings
+
+    settings = get_settings()
+    if settings.storage_backend != "s3":
+        return
+    try:
+        if _storage is None:
+            from andaaz_common.storage import make_storage
+
+            _storage = make_storage(settings)
+        folder = _dir(capture_id)
+        for path in sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix not in (".part", ".tmp")):
+            stat = path.stat()
+            key = f"api/{capture_id}/{path.relative_to(folder).as_posix()}"
+            if _mirrored.get(key) != (stat.st_size, stat.st_mtime_ns):
+                _storage.put_file(key, path)
+                _mirrored[key] = (stat.st_size, stat.st_mtime_ns)
+    except Exception as err:
+        import logging
+
+        logging.getLogger(__name__).warning("S3 copy of %s failed: %s", capture_id, err)
+
+
 def _run(capture_id: str) -> None:
     global _catalog
     from andaaz_catalog import CatalogStore
@@ -214,9 +291,12 @@ def _run(capture_id: str) -> None:
             bedrock = BedrockClient()
         video, url = _dir(capture_id) / "video.mp4", record.get("source_url")
         source: Any = video if video.exists() else url
-        extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if NO_BEDROCK else {}
-        if not video.exists() and not _is_video_link(url):  # a recipe web page: build from its text
-            title, text = _recipe_text(_fetch_page(url))
+        # Text-only Bedrock still needs the no-video witness set: W3 Nova video, Pegasus (W1/W2) and
+        # Marengo (W8) all cost a Bedrock call per use, which the per-minute quota can't afford.
+        extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if (NO_BEDROCK or NOVA_TEXT_ONLY) else {}
+        page = _dir(capture_id) / "page.html"
+        if not video.exists() and (page.exists() or not _is_video_link(url)):  # a recipe web page: build from its text
+            title, text = _recipe_text(page.read_text("utf-8", errors="replace") if page.exists() else _fetch_page(url))
             record.setdefault("dish_hint", title)
             source, extra = None, {"preloaded_witnesses": {}, "transcript_override": text, "modality_override": "audio_only"}
         result = run_capture_pipeline(
@@ -224,21 +304,33 @@ def _run(capture_id: str) -> None:
             dish_hint=record.get("dish_hint"), servings_hint=_servings(record.get("servings")),
             languages=record.get("languages"), mock=MOCK, offline=MODE != "live" or NO_BEDROCK, bedrock=bedrock, **extra,
         )
+        page_import = page.exists() and not video.exists()
+        if page_import:  # nobody can answer the rules' questions about a website's recipe: the page is the answer
+            for q in result.graph.open_questions or []:
+                if q.status == "open":
+                    q.status = "dismissed"
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+        _save_transcript(capture_id, result.transcript)
+        if page_import:
+            _finalize_if_due(capture_id)  # before "ready", so the first recipe she sees is Nova's
         mock_note = ["mock models (ANDAAZ_API_MOCK=1): this is sample data, not this video's recipe"] if MOCK else []
-        record.update(status="ready", warnings=mock_note + result.warnings)
+        record = {**_record(capture_id), "status": "ready", "warnings": mock_note + result.warnings}
     except Exception as err:  # keep the upload; the capture can be re-run with POST /start
         record.update(status="failed", error=repr(err))
     with _lock:
         _save(capture_id, record)
+    _mirror(capture_id)
+    if record.get("status") == "ready":
+        _finalize_if_due(capture_id)  # no questions to wait for: finish the recipe now
 
 
 @app.post("/captures/{capture_id}/start")
 def start(capture_id: str, tasks: BackgroundTasks) -> dict[str, str]:
     with _lock:
         record = _record(capture_id)
-        if not (_dir(capture_id) / "video.mp4").exists() and not record.get("source_url"):
-            raise HTTPException(409, "upload the video or give a source_url first")
+        folder = _dir(capture_id)
+        if not (folder / "video.mp4").exists() and not (folder / "page.html").exists() and not record.get("source_url"):
+            raise HTTPException(409, "upload the video or the page, or give a source_url first")
         if record["status"] in ("processing", "ready"):
             return {"status": record["status"]}
         record["status"] = "processing"
@@ -255,7 +347,7 @@ def _summary(capture_id: str) -> dict[str, Any]:
     video = f"/assets/{capture_id}/video.mp4" if (_dir(capture_id) / "video.mp4").exists() else None
     return {"id": capture_id, "status": record["status"], "dish_hint": record.get("dish_hint"),
             "final_photo": photo, "video": video, "graph": graph, "warnings": record.get("warnings", []),
-            "error": record.get("error")}
+            "error": record.get("error"), "finalize": record.get("finalize")}
 
 
 @app.get("/recipes")
@@ -309,7 +401,7 @@ class Answers(BaseModel):
 
 
 @app.post("/recipes/{recipe_id}/answers")
-def answer(recipe_id: str, body: Answers) -> dict[str, Any]:
+def answer(recipe_id: str, body: Answers, tasks: BackgroundTasks) -> dict[str, Any]:
     global _catalog
     from andaaz_catalog import CatalogStore
     from andaaz_common.models import RecipeGraph
@@ -324,12 +416,149 @@ def answer(recipe_id: str, body: Answers) -> dict[str, Any]:
                  if a.get("question_id") == "q_recipe" and str(a.get("text") or "").strip()), None)
     if told:
         _rebuild_from_words(recipe_id, told)
+        tasks.add_task(_finalize_if_due, recipe_id)
         return _summary(recipe_id)
+    bedrock = None
+    if MODE == "live" and not NO_BEDROCK:
+        from andaaz_common.bedrock import BedrockClient
+
+        bedrock = BedrockClient()
     with _lock:
         graph = RecipeGraph.model_validate_json(graph_path.read_text("utf-8"))
-        result = apply_answers(graph, body.answers, catalog=_catalog, offline=True)
+        # Rules first, always; Nova is only a fallback when the deterministic parse finds nothing
+        # (apply_answers tries _apply_value/_apply_order before ever calling the model).
+        result = apply_answers(graph, body.answers, catalog=_catalog, bedrock=bedrock,
+                               offline=MODE != "live" or NO_BEDROCK)
         graph_path.write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+    # Her last answer is in: Nova rebuilds the recipe with everything (after this reply, so she never waits).
+    tasks.add_task(_finalize_if_due, recipe_id)
     return _summary(recipe_id)
+
+
+@app.post("/recipes/{recipe_id}/finalize")
+def finalize(recipe_id: str, tasks: BackgroundTasks, again: bool = False) -> dict[str, Any]:
+    """Run the Nova finalize pass now (``again=true`` redoes it from the rule-built recipe)."""
+    if not (_dir(recipe_id) / "graph.json").exists():
+        raise HTTPException(409, "recipe not ready")
+    if not _nova_on():
+        raise HTTPException(409, "Bedrock is off on this server")
+    tasks.add_task(_finalize_if_due, recipe_id, again)
+    return {"status": "finalizing", "previous": _record(recipe_id).get("finalize")}
+
+
+_finalizing: set[str] = set()
+
+
+def _nova_on() -> bool:
+    return MODE == "live" and not NO_BEDROCK
+
+
+def _finalize_if_due(recipe_id: str, again: bool = False) -> None:
+    """Nova finalize once no question is open; the rule-built graph is kept as ``graph.rules.json``.
+
+    Never raises: any failure leaves the recipe mom already has. A graph that changed while Nova was
+    thinking (another answer came in) is not overwritten; that answer's own call finalizes it.
+    """
+    import logging
+
+    from andaaz_common.models import RecipeGraph
+    from andaaz_orchestrator.finalize import finalize_recipe, needs_finalize
+
+    global _catalog
+    if not _nova_on():
+        return
+    folder = _dir(recipe_id)
+    graph_path, rules_path = folder / "graph.json", folder / "graph.rules.json"
+    with _lock:
+        if recipe_id in _finalizing or not graph_path.exists():
+            return
+        text = graph_path.read_text("utf-8")
+        graph = RecipeGraph.model_validate_json(text)
+        record = _record(recipe_id)
+        # A recipe page (no video, not a voice note): Nova reads it as written text, with no times.
+        written = not (folder / "video.mp4").exists() and bool(record.get("source_url")) and not record.get("told")
+        if again and rules_path.exists():
+            graph = RecipeGraph.model_validate_json(rules_path.read_text("utf-8"))
+        if written:
+            # Nobody can answer questions about a stranger's written recipe: the page itself is the
+            # answer, so the rules' questions are set aside and Nova finalizes from the full text now.
+            for q in graph.open_questions or []:
+                if q.status == "open":
+                    q.status = "dismissed"
+        if not again and not needs_finalize(graph):
+            return
+        if any(q.status == "open" for q in graph.open_questions or []):
+            return
+        _finalizing.add(recipe_id)
+        record["finalize"] = {"status": "running"}
+        _save(recipe_id, record)
+    try:
+        from andaaz_catalog import CatalogStore
+        from andaaz_common.bedrock import BedrockClient
+
+        _catalog = _catalog or CatalogStore()
+        result = finalize_recipe(graph, _transcript(recipe_id, graph), catalog=_catalog, bedrock=BedrockClient(),
+                                 written=written)
+        summary = result.summary()
+        with _lock:
+            if graph_path.read_text("utf-8") != text:
+                summary.update(status="stale", reason="the recipe changed while Nova was writing it")
+            elif result.status == "applied":
+                if not rules_path.exists():
+                    rules_path.write_text(text, "utf-8")
+                graph_path.write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+            record = _record(recipe_id)
+            record["finalize"] = summary
+            _save(recipe_id, record)
+        logging.getLogger(__name__).info("finalize %s: %s", recipe_id, summary)
+        _mirror(recipe_id)
+    except Exception as err:  # the recipe she has stays
+        logging.getLogger(__name__).exception("finalize %s failed", recipe_id)
+        with _lock:
+            record = _record(recipe_id)
+            record["finalize"] = {"status": "failed", "reason": repr(err)[:300]}
+            _save(recipe_id, record)
+    finally:
+        _finalizing.discard(recipe_id)
+
+
+def _save_transcript(capture_id: str, segments: list[dict[str, Any]]) -> None:
+    if segments:
+        (_dir(capture_id) / "transcript.json").write_text(json.dumps(segments, ensure_ascii=False), "utf-8")
+
+
+def _transcript(recipe_id: str, graph: Any) -> list[dict[str, Any]]:
+    """Timed sentences for finalize: the saved transcript, else the ASR witnesses in S3, else her words."""
+    import logging
+
+    from andaaz_orchestrator.finalize import segments_from_envelope
+
+    path = _dir(recipe_id) / "transcript.json"
+    if path.exists():
+        return json.loads(path.read_text("utf-8"))
+    best: list[dict[str, Any]] = []
+    capture_id = graph.meta.source.capture_id if graph.meta.source else None
+    names = [w.name for w in (graph.provenance.witnesses or [] if graph.provenance else [])
+             if re.match(r"^w\d+_", w.name)]
+    if capture_id and names:  # recipes made before transcript.json was saved
+        global _storage
+        try:
+            from andaaz_common.config import get_settings
+            from andaaz_common.storage import make_storage
+
+            _storage = _storage or make_storage(get_settings())
+            for name in names:
+                with contextlib.suppress(Exception):
+                    segs = segments_from_envelope(_storage.get_json(f"captures/{capture_id}/witness/{name}.json"))
+                    if sum(len(s["text"]) for s in segs) > sum(len(s["text"]) for s in best):
+                        best = segs
+        except Exception as err:
+            logging.getLogger(__name__).warning("no saved transcript for %s: %s", recipe_id, err)
+    told = _record(recipe_id).get("told")
+    if not best and told:
+        best = [{"t": 0.0, "t_end": 0.0, "text": told}]
+    _save_transcript(recipe_id, best)
+    return best
 
 
 def _rebuild_from_words(capture_id: str, words: str) -> None:
@@ -349,6 +578,7 @@ def _rebuild_from_words(capture_id: str, words: str) -> None:
     )
     with _lock:
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+        _save_transcript(capture_id, result.transcript)
         record = _record(capture_id)
         record.update(status="ready", warnings=result.warnings, told=words[:5000])
         _save(capture_id, record)
@@ -369,6 +599,7 @@ def voice(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
     lines = v.recipe_lines(RecipeGraph.model_validate(graph))
     factory = (lambda: v.polly_client(settings.polly_region, settings.aws_profile)) if settings.enable_polly else None
     names = v.render(lines, _dir(recipe_id) / "voice", factory)
+    _mirror(recipe_id)
     return {
         "voice": v.VOICE,
         "lines": [

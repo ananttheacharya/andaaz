@@ -16,6 +16,7 @@ dependencies = [
     # live voice companion (tools/live_voice.py): Nova 2 Sonic bidirectional stream, Gemini Live
     "aws_sdk_bedrock_runtime>=0.1.0,<0.2.0",
     "google-genai>=3.0",
+    "pyjwt[crypto]>=2.9.0",  # Cognito tokens on the API (tools/api.py)
 ]
 
 [project.scripts]

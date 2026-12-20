@@ -30,6 +30,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.andaaz.capture.DemoLiveQuestions
 import app.andaaz.data.AndaazRepository
+import app.andaaz.data.Auth
 import app.andaaz.data.CaptureDraft
 import app.andaaz.data.HttpRepository
 import app.andaaz.data.Prefs
@@ -41,10 +42,13 @@ import app.andaaz.ui.screens.FollowUpScreen
 import app.andaaz.ui.screens.HeadsUpScreen
 import app.andaaz.ui.screens.HomeScreen
 import app.andaaz.ui.screens.LinkScreen
+import app.andaaz.ui.screens.WebPageScreen
+import app.andaaz.ui.screens.isVideoLink
 import app.andaaz.ui.screens.copyVideo
 import app.andaaz.ui.screens.findLink
 import app.andaaz.ui.screens.RecipeCardScreen
 import app.andaaz.ui.screens.RecordScreen
+import app.andaaz.ui.screens.SignInScreen
 import app.andaaz.ui.screens.WelcomeScreen
 import app.andaaz.learner.CookApp
 import app.andaaz.ui.theme.AndaazTheme
@@ -56,8 +60,9 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     // One per process: a share opens a second MainActivity, and two uploaders would race on the same capture.
+    private val auth: Auth by lazy { sharedAuth ?: Auth(applicationContext, BuildConfig.COGNITO_CLIENT_ID).also { sharedAuth = it } }
     private val repository: AndaazRepository by lazy {
-        shared ?: HttpRepository(BuildConfig.API_BASE_URL, applicationContext.filesDir).also { shared = it }
+        shared ?: HttpRepository(BuildConfig.API_BASE_URL, applicationContext.filesDir, auth).also { shared = it }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,13 +71,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             AndaazTheme {
-                Surface(Modifier.fillMaxSize().safeDrawingPadding()) { AndaazApp(repository, intent) }
+                Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
+                    val signedIn by auth.signedIn.collectAsState()
+                    if (signedIn) AndaazApp(repository, intent) else SignInScreen(auth)
+                }
             }
         }
     }
 
     private companion object {
         var shared: AndaazRepository? = null
+        var sharedAuth: Auth? = null
     }
 }
 
@@ -82,6 +91,7 @@ private object Routes {
     const val RECORD = "record"
     const val FINISH = "finish"
     const val LINK = "link"
+    const val WEB = "web"
     const val QUESTIONS = "questions/{id}"
     const val RECIPE = "recipe/{id}"
     fun questions(id: String) = "questions/$id"
@@ -115,6 +125,7 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
     // Holds the capture across the record → finish screens.
     val draft = remember { arrayOf(CaptureDraft()) }
     var linkPrefill by remember { mutableStateOf<String?>(null) }
+    var webUrl by remember { mutableStateOf("") }
 
     fun startFromVideo(uri: Uri) = scope.launch {
         runCatching { withContext(Dispatchers.IO) { copyVideo(context, uri) } }
@@ -169,7 +180,18 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
         }
         composable(Routes.LINK) { BackBar(onBack = { nav.popBackStack() }) {
             LinkScreen(speaker, linkPrefill, onNext = { url ->
-                draft[0] = CaptureDraft(sourceUrl = url)
+                if (isVideoLink(url)) {
+                    draft[0] = CaptureDraft(sourceUrl = url)
+                    nav.navigate(Routes.FINISH) { popUpTo(Routes.HOME) }
+                } else {
+                    webUrl = url // a recipe website: she opens it here, the app sends what it shows
+                    nav.navigate(Routes.WEB)
+                }
+            })
+        } }
+        composable(Routes.WEB) { BackBar(onBack = { nav.popBackStack() }) {
+            WebPageScreen(webUrl, onUse = { page, title, shownUrl ->
+                draft[0] = CaptureDraft(sourceUrl = shownUrl, page = page, dishHint = title?.substringBefore(" | ")?.trim())
                 nav.navigate(Routes.FINISH) { popUpTo(Routes.HOME) }
             })
         } }
@@ -192,6 +214,7 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
             FollowUpScreen(
                 questions = remember(id) { recipe?.openQuestions.orEmpty() },
                 speaker = speaker, voice = voice,
+                voiceLines = { repository.voiceLines(id, null) },
                 onAnswer = { qid, text, option -> scope.launch { repository.answer(id, qid, text, option) } },
                 onFinished = { nav.navigate(Routes.recipe(id)) { popUpTo(Routes.HOME) } },
             )

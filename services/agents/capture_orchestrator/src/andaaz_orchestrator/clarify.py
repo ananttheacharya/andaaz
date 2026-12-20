@@ -145,6 +145,8 @@ def apply_answers(
                 _answer(question, text, "answered")
                 applied.append(record)
             else:
+                # Keep her words even when no rule reads them: the finalize pass applies them with context.
+                _answer(question, text, "answered")
                 skipped.append(f"{qid}: could not read an amount from {text!r}")
             continue
         ok = _apply_order(g, text, catalog, record)
@@ -154,6 +156,7 @@ def apply_answers(
             _answer(question, text, "answered")
             applied.append(record)
         else:
+            _answer(question, text, "answered")
             skipped.append(f"{qid}: could not read a step order from {text!r}")
 
     open_high = [q for q in g.open_questions or [] if q.status == "open" and (q.priority or 3) <= 2]
@@ -252,41 +255,53 @@ def _apply_value(
     elif parsed.value is None and parsed.count is None:
         return False
     else:
-        ml, g_nom, count = parsed.ml_nominal, parsed.g_nominal, parsed.count
-        if parsed.unit_code in ("piece", "kali") and count is None:
-            count = parsed.value
-        if count is not None and piece_g and g_nom is None:
-            g_nom = count * float(piece_g)
-        if parsed.unit_code in ("inch", "cm") and piece_g and parsed.value:
-            g_nom = parsed.value * float(piece_g) / (1.0 if parsed.unit_code == "inch" else 2.54)
-        if g_nom is None and ml is not None and density:
-            g_nom = ml * density
-        if ml is None and g_nom is not None and density and parsed.unit_code in ("g", "kg"):
-            ml = g_nom / density
-        rng, rng_unit = None, None
-        if parsed.ml_lo and parsed.ml_hi and parsed.ml_hi >= parsed.ml_lo:
-            rng, rng_unit = [_round(parsed.ml_lo), _round(parsed.ml_hi)], "ml"
-        elif parsed.g_lo and parsed.g_hi and parsed.g_hi >= parsed.g_lo:
-            rng, rng_unit = [_round(parsed.g_lo), _round(parsed.g_hi)], "g"
-        elif parsed.value_lo is not None and parsed.value_hi is not None and count is not None:
-            rng, rng_unit = [parsed.value_lo, parsed.value_hi], "count"
-        new = Quantity(
-            value=parsed.value,
-            unit=parsed.unit_code or ("piece" if count is not None else None),
-            ml=_round(ml),
-            g=_round(g_nom),
-            count=count,
-            range=rng,  # type: ignore[arg-type]
-            range_unit=rng_unit,  # type: ignore[arg-type]
-            to_taste=parsed.unit_code in ("chutki", "pinch"),
-            confidence=AUTHOR_CONFIDENCE,
-            method="author",
-        )
+        new = quantity_from_parsed(parsed, density=density, piece_g=piece_g)
     ing.quantity = new
     ing.evidence = [*(ing.evidence or []), _author_evidence(text, question.id, {
         "parsed": {k: v for k, v in parsed.model_dump().items() if v not in (None, False, "", 1.0)}})]
     record["after"] = new.model_dump(exclude_none=True)
     return True
+
+
+def quantity_from_parsed(
+    parsed: ParsedQuantity,
+    *,
+    density: float | None,
+    piece_g: float | None,
+    method: Literal["speech", "author"] = "author",
+    confidence: float = AUTHOR_CONFIDENCE,
+) -> Quantity:
+    """A parsed amount ("1 cup", "do chammach", "5") as a Recipe Graph quantity with ml/g/count filled in."""
+    ml, g_nom, count = parsed.ml_nominal, parsed.g_nominal, parsed.count
+    if parsed.unit_code in ("piece", "kali") and count is None:
+        count = parsed.value
+    if count is not None and piece_g and g_nom is None:
+        g_nom = count * float(piece_g)
+    if parsed.unit_code in ("inch", "cm") and piece_g and parsed.value:
+        g_nom = parsed.value * float(piece_g) / (1.0 if parsed.unit_code == "inch" else 2.54)
+    if g_nom is None and ml is not None and density:
+        g_nom = ml * density
+    if ml is None and g_nom is not None and density and parsed.unit_code in ("g", "kg"):
+        ml = g_nom / density
+    rng, rng_unit = None, None
+    if parsed.ml_lo and parsed.ml_hi and parsed.ml_hi >= parsed.ml_lo:
+        rng, rng_unit = [_round(parsed.ml_lo), _round(parsed.ml_hi)], "ml"
+    elif parsed.g_lo and parsed.g_hi and parsed.g_hi >= parsed.g_lo:
+        rng, rng_unit = [_round(parsed.g_lo), _round(parsed.g_hi)], "g"
+    elif parsed.value_lo is not None and parsed.value_hi is not None and count is not None:
+        rng, rng_unit = [parsed.value_lo, parsed.value_hi], "count"
+    return Quantity(
+        value=parsed.value,
+        unit=parsed.unit_code or ("piece" if count is not None else None),
+        ml=_round(ml),
+        g=_round(g_nom),
+        count=count,
+        range=rng,  # type: ignore[arg-type]
+        range_unit=rng_unit,  # type: ignore[arg-type]
+        to_taste=parsed.unit_code in ("chutki", "pinch"),
+        confidence=confidence,
+        method=method,
+    )
 
 
 _VALUE_SCHEMA: dict[str, Any] = {

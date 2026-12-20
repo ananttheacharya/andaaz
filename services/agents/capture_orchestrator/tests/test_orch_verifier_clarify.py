@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from andaaz_orchestrator_helpers import FakeBedrock, StubRouter
+from andaaz_orchestrator_helpers import FakeBedrock, StubRouter, offline_settings
 
 from andaaz_common.models import (
     Check,
@@ -175,6 +175,17 @@ def test_online_falsification_adds_questions_via_nova_pro(catalog, settings):
     assert validate_recipe_graph(result.graph) == []
 
 
+def test_nova_text_only_skips_the_falsify_pass(catalog):
+    # Confirmed live, 2026-12-20: with no reasoningConfig/maxTokens fix yet, the falsify pass's
+    # reasoning_effort="high" call failed outright every time in text-only mode (4 calls, all
+    # failing) -- and it is a Bedrock call text-only mode exists to avoid even once that is fixed.
+    settings = offline_settings(nova_text_only=True)
+    fake = FakeBedrock(settings)
+    result = verify_recipe_graph(make_graph(), catalog=catalog, bedrock=fake, settings=settings)
+    assert not any(c["purpose"] == "verifier_falsify" for c in fake.calls)
+    assert validate_recipe_graph(result.graph) == []
+
+
 # ───────────────────────────── clarify ─────────────────────────────
 
 
@@ -254,6 +265,16 @@ def test_clarify_unknown_question_is_skipped(catalog):
     result = apply_answers(make_graph(), [{"question_id": "nope", "text": "haan"}], catalog=catalog, offline=True)
     assert result.skipped and not result.applied
     assert result.status == "needs_answers"
+
+
+def test_clarify_keeps_an_answer_no_rule_can_read(catalog, settings):
+    router = StubRouter(answer_kind="correct_value")
+    result = apply_answers(make_graph(), [{"question_id": "q_sugar", "text": "jaisa pichli baar kiya tha"}],
+                           catalog=catalog, router=router, offline=True)
+    q = result.graph.open_questions[0]
+    assert q.status == "answered" and q.answer == "jaisa pichli baar kiya tha", "her words are never dropped"
+    assert result.skipped and not result.applied
+    assert result.graph.ingredients[1].quantity == make_graph().ingredients[1].quantity
 
 
 def test_clarify_on_a_real_fixture_graph(catalog, settings, fixtures):

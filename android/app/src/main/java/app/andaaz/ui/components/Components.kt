@@ -44,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -213,6 +214,8 @@ fun Waveform(levels: List<Float>, modifier: Modifier = Modifier) {
 fun HoldToTalk(voice: VoiceInput, onResult: (String?) -> Unit, modifier: Modifier = Modifier, label: String? = null) {
     var listening by remember { mutableStateOf(false) }
     var heard by remember { mutableStateOf("") }
+    // pointerInput(Unit) keeps its first lambda: read the latest onResult, or every answer goes to question 1.
+    val latestOnResult by rememberUpdatedState(onResult)
     val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
         initialValue = 1f, targetValue = 1.08f,
         animationSpec = infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "pulse",
@@ -230,7 +233,7 @@ fun HoldToTalk(voice: VoiceInput, onResult: (String?) -> Unit, modifier: Modifie
                     detectTapGestures(onPress = {
                         heard = ""
                         listening = true
-                        voice.start(onPartial = { heard = it }, onResult = { listening = false; onResult(it) })
+                        voice.start(onPartial = { heard = it }, onResult = { listening = false; latestOnResult(it) })
                         tryAwaitRelease()
                         voice.stop()
                     })

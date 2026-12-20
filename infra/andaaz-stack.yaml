@@ -1,0 +1,293 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Andaaz on AWS (ap-southeast-2): Cognito user pool for sign-in, one EC2 server running the
+  Andaaz API (tools/api.py) with its own IAM role, and the existing S3 media bucket for storage.
+  Speech: Sarvam API (key in Secrets Manager) and/or Whisper on SageMaker; voice: Polly Kajal.
+  Deploy steps: infra/README.md.
+
+Parameters:
+  MediaBucket:
+    Type: String
+    Default: andaaz-media-926663363479-ap-southeast-2
+    Description: Existing S3 bucket for media, witness results and the app's code package.
+  CodeKey:
+    Type: String
+    Default: deploy/andaaz.tgz
+    Description: S3 key of the code package made by infra/package.py.
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small, t3.medium, t3.large]
+    Description: >-
+      t3.micro is free-tier eligible in ap-southeast-2 and is the default while the account is on
+      the Free plan (it refuses non-free-tier types with "not eligible for Free Tier"). t3.medium
+      (4 GB) is comfortable for video preprocessing once the account is on a paid plan; about USD
+      0.05 an hour. User data adds 2 GB of swap so t3.micro's 1 GB of RAM survives a video run.
+  SarvamApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Sarvam API key (dashboard.sarvam.ai). Leave empty to skip Sarvam speech.
+  EnableWhisper:
+    Type: String
+    Default: "0"
+    AllowedValues: ["0", "1"]
+    Description: "1 = also use Whisper on the SageMaker endpoint below (deploy it first)."
+  WhisperEndpoint:
+    Type: String
+    Default: andaaz-whisper
+  AllowedCidr:
+    Type: String
+    Default: 0.0.0.0/0
+    Description: Who may reach the API on port 8000. Cognito still guards every call.
+
+Conditions:
+  HasSarvamKey: !Not [!Equals [!Ref SarvamApiKey, ""]]
+
+Resources:
+  # ---------- Users: Cognito ----------
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: andaaz-users
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: false
+          RequireUppercase: false
+          RequireNumbers: true
+          RequireSymbols: false
+      Schema:
+        - Name: name
+          AttributeDataType: String
+          Mutable: true
+          Required: false
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: andaaz-android
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      AccessTokenValidity: 24
+      IdTokenValidity: 24
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: hours
+        IdToken: hours
+        RefreshToken: days
+      PreventUserExistenceErrors: ENABLED
+
+  # ---------- Secret: Sarvam key (never in user data or the console) ----------
+  SarvamSecret:
+    Type: AWS::SecretsManager::Secret
+    Condition: HasSarvamKey
+    Properties:
+      Name: andaaz/sarvam-api-key
+      SecretString: !Ref SarvamApiKey
+
+  # ---------- The server's own permissions ----------
+  ServerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore  # shell via Session Manager, no SSH keys
+      Policies:
+        - PolicyName: andaaz-server
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: MediaBucket
+                Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource: !Sub arn:aws:s3:::${MediaBucket}/*
+              - Sid: MediaBucketList
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub arn:aws:s3:::${MediaBucket}
+              - Sid: Voice
+                Effect: Allow
+                Action: polly:SynthesizeSpeech
+                Resource: "*"
+              - Sid: Whisper
+                Effect: Allow
+                Action: sagemaker:InvokeEndpoint
+                Resource: !Sub arn:aws:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/andaaz-*
+              - Sid: Vision
+                Effect: Allow
+                Action: [rekognition:DetectLabels, rekognition:DetectText]
+                Resource: "*"
+              - Sid: Bedrock
+                Effect: Allow
+                Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream, bedrock:Converse, bedrock:ConverseStream]
+                # The repo's checked-in us.amazon.nova-2-* ids are invalid in ap-southeast-2.
+                # Confirmed working for this account's model access (2026-12-20): Nova 2 Lite via
+                # the "global." cross-region profile, Nova Pro via "apac." -- matches the live
+                # ANDAAZ_MODEL_NOVA_LITE/ANDAAZ_MODEL_NOVA_PRO env vars and the AndaazNovaTextOnly
+                # inline policy Parth applied directly to ServerRole for the first live deploy.
+                # Model access itself is granted per-account in the Bedrock console, separate
+                # from this IAM policy and from ANDAAZ_API_NO_BEDROCK on the server.
+                # NOTE: narrowed from a foundation-model/* + inference-profile/* wildcard to just
+                # these two -- not yet verified against Parth's hand-applied policy; confirm (or
+                # diff with `aws iam get-role-policy --role-name andaaz-ServerRole-... --policy-name
+                # AndaazNovaTextOnly`) before a stack update replaces it.
+                Resource:
+                  - "arn:aws:bedrock:*::foundation-model/amazon.nova-2-lite-v1:0"
+                  - "arn:aws:bedrock:*::foundation-model/amazon.nova-pro-v1:0"
+                  - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.amazon.nova-2-lite-v1:0
+                  - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/apac.amazon.nova-pro-v1:0
+              - Sid: SarvamKey
+                Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Sub arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:andaaz/sarvam-api-key*
+
+  ServerProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref ServerRole]
+
+  ServerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Andaaz API on port 8000
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8000
+          ToPort: 8000
+          CidrIp: !Ref AllowedCidr
+
+  # ---------- The server ----------
+  Server:
+    Type: AWS::EC2::Instance
+    Properties:
+      # Hard-coded, not resolved via SSM: the deploy role's forwarded credentials gave
+      # "security token invalid" on the {{resolve:ssm:...}} parameter. Ubuntu 24.04 amd64 gp3,
+      # ap-southeast-2, current as of 2026-12-20. Re-check periodically for a newer AMI.
+      ImageId: ami-08db530dfbc390a60
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref ServerProfile
+      SecurityGroupIds: [!GetAtt ServerSecurityGroup.GroupId]
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: { VolumeSize: 30, VolumeType: gp3, DeleteOnTermination: true }
+      Tags:
+        - { Key: Name, Value: andaaz-api }
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            set -euxo pipefail
+            # t3.micro has only 1 GB of RAM; give it swap before anything heavier runs. Idempotent
+            # and written to /etc/fstab so a reboot (e.g. from a later stack update) keeps it --
+            # swapon alone doesn't survive one, and user data itself only runs on first boot.
+            if [ ! -f /swapfile ]; then fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile; fi
+            swapon /swapfile || true
+            grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -y
+            apt-get install -y ffmpeg curl jq python3.12 python3.12-venv
+            snap install aws-cli --classic
+            curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin INSTALLER_NO_MODIFY_PATH=1 sh
+            id andaaz || useradd -r -m -d /opt/andaaz -s /usr/sbin/nologin andaaz
+            mkdir -p /opt/andaaz/data
+
+            cat > /etc/andaaz.env <<'ENV'
+            AWS_REGION=${AWS::Region}
+            AWS_DEFAULT_REGION=${AWS::Region}
+            ANDAAZ_API_DIR=/opt/andaaz/data
+            ANDAAZ_API_MOCK=0
+            ANDAAZ_API_NO_BEDROCK=1
+            ANDAAZ_STORAGE_BACKEND=s3
+            ANDAAZ_MEDIA_BUCKET=${MediaBucket}
+            ANDAAZ_BUCKET_OWNER=${AWS::AccountId}
+            ANDAAZ_ENABLE_POLLY=1
+            ANDAAZ_POLLY_REGION=${AWS::Region}
+            ANDAAZ_ENABLE_SAARAS=${SarvamOn}
+            ANDAAZ_SAARAS_BACKEND=api
+            ANDAAZ_ENABLE_WHISPER=${EnableWhisper}
+            ANDAAZ_SM_WHISPER_ENDPOINT=${WhisperEndpoint}
+            ANDAAZ_ENABLE_ASTRA=0
+            ANDAAZ_ENABLE_JEV=0
+            ANDAAZ_ENABLE_PEGASUS=0
+            ANDAAZ_ENABLE_MARENGO=0
+            ANDAAZ_ENABLE_TRANSCRIBE=0
+            ANDAAZ_COGNITO_POOL_ID=${UserPool}
+            ANDAAZ_COGNITO_CLIENT_ID=${UserPoolClient}
+            ENV
+
+            # Fetches the code package from S3, installs it, writes the Sarvam key, restarts the API.
+            cat > /usr/local/bin/andaaz-update <<'UPD'
+            #!/bin/bash
+            set -euo pipefail
+            aws s3 cp "s3://${MediaBucket}/${CodeKey}" /tmp/andaaz.tgz --region ${AWS::Region}
+            # Built in place: the venv and the workspace's editable installs hold absolute paths.
+            systemctl stop andaaz || true
+            find /opt/andaaz/app -mindepth 1 -maxdepth 1 ! -name .venv -exec rm -rf {} + 2>/dev/null || true
+            mkdir -p /opt/andaaz/app && tar -xzf /tmp/andaaz.tgz -C /opt/andaaz/app
+            cd /opt/andaaz/app
+            UV_PYTHON_PREFERENCE=only-system UV_CACHE_DIR=/opt/andaaz/.uv-cache /usr/local/bin/uv sync --frozen --no-dev --python python3.12
+            KEY=$(aws secretsmanager get-secret-value --secret-id andaaz/sarvam-api-key --region ${AWS::Region} --query SecretString --output text 2>/dev/null || true)
+            umask 077 && printf 'SARVAM_API_KEY=%s\n' "$KEY" > /etc/andaaz.secret
+            # /etc/andaaz.env's ANDAAZ_ENABLE_SAARAS was only ever set from user data, which runs
+            # once at first boot: a later SarvamApiKey change needs the flag flipped here too, or
+            # it never takes effect without manually editing the env file.
+            sed -i "s/^ANDAAZ_ENABLE_SAARAS=.*/ANDAAZ_ENABLE_SAARAS=$([ -n "$KEY" ] && echo 1 || echo 0)/" /etc/andaaz.env
+            chown -R andaaz:andaaz /opt/andaaz /etc/andaaz.secret
+            systemctl restart andaaz
+            UPD
+            chmod 755 /usr/local/bin/andaaz-update
+
+            cat > /etc/systemd/system/andaaz.service <<'UNIT'
+            [Unit]
+            Description=Andaaz API
+            After=network-online.target
+            [Service]
+            User=andaaz
+            WorkingDirectory=/opt/andaaz/app
+            EnvironmentFile=/etc/andaaz.env
+            EnvironmentFile=-/etc/andaaz.secret
+            ExecStart=/opt/andaaz/app/.venv/bin/python -m uvicorn tools.api:app --host 0.0.0.0 --port 8000
+            Restart=always
+            RestartSec=3
+            [Install]
+            WantedBy=multi-user.target
+            UNIT
+            systemctl daemon-reload
+            systemctl enable andaaz
+            /usr/local/bin/andaaz-update
+          - SarvamOn: !If [HasSarvamKey, "1", "0"]
+
+  ServerAddress:
+    Type: AWS::EC2::EIP
+    Properties:
+      InstanceId: !Ref Server
+      Tags:
+        - { Key: Name, Value: andaaz-api }
+
+Outputs:
+  ApiUrl:
+    Description: Build the app with -Pandaaz.api=<this>
+    Value: !Sub http://${ServerAddress}:8000
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  InstanceId:
+    Description: For Session Manager and andaaz-update
+    Value: !Ref Server
+  ServerRoleName:
+    Value: !Ref ServerRole

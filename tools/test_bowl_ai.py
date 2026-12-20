@@ -26,7 +26,7 @@ def scan(radius_at, depth: float) -> tuple[list[View], float]:
     fine = np.array([radius_at(f) for f in np.linspace(0, 1, 41)])
     truth = Rim(0.0, 0.0, 0.0, fine[0])
     views = []
-    for i, (az, el) in enumerate([(-25, 42), (-15, 30), (-5, 22), (5, 25), (15, 35), (25, 45), (0, 60), (10, 50)]):
+    for az, el in [(-25, 42), (-15, 30), (-5, 22), (5, 25), (15, 35), (25, 45), (0, 60), (10, 50)]:
         v = camera(az, el)
         v.mask = silhouette(truth, fine, depth, v, scale=1.0)
         views.append(v)
@@ -73,7 +73,6 @@ def test_table_plane_fixes_the_size(name):
     radius_at, depth = CASES[name]
     views, truth_ml = scan(radius_at, depth)
     rim = phone_rim(views, radius_at(0), 1.18)
-    eye = np.mean([v.pose[:3, 3] for v in views], axis=0)
     rim.plane = -depth  # the true rim is at y=0; the surface is under its floor
     fit = fit_profile(rim, views)
     assert fit["radii"][0] == pytest.approx(radius_at(0), rel=0.04)

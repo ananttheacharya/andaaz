@@ -76,7 +76,7 @@ def silhouette(rim: Rim, radii: np.ndarray, height: float, v: View, scale: float
     w, h = int(round(v.width * scale)), int(round(v.height * scale))
     mask = np.zeros((h, w), np.uint8)
     pts = [project(p, v) * scale for p in rings(rim, radii, height)]
-    for a, b in zip(pts, pts[1:]):
+    for a, b in zip(pts, pts[1:], strict=False):
         hull = cv2.convexHull(np.vstack([a, b]).astype(np.float32))
         cv2.fillConvexPoly(mask, np.round(hull).astype(np.int32), 1)
     return mask.astype(bool)
@@ -168,7 +168,7 @@ def fit_profile(rim: Rim, views: list[View]) -> dict:
         r, radii, height = profile(x, rim, eye)
         if not 0.01 <= height <= 0.25:
             return 1e3
-        return float(np.mean([t.error(outline_points(r, radii, height, v)) for v, t in zip(views, targets)]))
+        return float(np.mean([t.error(outline_points(r, radii, height, v)) for v, t in zip(views, targets, strict=True)]))
 
     # Start from the best of a coarse grid of sizes and bowl shapes, then refine once.
     sizes = (-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6) if rim.plane is not None else (-0.5, 0.0, 0.5)
@@ -178,7 +178,7 @@ def fit_profile(rim: Rim, views: list[View]) -> dict:
     best = minimize(loss, x0, method="Powell", bounds=bounds, options={"xtol": 1e-3, "ftol": 1e-4, "maxfev": 2500})
     r, radii, height = profile(best.x, rim, eye)
     ious = [iou(silhouette(r, radii, height, v, scale=1.0), v.mask) for v in views]
-    errors = [t.error(outline_points(r, radii, height, v)) for v, t in zip(views, targets)]
+    errors = [t.error(outline_points(r, radii, height, v)) for v, t in zip(views, targets, strict=True)]
     return {"rim": r, "radii": radii, "height": height, "ious": ious, "px": errors, "size_fix": float(np.exp(best.x[0]))}
 
 
@@ -190,7 +190,7 @@ WALL_M, FLOOR_M = 0.001, 0.002
 def capacity_ml(radii_m: np.ndarray, depth_m: float) -> float:
     r = radii_m * 100
     dh = depth_m * 100 / (len(r) - 1)
-    return float(sum(np.pi * dh / 3 * (a * a + a * b + b * b) for a, b in zip(r, r[1:])))
+    return float(sum(np.pi * dh / 3 * (a * a + a * b + b * b) for a, b in zip(r, r[1:], strict=False)))
 
 
 def measure(rim: Rim, views: list[View]) -> dict:
@@ -199,7 +199,7 @@ def measure(rim: Rim, views: list[View]) -> dict:
     if len(usable) < 4:
         return {"status": "retry", "reason": "too_few_outlines", "views": len(usable)}
     fit = fit_profile(rim, usable)
-    keep = [v for v, q in zip(usable, fit["ious"]) if q >= 0.75]
+    keep = [v for v, q in zip(usable, fit["ious"], strict=True) if q >= 0.75]
     if len(keep) < len(usable) and len(keep) >= 4:
         fit = fit_profile(rim, keep)
         usable = keep

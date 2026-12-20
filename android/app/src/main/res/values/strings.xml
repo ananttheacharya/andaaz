@@ -106,9 +106,14 @@
     <string name="offline_amounts">Offline: amounts are for %1$d</string>
     <string name="mom_said">Mom: %1$s</string>
     <string name="moms_clip">Mom\'s clip</string>
+    <string name="moms_recording">Mom\'s recording</string>
+    <string name="watch_video">Watch</string>
+    <string name="listen">Listen</string>
+    <string name="listen_to_mom">Listening to Mom</string>
     <string name="cook_live">Cook live</string>
     <string name="get_ready">Get ready</string>
-    <string name="get_ready_body">Prop the phone up facing the stove, then check you have everything.</string>
+    <string name="get_ready_body">Prop the phone up facing the stove. Each step shows what it needs, so you can gather things as you go.</string>
+    <string name="ingredients_as_you_go">ingredients step by step</string>
     <string name="you_need">You\'ll need</string>
     <string name="start_cooking">Start cooking</string>
     <string name="step_of">Step %1$d of %2$d</string>

@@ -17,7 +17,7 @@ import androidx.media3.ui.PlayerView
 
 /** Plays a moment of mom's video; with [startMs]/[endMs] only that stretch (a step's t range). Closes at the end. */
 @Composable
-fun ClipDialog(url: String, onClose: () -> Unit, startMs: Long? = null, endMs: Long? = null) {
+fun ClipDialog(url: String, onClose: () -> Unit, startMs: Long? = null, endMs: Long? = null, controls: Boolean = false) {
     val context = LocalContext.current
     val player = remember {
         val clip = MediaItem.ClippingConfiguration.Builder().apply {
@@ -38,7 +38,7 @@ fun ClipDialog(url: String, onClose: () -> Unit, startMs: Long? = null, endMs: L
     }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         AndroidView(
-            factory = { PlayerView(it).apply { this.player = player; useController = false } },
+            factory = { PlayerView(it).apply { this.player = player; useController = controls } },
             modifier = Modifier.fillMaxWidth().aspectRatio(9f / 16f),
         )
     }

@@ -8,6 +8,7 @@ import pytest
 from andaaz_common import (
     RecipeGraph,
     UserUtensil,
+    promote_spoon_unit,
     render_in_utensils,
     round_kitchen_qty,
     scale_recipe,
@@ -137,6 +138,26 @@ def test_scaled_graph_stays_schema_valid(chai_graph: RecipeGraph) -> None:
         assert validate_recipe_graph(report.graph) == []
         assert report.graph.meta.servings_base == target
         assert RecipeGraph.model_validate(report.graph.to_json_dict()) is not None
+
+
+def test_ingredient_list_display_promotes_like_step_text() -> None:
+    # The ingredient list (scale_recipe's quantity.display) must never disagree with the step
+    # instructions and mom's questions (orchestrator.py's fmt_quantity) on the same scaled-up
+    # amount: both go through promote_spoon_unit for tsp/tbsp.
+    doc = {
+        "schema_version": "1.0",
+        "meta": {"id": "r", "title": "t", "status": "draft", "languages": ["en"], "servings_base": 2},
+        "ingredients": [
+            {"id": "oil", "name": "Oil", "quantity": {"value": 2, "unit": "tbsp", "confidence": 1, "method": "author"}},
+        ],
+        "steps": [{"id": "s1", "index": 0, "kind": "cook", "instruction": "Cook."}],
+        "edges": [],
+    }  # fmt: skip
+    report = scale_recipe(RecipeGraph.model_validate(doc), 40)
+    oil = ingredient(report, "oil")
+    assert oil.quantity.unit == "tbsp"  # the stored unit is untouched, only the display promotes
+    assert oil.quantity.value > 16  # big enough to cross the promotion threshold
+    assert "cup" in oil.quantity.display
 
 
 def test_invalid_target_servings(chai_graph: RecipeGraph) -> None:
@@ -344,6 +365,27 @@ def test_rounding_is_idempotent() -> None:
         for raw in (0.07, 0.3, 0.9, 1.37, 2.6, 5.4, 23.0, 140.0):
             once = round_kitchen_qty(raw, unit)
             assert round_kitchen_qty(once[0], unit) == once, (raw, unit)
+
+
+@pytest.mark.parametrize(
+    ("value", "unit", "expected"),
+    [
+        (7.3, "tsp", (7.0, "tsp", "7 tsp")),  # below the promotion threshold: unchanged
+        (1.8, "tbsp", (2.0, "tbsp", "2 tbsp")),
+        (20, "tbsp", (1.25, "cup", "1¼ cups")),  # "a large amount of tablespoons = a cup"
+        (40, "tbsp", (2.5, "cup", "2½ cups")),
+        (90, "tsp", (2.0, "cup", "2 cups")),  # chains tsp -> tbsp -> cup
+        (13, "tsp", (4.5, "tbsp", "4½ tbsp")),
+    ],
+)
+def test_promote_spoon_unit(value: float, unit: str, expected: tuple[float, str, str]) -> None:
+    assert promote_spoon_unit(value, unit) == expected
+
+
+def test_promote_spoon_unit_leaves_round_kitchen_qty_untouched() -> None:
+    # round_kitchen_qty's own contract (same unit in, same unit out) must not change: a big
+    # tbsp count stays in tbsp there, promotion is only reachable through the new function.
+    assert round_kitchen_qty(40, "tbsp") == (40.0, "40 tbsp")
 
 
 # ───────────────────────────── utensil rendering ─────────────────────────────

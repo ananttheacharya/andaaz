@@ -112,4 +112,9 @@
         <item>कदम पढ़कर सुनाए जा रहे हैं…</item>
         <item>बस तैयार है…</item>
     </string-array>
+    <string name="moms_way">माँ का तरीका</string>
+    <string name="moms_way_step">माँ · कदम %1$d</string>
+    <string name="moms_clip_failed">माँ का वीडियो नहीं चल पाया</string>
+    <string name="replay">फिर से चलाएँ</string>
+    <string name="close">बंद करें</string>
 </resources>

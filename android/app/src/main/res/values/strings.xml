@@ -154,4 +154,9 @@
         <item>Reading the steps aloud…</item>
         <item>Almost ready…</item>
     </string-array>
+    <string name="moms_way">Mom\'s way</string>
+    <string name="moms_way_step">Mom · step %1$d</string>
+    <string name="moms_clip_failed">Couldn\'t play mom\'s clip</string>
+    <string name="replay">Replay</string>
+    <string name="close">Close</string>
 </resources>

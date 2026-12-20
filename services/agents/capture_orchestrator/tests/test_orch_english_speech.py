@@ -24,3 +24,8 @@ def test_tea_powder_is_tea_leaves(catalog: CatalogStore) -> None:
 
 def test_two_letter_devanagari_ingredient(catalog: CatalogStore) -> None:
     assert _ids(catalog, "दो टेबलस्पून घी डाल दो") == ["ghee"]
+
+
+def test_devanagari_function_words_are_not_ingredients(catalog: CatalogStore) -> None:
+    text = "पहले 1 पतीले में 2 cup पानी डालो और gas तेज कर दो अब 2 इलायची कुट के डालो"
+    assert _ids(catalog, text) == ["water", "cardamom"]

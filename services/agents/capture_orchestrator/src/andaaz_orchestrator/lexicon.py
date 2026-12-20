@@ -132,6 +132,22 @@ nicely gently slowly quickly evenly properly enough really okay ok alright yes n
 did doing one two three four five six seven eight nine ten half quarter first second third next last
 finally until till salted plus extra some any every per like look looks see show set
 """
+# Devanagari, as Sarvam/Whisper write Hindi and Marathi speech: function words, cooking verbs, kitchen words.
+_DEVANAGARI = """
+और या तो भी ही अब फिर पहले बाद में से को का की के ने पर तक जब जैसे ऐसे यह ये वह वो इस इसमें उसमें
+इसे उसे इसको हम आप तुम मैं है हैं था थी थे हो होगा होगी हुआ हुई ना नहीं मत बस चलो आज थोड़ा थोड़ी
+थोड़े थोडा ज़्यादा ज्यादा कम सा सी से अच्छा अच्छे अच्छी अच्छे से लगभग करीब ऊपर नीचे साथ बिना वाला
+वाली वाले जो कि क्या कैसे कितना कितनी एकदम बिल्कुल हाँ हां
+डालो डाल डालें डालिए डालना डालने डाला डाली दो दे दीजिए देना दिया लो ले लीजिए लेना लिया रखो रख
+रखें रखना रहो रहे रही रहा करो कर करें करना करके करते किया की करिए पकाओ पका पकाना पकने भूनो भून
+भूनना भुनें उबालो उबाल उबालें उबलने उबलने उबलना चलाओ चला चलाते चलाना मिलाओ मिला मिलाना मिलाकर
+निकालो निकाल निकालना निकालें छानो छान छानना छान लो काटो काट काटना काटके काट के कूट कूटके कुट पीस
+पीसो पीसके पीस के घोटो घोटते घोटते घोटे ढको ढक ढकना बनाओ बना बनाते बनाना बनाएं परोसो परोसें सर्व
+होने होना जाए जाने जाता जाती आने आए लगे लगने लगाओ लगाना छोड़ो छोड़ दें देखो देख देखना
+घ्या घाला घालून करून आणि मग नंतर वर वरून मध्ये टाका टाकून धुवा धुवून भाजून पिळा
+गैस गास चूल्हा आंच आँच तेज धीमी धीमे मध्यम गरम ठंडा पतीला पतीले पतीली कड़ाही कढ़ाई तवा कुकर बर्तन
+प्लेट थाली कटोरी चम्मच कप गिलास ढक्कन रंग गहरा हल्का भूरा सुनहरा मिनट मिनिट सेकंड बार टुकड़े टुकड़ा
+"""
 _KITCHEN_NOT_INGREDIENT = """
 gas chulha stove burner flame aanch aanch_par tez dheemi dheeme dheema dheere dheere_dheere sim medium high
 low full band chalu garam thanda gunguna kaccha pakka naram sakht pan kadhai kadai karahi patila bhagona
@@ -142,7 +158,7 @@ tukda dana daane dane daana daal_do colour color rang gehra halka bhoora bhura s
 dark light thick thin gaadha patla smooth texture smell khushboo swaad taste mazedaar tasty dal
 """
 STOPWORDS: frozenset[str] = frozenset(
-    w for block in (_HINDI_FUNCTION, _HINDI_VERBS, _MARATHI, _DRAVIDIAN, _ENGLISH, _KITCHEN_NOT_INGREDIENT)
+    w for block in (_HINDI_FUNCTION, _HINDI_VERBS, _MARATHI, _DRAVIDIAN, _ENGLISH, _KITCHEN_NOT_INGREDIENT, _DEVANAGARI)
     for w in block.split()
 )
 # Tokens that are fine at the edge of a multi-word ingredient phrase ("urad dal", "chai patti").

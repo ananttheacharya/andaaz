@@ -522,3 +522,44 @@ def test_content_block_builders() -> None:
         BedrockClient.converse_video_block()
     with pytest.raises(ValueError):
         BedrockClient.converse_video_block(s3_uri="s3://b/v.mp4", video_bytes=b"v")
+
+
+# ───────────────────────────── Nova request quirks seen live (20 Dec 2026, ap-southeast-2) ─────────────────────────────
+
+
+@pytest.mark.parametrize("model", ["apac.amazon.nova-pro-v1:0", "apac.amazon.nova-lite-v1:0", "amazon.nova-micro-v1:0"])
+def test_nova_v1_never_gets_reasoning_config(model: str) -> None:
+    # Live: "Malformed input request: the provided reasoning config value is invalid".
+    client, runtime, _ = make_client([tool_response({"tier": "x"})])
+    response = client.converse(messages=MESSAGES, model_id=model, json_schema=SCHEMA, reasoning_effort="medium")
+    call = runtime.converse_calls[0]
+    assert response.data == {"tier": "x"}
+    assert "additionalModelRequestFields" not in call
+    assert call["toolConfig"]["toolChoice"] == {"tool": {"name": "emit"}}, "no reasoning: the forced tool works"
+
+
+def test_nova_2_still_gets_reasoning_config() -> None:
+    client, runtime, _ = make_client()
+    client.converse(messages=MESSAGES, model_id="global.amazon.nova-2-lite-v1:0", reasoning_effort="low")
+    assert runtime.converse_calls[0]["additionalModelRequestFields"]["reasoningConfig"]["maxReasoningEffort"] == "low"
+
+
+def test_high_reasoning_leaves_max_tokens_unset() -> None:
+    # Live: "`maxTokens` must be unset when reasoningConfig type is 'enabled' and maxReasoningEffort is 'high'".
+    client, runtime, _ = make_client()
+    client.converse(messages=MESSAGES, reasoning_effort="high", max_tokens=512)
+    assert "maxTokens" not in runtime.converse_calls[0]["inferenceConfig"]
+    client.converse(messages=MESSAGES, reasoning_effort="medium", max_tokens=512)
+    assert runtime.converse_calls[1]["inferenceConfig"]["maxTokens"] == 512
+
+
+def test_a_model_that_refuses_output_config_is_not_asked_again() -> None:
+    # Live: "This model doesn't support the outputConfig field. Remove outputConfig and try again."
+    refused = client_error("ValidationException", "This model doesn't support the outputConfig field.")
+    client, runtime, ledger = make_client(
+        [refused, tool_response({"tier": "a"}), tool_response({"tier": "b"})]
+    )
+    assert client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort="low").data == {"tier": "a"}
+    assert client.converse(messages=MESSAGES, json_schema=SCHEMA, reasoning_effort="low").data == {"tier": "b"}
+    assert ["outputConfig" in c for c in runtime.converse_calls] == [True, False, False]
+    assert ledger.summary()["failed_calls"] == 1

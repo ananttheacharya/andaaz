@@ -256,6 +256,16 @@ def test_clarify_unknown_question_is_skipped(catalog):
     assert result.status == "needs_answers"
 
 
+def test_clarify_keeps_an_answer_no_rule_can_read(catalog, settings):
+    router = StubRouter(answer_kind="correct_value")
+    result = apply_answers(make_graph(), [{"question_id": "q_sugar", "text": "jaisa pichli baar kiya tha"}],
+                           catalog=catalog, router=router, offline=True)
+    q = result.graph.open_questions[0]
+    assert q.status == "answered" and q.answer == "jaisa pichli baar kiya tha", "her words are never dropped"
+    assert result.skipped and not result.applied
+    assert result.graph.ingredients[1].quantity == make_graph().ingredients[1].quantity
+
+
 def test_clarify_on_a_real_fixture_graph(catalog, settings, fixtures):
     fx = fixtures["chai_hinglish"]
     graph = build_recipe_graph(fx["witnesses"], catalog=catalog, settings=settings, dish_hint=fx["dish_hint"],

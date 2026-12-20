@@ -385,3 +385,12 @@ def test_router_context_manager_closes_owned_client() -> None:
         client = router.http
         assert not client.is_closed
     assert client.is_closed
+
+
+@respx.mock
+def test_text_only_mode_keeps_nova_for_the_recipe_not_routing() -> None:
+    respx.post(JEV_URL).respond(500)
+    runtime = FakeRuntime([tool_response(NOVA_ANSWERS)])
+    decision = decide(make_router(jev_settings(nova_text_only=True), runtime=runtime)[0])
+    assert decision.provider == "static_rule" and decision.raw["nova_skipped"] == "nova_text_only"
+    assert runtime.converse_calls == []

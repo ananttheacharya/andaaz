@@ -17,7 +17,7 @@ import random
 import re
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from botocore.exceptions import BotoCoreError, ClientError, ConnectTimeoutError, ReadTimeoutError
@@ -93,6 +93,12 @@ class _ConverseRequest:
     schema_name: str
 
 
+def supports_reasoning(model_id: str) -> bool:
+    """Only Nova 2 takes ``reasoningConfig`` among Nova models; Nova Pro/Lite/Micro v1 reject it."""
+    m = model_id.lower()
+    return "amazon.nova" not in m or "nova-2" in m
+
+
 def _error_code(err: BaseException) -> str:
     response = getattr(err, "response", None) or {}
     return str(response.get("Error", {}).get("Code", ""))
@@ -152,6 +158,7 @@ class BedrockClient:
         self.dry_run = dry_run
         self._runtime = runtime_client
         self._sleep = sleep
+        self._no_output_config: set[str] = set()
 
     # ───────────────────────────── plumbing ─────────────────────────────
 
@@ -323,14 +330,19 @@ class BedrockClient:
         return ["output_config", "tool_auto", "text"]
 
     def _converse_on(self, model: str, request: _ConverseRequest) -> BedrockResponse:
+        if request.reasoning_effort and not supports_reasoning(model):
+            # Nova v1 (Pro/Lite/Micro) rejects reasoningConfig outright; it just runs without it.
+            request = replace(request, reasoning_effort=None)
         if request.json_schema is None:
             return self._converse_once(model, request, None)
-        modes = self._json_modes(request)
+        modes = [m for m in self._json_modes(request) if not (m == "output_config" and model in self._no_output_config)]
         for index, mode in enumerate(modes):
             last = index == len(modes) - 1
             try:
                 response = self._converse_once(model, request, mode)
             except ClientError as err:
+                if mode == "output_config" and "outputconfig" in str(err).lower():
+                    self._no_output_config.add(model)  # don't spend a call on it again this process
                 if (
                     not last
                     and _error_code(err) == "ValidationException"
@@ -364,7 +376,8 @@ class BedrockClient:
         self, model: str, request: _ConverseRequest, mode: _JsonMode | None
     ) -> dict[str, Any]:
         effort = request.reasoning_effort
-        inference: dict[str, Any] = {"maxTokens": request.max_tokens}
+        # Nova 2 refuses maxTokens alongside high reasoning effort ("must be unset").
+        inference: dict[str, Any] = {} if effort == "high" else {"maxTokens": request.max_tokens}
         if request.temperature is not None and effort != "high":
             inference["temperature"] = request.temperature
         kwargs: dict[str, Any] = {

@@ -288,6 +288,7 @@ def _run(capture_id: str) -> None:
             languages=record.get("languages"), mock=MOCK, offline=MODE != "live" or NO_BEDROCK, bedrock=bedrock, **extra,
         )
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+        _save_transcript(capture_id, result.transcript)
         mock_note = ["mock models (ANDAAZ_API_MOCK=1): this is sample data, not this video's recipe"] if MOCK else []
         record.update(status="ready", warnings=mock_note + result.warnings)
     except Exception as err:  # keep the upload; the capture can be re-run with POST /start
@@ -295,6 +296,8 @@ def _run(capture_id: str) -> None:
     with _lock:
         _save(capture_id, record)
     _mirror(capture_id)
+    if record.get("status") == "ready":
+        _finalize_if_due(capture_id)  # no questions to wait for: finish the recipe now
 
 
 @app.post("/captures/{capture_id}/start")
@@ -319,7 +322,7 @@ def _summary(capture_id: str) -> dict[str, Any]:
     video = f"/assets/{capture_id}/video.mp4" if (_dir(capture_id) / "video.mp4").exists() else None
     return {"id": capture_id, "status": record["status"], "dish_hint": record.get("dish_hint"),
             "final_photo": photo, "video": video, "graph": graph, "warnings": record.get("warnings", []),
-            "error": record.get("error")}
+            "error": record.get("error"), "finalize": record.get("finalize")}
 
 
 @app.get("/recipes")
@@ -373,7 +376,7 @@ class Answers(BaseModel):
 
 
 @app.post("/recipes/{recipe_id}/answers")
-def answer(recipe_id: str, body: Answers) -> dict[str, Any]:
+def answer(recipe_id: str, body: Answers, tasks: BackgroundTasks) -> dict[str, Any]:
     global _catalog
     from andaaz_catalog import CatalogStore
     from andaaz_common.models import RecipeGraph
@@ -388,6 +391,7 @@ def answer(recipe_id: str, body: Answers) -> dict[str, Any]:
                  if a.get("question_id") == "q_recipe" and str(a.get("text") or "").strip()), None)
     if told:
         _rebuild_from_words(recipe_id, told)
+        tasks.add_task(_finalize_if_due, recipe_id)
         return _summary(recipe_id)
     bedrock = None
     if MODE == "live" and not NO_BEDROCK:
@@ -401,7 +405,126 @@ def answer(recipe_id: str, body: Answers) -> dict[str, Any]:
         result = apply_answers(graph, body.answers, catalog=_catalog, bedrock=bedrock,
                                offline=MODE != "live" or NO_BEDROCK)
         graph_path.write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+    # Her last answer is in: Nova rebuilds the recipe with everything (after this reply, so she never waits).
+    tasks.add_task(_finalize_if_due, recipe_id)
     return _summary(recipe_id)
+
+
+@app.post("/recipes/{recipe_id}/finalize")
+def finalize(recipe_id: str, tasks: BackgroundTasks, again: bool = False) -> dict[str, Any]:
+    """Run the Nova finalize pass now (``again=true`` redoes it from the rule-built recipe)."""
+    if not (_dir(recipe_id) / "graph.json").exists():
+        raise HTTPException(409, "recipe not ready")
+    if not _nova_on():
+        raise HTTPException(409, "Bedrock is off on this server")
+    tasks.add_task(_finalize_if_due, recipe_id, again)
+    return {"status": "finalizing", "previous": _record(recipe_id).get("finalize")}
+
+
+_finalizing: set[str] = set()
+
+
+def _nova_on() -> bool:
+    return MODE == "live" and not NO_BEDROCK
+
+
+def _finalize_if_due(recipe_id: str, again: bool = False) -> None:
+    """Nova finalize once no question is open; the rule-built graph is kept as ``graph.rules.json``.
+
+    Never raises: any failure leaves the recipe mom already has. A graph that changed while Nova was
+    thinking (another answer came in) is not overwritten; that answer's own call finalizes it.
+    """
+    import logging
+
+    from andaaz_common.models import RecipeGraph
+    from andaaz_orchestrator.finalize import finalize_recipe, needs_finalize
+
+    global _catalog
+    if not _nova_on():
+        return
+    folder = _dir(recipe_id)
+    graph_path, rules_path = folder / "graph.json", folder / "graph.rules.json"
+    with _lock:
+        if recipe_id in _finalizing or not graph_path.exists():
+            return
+        text = graph_path.read_text("utf-8")
+        graph = RecipeGraph.model_validate_json(text)
+        if again and rules_path.exists():
+            graph = RecipeGraph.model_validate_json(rules_path.read_text("utf-8"))
+        elif not needs_finalize(graph):
+            return
+        if any(q.status == "open" for q in graph.open_questions or []):
+            return
+        _finalizing.add(recipe_id)
+        record = _record(recipe_id)
+        record["finalize"] = {"status": "running"}
+        _save(recipe_id, record)
+    try:
+        from andaaz_catalog import CatalogStore
+        from andaaz_common.bedrock import BedrockClient
+
+        _catalog = _catalog or CatalogStore()
+        result = finalize_recipe(graph, _transcript(recipe_id, graph), catalog=_catalog, bedrock=BedrockClient())
+        summary = result.summary()
+        with _lock:
+            if graph_path.read_text("utf-8") != text:
+                summary.update(status="stale", reason="the recipe changed while Nova was writing it")
+            elif result.status == "applied":
+                if not rules_path.exists():
+                    rules_path.write_text(text, "utf-8")
+                graph_path.write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+            record = _record(recipe_id)
+            record["finalize"] = summary
+            _save(recipe_id, record)
+        logging.getLogger(__name__).info("finalize %s: %s", recipe_id, summary)
+        _mirror(recipe_id)
+    except Exception as err:  # the recipe she has stays
+        logging.getLogger(__name__).exception("finalize %s failed", recipe_id)
+        with _lock:
+            record = _record(recipe_id)
+            record["finalize"] = {"status": "failed", "reason": repr(err)[:300]}
+            _save(recipe_id, record)
+    finally:
+        _finalizing.discard(recipe_id)
+
+
+def _save_transcript(capture_id: str, segments: list[dict[str, Any]]) -> None:
+    if segments:
+        (_dir(capture_id) / "transcript.json").write_text(json.dumps(segments, ensure_ascii=False), "utf-8")
+
+
+def _transcript(recipe_id: str, graph: Any) -> list[dict[str, Any]]:
+    """Timed sentences for finalize: the saved transcript, else the ASR witnesses in S3, else her words."""
+    import logging
+
+    from andaaz_orchestrator.finalize import segments_from_envelope
+
+    path = _dir(recipe_id) / "transcript.json"
+    if path.exists():
+        return json.loads(path.read_text("utf-8"))
+    best: list[dict[str, Any]] = []
+    capture_id = graph.meta.source.capture_id if graph.meta.source else None
+    names = [w.name for w in (graph.provenance.witnesses or [] if graph.provenance else [])
+             if re.match(r"^w\d+_", w.name)]
+    if capture_id and names:  # recipes made before transcript.json was saved
+        global _storage
+        try:
+            from andaaz_common.config import get_settings
+            from andaaz_common.storage import make_storage
+
+            _storage = _storage or make_storage(get_settings())
+            for name in names:
+                with contextlib.suppress(Exception):
+                    segs = segments_from_envelope(_storage.get_json(f"captures/{capture_id}/witness/{name}.json"))
+                    if sum(len(s["text"]) for s in segs) > sum(len(s["text"]) for s in best):
+                        best = segs
+        except Exception as err:
+            logging.getLogger(__name__).warning("no saved transcript for %s: %s", recipe_id, err)
+    told = _record(recipe_id).get("told")
+    if not best and told:
+        best = [{"t": 0.0, "t_end": 0.0, "text": told}]
+    _save_transcript(recipe_id, best)
+    return best
 
 
 def _rebuild_from_words(capture_id: str, words: str) -> None:
@@ -421,6 +544,7 @@ def _rebuild_from_words(capture_id: str, words: str) -> None:
     )
     with _lock:
         (_dir(capture_id) / "graph.json").write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+        _save_transcript(capture_id, result.transcript)
         record = _record(capture_id)
         record.update(status="ready", warnings=result.warnings, told=words[:5000])
         _save(capture_id, record)

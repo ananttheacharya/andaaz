@@ -24,6 +24,7 @@ from andaaz_common.config import Settings, get_settings
 from andaaz_common.ledger import CostLedger
 from andaaz_common.models import RecipeGraph, WitnessEnvelope, validate_recipe_graph
 
+from .finalize import transcript_segments
 from .lexicon import slugify
 from .orchestrator import build_recipe_graph_with_context
 from .timeline import coerce_envelopes, detect_modality, usable
@@ -52,6 +53,7 @@ class PipelineResult(BaseModel):
     bundle_paths: dict[str, Path] = Field(default_factory=dict)
     cost_summary: dict[str, Any] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
+    transcript: list[dict[str, Any]] = Field(default_factory=list)  # timed sentences, for the finalize pass
 
 
 def _filter(witnesses: dict[str, WitnessEnvelope], enabled: set[str] | None) -> dict[str, WitnessEnvelope]:
@@ -128,8 +130,9 @@ def run_capture_pipeline(
     graph = build.graph
     verification: VerificationResult | None = None
     if verify:
+        # Text-only mode runs the rule checks only: the Nova falsifier is several calls per recipe.
         verification = verify_recipe_graph(graph, catalog=catalog, witnesses=witnesses, bedrock=bedrock,
-                                           settings=settings, offline=offline)
+                                           settings=settings, offline=offline or settings.nova_text_only)
         graph = verification.graph
         warnings += [f"verifier: {v.code} {v.path} {v.message}" for v in verification.violations
                      if v.severity == "error" and not v.auto_fixed]
@@ -154,8 +157,10 @@ def run_capture_pipeline(
         {"ingredient": p.get("ingredient"), "action": p.get("action")} for p in build.enrichment.get("probes", [])
     ]
     summary["enrichment"]["tool_calls"] = [t.get("tool") for t in build.enrichment.get("tool_calls", [])]
+    fused = build.timeline.transcript
     return PipelineResult(capture_id=capture_id, modality=modality, graph=graph, verification=verification,  # type: ignore[arg-type]
-                          witnesses=witnesses, bundle_paths=bundle, cost_summary=summary, warnings=warnings)
+                          witnesses=witnesses, bundle_paths=bundle, cost_summary=summary, warnings=warnings,
+                          transcript=transcript_segments(fused.words) if fused is not None else [])
 
 
 def _capture_id(source: Any) -> str:

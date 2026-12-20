@@ -217,6 +217,8 @@ def test_nova_text_only_keeps_bedrock_on_but_restricts_witnesses(tmp_path, monke
         return real(source, **kw)
 
     monkeypatch.setattr(pipeline, "run_capture_pipeline", spy)
+    finalized = []
+    monkeypatch.setattr(api, "_finalize_if_due", lambda cid, again=False: finalized.append(cid))  # no real Nova
     client = TestClient(api.app)
     clip = tmp_path / "clip.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=d=4:s=320x240:r=15",
@@ -229,6 +231,7 @@ def test_nova_text_only_keeps_bedrock_on_but_restricts_witnesses(tmp_path, monke
     assert seen["bedrock"] is not None
     assert seen["enabled_witnesses"] == {"w0_captions", "w4_saaras", "w7_geometry", "w10_whisper", "w11_gpu_asr"}
     assert client.get("/health").json()["nova_text_only"] is True
+    assert finalized == [cid], "a ready recipe is offered to the finalize pass"
 
 
 def test_capture_files_are_copied_to_s3(client, tmp_path, monkeypatch):

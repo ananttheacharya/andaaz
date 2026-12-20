@@ -1,0 +1,1177 @@
+{
+ "schema_version": "1.0",
+ "meta": {
+  "id": "r_c_631f428d78eb",
+  "title": "Layered triangle / square tawa paratha",
+  "dish_ref": "plain_paratha",
+  "cuisine": "north_indian",
+  "region": "north",
+  "languages": [
+   "en-IN"
+  ],
+  "servings_base": 3.0,
+  "total_time_s": 240.1,
+  "source": {
+   "type": "recording",
+   "modality": "video",
+   "capture_id": "c_631f428d78eb",
+   "uri": null
+  },
+  "status": "verified_by_author",
+  "confidence": 0.401
+ },
+ "ingredients": [
+  {
+   "id": "wheat_flour",
+   "catalog_ref": "wheat_flour",
+   "name": "Whole-wheat flour (atta)",
+   "said_as": "one cup of wheat flour",
+   "quantity": {
+    "value": 480.0,
+    "unit": "ml",
+    "range": [
+     96.0,
+     998.0
+    ],
+    "range_unit": "ml",
+    "to_taste": false,
+    "confidence": 0.595,
+    "method": "speech"
+   },
+   "optional": false,
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 17.16,
+     "t_end": 18.948,
+     "quote": "one cup of wheat flour",
+     "confidence": 0.8,
+     "detail": {
+      "source": "speech",
+      "ml": 240.0,
+      "value": 1.0,
+      "unit": "cup",
+      "ml_range": [
+       200.0,
+       250.0
+      ],
+      "weight": 1.0,
+      "parsed_unit": "cup",
+      "unit_raw": "cup"
+     }
+    },
+    {
+     "witness": "orchestrator_fusion",
+     "confidence": 0.777,
+     "detail": {
+      "fusion": "lognormal_ivw",
+      "dim": "ml",
+      "median": 240.0,
+      "ci90": [
+       212.0,
+       272.0
+      ],
+      "sigma_log": 0.0758,
+      "max_z": 0.0,
+      "prior_z": 0.0,
+      "chi2_red": 0.0,
+      "conflict": false,
+      "dominant_source": "speech",
+      "n_cues": 1,
+      "vague_kinds": [],
+      "ambiguous_unit": false
+     }
+    },
+    {
+     "witness": "w4_saaras",
+     "t": 105.784,
+     "t_end": 110.65,
+     "quote": "a little bit of wheat flour",
+     "confidence": 0.8,
+     "detail": {
+      "source": "speech",
+      "vague_kind": "small"
+     }
+    },
+    {
+     "witness": "w4_saaras",
+     "t": 80.396,
+     "t_end": 81.472,
+     "quote": "wheat flour",
+     "confidence": 0.8,
+     "detail": {
+      "channel": "speech"
+     }
+    },
+    {
+     "witness": "w4_saaras",
+     "t": 126.9,
+     "t_end": 128.2,
+     "quote": "wheat flour",
+     "confidence": 0.8,
+     "detail": {
+      "channel": "speech"
+     }
+    }
+   ]
+  },
+  {
+   "id": "parathas",
+   "name": "Parathas",
+   "said_as": "five parathas",
+   "quantity": {
+    "value": 5.0,
+    "unit": "piece",
+    "count": 5.0,
+    "range": [
+     3.5,
+     7.14
+    ],
+    "range_unit": "count",
+    "to_taste": false,
+    "confidence": 0.399,
+    "method": "speech"
+   },
+   "optional": false,
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 21.093,
+     "t_end": 21.808,
+     "quote": "five parathas",
+     "confidence": 0.48,
+     "detail": {
+      "source": "speech",
+      "count": 5.0,
+      "value": 5.0,
+      "unit": "piece",
+      "weight": 1.0,
+      "parsed_unit": null,
+      "unit_raw": null
+     }
+    },
+    {
+     "witness": "orchestrator_fusion",
+     "confidence": 0.399,
+     "detail": {
+      "fusion": "lognormal_ivw",
+      "dim": "count",
+      "median": 5.0,
+      "ci90": [
+       3.5,
+       7.14
+      ],
+      "sigma_log": 0.2165,
+      "max_z": 0.0,
+      "prior_z": 0.0,
+      "chi2_red": 0.0,
+      "conflict": false,
+      "dominant_source": "speech",
+      "n_cues": 1,
+      "vague_kinds": [],
+      "ambiguous_unit": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "salt",
+   "catalog_ref": "salt",
+   "name": "Salt",
+   "said_as": "some salt",
+   "quantity": {
+    "to_taste": true,
+    "confidence": 0.9,
+    "method": "author"
+   },
+   "optional": false,
+   "evidence": [
+    {
+     "witness": "catalog_prior",
+     "confidence": 0.4,
+     "detail": {
+      "source": "prior",
+      "g_range": [
+       1.53,
+       2.54
+      ],
+      "weight": 1.0,
+      "dish": "plain_paratha",
+      "prior_key": "salt_g",
+      "k": 0.5084,
+      "k_source": "anchor",
+      "basis": "250 g atta (6 parathas)"
+     }
+    },
+    {
+     "witness": "w4_saaras",
+     "t": 24.668,
+     "t_end": 25.383,
+     "quote": "some salt",
+     "confidence": 0.8,
+     "detail": {
+      "source": "speech",
+      "vague_kind": "arbitrary"
+     }
+    },
+    {
+     "witness": "orchestrator_fusion",
+     "confidence": 0.273,
+     "detail": {
+      "fusion": "lognormal_ivw",
+      "dim": "g",
+      "median": 1.97,
+      "ci90": [
+       1.03,
+       3.77
+      ],
+      "sigma_log": 0.3953,
+      "max_z": 0.0,
+      "prior_z": 0.0,
+      "chi2_red": 0.0,
+      "conflict": false,
+      "dominant_source": "prior",
+      "n_cues": 1,
+      "vague_kinds": [
+       "arbitrary"
+      ],
+      "ambiguous_unit": false
+     }
+    },
+    {
+     "witness": "author",
+     "quote": "one spoon",
+     "confidence": 0.98,
+     "detail": {
+      "question_id": "q_salt",
+      "parsed": {
+       "raw": "one spoon",
+       "unit_code": "chammach",
+       "unit_raw": "spoon",
+       "ml_lo": 7.0,
+       "ml_nominal": 10.0,
+       "ml_hi": 15.0,
+       "g_lo": 8.4,
+       "g_nominal": 12.0,
+       "g_hi": 18.0,
+       "sigma_ml": 2.43161094224924
+      }
+     }
+    },
+    {
+     "witness": "author",
+     "quote": "as much as required",
+     "confidence": 0.98,
+     "detail": {
+      "question_id": "q_salt",
+      "parsed_by": "nova_lite"
+     }
+    }
+   ]
+  },
+  {
+   "id": "oil",
+   "catalog_ref": "oil",
+   "name": "Cooking oil",
+   "said_as": "two tablespoons of oil",
+   "quantity": {
+    "value": 90.0,
+    "unit": "ml",
+    "range": [
+     18.0,
+     182.0
+    ],
+    "range_unit": "ml",
+    "to_taste": false,
+    "confidence": 0.526,
+    "method": "speech"
+   },
+   "optional": false,
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 25.74,
+     "t_end": 27.17,
+     "quote": "two tablespoons of oil",
+     "confidence": 0.8,
+     "detail": {
+      "source": "speech",
+      "ml": 30.0,
+      "value": 2.0,
+      "unit": "tbsp",
+      "ml_range": [
+       24.0,
+       36.0
+      ],
+      "weight": 1.0,
+      "parsed_unit": "tbsp",
+      "unit_raw": "tablespoons"
+     }
+    },
+    {
+     "witness": "orchestrator_fusion",
+     "confidence": 0.726,
+     "detail": {
+      "fusion": "lognormal_ivw",
+      "dim": "ml",
+      "median": 30.0,
+      "ci90": [
+       23.9,
+       37.6
+      ],
+      "sigma_log": 0.1378,
+      "max_z": 0.0,
+      "prior_z": 0.0,
+      "chi2_red": 0.0,
+      "conflict": false,
+      "dominant_source": "speech",
+      "n_cues": 1,
+      "vague_kinds": [],
+      "ambiguous_unit": false
+     }
+    },
+    {
+     "witness": "w4_saaras",
+     "t": 100.108,
+     "t_end": 104.163,
+     "quote": "a little bit of oil",
+     "confidence": 0.8,
+     "detail": {
+      "source": "speech",
+      "vague_kind": "small"
+     }
+    },
+    {
+     "witness": "w4_saaras",
+     "t": 157.615,
+     "t_end": 159.91,
+     "quote": "a little bit of oil",
+     "confidence": 0.8,
+     "detail": {
+      "source": "speech",
+      "vague_kind": "small"
+     }
+    },
+    {
+     "witness": "w4_saaras",
+     "t": 168.83,
+     "t_end": 173.29,
+     "quote": "a little bit of oil",
+     "confidence": 0.8,
+     "detail": {
+      "source": "speech",
+      "vague_kind": "small"
+     }
+    }
+   ]
+  },
+  {
+   "id": "water",
+   "catalog_ref": "water",
+   "name": "Water",
+   "said_as": "water",
+   "quantity": {
+    "value": 82.4,
+    "unit": "ml",
+    "ml": 82.4,
+    "g": 82.4,
+    "range": [
+     43.0,
+     158.0
+    ],
+    "range_unit": "ml",
+    "to_taste": false,
+    "confidence": 0.273,
+    "method": "prior"
+   },
+   "optional": false,
+   "evidence": [
+    {
+     "witness": "catalog_prior",
+     "confidence": 0.4,
+     "detail": {
+      "source": "prior",
+      "ml_range": [
+       76.3,
+       89.0
+      ],
+      "weight": 1.0,
+      "dish": "plain_paratha",
+      "prior_key": "water_ml",
+      "k": 0.5084,
+      "k_source": "anchor",
+      "basis": "250 g atta (6 parathas)"
+     }
+    },
+    {
+     "witness": "orchestrator_fusion",
+     "confidence": 0.273,
+     "detail": {
+      "fusion": "lognormal_ivw",
+      "dim": "ml",
+      "median": 82.4,
+      "ci90": [
+       43.0,
+       158.0
+      ],
+      "sigma_log": 0.3953,
+      "max_z": 0.0,
+      "prior_z": 0.0,
+      "chi2_red": 0.0,
+      "conflict": false,
+      "dominant_source": "prior",
+      "n_cues": 1,
+      "vague_kinds": [],
+      "ambiguous_unit": false
+     }
+    },
+    {
+     "witness": "w4_saaras",
+     "t": 40.115,
+     "t_end": 41.41,
+     "quote": "water",
+     "confidence": 0.8,
+     "detail": {
+      "channel": "speech"
+     }
+    }
+   ]
+  },
+  {
+   "id": "thicker_than",
+   "name": "Thicker than",
+   "said_as": "a bit thicker than",
+   "quantity": {
+    "unit": "to_taste",
+    "to_taste": true,
+    "confidence": 0.45,
+    "method": "speech"
+   },
+   "optional": false,
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 140.172,
+     "t_end": 142.008,
+     "quote": "a bit thicker than",
+     "confidence": 0.48,
+     "detail": {
+      "source": "speech",
+      "vague_kind": "small"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cumin",
+   "catalog_ref": "cumin",
+   "name": "Cumin seeds",
+   "said_as": "teaspoon of jeera",
+   "quantity": {
+    "value": 1.0,
+    "unit": "tsp",
+    "ml": 5.0,
+    "g": 2.1,
+    "range": [
+     3.99,
+     6.27
+    ],
+    "range_unit": "ml",
+    "to_taste": false,
+    "confidence": 0.726,
+    "method": "speech"
+   },
+   "optional": false,
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 217.927,
+     "t_end": 219.161,
+     "quote": "teaspoon of jeera",
+     "confidence": 0.8,
+     "detail": {
+      "source": "speech",
+      "ml": 5.0,
+      "value": 1.0,
+      "unit": "tsp",
+      "ml_range": [
+       4.0,
+       6.0
+      ],
+      "weight": 1.0,
+      "parsed_unit": "tsp",
+      "unit_raw": "teaspoon"
+     }
+    },
+    {
+     "witness": "orchestrator_fusion",
+     "confidence": 0.726,
+     "detail": {
+      "fusion": "lognormal_ivw",
+      "dim": "ml",
+      "median": 5.0,
+      "ci90": [
+       3.99,
+       6.27
+      ],
+      "sigma_log": 0.1378,
+      "max_z": 0.0,
+      "prior_z": 0.0,
+      "chi2_red": 0.0,
+      "conflict": false,
+      "dominant_source": "speech",
+      "n_cues": 1,
+      "vague_kinds": [],
+      "ambiguous_unit": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "ajwain",
+   "catalog_ref": "ajwain",
+   "name": "Carom seeds (ajwain)",
+   "said_as": "ajwain",
+   "quantity": {
+    "value": 0.719,
+    "unit": "g",
+    "ml": 1.56,
+    "g": 0.719,
+    "range": [
+     0.375,
+     1.38
+    ],
+    "range_unit": "g",
+    "to_taste": false,
+    "confidence": 0.273,
+    "method": "prior"
+   },
+   "optional": false,
+   "evidence": [
+    {
+     "witness": "catalog_prior",
+     "confidence": 0.4,
+     "detail": {
+      "source": "prior",
+      "g_range": [
+       0.508,
+       1.02
+      ],
+      "weight": 1.0,
+      "dish": "plain_paratha",
+      "prior_key": "ajwain_g",
+      "k": 0.5084,
+      "k_source": "anchor",
+      "basis": "250 g atta (6 parathas)"
+     }
+    },
+    {
+     "witness": "orchestrator_fusion",
+     "confidence": 0.273,
+     "detail": {
+      "fusion": "lognormal_ivw",
+      "dim": "g",
+      "median": 0.719,
+      "ci90": [
+       0.375,
+       1.38
+      ],
+      "sigma_log": 0.3953,
+      "max_z": 0.0,
+      "prior_z": 0.0,
+      "chi2_red": 0.0,
+      "conflict": false,
+      "dominant_source": "prior",
+      "n_cues": 1,
+      "vague_kinds": [],
+      "ambiguous_unit": false
+     }
+    },
+    {
+     "witness": "w4_saaras",
+     "t": 219.572,
+     "t_end": 219.984,
+     "quote": "ajwain",
+     "confidence": 0.8,
+     "detail": {
+      "channel": "speech"
+     }
+    }
+   ]
+  },
+  {
+   "id": "curd",
+   "catalog_ref": "curd",
+   "name": "Curd / plain yogurt (dahi)",
+   "said_as": "curd",
+   "quantity": {
+    "to_taste": false,
+    "confidence": 0.1,
+    "method": "prior"
+   },
+   "optional": false,
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 226.977,
+     "t_end": 227.388,
+     "quote": "curd",
+     "confidence": 0.8,
+     "detail": {
+      "channel": "speech"
+     }
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "name": "Try",
+   "said_as": "do try",
+   "quantity": {
+    "value": 2.0,
+    "unit": "piece",
+    "count": 2.0,
+    "range": [
+     1.4,
+     2.86
+    ],
+    "range_unit": "count",
+    "to_taste": false,
+    "confidence": 0.399,
+    "method": "speech"
+   },
+   "optional": false,
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 234.381,
+     "t_end": 235.204,
+     "quote": "do try",
+     "confidence": 0.48,
+     "detail": {
+      "source": "speech",
+      "count": 2.0,
+      "value": 2.0,
+      "unit": "piece",
+      "weight": 1.0,
+      "parsed_unit": null,
+      "unit_raw": null
+     }
+    },
+    {
+     "witness": "orchestrator_fusion",
+     "confidence": 0.399,
+     "detail": {
+      "fusion": "lognormal_ivw",
+      "dim": "count",
+      "median": 2.0,
+      "ci90": [
+       1.4,
+       2.86
+      ],
+      "sigma_log": 0.2165,
+      "max_z": 0.0,
+      "prior_z": 0.0,
+      "chi2_red": 0.0,
+      "conflict": false,
+      "dominant_source": "speech",
+      "n_cues": 1,
+      "vague_kinds": [],
+      "ambiguous_unit": false
+     }
+    }
+   ]
+  }
+ ],
+ "intermediates": [
+  {
+   "id": "add_whole_wheat_flour_and_parathas_mix",
+   "name": "Add whole-wheat flour and parathas (in progress)",
+   "produced_by": "s1_for_the_dough_i_ve_taken_one_cup_of_whea"
+  },
+  {
+   "id": "add_salt_cooking_oil_and_cooking_oil_mix",
+   "name": "Add salt, cooking oil and cooking oil (in progress)",
+   "produced_by": "s2_into_this_i_m_going_to"
+  },
+  {
+   "id": "add_whole_wheat_flour_cooking_oil_and_thicker_than_mix",
+   "name": "Add whole-wheat flour, cooking oil and thicker than (in progress)",
+   "produced_by": "s3_also"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1_for_the_dough_i_ve_taken_one_cup_of_whea",
+   "index": 0,
+   "kind": "cook",
+   "title": "Add whole-wheat flour and parathas",
+   "instruction": "Add 480 ml whole-wheat flour and 5 parathas.",
+   "mom_quote": "For the dough I've taken one cup of wheat flour; You can make around four to five parathas with this",
+   "t": {
+    "start": 15.37,
+    "end": 22.52
+   },
+   "duration": {
+    "expected_s": 7.2,
+    "range_s": [
+     5.0,
+     10.0
+    ]
+   },
+   "inputs": [
+    {
+     "ref": "wheat_flour",
+     "amount_fraction": 0.5
+    },
+    {
+     "ref": "parathas",
+     "amount_fraction": 1.0
+    }
+   ],
+   "outputs": [
+    "add_whole_wheat_flour_and_parathas_mix"
+   ],
+   "done_when": {
+    "time_s": 7.2
+   },
+   "checks": [
+    {
+     "id": "s1_for_the_dough_i_ve_taken_one_cup_of_whea_parathas_portion",
+     "kind": "portion",
+     "target": {
+      "ingredient": "parathas",
+      "count": 5.0
+     },
+     "tolerance": {
+      "rel": 0.3
+     },
+     "severity": "nudge",
+     "source": "mom: five parathas"
+    }
+   ],
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 15.373,
+     "t_end": 22.523,
+     "quote": "For the dough I've taken one cup of wheat flour; You can make around four to five parathas with this",
+     "confidence": 0.8
+    }
+   ]
+  },
+  {
+   "id": "s2_into_this_i_m_going_to",
+   "index": 1,
+   "kind": "cook",
+   "title": "Add salt, cooking oil and cooking oil",
+   "instruction": "Add 2 g salt, 90 ml cooking oil, 90 ml cooking oil and 82.4 ml water.",
+   "mom_quote": "now I'm going to leave it for 10 minutes to rest; Dust a little bit of dry wheat flour over the dough",
+   "t": {
+    "start": 22.52,
+    "end": 104.16
+   },
+   "duration": {
+    "expected_s": 81.6,
+    "range_s": [
+     57.1,
+     114.3
+    ]
+   },
+   "inputs": [
+    {
+     "ref": "salt",
+     "amount_fraction": 1.0
+    },
+    {
+     "ref": "oil",
+     "amount_fraction": 0.3334
+    },
+    {
+     "ref": "oil",
+     "amount_fraction": 0.3333
+    },
+    {
+     "ref": "water",
+     "amount_fraction": 1.0
+    },
+    {
+     "ref": "add_whole_wheat_flour_and_parathas_mix",
+     "amount_fraction": 1.0
+    }
+   ],
+   "outputs": [
+    "add_salt_cooking_oil_and_cooking_oil_mix"
+   ],
+   "done_when": {
+    "time_s": 81.6
+   },
+   "checks": [
+    {
+     "id": "s2_into_this_i_m_going_to_water_portion",
+     "kind": "portion",
+     "target": {
+      "ingredient": "water",
+      "ml": 82.4
+     },
+     "tolerance": {
+      "rel": 0.4
+     },
+     "severity": "nudge",
+     "source": "mom: water"
+    },
+    {
+     "id": "s2_into_this_i_m_going_to_timing",
+     "kind": "timing",
+     "target": {
+      "expected_s": 81.6
+     },
+     "tolerance": {
+      "range_s": [
+       57.1,
+       114.3
+      ]
+     },
+     "severity": "info"
+    }
+   ],
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 22.523,
+     "t_end": 104.163,
+     "quote": "Into this I'm going to add some salt two tablespoons of oil; Give this a mix; now let's start mixing the water to make the dough; Knead the dough nicely while mixing only; The dough is ready; now I'm going to leave it for 10 minutes to rest; So 10 minutes are up now let's start rolling the parathas;",
+     "confidence": 0.8000000000000002
+    },
+    {
+     "witness": "w7_geometry",
+     "t": 24.016,
+     "confidence": 0.6,
+     "detail": {
+      "w7_kind": "color",
+      "phase": "start",
+      "lab": [
+       66.53108978271484,
+       0.7271782159805298,
+       6.794917106628418
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "s3_also",
+   "index": 2,
+   "kind": "cook",
+   "title": "Add whole-wheat flour, cooking oil and thicker than",
+   "instruction": "Add 480 ml whole-wheat flour, 90 ml cooking oil and thicker than (to taste). Keep the heat medium. Cook until mixture thickens.",
+   "mom_quote": "Parathas are like about 2 mm thick; cook this on medium flame",
+   "t": {
+    "start": 104.16,
+    "end": 215.87
+   },
+   "duration": {
+    "expected_s": 111.7,
+    "range_s": [
+     78.2,
+     156.4
+    ]
+   },
+   "heat": "medium",
+   "inputs": [
+    {
+     "ref": "wheat_flour",
+     "amount_fraction": 0.5
+    },
+    {
+     "ref": "oil",
+     "amount_fraction": 0.3333
+    },
+    {
+     "ref": "thicker_than",
+     "amount_fraction": 1.0
+    },
+    {
+     "ref": "add_salt_cooking_oil_and_cooking_oil_mix",
+     "amount_fraction": 1.0
+    }
+   ],
+   "outputs": [
+    "add_whole_wheat_flour_cooking_oil_and_thicker_than_mix"
+   ],
+   "techniques": [
+    "dry_roast"
+   ],
+   "done_when": {
+    "visual": [
+     "mixture thickens"
+    ],
+    "time_s": 111.7,
+    "color_ref_lab": [
+     62.99,
+     2.1,
+     -6.12
+    ]
+   },
+   "checks": [
+    {
+     "id": "s3_also_doneness",
+     "kind": "doneness",
+     "target": {
+      "color_ref_lab": [
+       62.99,
+       2.1,
+       -6.12
+      ],
+      "cues": [
+       "mixture thickens"
+      ]
+     },
+     "tolerance": {
+      "delta_e": 8
+     },
+     "severity": "nudge",
+     "source": "w7 colour reference"
+    },
+    {
+     "id": "s3_also_timing",
+     "kind": "timing",
+     "target": {
+      "expected_s": 111.7
+     },
+     "tolerance": {
+      "range_s": [
+       78.2,
+       156.4
+      ]
+     },
+     "severity": "info"
+    }
+   ],
+   "tips": [
+    "Parathas are like about 2 mm thick"
+   ],
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 104.163,
+     "t_end": 215.87,
+     "quote": "Also sprinkle a little bit of wheat flour; Let's fold it into half; once again fold it into half; let's roll it again; Parathas are like about 2 mm thick they are a bit thicker than the rotis; So time to roast them now onto a hot pan cook this on medium flame; Let it cook on each side for about 20 s",
+     "confidence": 0.8
+    },
+    {
+     "witness": "w7_geometry",
+     "t": 120.08,
+     "confidence": 0.6,
+     "detail": {
+      "w7_kind": "color",
+      "phase": "mid",
+      "lab": [
+       62.99287414550781,
+       2.1020548343658447,
+       -6.118638038635254
+      ],
+      "white_balance": "surround"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s4_you_could_also",
+   "index": 3,
+   "kind": "cook",
+   "title": "Add cumin seeds, carom seeds and curd",
+   "instruction": "Add 1 tsp (~5 ml) cumin seeds, 0.7 g carom seeds, curd (some) and 2 try.",
+   "mom_quote": "But they taste even more delicious just by themselves as well; add a teaspoon of jeera or ajwain in the dough",
+   "t": {
+    "start": 215.87,
+    "end": 240.14
+   },
+   "duration": {
+    "expected_s": 24.3,
+    "range_s": [
+     17.0,
+     34.0
+    ]
+   },
+   "inputs": [
+    {
+     "ref": "cumin",
+     "amount_fraction": 1.0
+    },
+    {
+     "ref": "ajwain",
+     "amount_fraction": 1.0
+    },
+    {
+     "ref": "curd",
+     "amount_fraction": 1.0
+    },
+    {
+     "ref": "try",
+     "amount_fraction": 1.0
+    },
+    {
+     "ref": "add_whole_wheat_flour_cooking_oil_and_thicker_than_mix",
+     "amount_fraction": 1.0
+    }
+   ],
+   "done_when": {
+    "time_s": 24.3,
+    "color_ref_lab": [
+     70.12,
+     0.42,
+     3.75
+    ]
+   },
+   "checks": [
+    {
+     "id": "s4_you_could_also_cumin_portion",
+     "kind": "portion",
+     "target": {
+      "ingredient": "cumin",
+      "g": 2.1
+     },
+     "tolerance": {
+      "rel": 0.3
+     },
+     "severity": "nudge",
+     "source": "mom: teaspoon of jeera"
+    },
+    {
+     "id": "s4_you_could_also_ajwain_portion",
+     "kind": "portion",
+     "target": {
+      "ingredient": "ajwain",
+      "g": 0.72
+     },
+     "tolerance": {
+      "rel": 0.3
+     },
+     "severity": "nudge",
+     "source": "mom: ajwain"
+    },
+    {
+     "id": "s4_you_could_also_try_portion",
+     "kind": "portion",
+     "target": {
+      "ingredient": "try",
+      "count": 2.0
+     },
+     "tolerance": {
+      "rel": 0.3
+     },
+     "severity": "nudge",
+     "source": "mom: do try"
+    },
+    {
+     "id": "s4_you_could_also_doneness",
+     "kind": "doneness",
+     "target": {
+      "color_ref_lab": [
+       70.12,
+       0.42,
+       3.75
+      ]
+     },
+     "tolerance": {
+      "delta_e": 6
+     },
+     "severity": "nudge",
+     "source": "w7 colour reference"
+    }
+   ],
+   "evidence": [
+    {
+     "witness": "w4_saaras",
+     "t": 215.87,
+     "t_end": 240.14,
+     "quote": "You could also add a teaspoon of jeera or ajwain in the dough they taste delicious; These go very very well with any curries; dal; vegetables; curd or just a simple raita; But they taste even more delicious just by themselves as well; So do try this at home; comment below I'll see you soon; Bye bye",
+     "confidence": 0.8000000000000002
+    },
+    {
+     "witness": "w7_geometry",
+     "t": 216.144,
+     "confidence": 0.6,
+     "detail": {
+      "w7_kind": "color",
+      "phase": "done",
+      "lab": [
+       70.1210708618164,
+       0.42196300625801086,
+       3.7464675903320312
+      ],
+      "white_balance": "surround"
+     }
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "s1_for_the_dough_i_ve_taken_one_cup_of_whea",
+   "to": "s2_into_this_i_m_going_to",
+   "kind": "sequence"
+  },
+  {
+   "from": "s2_into_this_i_m_going_to",
+   "to": "s3_also",
+   "kind": "sequence"
+  },
+  {
+   "from": "s3_also",
+   "to": "s4_you_could_also",
+   "kind": "sequence"
+  }
+ ],
+ "open_questions": [
+  {
+   "id": "q_ajwain",
+   "question": "How much carom seeds did you use (at 3:40)?",
+   "field_path": "/ingredients/7/quantity",
+   "t": 219.57,
+   "priority": 5,
+   "status": "open"
+  },
+  {
+   "id": "q_water",
+   "question": "How much water did you use (at 0:40)?",
+   "field_path": "/ingredients/4/quantity",
+   "t": 40.12,
+   "priority": 5,
+   "status": "open"
+  },
+  {
+   "id": "q_salt",
+   "question": "At 0:25 you said 'some salt' for salt. Roughly how much is that, in spoons or pinches?",
+   "field_path": "/ingredients/2/quantity",
+   "t": 24.67,
+   "priority": 3,
+   "status": "answered",
+   "answer": "as much as required"
+  }
+ ],
+ "provenance": {
+  "pipeline_version": "0.1.0",
+  "witnesses": [
+   {
+    "name": "w4_saaras",
+    "model_id": "sarvam-saaras-v3",
+    "version": "1-6e63995a",
+    "s3_uri": "s3://andaaz-media-926663363479-ap-southeast-2/captures/c_631f428d78eb/witness/w4_saaras.raw.json"
+   },
+   {
+    "name": "w7_geometry",
+    "model_id": "andaaz_metrology:cpu",
+    "version": "1"
+   },
+   {
+    "name": "orchestrator_nova",
+    "model_id": "global.amazon.nova-2-lite-v1:0",
+    "version": "applied"
+   }
+  ],
+  "cost_usd": 0.013182,
+  "created_at": "2026-12-20T13:00:22Z"
+ }
+}

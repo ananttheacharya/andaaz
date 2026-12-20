@@ -187,6 +187,10 @@ class JevRouter:
         if self.bedrock is None or self.bedrock.dry_run:
             trail["nova_skipped"] = "unavailable"
             return None
+        if getattr(self.settings, "nova_text_only", False):
+            # Text-only mode spends its small Nova budget on the recipe itself, not on routing.
+            trail["nova_skipped"] = "nova_text_only"
+            return None
         try:
             result = self.bedrock.invoke_json(
                 prompt=_nova_prompt(state, questions),

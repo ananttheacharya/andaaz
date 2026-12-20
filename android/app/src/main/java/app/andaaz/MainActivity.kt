@@ -1,5 +1,9 @@
 package app.andaaz
 
+import android.widget.Toast
+import androidx.compose.runtime.MutableState
+import app.andaaz.data.AcceptResult
+import kotlinx.coroutines.delay
 import android.content.Intent
 import android.net.Uri
 import android.content.res.Configuration
@@ -67,8 +71,18 @@ class MainActivity : ComponentActivity() {
         shared ?: HttpRepository(BuildConfig.API_BASE_URL, applicationContext.filesDir, auth).also { shared = it }
     }
 
+    /** Token of a shared-recipe link the app was opened with; kept until accepted (also across sign-in). */
+    private val linkToken = mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        shareTokenOf(intent.data?.toString(), BuildConfig.API_BASE_URL)?.let { linkToken.value = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) linkToken.value = shareTokenOf(intent?.data?.toString(), BuildConfig.API_BASE_URL)
         // Light or dark follows the phone; AndaazTheme sets the status-bar icons to match (camera screens stay dark).
         AndaazColors.systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         enableEdgeToEdge()
@@ -78,7 +92,7 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                         val signedIn by auth.signedIn.collectAsState()
-                        if (signedIn) AndaazApp(repository, intent) else SignInScreen(auth)
+                        if (signedIn) AndaazApp(repository, intent, linkToken) else SignInScreen(auth)
                     }
                 }
             }
@@ -106,14 +120,35 @@ private object Routes {
 
 /** One app, two sides: mom records, the learner cooks. The phone remembers its side; a share always means recording. */
 @Composable
-fun AndaazApp(repository: AndaazRepository, shared: Intent?) {
+fun AndaazApp(repository: AndaazRepository, shared: Intent?, linkToken: MutableState<String?> = mutableStateOf(null)) {
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
     var side by remember { mutableStateOf(if (shared?.action == Intent.ACTION_SEND) Prefs.RECORD else prefs.side) }
     fun pick(s: String) { prefs.side = s; side = s }
+    var openRecipe by remember { mutableStateOf<String?>(null) }
+    val token = linkToken.value
+    LaunchedEffect(token) {
+        if (token == null) return@LaunchedEffect
+        // Offline or server trouble: keep the token and try again every 15 s while the app is open.
+        while (true) {
+            val message = when (val r = repository.accept(token)) {
+                is AcceptResult.Opened -> { pick(Prefs.COOK); openRecipe = r.recipeId; null }
+                AcceptResult.TurnedOff -> R.string.link_turned_off
+                AcceptResult.NotFound -> R.string.link_not_found
+                AcceptResult.Offline -> {
+                    Toast.makeText(context, R.string.link_offline, Toast.LENGTH_SHORT).show()
+                    delay(15_000)
+                    continue
+                }
+            }
+            message?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+            linkToken.value = null
+            break
+        }
+    }
     when (side) {
         null -> WelcomeScreen(::pick)
-        Prefs.COOK -> CookApp(repository, onSwitch = { pick(Prefs.RECORD) })
+        Prefs.COOK -> CookApp(repository, onSwitch = { pick(Prefs.RECORD) }, openRecipe = openRecipe, onOpened = { openRecipe = null })
         else -> MomApp(repository, shared, onSwitch = { pick(Prefs.COOK) })
     }
 }
@@ -235,4 +270,12 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
             }
         } }
     }
+}
+
+/** The token in a shared-recipe link to our own server (`<api>/r/<token>`), else null. */
+fun shareTokenOf(link: String?, apiBase: String): String? {
+    val uri = runCatching { java.net.URI(link ?: return null) }.getOrNull() ?: return null
+    val api = runCatching { java.net.URI(apiBase) }.getOrNull() ?: return null
+    if (!uri.host.equals(api.host, ignoreCase = true) || uri.port != api.port) return null
+    return Regex("^/r/([A-Za-z0-9_-]{20,})/?$").find(uri.path ?: return null)?.groupValues?.get(1)
 }

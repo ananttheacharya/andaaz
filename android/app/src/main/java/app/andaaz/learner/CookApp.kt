@@ -1,6 +1,7 @@
 package app.andaaz.learner
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -22,8 +23,10 @@ import app.andaaz.voice.rememberVoiceInput
 
 /** The learner's side: family recipes → classic recipe → get ready → live → done (docs/learner-ux.md §2). */
 @Composable
-fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit) {
+fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit, openRecipe: String? = null, onOpened: () -> Unit = {}) {
     val nav = rememberNavController()
+    // A shared link was just accepted: show that recipe (it is already in the list: accept() synced).
+    LaunchedEffect(openRecipe) { if (openRecipe != null) { nav.navigate("recipe/$openRecipe"); onOpened() } }
     val speaker = rememberSpeaker()
     val voice = rememberVoiceInput()
     val recipes by repository.recipes.collectAsState()

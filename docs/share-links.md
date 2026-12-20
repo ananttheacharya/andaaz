@@ -165,3 +165,7 @@ Estimated 1.5–2 hours, excluding section 9.
   - The role comes from the list's copy of the recipe: scaled copies (`/recipes/{id}?servings=`) don't carry it, so using them would wrongly show Share to a non-owner.
   - **No "Stop sharing" button yet:** the API (`DELETE /recipes/{id}/share`) exists and is tested; the button is left for a follow-up to keep the recipe view uncluttered.
   - Share text: "<dish>, a family recipe on Andaaz: <link>" (en + hi).
+- **Step 6 done:** the app opens `<api>/r/<token>` links. Manifest `VIEW` filter built from `-Pandaaz.api` (scheme, host, port as manifest placeholders), `launchMode="singleTask"`, token kept in `MainActivity` across sign-in, accepted in `AndaazApp`, then the learner side opens the recipe. `shareTokenOf()` + JVM test (only our own host and port, token of 20+ url-safe characters, trailing slash and query allowed). Decisions:
+  - **Offline:** the app keeps the token and retries every 15 s while it's open, with a short "Trying again…" toast; turned off (410) and not found (404) show a message and drop the token.
+  - **Opening a link switches the phone to the cooking side** (`Prefs.COOK`), since whoever opens a shared recipe is there to cook it.
+  - The token is read on a fresh start (`savedInstanceState == null`) and in `onNewIntent`; after process death the link must be tapped again (acceptable: nothing is lost on the server).

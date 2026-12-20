@@ -122,4 +122,7 @@
     <string name="share_failed">भेजने के लिए इंटरनेट चालू करें</string>
     <string name="share_text">%1$s, Andaaz पर परिवार की रेसिपी: %2$s</string>
     <string name="shared_by_family">परिवार ने भेजी</string>
+    <string name="link_turned_off">यह रेसिपी लिंक बंद कर दिया गया है। नया लिंक माँगें।</string>
+    <string name="link_not_found">यह रेसिपी लिंक काम नहीं कर रहा।</string>
+    <string name="link_offline">अभी रेसिपी लिंक नहीं खुल रहा। फिर कोशिश कर रहे हैं…</string>
 </resources>

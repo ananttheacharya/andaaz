@@ -22,3 +22,20 @@ class LinkTest {
         assertEquals("https://example.com/r/1", findLink("Try this! https://example.com/r/1 so good"))
     }
 }
+
+class ShareTokenTest {
+    private val api = "http://13.210.59.68:8000"
+    private val token = "abcDEF123_-abcDEF123_-abcDEF123_-abcDEF12"
+
+    @org.junit.Test
+    fun tokenFromOurOwnLinksOnly() {
+        assertEquals(token, app.andaaz.shareTokenOf("$api/r/$token", api))
+        assertEquals(token, app.andaaz.shareTokenOf("$api/r/$token/", api))
+        assertEquals(token, app.andaaz.shareTokenOf("$api/r/$token?utm=wa", api))
+        assertEquals(null, app.andaaz.shareTokenOf("http://evil.example:8000/r/$token", api))
+        assertEquals(null, app.andaaz.shareTokenOf("http://13.210.59.68:9000/r/$token", api))
+        assertEquals(null, app.andaaz.shareTokenOf("$api/r/short", api))
+        assertEquals(null, app.andaaz.shareTokenOf("$api/recipes/$token", api))
+        assertEquals(null, app.andaaz.shareTokenOf(null, api))
+    }
+}

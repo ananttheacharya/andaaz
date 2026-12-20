@@ -208,4 +208,7 @@
     <string name="share_failed">Connect to the internet to share</string>
     <string name="share_text">%1$s, a family recipe on Andaaz: %2$s</string>
     <string name="shared_by_family">Shared by family</string>
+    <string name="link_turned_off">This recipe link was turned off. Ask for a new one.</string>
+    <string name="link_not_found">That recipe link doesn\'t work.</string>
+    <string name="link_offline">Can\'t open the recipe link right now. Trying again…</string>
 </resources>

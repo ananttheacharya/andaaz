@@ -173,3 +173,8 @@ Estimated 1.5–2 hours, excluding section 9.
   - **Signing in with an account that was never confirmed** (`UserNotConfirmedException`) moves straight to the code screen and emails a fresh code, instead of showing "wrong password".
   - After the code is accepted the app signs in with the password just typed, so there's no second sign-in step.
   - A shared-recipe link opened before signing in survives the whole sign-up (the token lives in `MainActivity`, step 6).
+- **Step 8, partly done (21 Dec 2026):** AGENTS.md contract-log entry added. What's tested and what isn't:
+  - **Tested:** 15 server tests in `tools/test_api_share.py` (privacy, links, accept, turn off, remove, 20 concurrent accepts, restart, processing, page, open prefixes), all API and auth tests, app JVM tests (link parsing, Cognito error messages, kitchen amounts) and debug builds.
+  - **Not tested, on purpose:** the two-account end-to-end run on the real server. It needs this branch deployed to EC2 and a second email inbox for the sign-up code, and tonight's rules were no redeploy and no AWS changes. Run section 10's manual checklist after deploying.
+  - **No PR opened** (keep it off main until that run passes). To ship: open a PR from `claude/share-links-plan`, deploy with `andaaz-update`, install the app, then run the checklist.
+  - **Heads-up when deployed:** existing accounts (Anant, Madhav) stop seeing Parth's recipes unless he shares them.

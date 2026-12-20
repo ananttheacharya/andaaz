@@ -17,6 +17,9 @@
     <string name="link_body">YouTube, Instagram या किसी रेसिपी वेबसाइट से लिंक कॉपी करें, फिर "पेस्ट" दबाएँ।</string>
     <string name="link_paste">पेस्ट</string>
     <string name="link_none">अभी कोई लिंक कॉपी नहीं हुआ</string>
+    <string name="web_use">यह रेसिपी लें</string>
+    <string name="web_reading">रेसिपी पढ़ रहे हैं…</string>
+    <string name="web_failed">यह पेज पढ़ा नहीं जा सका। पेज खुलने दें, फिर दोबारा दबाएँ।</string>
 
     <string name="tip1_title">फ़ोन रखिए</string>
     <string name="tip1_body">फ़ोन को दीवार या स्टैंड से टिकाइए, चूल्हे की तरफ़, ताकि बर्तन और आपके हाथ दिखें।</string>

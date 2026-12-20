@@ -54,6 +54,7 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
             .put("dish_hint", draft.dishHint)
             .put("servings", draft.servings)
             .put("source_url", draft.sourceUrl)
+            .put("page", draft.page?.path)
             .put("prompts", JSONArray(draft.prompts.map {
                 JSONObject().put("question_id", it.questionId).put("prompt_t_ms", it.startMs)
                     .put("prompt_end_t_ms", it.endMs).put("ignored", it.ignored)
@@ -104,9 +105,11 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
         val id = job.getString("capture_id")
         val video = job.str("video")?.let(::File)
         val photo = job.str("photo")?.let(::File)
+        val page = job.str("page")?.let(::File)
         try {
-            call("POST", "/captures", JSONObject(job.toString()).apply { remove("video"); remove("photo") }.toString())
+            call("POST", "/captures", JSONObject(job.toString()).apply { remove("video"); remove("photo"); remove("page") }.toString())
             if (video != null && video.exists()) call("POST", "/captures/$id/video", file = video)
+            if (page != null && page.exists()) call("POST", "/captures/$id/page", file = page)
             if (photo != null && photo.exists()) call("POST", "/captures/$id/final_photo", file = photo)
             call("POST", "/captures/$id/start", "{}")
             jobFile.delete()
@@ -115,6 +118,7 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
                 if (!v.renameTo(kept)) { v.copyTo(kept, overwrite = true); v.delete() }
             }
             photo?.delete()
+            page?.delete()
         } catch (e: IOException) {
             Log.w(TAG, "upload of $id failed, will retry", e)
         }

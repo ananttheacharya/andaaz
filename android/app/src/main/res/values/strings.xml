@@ -20,6 +20,9 @@
     <string name="link_body">Copy a link from YouTube, Instagram or a recipe website, then tap Paste.</string>
     <string name="link_paste">Paste</string>
     <string name="link_none">No link copied yet</string>
+    <string name="web_use">Use this recipe</string>
+    <string name="web_reading">Reading the recipe…</string>
+    <string name="web_failed">Couldn\'t read this page. Wait for it to load, then try again.</string>
 
     <!-- Heads-up -->
     <string name="tip1_title">Place the phone</string>

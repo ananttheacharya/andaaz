@@ -42,6 +42,8 @@ import app.andaaz.ui.screens.FollowUpScreen
 import app.andaaz.ui.screens.HeadsUpScreen
 import app.andaaz.ui.screens.HomeScreen
 import app.andaaz.ui.screens.LinkScreen
+import app.andaaz.ui.screens.WebPageScreen
+import app.andaaz.ui.screens.isVideoLink
 import app.andaaz.ui.screens.copyVideo
 import app.andaaz.ui.screens.findLink
 import app.andaaz.ui.screens.RecipeCardScreen
@@ -89,6 +91,7 @@ private object Routes {
     const val RECORD = "record"
     const val FINISH = "finish"
     const val LINK = "link"
+    const val WEB = "web"
     const val QUESTIONS = "questions/{id}"
     const val RECIPE = "recipe/{id}"
     fun questions(id: String) = "questions/$id"
@@ -122,6 +125,7 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
     // Holds the capture across the record → finish screens.
     val draft = remember { arrayOf(CaptureDraft()) }
     var linkPrefill by remember { mutableStateOf<String?>(null) }
+    var webUrl by remember { mutableStateOf("") }
 
     fun startFromVideo(uri: Uri) = scope.launch {
         runCatching { withContext(Dispatchers.IO) { copyVideo(context, uri) } }
@@ -176,7 +180,18 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
         }
         composable(Routes.LINK) { BackBar(onBack = { nav.popBackStack() }) {
             LinkScreen(speaker, linkPrefill, onNext = { url ->
-                draft[0] = CaptureDraft(sourceUrl = url)
+                if (isVideoLink(url)) {
+                    draft[0] = CaptureDraft(sourceUrl = url)
+                    nav.navigate(Routes.FINISH) { popUpTo(Routes.HOME) }
+                } else {
+                    webUrl = url // a recipe website: she opens it here, the app sends what it shows
+                    nav.navigate(Routes.WEB)
+                }
+            })
+        } }
+        composable(Routes.WEB) { BackBar(onBack = { nav.popBackStack() }) {
+            WebPageScreen(webUrl, onUse = { page, title, shownUrl ->
+                draft[0] = CaptureDraft(sourceUrl = shownUrl, page = page, dishHint = title?.substringBefore(" | ")?.trim())
                 nav.navigate(Routes.FINISH) { popUpTo(Routes.HOME) }
             })
         } }

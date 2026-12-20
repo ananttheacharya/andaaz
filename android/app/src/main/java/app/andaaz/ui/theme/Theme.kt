@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -98,17 +100,19 @@ private val Figtree = FontFamily(
 )
 
 // Large sizes throughout: mom's side is read at arm's length, often with wet hands.
+private fun TextStyle.wrapWell() = copy(lineBreak = LineBreak.Paragraph, hyphens = Hyphens.Auto)
+
 private val Type = Typography(
-    displaySmall = TextStyle(fontFamily = Figtree, fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp),
-    headlineMedium = TextStyle(fontFamily = Figtree, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp),
-    titleLarge = TextStyle(fontFamily = Figtree, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontFamily = Figtree, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontFamily = Figtree, fontSize = 18.sp, lineHeight = 27.sp),
-    bodyMedium = TextStyle(fontFamily = Figtree, fontSize = 16.sp, lineHeight = 23.sp),
-    bodySmall = TextStyle(fontFamily = Figtree, fontSize = 14.sp, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontFamily = Figtree, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold),
-    labelMedium = TextStyle(fontFamily = Figtree, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
-    labelSmall = TextStyle(fontFamily = Figtree, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
+    displaySmall = TextStyle(fontFamily = Figtree, fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp).wrapWell(),
+    headlineMedium = TextStyle(fontFamily = Figtree, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp).wrapWell(),
+    titleLarge = TextStyle(fontFamily = Figtree, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold).wrapWell(),
+    titleMedium = TextStyle(fontFamily = Figtree, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold).wrapWell(),
+    bodyLarge = TextStyle(fontFamily = Figtree, fontSize = 18.sp, lineHeight = 27.sp).wrapWell(),
+    bodyMedium = TextStyle(fontFamily = Figtree, fontSize = 16.sp, lineHeight = 23.sp).wrapWell(),
+    bodySmall = TextStyle(fontFamily = Figtree, fontSize = 14.sp, lineHeight = 20.sp).wrapWell(),
+    labelLarge = TextStyle(fontFamily = Figtree, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold).wrapWell(),
+    labelMedium = TextStyle(fontFamily = Figtree, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold).wrapWell(),
+    labelSmall = TextStyle(fontFamily = Figtree, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp).wrapWell(),
 )
 
 @Composable

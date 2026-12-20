@@ -26,6 +26,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
@@ -140,31 +141,32 @@ private fun RecordButton(label: String, onClick: () -> Unit) {
 
 @Composable
 private fun Tile(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.height(64.dp).clip(RoundedCornerShape(22.dp)).background(AndaazColors.Surf).border(1.5.dp, AndaazColors.Line, RoundedCornerShape(22.dp))
+    Row(modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(22.dp)).background(AndaazColors.Surf).border(1.5.dp, AndaazColors.Line, RoundedCornerShape(22.dp))
         .clickable(role = Role.Button, onClick = onClick), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = AndaazColors.Accent, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(10.dp))
-        Text(text, style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text)
+        Text(text, style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text, modifier = Modifier.padding(vertical = 8.dp))
     }
 }
 
 @Composable
 private fun RecipeCard(recipe: Recipe, onClick: () -> Unit) {
-    Box {
-        Column(Modifier.width(128.dp).clip(RoundedCornerShape(20.dp)).background(AndaazColors.Surf).border(1.dp, AndaazColors.Line, RoundedCornerShape(20.dp))
-            .clickable(enabled = recipe.status != RecipeStatus.Processing, onClick = onClick).padding(8.dp)) {
-            DishPicture(recipe.finalPhoto, recipe.title, Modifier.fillMaxWidth().height(70.dp), corner = 14.dp, artScale = 1f)
-            Text(recipe.titleNative ?: recipe.title, style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
-                color = AndaazColors.Text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
-            if (recipe.status == RecipeStatus.Processing) WritingUp(recipe)
+    Column(Modifier.width(150.dp).clip(RoundedCornerShape(20.dp)).background(AndaazColors.Surf).border(1.dp, AndaazColors.Line, RoundedCornerShape(20.dp))
+        .clickable(enabled = recipe.status != RecipeStatus.Processing, onClick = onClick).padding(8.dp)) {
+        Box {
+            DishPicture(recipe.finalPhoto, recipe.title, Modifier.fillMaxWidth().height(76.dp), corner = 14.dp, artScale = 1f)
+            if (recipe.status == RecipeStatus.NeedsAnswers) {
+                // Inside the card, so the scrolling row never clips it.
+                Text(pluralStringResource(R.plurals.home_questions, recipe.openQuestions.size, recipe.openQuestions.size),
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = Color(0xFFFFF6EC), maxLines = 1,
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFFB23A22)).padding(horizontal = 8.dp, vertical = 2.dp))
+            }
         }
-        if (recipe.status == RecipeStatus.NeedsAnswers) {
-            Text(pluralStringResource(R.plurals.home_questions, recipe.openQuestions.size, recipe.openQuestions.size),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = Color(0xFFFFF6EC),
-                modifier = Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-8).dp).clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFFB23A22)).padding(horizontal = 8.dp, vertical = 2.dp))
-        }
+        Text(recipe.titleNative ?: recipe.title, style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+            color = AndaazColors.Text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+        if (recipe.status == RecipeStatus.Processing) WritingUp(recipe)
     }
 }
 

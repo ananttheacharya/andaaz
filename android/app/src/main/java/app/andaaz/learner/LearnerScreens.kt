@@ -122,7 +122,7 @@ fun FamilyRecipesScreen(recipes: List<Recipe>, onOpen: (Recipe) -> Unit, onSwitc
                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 10.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     recipes.drop(1).forEach { r ->
-                        Column(Modifier.width(152.dp).card().clickable(role = Role.Button) { onOpen(r) }.padding(10.dp)) {
+                        Column(Modifier.width(164.dp).card().clickable(role = Role.Button) { onOpen(r) }.padding(10.dp)) {
                             DishPicture(r.finalPhoto, r.title, Modifier.fillMaxWidth().height(112.dp), corner = 18.dp)
                             Text(r.titleNative ?: r.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp), color = AndaazColors.Text,
                                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp))

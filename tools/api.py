@@ -92,6 +92,36 @@ def _save(capture_id: str, record: dict[str, Any]) -> None:
     tmp.replace(path)
 
 
+def _user(request: Request) -> str | None:
+    """The caller's Cognito ``sub``; None when sign-in is off (local dev), where every check passes."""
+    if AUTH is None:
+        return None
+    return (getattr(request.state, "user", None) or {}).get("sub")
+
+
+def _can_view(record: dict[str, Any], sub: str | None) -> bool:
+    # Recipes saved before owners were checked (no created_by) stay visible to everyone signed in.
+    owner = record.get("created_by")
+    return sub is None or not owner or owner == sub or sub in (record.get("shared_with") or [])
+
+
+def _viewable(request: Request, capture_id: str) -> dict[str, Any]:
+    record = _record(capture_id)
+    if not _can_view(record, _user(request)):
+        raise HTTPException(404, "no such capture")  # 404, not 403: don't confirm the id exists
+    return record
+
+
+def _owned(request: Request, capture_id: str) -> dict[str, Any]:
+    record = _record(capture_id)
+    sub = _user(request)
+    if sub is not None and record.get("created_by") != sub:
+        if not _can_view(record, sub):
+            raise HTTPException(404, "no such capture")
+        raise HTTPException(403, "only the person who made this recipe can do that")
+    return record
+
+
 def _servings(text: str | None) -> float | None:
     m = re.search(r"\d+", text or "")
     return float(m.group()) if m else None
@@ -138,7 +168,7 @@ async def _receive(request: Request, dest: Path) -> None:
 
 @app.post("/captures/{capture_id}/video")
 async def upload_video(capture_id: str, request: Request) -> dict[str, str]:
-    _record(capture_id)
+    _owned(request, capture_id)
     await _receive(request, _dir(capture_id) / "video.mp4")
     return {"status": "ok"}
 
@@ -150,7 +180,7 @@ MAX_PAGE_BYTES = 5_000_000
 async def upload_page(capture_id: str, request: Request) -> dict[str, str]:
     """The recipe page as the phone's browser showed it (HTML). Sites that refuse servers still
     open for a person on her phone; the server then reads the recipe from this copy, never fetching."""
-    _record(capture_id)
+    _owned(request, capture_id)
     dest = _dir(capture_id) / "page.html"
     await _receive(request, dest)
     if dest.stat().st_size > MAX_PAGE_BYTES:
@@ -161,7 +191,7 @@ async def upload_page(capture_id: str, request: Request) -> dict[str, str]:
 
 @app.post("/captures/{capture_id}/final_photo")
 async def upload_photo(capture_id: str, request: Request) -> dict[str, str]:
-    _record(capture_id)
+    _owned(request, capture_id)
     await _receive(request, _dir(capture_id) / "final.jpg")
     return {"status": "ok"}
 
@@ -349,7 +379,8 @@ def _run(capture_id: str) -> None:
 
 
 @app.post("/captures/{capture_id}/start")
-def start(capture_id: str, tasks: BackgroundTasks) -> dict[str, str]:
+def start(capture_id: str, request: Request, tasks: BackgroundTasks) -> dict[str, str]:
+    _owned(request, capture_id)
     with _lock:
         record = _record(capture_id)
         folder = _dir(capture_id)
@@ -375,17 +406,23 @@ def _summary(capture_id: str) -> dict[str, Any]:
 
 
 @app.get("/recipes")
-def recipes() -> list[dict[str, Any]]:
+def recipes(request: Request) -> list[dict[str, Any]]:
     if not DATA.exists():
         return []
+    sub = _user(request)
     folders = sorted((p for p in DATA.iterdir() if (p / "capture.json").exists()),
                      key=lambda p: p.stat().st_mtime, reverse=True)
-    return [_summary(p.name) for p in folders]
+    return [_summary(p.name) for p in folders if _can_view(_record(p.name), sub)]
 
 
 @app.get("/recipes/{recipe_id}")
-def recipe(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
+def recipe(recipe_id: str, request: Request, servings: float | None = None) -> dict[str, Any]:
     """Classic mode: ``?servings=N`` returns the graph scaled by the non-linear autoscaler."""
+    _viewable(request, recipe_id)
+    return _recipe_view(recipe_id, servings)
+
+
+def _recipe_view(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
     global _catalog
     summary = _summary(recipe_id)
     if servings is None or summary["graph"] is None:
@@ -425,7 +462,8 @@ class Answers(BaseModel):
 
 
 @app.post("/recipes/{recipe_id}/answers")
-def answer(recipe_id: str, body: Answers, tasks: BackgroundTasks) -> dict[str, Any]:
+def answer(recipe_id: str, body: Answers, request: Request, tasks: BackgroundTasks) -> dict[str, Any]:
+    _owned(request, recipe_id)
     global _catalog
     from andaaz_catalog import CatalogStore
     from andaaz_common.models import RecipeGraph
@@ -460,7 +498,8 @@ def answer(recipe_id: str, body: Answers, tasks: BackgroundTasks) -> dict[str, A
 
 
 @app.post("/recipes/{recipe_id}/finalize")
-def finalize(recipe_id: str, tasks: BackgroundTasks, again: bool = False) -> dict[str, Any]:
+def finalize(recipe_id: str, request: Request, tasks: BackgroundTasks, again: bool = False) -> dict[str, Any]:
+    _owned(request, recipe_id)
     """Run the Nova finalize pass now (``again=true`` redoes it from the rule-built recipe)."""
     if not (_dir(recipe_id) / "graph.json").exists():
         raise HTTPException(409, "recipe not ready")
@@ -609,14 +648,15 @@ def _rebuild_from_words(capture_id: str, words: str) -> None:
 
 
 @app.get("/recipes/{recipe_id}/voice")
-def voice(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
+def voice(recipe_id: str, request: Request, servings: float | None = None) -> dict[str, Any]:
     """Each step line and open question as Polly Kajal audio. ``audio_url`` is null when voice is off
     (ANDAAZ_ENABLE_POLLY) or Polly fails, so the app can speak that line on-device instead."""
     from andaaz_common import voice as v
     from andaaz_common.config import get_settings
     from andaaz_common.models import RecipeGraph
 
-    graph = recipe(recipe_id, servings)["graph"]
+    _viewable(request, recipe_id)
+    graph = _recipe_view(recipe_id, servings)["graph"]
     if graph is None:
         raise HTTPException(409, "recipe not ready")
     settings = get_settings()

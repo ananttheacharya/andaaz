@@ -40,11 +40,15 @@ def parse_response(body: dict[str, Any], chunk: AudioChunk) -> list[WitnessItem]
     words = stamps.get("words")
     starts, ends = stamps.get("start_time_seconds"), stamps.get("end_time_seconds")
     if words and starts and ends and len(words) == len(starts) == len(ends):
-        return [
-            word_item(str(w), offset + float(s), offset + float(e), DEFAULT_CONFIDENCE)
-            for w, s, e in zip(words, starts, ends, strict=True)
-            if str(w).strip()
-        ]
+        # Sarvam's REST API puts whole phrases in "words": spread each phrase's tokens over its span.
+        items: list[WitnessItem] = []
+        for w, s, e in zip(words, starts, ends, strict=True):
+            text = str(w).strip()
+            if len(text.split()) == 1:
+                items.append(word_item(text, offset + float(s), offset + float(e), DEFAULT_CONFIDENCE))
+            elif text:
+                items.extend(spread_words(text, offset + float(s), offset + float(e), DEFAULT_CONFIDENCE))
+        return items
     listed = body.get("words")
     if isinstance(listed, list) and listed:
         return [

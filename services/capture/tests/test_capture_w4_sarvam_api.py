@@ -41,3 +41,13 @@ def test_api_errors_fail_the_witness_with_the_reason(tmp_path: Path, storage, mo
     monkeypatch.setattr(httpx, "post", lambda url, **kw: httpx.Response(403, text="invalid api key"))
     with pytest.raises(RuntimeError, match="Sarvam API 403: invalid api key"):
         w4.run(fake_prep(tmp_path, duration=8.0), _ctx(storage))
+
+
+def test_phrase_timestamps_are_split_into_words() -> None:
+    from andaaz_capture.preprocess import AudioChunk
+
+    chunk = AudioChunk(index=1, path=Path("c.flac"), start_s=30.0, end_s=40.0, size_bytes=1)
+    body = {"transcript": "1 कप पानी डालो", "timestamps": {"words": ["1 कप पानी डालो"], "start_time_seconds": [0.0], "end_time_seconds": [4.0]}}
+    items = w4.parse_response(body, chunk)
+    assert [i.data["word"] for i in items] == ["1", "कप", "पानी", "डालो"]
+    assert items[0].t == pytest.approx(30.0) and items[-1].t_end == pytest.approx(34.0)

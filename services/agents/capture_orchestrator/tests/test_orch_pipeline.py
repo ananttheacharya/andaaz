@@ -219,3 +219,17 @@ def test_toolchain_dispatch_is_safe(catalog, settings, fixtures):
     added = tools.dispatch("add_question", {"question": "Which tea brand?", "priority": 9})
     assert added["ok"] and tools.questions[0]["priority"] == 5
     assert tools.to_strands_tools() == [] or len(tools.to_strands_tools()) == len(tools.bedrock_tool_specs())
+
+
+def test_music_only_captions_warn_instead_of_a_silent_blank_recipe(catalog, settings):
+    """A YouTube video with only [Music] captions (poha, khichdi in eval/manifests/wild_videos.yaml) names nothing."""
+    words = [{"t": float(i), "kind": "word", "data": {"word": w}, "t_end": i + 0.5, "confidence": 0.9}
+             for i, w in enumerate(["[Music]", "oh", "[Music]"])]
+    w0 = {"witness": "w0_captions", "witness_version": "1", "capture_id": "fx_music_only", "model_id": "youtube.captions",
+          "input": {}, "items": words, "raw_uri": None, "status": "done", "skip_reason": None,
+          "usage": {"input_tokens": 0, "output_tokens": 0, "media_seconds": 3.0, "cost_usd": 0.0},
+          "created_at": "2026-12-20T00:00:00Z"}
+    result = run_capture_pipeline(None, preloaded_witnesses={"w0_captions": w0}, settings=settings, catalog=catalog,
+                                  offline=True)
+    assert result.graph.ingredients == []
+    assert any("recipe came out empty" in w or "will be empty" in w for w in result.warnings)

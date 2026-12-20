@@ -99,7 +99,11 @@ object BowlGeometry {
         fun med(f: (BowlSample) -> Double) = samples.map(f).sorted()[samples.size / 2]
         val r = med { it.rimCm }; val d = med { it.depthCm }
         if (r !in 2.5..15.0 || d !in 1.0..15.0) return null
-        val prof = DoubleArray(BINS + 1) { b -> med { it.profile[b] } }
+        return fromProfile(r, d, DoubleArray(BINS + 1) { b -> med { it.profile[b] } })
+    }
+
+    /** A bowl from its radius at BINS+1 heights, rim first (cm), and inside depth (cm). */
+    fun fromProfile(r: Double, d: Double, prof: DoubleArray, name: String = "scanned"): BowlPrior {
         if (abs(r - 5.0) <= 0.5 && abs(d - 3.6) <= 0.7) return BowlPrior.SHALLOW
         // Volume below each bin edge, from the floor up: stacked frustum slices.
         val vol = DoubleArray(BINS + 1)
@@ -121,7 +125,7 @@ object BowlGeometry {
             if (err < bestErr) { bestErr = err; best = rb }
             rb += 0.01
         }
-        return BowlPrior("scanned", capacity, baseRatio = (prof[BINS] / r).coerceIn(0.2, 1.0), depthRatio = d / (2 * r), volumeBase = best)
+        return BowlPrior(name, capacity, baseRatio = (prof[BINS] / r).coerceIn(0.2, 1.0), depthRatio = d / (2 * r), volumeBase = best)
     }
 
     private fun dot(a: DoubleArray, b: DoubleArray) = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]

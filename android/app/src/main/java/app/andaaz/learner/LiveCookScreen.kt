@@ -166,13 +166,17 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     // A fill step first measures its empty bowl in 3D (ARCore depth, ArBowlScanView), which needs the camera to
     // itself; then CameraX and the checks above take over. Phones without depth keep the assumed katori.
     val canScan = remember { engine != null && ArBowlScanView.available(context) }
-    var scanning by remember { mutableStateOf(false) }
+    var scanning by remember(live.index) { mutableStateOf(canScan && engine!!.shouldScan(live.step)) }
     var scanStatus by remember { mutableStateOf<String?>(null) }
-    val scannedSteps = remember { mutableSetOf<String>() }
-    LaunchedEffect(live.index) {
-        val s = live.step
-        if (canScan && engine!!.modeFor(s) is VisionEngine.Mode.Portion && scannedSteps.add(s.id)) {
-            camera.release(); scanStatus = null; scanning = true
+    var scanResult by remember(live.index) { mutableStateOf<String?>(null) }
+    var cameraReleased by remember(live.index) { mutableStateOf(false) }
+    LaunchedEffect(live.index, scanning) {
+        if (scanning) {
+            scanStatus = null
+            camera.release()
+            // CameraX unbinding is asynchronous. Leave a short gap before ARCore opens the same camera.
+            delay(500)
+            cameraReleased = true
         }
     }
 
@@ -219,12 +223,22 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
     Box(Modifier.fillMaxSize().background(AndaazColors.Cam)) {
         if (scanning) {
             val scanId = step.id
-            AndroidView(factory = { ctx ->
-                ArBowlScanView(ctx, onStatus = { scanStatus = it }, onDone = { bowl ->
-                    bowl?.let { engine?.useBowl(scanId, it) }
-                    scanning = false
-                }).also { v -> if (!v.start()) v.post { scanning = false } }
-            }, onRelease = { it.stop() }, modifier = Modifier.fillMaxSize())
+            if (cameraReleased) androidx.compose.runtime.key(scanId) {
+                AndroidView(factory = { ctx ->
+                    ArBowlScanView(ctx, onStatus = { scanStatus = it }, onDone = { bowl ->
+                        engine?.useBowl(scanId, bowl)
+                        scanResult = if (bowl == null) "Scan failed · estimated bowl"
+                            else "Scan complete · ${bowl.name} · ${bowl.capacityMl.toInt()} ml"
+                        scanning = false
+                    }).also { v ->
+                        if (!v.start()) v.post {
+                            engine?.useBowl(scanId, null)
+                            scanResult = "Scan unavailable · estimated bowl"
+                            scanning = false
+                        }
+                    }
+                }, onRelease = { it.stop() }, modifier = Modifier.fillMaxSize())
+            }
         } else AndroidView(factory = { ctx ->
             PreviewView(ctx).also { view ->
                 if (analyzer != null) view.post { if (!scanning) camera.bindLive(owner, view, analyzer, analyzer.executor) }
@@ -238,10 +252,12 @@ fun LiveCookScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onFinish
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             StepCard(live, cameraStatus = when {
                 analyzer == null -> null
-                scanning -> scanStatus ?: "Measuring the katori"
+                scanning -> "Scanning"
                 else -> visionStatus ?: stringResource(R.string.camera_on)
             })
             Spacer(Modifier.height(6.dp))
+            val message = if (scanning) scanStatus ?: "Show the empty bowl" else scanResult
+            if (message != null) Chip(message)
             // Mom inset: her reference for this step; tap (or "show me mom") plays her clip.
             Box(Modifier.align(Alignment.End)) {
                 FramePicture(

@@ -314,6 +314,10 @@ def _meta_for(ingredient_meta: dict[str, dict] | None, ingredient_id: str, catal
 
 def _standard_display(value: float | None, unit: str | None, g: float | None, ml: float | None, count: float | None) -> str | None:
     if value is not None and unit:
+        if unit in ("tsp", "tbsp"):
+            # Same promotion as fmt_quantity (orchestrator.py), so the ingredient list never
+            # disagrees with its own step text on a big batch ("40 tbsp" vs "2½ cups").
+            return promote_spoon_unit(value, unit)[2]
         return round_kitchen_qty(value, unit)[1]
     if g is not None:
         return round_kitchen_qty(g, "g")[1]

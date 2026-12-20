@@ -140,6 +140,26 @@ def test_scaled_graph_stays_schema_valid(chai_graph: RecipeGraph) -> None:
         assert RecipeGraph.model_validate(report.graph.to_json_dict()) is not None
 
 
+def test_ingredient_list_display_promotes_like_step_text() -> None:
+    # The ingredient list (scale_recipe's quantity.display) must never disagree with the step
+    # instructions and mom's questions (orchestrator.py's fmt_quantity) on the same scaled-up
+    # amount: both go through promote_spoon_unit for tsp/tbsp.
+    doc = {
+        "schema_version": "1.0",
+        "meta": {"id": "r", "title": "t", "status": "draft", "languages": ["en"], "servings_base": 2},
+        "ingredients": [
+            {"id": "oil", "name": "Oil", "quantity": {"value": 2, "unit": "tbsp", "confidence": 1, "method": "author"}},
+        ],
+        "steps": [{"id": "s1", "index": 0, "kind": "cook", "instruction": "Cook."}],
+        "edges": [],
+    }  # fmt: skip
+    report = scale_recipe(RecipeGraph.model_validate(doc), 40)
+    oil = ingredient(report, "oil")
+    assert oil.quantity.unit == "tbsp"  # the stored unit is untouched, only the display promotes
+    assert oil.quantity.value > 16  # big enough to cross the promotion threshold
+    assert "cup" in oil.quantity.display
+
+
 def test_invalid_target_servings(chai_graph: RecipeGraph) -> None:
     for bad in (0, -1):
         with pytest.raises(ValueError):

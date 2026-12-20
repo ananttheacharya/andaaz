@@ -169,3 +169,7 @@ Estimated 1.5–2 hours, excluding section 9.
   - **Offline:** the app keeps the token and retries every 15 s while it's open, with a short "Trying again…" toast; turned off (410) and not found (404) show a message and drop the token.
   - **Opening a link switches the phone to the cooking side** (`Prefs.COOK`), since whoever opens a shared recipe is there to cook it.
   - The token is read on a fresh start (`savedInstanceState == null`) and in `onNewIntent`; after process death the link must be tapped again (acceptable: nothing is lost on the server).
+- **Step 7 done:** sign-up in the app. `Auth.signUp()`, `confirm()` (then signs in) and `resendCode()` call Cognito `SignUp` / `ConfirmSignUp` / `ResendConfirmationCode` over HTTPS like `InitiateAuth` (one shared `cognito()` helper). `SignInScreen` gains three modes: sign in, create account (shows the password rule), and the 6-digit code (digits only, max 6, "Send the code again"). `authError()` maps Cognito errors to clear en + hi messages, with a JVM test. Decisions:
+  - **Signing in with an account that was never confirmed** (`UserNotConfirmedException`) moves straight to the code screen and emails a fresh code, instead of showing "wrong password".
+  - After the code is accepted the app signs in with the password just typed, so there's no second sign-in step.
+  - A shared-recipe link opened before signing in survives the whole sign-up (the token lives in `MainActivity`, step 6).

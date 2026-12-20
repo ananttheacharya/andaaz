@@ -125,4 +125,19 @@
     <string name="link_turned_off">यह रेसिपी लिंक बंद कर दिया गया है। नया लिंक माँगें।</string>
     <string name="link_not_found">यह रेसिपी लिंक काम नहीं कर रहा।</string>
     <string name="link_offline">अभी रेसिपी लिंक नहीं खुल रहा। फिर कोशिश कर रहे हैं…</string>
+    <string name="signup_link">नए हैं? खाता बनाएँ</string>
+    <string name="signin_link">पहले से खाता है? साइन इन करें</string>
+    <string name="signup_go">खाता बनाएँ</string>
+    <string name="signup_rule">कम से कम 8 अक्षर, एक अंक के साथ।</string>
+    <string name="code_title">%1$s पर भेजा गया 6 अंकों का कोड डालें</string>
+    <string name="code_label">कोड</string>
+    <string name="code_go">पक्का करें</string>
+    <string name="code_resend">कोड दोबारा भेजें</string>
+    <string name="code_sent">नया कोड भेज दिया।</string>
+    <string name="err_exists">इस ईमेल का खाता पहले से है। साइन इन करें।</string>
+    <string name="err_password">पासवर्ड में कम से कम 8 अक्षर और एक अंक चाहिए।</string>
+    <string name="err_code">कोड मेल नहीं खाता। ईमेल देखकर फिर कोशिश करें।</string>
+    <string name="err_code_expired">कोड की समय-सीमा खत्म हो गई। नया कोड भेजें।</string>
+    <string name="err_email">सही ईमेल पता डालें।</string>
+    <string name="err_limit">बहुत बार कोशिश हुई। कुछ मिनट रुकें।</string>
 </resources>

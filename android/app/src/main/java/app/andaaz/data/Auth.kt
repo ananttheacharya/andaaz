@@ -31,6 +31,30 @@ class Auth(context: Context, private val clientId: String, private val region: S
         "offline"
     }
 
+    /** Blocking. Create an account (any email); Cognito emails a 6-digit code. Null, "offline" or the Cognito error type. */
+    fun signUp(email: String, password: String): String? = attempt {
+        cognito("SignUp", JSONObject().put("ClientId", clientId).put("Username", email.trim()).put("Password", password)
+            .put("UserAttributes", org.json.JSONArray().put(JSONObject().put("Name", "email").put("Value", email.trim()))))
+    }
+
+    /** Blocking. Confirm the account with the emailed code, then sign in. */
+    fun confirm(email: String, code: String, password: String): String? =
+        attempt { cognito("ConfirmSignUp", JSONObject().put("ClientId", clientId).put("Username", email.trim()).put("ConfirmationCode", code.trim())) }
+            ?: signIn(email, password)
+
+    /** Blocking. Email a fresh code. */
+    fun resendCode(email: String): String? =
+        attempt { cognito("ResendConfirmationCode", JSONObject().put("ClientId", clientId).put("Username", email.trim())) }
+
+    private inline fun attempt(block: () -> Unit): String? = try {
+        block()
+        null
+    } catch (e: CognitoError) {
+        e.message
+    } catch (e: IOException) {
+        "offline"
+    }
+
     /** Blocking. A current ID token, refreshed when it is within 5 minutes of expiry; null when signed out. */
     @Synchronized
     fun idToken(): String? {
@@ -65,7 +89,10 @@ class Auth(context: Context, private val clientId: String, private val region: S
         signed.value = true
     }
 
-    private fun initiate(flow: String, params: JSONObject): JSONObject {
+    private fun initiate(flow: String, params: JSONObject): JSONObject =
+        cognito("InitiateAuth", JSONObject().put("AuthFlow", flow).put("ClientId", clientId).put("AuthParameters", params))
+
+    private fun cognito(action: String, body: JSONObject): JSONObject {
         val conn = URL("https://cognito-idp.$region.amazonaws.com/").openConnection() as HttpURLConnection
         try {
             conn.requestMethod = "POST"
@@ -73,8 +100,7 @@ class Auth(context: Context, private val clientId: String, private val region: S
             conn.readTimeout = 20_000
             conn.doOutput = true
             conn.setRequestProperty("Content-Type", "application/x-amz-json-1.1")
-            conn.setRequestProperty("X-Amz-Target", "AWSCognitoIdentityProviderService.InitiateAuth")
-            val body = JSONObject().put("AuthFlow", flow).put("ClientId", clientId).put("AuthParameters", params)
+            conn.setRequestProperty("X-Amz-Target", "AWSCognitoIdentityProviderService.$action")
             conn.outputStream.use { it.write(body.toString().toByteArray()) }
             if (conn.responseCode in 200..299) return JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
             val err = runCatching { JSONObject(conn.errorStream.bufferedReader().use { it.readText() }) }.getOrNull()

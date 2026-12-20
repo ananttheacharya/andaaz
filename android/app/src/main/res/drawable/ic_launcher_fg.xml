@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Adaptive-icon foreground: a steaming saffron katori inside the 66 dp safe zone. -->
+<!-- Adaptive-icon foreground: a kadhai of halwa with three lines of steam on the cream disc (the design
+     canvas's mark and colours), inside the 66 dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFB020" android:pathData="M34,52 L74,52 Q72,72 54,73 Q36,72 34,52 Z" />
-    <path android:strokeColor="#C9D2E3" android:strokeAlpha="0.7" android:strokeWidth="2.4" android:strokeLineCap="round"
-        android:pathData="M46,45 C43,41 49,38 46,34 C44,31 47,29 46,27" />
-    <path android:strokeColor="#C9D2E3" android:strokeAlpha="0.7" android:strokeWidth="2.4" android:strokeLineCap="round"
-        android:pathData="M54,45 C51,41 57,38 54,34 C52,31 55,29 54,26" />
-    <path android:strokeColor="#C9D2E3" android:strokeAlpha="0.7" android:strokeWidth="2.4" android:strokeLineCap="round"
-        android:pathData="M62,45 C59,41 65,38 62,34 C60,31 63,29 62,27" />
-    <path android:fillColor="#F4F2EE" android:pathData="M32,48 h44 v5 h-44 z" />
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F0DCB6" android:pathData="M54,20a34,34 0 1,0 0.01,0z" />
+    <path android:strokeColor="#D49A3A" android:strokeWidth="1.2" android:pathData="M54,24.5a29.5,29.5 0 1,0 0.01,0z" />
+    <path android:strokeColor="#8F5410" android:strokeWidth="2.6" android:strokeLineCap="round"
+        android:pathData="M45,47c-3,-4 3,-6 0,-10s3,-5 0,-8M54,45c-3,-4 3,-6 0,-10s3,-5 0,-8M63,47c-3,-4 3,-6 0,-10s3,-5 0,-8" />
+    <path android:strokeColor="#4A3628" android:strokeWidth="3.4" android:strokeLineCap="round"
+        android:pathData="M31,55c-5,0 -5,5 0,5h2M77,55c5,0 5,5 0,5h-2" />
+    <path android:fillColor="#4A3628" android:pathData="M32,55h44c0,14 -10,22 -22,22s-22,-8 -22,-22z" />
+    <path android:fillColor="#6B5140" android:pathData="M32,55a22,5.5 0 1,0 44,0a22,5.5 0 1,0 -44,0z" />
+    <path android:fillColor="#C5501F" android:pathData="M35,55.6a19,4.2 0 1,0 38,0a19,4.2 0 1,0 -38,0z" />
+    <path android:strokeColor="#E98A45" android:strokeWidth="1.3" android:strokeLineCap="round"
+        android:pathData="M41,55l5,-1.2M50,56.6l5,-1M60,54.6l5,1.2M66,56.4l4,-1" />
 </vector>

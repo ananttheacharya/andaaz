@@ -4,7 +4,7 @@
 
     <!-- Home -->
     <string name="home_title">Your recipes</string>
-    <string name="home_title_a">Your </string>
+    <string name="home_title_a">"Your "</string>
     <string name="home_title_b">recipes</string>
     <string name="home_sub">What are you cooking today?</string>
     <string name="home_record">Record a recipe</string>
@@ -89,11 +89,11 @@
 
     <!-- Learner side (Andaaz Cook) -->
     <string name="welcome_eyebrow">For everyone far from home</string>
-    <string name="welcome_title_a">Ghar ka swaad, </string>
+    <string name="welcome_title_a">"Ghar ka swaad, "</string>
     <string name="welcome_title_b">ab door nahi.</string>
     <string name="welcome_body">Mom cooks the way she always has. Andaaz turns her video into a recipe you can scale, follow and cook live.</string>
     <string name="get_started">Get started</string>
-    <string name="role_title_a">Who\'s in the </string>
+    <string name="role_title_a">"Who\'s in the "</string>
     <string name="role_title_b">kitchen?</string>
     <string name="role_body">We\'ll set Andaaz up around you. You can switch any time.</string>
     <string name="role_cook">I miss ghar ka khana</string>
@@ -101,7 +101,7 @@
     <string name="role_record">I cook for family far away</string>
     <string name="role_record_sub">Record as you cook. They get a recipe that tastes like yours.</string>
     <string name="continue_">Continue</string>
-    <string name="family_kitchen_a">Family </string>
+    <string name="family_kitchen_a">"Family "</string>
     <string name="family_kitchen_b">kitchen</string>
     <string name="newest_from_family">Newest from the family</string>
     <string name="open_recipe">Open recipe</string>

@@ -155,3 +155,8 @@ Estimated 1.5–2 hours, excluding section 9.
   - `/r/` added to `OPEN_PREFIXES` in `tools/auth.py`; a test checks that `/shares/{token}/accept` stays behind sign-in.
   - The page shows photo, title, servings, ingredients (with "(optional)") and steps, all HTML-escaped; no owner name, email or id; no video. A recipe without a finished graph shows "Still being written" even if its status says ready.
   - "Open in Andaaz" is an Android `intent://` link to the same `/r/<token>` path (`package=app.andaaz`), so tapping it opens the app once step 6 registers the link; without the app, Chrome offers the Play Store (no listing yet, so it fails gracefully).
+- **Step 4 done, no AWS change needed** (checked read-only on 21 Dec 2026):
+  - Live pool `ap-southeast-2_uBxVBomnK` and `infra/andaaz-stack.yaml` already have `AllowAdminCreateUserOnly: false` (self sign-up on), `AutoVerifiedAttributes: [email]` (6-digit code by email), `EmailSendingAccount: COGNITO_DEFAULT` (~50 emails/day), email as username.
+  - Password rule: at least 8 characters with a number (no upper, lower or symbol needed). The app's sign-up screen shows this rule.
+  - App client `andaaz-android` has no secret and allows `USER_PASSWORD_AUTH`, so the app can call `SignUp`, `ConfirmSignUp` and `ResendConfirmationCode` directly, like `InitiateAuth` today.
+  - `ANDAAZ_PUBLIC_BASE` is **not** added to the template: the server's own address (the request's Host, `http://<EIP>:8000`) is already what the link should be, and the env file is written only at first boot. Set it by hand only when CloudFront (section 9) is added.

@@ -45,7 +45,7 @@ from .models import (
 )
 from .quantities import DEFAULT_UNITS, ParsedQuantity, convert_to_ml_g, parse_andaaz
 from .router import JevRouter
-from .scaler import render_in_utensils, round_kitchen_qty, scale_recipe
+from .scaler import promote_spoon_unit, render_in_utensils, round_kitchen_qty, scale_recipe
 from .storage import LocalStorage, S3Storage, StorageBackend, cache_key, make_storage
 
 __all__ = [
@@ -101,6 +101,7 @@ __all__ = [
     "load_recipe_graph_schema",
     "make_storage",
     "parse_andaaz",
+    "promote_spoon_unit",
     "render_in_utensils",
     "round_kitchen_qty",
     "scale_recipe",

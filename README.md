@@ -129,6 +129,7 @@ Came up with the core idea of Andaaz: mom never measures, so learn her recipe fr
 - **Doneness by colour:** compares the pan with mom's "done" colour using CIEDE2000, with a time gate (never "done" too early), an overshoot warning ("getting darker than mom's") and the colour swatch on screen. It matches the Python metrology.
 - **Surround white balance:** colour is measured against the counter around the pan, not the food, so different kitchens and lighting give the same colour. Built for both the recipe pipeline and the phone, and made part of the contract between the two sides.
 - The first replay tests for the live checks on frames from a real phone.
+- Her commits: [`c6f75a9`](../../commit/c6f75a9) (on-device OpenCV live checks), [`32793b2`](../../commit/32793b2) and [`d64b187`](../../commit/d64b187) (surround white balance), through PRs #4 and #5. They were made in Claude Code on the web, which recorded the commit author as "Claude", so GitHub lists them under that account rather than hers. The work is hers.
 
 ### [@ananttheacharya](https://github.com/ananttheacharya) — Anant Acharya · capture pipeline, contracts, integration
 

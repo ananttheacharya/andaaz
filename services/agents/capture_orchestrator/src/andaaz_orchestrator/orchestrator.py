@@ -285,6 +285,9 @@ def fmt_quantity(q: Quantity) -> str:
     return text
 
 
+METRIC_UNIT = re.compile(r"\b(?:ml|g|gm|kg|l|grams?|litres?|liters?)\b", re.I)
+
+
 def spoken_amount(q: Quantity) -> str:
     """``fmt_quantity`` without the "(~240 ml)" / "(~7 g)" conversions: mom's questions never show ml (docs/mom-ux.md)."""
     return re.sub(r" \(~[^)]*\)", "", fmt_quantity(q))
@@ -950,6 +953,7 @@ class _DeterministicBuilder:
             q = plan.quantity
             amount = spoken_amount(q)
             amount_of = amount if re.fullmatch(r"[\d.½¼¾⅓⅔ ]+", amount) else f"{amount} of"  # "1 ginger", "1 cup of milk"
+            metric = bool(METRIC_UNIT.search(amount))  # only ever measured in g or ml: mom's side never shows those
             reason = plan.question_reason or "low_confidence"
             if reason == "low_confidence" and plan.track.unknown and not any(
                     m.channel == "visual" for m in track.mentions):
@@ -984,7 +988,8 @@ class _DeterministicBuilder:
                 priority = 1 if sens == "high" else 2
                 native = self._native("conflict", native_word, at, said)
             elif reason == "prior_outlier":
-                text = f"{amount_of} {name} is unusual for {dish_name}. Can you confirm how much you used?"
+                text = (f"The {name} amount looks unusual for {dish_name}. How much {name} did you use?" if metric
+                        else f"{amount_of} {name} is unusual for {dish_name}. Can you confirm how much you used?")
                 priority = 1 if sens == "high" else 2
                 native = self._native("confirm", native_word, at, said)
             elif reason == "ambiguous_unit":
@@ -1009,7 +1014,8 @@ class _DeterministicBuilder:
                 priority = {"high": 3, "medium": 4}.get(sens, 5)
                 native = self._native("missing", native_word, at, said)
             else:
-                text = f"We estimated {amount_of} {name}. Is that about right?"
+                text = (f"How much {name} did you use?" if metric
+                        else f"We estimated {amount_of} {name}. Is that about right?")
                 priority = 3 if sens == "high" else 4
                 native = self._native("confirm", native_word, at, said)
             self.questions.append(QuestionDraft(

@@ -232,7 +232,7 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
                 ml != null -> "${fmt(kitchen(ml))} ml"
                 count != null -> fmt(count) // "2" cloves, not "0.2 g"
                 g != null -> "${fmt(kitchen(g))} g"
-                q.num("value") != null && unit != null -> "${fmt(q.num("value")!!)} $unit"
+                q.num("value") != null && unit != null -> kitchenAmount(q.num("value")!!, unit)
                 else -> q.str("display")
             }
         }
@@ -258,4 +258,62 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
         fun JSONArray?.objects() = if (this == null) emptyList() else List(length()) { getJSONObject(it) }
         fun JSONObject.str(key: String): String? = if (isNull(key)) null else optString(key)
     }
+}
+
+private val SPOONS = setOf("tsp", "tbsp", "chammach")
+private val VESSELS = setOf("cup", "katori", "glass", "karchi")
+private val SPOON_SMALL = doubleArrayOf(0.125, 0.25, 0.5)
+private val SPOON_MID = doubleArrayOf(0.5, 0.75, 1.0)
+private val VESSEL_FRACTIONS = doubleArrayOf(0.0, 0.25, 1 / 3.0, 0.5, 2 / 3.0, 0.75, 1.0)
+private val VESSEL_SMALL = doubleArrayOf(0.125, 0.25, 1 / 3.0, 0.5, 2 / 3.0, 0.75, 1.0)
+private val HALVES = doubleArrayOf(0.0, 0.5, 1.0)
+private val GLYPHS = mapOf(0.125 to "⅛", 0.25 to "¼", 1 / 3.0 to "⅓", 0.5 to "½", 2 / 3.0 to "⅔", 0.75 to "¾")
+
+/** Closest candidate; ties go to the larger one. */
+private fun nearest(v: Double, c: DoubleArray) = c.minWith(compareBy<Double>({ Math.abs(it - v) }, { -it }))
+private fun snap(v: Double, f: DoubleArray) = Math.floor(v).let { it + nearest(v - it, f) }
+
+private fun mixed(v: Double): String {
+    val whole = Math.floor(v + 1e-9).toLong()
+    val frac = v - whole
+    if (frac < 1e-9) return whole.toString()
+    val glyph = GLYPHS.entries.first { Math.abs(it.key - frac) < 1e-6 }.value
+    return if (whole == 0L) glyph else "$whole$glyph"
+}
+
+private fun roundSpoon(value: Double) = when {
+    value < 0.5 -> nearest(value, SPOON_SMALL)
+    value < 1 -> nearest(value, SPOON_MID)
+    value < 6 -> snap(value, HALVES)
+    else -> Math.round(value).toDouble()
+}
+
+private fun roundVessel(value: Double) = when {
+    value < 1 -> nearest(value, if (value < 0.1875) VESSEL_SMALL else VESSEL_FRACTIONS.copyOfRange(1, VESSEL_FRACTIONS.size))
+    value < 4 -> snap(value, VESSEL_FRACTIONS)
+    value < 10 -> snap(value, HALVES)
+    else -> Math.round(value).toDouble()
+}
+
+/**
+ * A spoon or cup amount the way a cook reads it ("1½ tsp", "¾ cup", "a pinch", never "0.234 tsp"),
+ * with a big spoon count stepped up to what she would reach for ("40 tbsp" -> "2½ cups"; 12 tsp = 4 tbsp,
+ * 16 tbsp = 1 cup exactly; chammach has no exact ratio, so it stays). Mirrors the server's
+ * round_kitchen_qty + promote_spoon_unit (services/common/.../scaler.py) so the ingredient list and the
+ * step text say the same thing; other units ("piece", "package") keep one decimal.
+ */
+internal fun kitchenAmount(value: Double, unit: String): String {
+    val u = unit.lowercase()
+    if (value <= 0) return "0 $unit"
+    if (u == "tsp" && value >= 12) return kitchenAmount(roundSpoon(value / 3), "tbsp")
+    if (u == "tbsp" && value >= 16) return kitchenAmount(value / 16, "cup")
+    if (u in SPOONS) {
+        if (u == "tsp" && value < 0.09375) return "a pinch"
+        return "${mixed(roundSpoon(value))} $unit"
+    }
+    if (u in VESSELS) {
+        val r = roundVessel(value)
+        return "${mixed(r)} ${if (u == "cup" && r > 1) "cups" else unit}"
+    }
+    return "${if (value < 10) "%.1f".format(java.util.Locale.ROOT, value).removeSuffix(".0") else Math.round(value)} $unit"
 }

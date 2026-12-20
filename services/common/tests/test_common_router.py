@@ -228,6 +228,21 @@ def test_disabled_jev_and_missing_key_never_call_http() -> None:
 
 
 @respx.mock
+def test_nova_text_only_skips_the_nova_fallback_and_goes_straight_to_static() -> None:
+    # Confirmed live, 2026-12-20: with Jev unavailable, every J1/J5 decision point otherwise
+    # falls through to a Nova Lite Bedrock call (5 in one 25s build), on top of the already-tight
+    # per-minute quota text-only mode exists to protect.
+    route = respx.post(JEV_URL).respond(200, json=GOOD)
+    runtime = FakeRuntime([tool_response(NOVA_ANSWERS)])
+    cfg = jev_settings(enable_jev=False, nova_text_only=True)
+    decision = decide(make_router(cfg, runtime=runtime)[0])
+    assert decision.provider == "static_rule"
+    assert "nova_error" not in decision.raw
+    assert runtime.converse_calls == []
+    assert not route.called
+
+
+@respx.mock
 def test_dry_run_bedrock_is_not_used_as_fallback() -> None:
     respx.post(JEV_URL).respond(500)
     decision = decide(make_router(dry_run=True)[0])

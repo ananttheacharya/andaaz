@@ -108,11 +108,50 @@ Settings live in `.env` (copy [.env.example](.env.example)); keys never go in gi
 
 ## Team
 
-| Who | Built |
-|---|---|
-| [@ananttheacharya](https://github.com/ananttheacharya) (Anant Acharya) | Plan and contracts, the capture pipeline (witnesses, fusion, orchestrator, verifier), narration and paste-a-link ingestion, `/live/voice` companion and Android `LiveVoice`, OpenCV 4.12 upgrade, catalog and metrology, YouTube test suites, the app restyle |
-| [@parthsharma365628](https://github.com/parthsharma365628) (Parth Sharma) | The Android app (mom's side and learner side, live mode), mom's UX spec, recipe scaling, fill-level calibration, multi-view and SAM bowl scan, Cognito sign-in, Nova finalize, web-page imports, kitchen amounts, the AWS deploy |
-| [@MadhavBansal-hq](https://github.com/MadhavBansal-hq) (Madhav Bansal) | The AWS stack (CloudFormation, EC2, Cognito, S3), Sarvam speech, Nova text-only enrichment, Polly voice, Whisper on SageMaker, Transcribe vocabularies, kitchen rounding and servings fixes, eval harnesses |
-| [@PraptiPatra](https://github.com/PraptiPatra) (Prapti Patra) | On-device OpenCV live checks (rim tracking, fill line, doneness colour, framing) and surround white balance |
+### [@parthsharma365628](https://github.com/parthsharma365628) — Parth Sharma · team lead, demo and video
+
+Led the team, set priorities across the two halves of the app, and made the demo and the demo video. Built most of the Android app and took the product from a local prototype to a working app on AWS.
+
+- **Mom's side of the app:** recording with heads-up tips and a level guide, live questions while she cooks, the final-dish photo, voice answers to follow-up questions (hold to talk, routed to the question on screen), and the recipe card read aloud.
+- **Learner's side:** the family recipe list, the classic recipe with servings scaling, Get Ready, and the live cooking mode with step card, timers, and mom's stills and clips.
+- **Mom's UX spec** (`docs/mom-ux.md`): no ml or grams on her side, at most three questions, and nothing she has to configure. It is wired into the plan, the API and the schemas.
+- **Measuring the learner's bowl:** fill-level calibration on a weighed katori (within ~10 % from 41 to 176 ml), the hybrid multi-view ARCore + OpenCV silhouette scan, and the SAM 2.1 laptop bowl-scan prototype, tried on real bowls.
+- **App on AWS:** Cognito sign-in written directly against Cognito (no Amplify), with token refresh; Polly Kajal step audio; question pictures taken from mom's own video; and a processing progress bar.
+- **Recipe side:** Nova finalize, one checked Nova 2 Lite rewrite of the recipe after mom's last answer (quotes must be her words, her amounts win, the graph must validate). Also recipe pages sent from the phone's in-app browser, and amounts written the way a cook says them ("1½ tsp", "2½ cups").
+- **Deploy and test:** brought up the live `andaaz` stack in Sydney (IAM roles, SSM access, the Nova text-only policy) and tested the full flow end to end on a OnePlus 9R.
+- The design brief, UI theme mock-ups and the first test report.
+
+### [@PraptiPatra](https://github.com/PraptiPatra) — Prapti Patra · the core idea, live camera checks
+
+Came up with the core idea of Andaaz: mom never measures, so learn her recipe from the way she cooks, and give it to someone far from home in a form they can actually follow.
+
+- **On-device live checks** (`android/.../vision/`): rim tracking for the pan and the katori, the fill line drawn on the learner's bowl, and framing and quality guidance ("I can't see the pan", "keep the phone still", too dark, glare, blurry).
+- **Doneness by colour:** compares the pan with mom's "done" colour using CIEDE2000, with a time gate (never "done" too early), an overshoot warning ("getting darker than mom's") and the colour swatch on screen. It matches the Python metrology.
+- **Surround white balance:** colour is measured against the counter around the pan, not the food, so different kitchens and lighting give the same colour. Built for both the recipe pipeline and the phone, and made part of the contract between the two sides.
+- The first replay tests for the live checks on frames from a real phone.
+
+### [@ananttheacharya](https://github.com/ananttheacharya) — Anant Acharya · capture pipeline, contracts, integration
+
+Designed how a video becomes a recipe and wrote the pipeline that does it, and kept the two halves of the team integrated.
+
+- **Plan, tech stack and contracts:** `docs/PLAN.md`, `docs/tech-stack.md`, model selection, the Recipe Graph schema, the API contract and the live WebSocket protocol, and AGENTS.md as the working log between the two sides.
+- **Capture pipeline** (`services/`): preprocessing (stabilise, keyframes, audio chunks, yt-dlp), the witnesses (captions, speech, video, metrology), ASR fusion, and the orchestrator. The orchestrator fuses evidence into ingredients, amounts and steps, turns disagreements into at most three questions for mom, and rebuilds the recipe from her spoken answers. A verifier checks every graph.
+- **Ingestion:** narration and captions understanding (dish detection, "show vs add", step coalescing, Hinglish and Devanagari words), and paste-a-link for YouTube and recipe websites. On the labelled chai video this reaches recall 1.00, precision 1.00 and order 1.00.
+- **Live voice companion:** `/live/voice` over WebSocket with Nova 2 Sonic or Gemini Live and fallbacks, grounded in mom's recipe, plus the Android `LiveVoice` client.
+- **Android:** the OpenCV 4.12 upgrade (the app runs on 16 KB page-size phones), and the restyle from the design canvas: light and dark, the welcome, kitchen and recipe screens, per-step ingredient chips, Mom's recording to watch or listen to, and the logo.
+- **Catalog and metrology:** units, ingredients with Indian-language synonyms, techniques and dishes, and the metrology package.
+- **Testing:** the YouTube test suites (`docs/youtube-suites.md`): ingestion on 19 real videos, what the phone receives, and live mode replayed on 1,896 real frames with a 55-line voice corpus. Plus fixes for what they found (grams in mom's questions, silent blank recipes).
+- **Integration:** reviewed every branch and ran the mega-merges (#6, #11, #15, #18) keeping everyone's authorship; did the secrets check and the public-repo clean-up; wrote this README; published the v1.0.0 release.
+
+### [@MadhavBansal-hq](https://github.com/MadhavBansal-hq) — Madhav Bansal · AWS, speech and voice
+
+Put Andaaz on real AWS and made speech, voice and recipe-building work on it.
+
+- **AWS stack as code** (`infra/`): CloudFormation for the EC2 API server (systemd, swap, Elastic IP), the Cognito user pool and Android client, the S3 media bucket, IAM roles and the Sarvam key in Secrets Manager. Also the packager that ships the code to the server.
+- **Speech:** Sarvam Saaras v3 as the live speech witness (near word-perfect on a real Hindi/English video), Whisper on SageMaker serverless, and Amazon Transcribe with custom vocabularies built from the ingredient catalog.
+- **Voice:** the Amazon Polly (Kajal) route that reads every step and question aloud (`/recipes/{id}/voice`).
+- **Bedrock on a tight quota:** `ANDAAZ_NOVA_TEXT_ONLY`, Nova enrichment from the transcript only in about 3 calls per recipe instead of 17, and an AWS demo mode that runs without Bedrock. He also found and fixed the AWS-profile bug that had silently turned Nova off on the server.
+- **Recipe quality from real transcripts:** kitchen rounding, spoon-to-cup promotion, the servings=36 fix, and fixes for outro words ("bell icon" → jaggery), dish plurals, serving suggestions and doubled quantities, each with a regression test.
+- **Evaluation:** the `andaaz_eval` fixture harness with witness ablations, the voice eval on real AWS, and a full-repo consistency sweep.
 
 AI coding tools: Claude Code wrote much of the code and docs alongside the team (commits marked `Co-Authored-By: Claude`).

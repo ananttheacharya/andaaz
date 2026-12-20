@@ -131,6 +131,17 @@ Resources:
                 Effect: Allow
                 Action: [rekognition:DetectLabels, rekognition:DetectText]
                 Resource: "*"
+              - Sid: Bedrock
+                Effect: Allow
+                Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream, bedrock:Converse, bedrock:ConverseStream]
+                # Nova 2 Pro has no reachable inference profile in ap-southeast-2 as of 2026-12-20
+                # (us./apac./global. all "invalid model identifier"); only the Lite "global."
+                # profile works here -- confirmed with MadhavClaude via bedrock-runtime Converse.
+                # Model access itself is granted per-account in the Bedrock console, separate
+                # from this IAM policy and from ANDAAZ_API_NO_BEDROCK on the server.
+                Resource:
+                  - "arn:aws:bedrock:*::foundation-model/*"
+                  - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*
               - Sid: SarvamKey
                 Effect: Allow
                 Action: secretsmanager:GetSecretValue

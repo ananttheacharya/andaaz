@@ -16,7 +16,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 # Health checks, and media the app plays by URL (names are unguessable content hashes).
-OPEN_PREFIXES = ("/health", "/assets/")
+OPEN_PREFIXES = ("/health", "/assets/", "/r/")  # /r/<token>: the shared-recipe page, read-only
 
 
 class CognitoVerifier:

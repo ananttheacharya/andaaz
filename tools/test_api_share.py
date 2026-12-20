@@ -150,3 +150,40 @@ def test_recipe_still_processing_cannot_be_shared(api):
     record["status"] = "processing"
     (api.DATA / "mine" / "capture.json").write_text(json.dumps(record), "utf-8")
     assert TestClient(api.app).post("/recipes/mine/share", headers=as_("alice")).status_code == 409
+
+
+# ───────────────────────────── step 3: the page behind the link ─────────────────────────────
+
+
+def test_shared_page_without_sign_in(api):
+    import shutil
+    from pathlib import Path
+
+    fixture = Path(__file__).resolve().parents[1] / "services/agents/capture_orchestrator/tests/fixtures"
+    shutil.copy(fixture / "paratha_rules_graph.json", api.DATA / "mine" / "graph.json")
+    client = TestClient(api.app)
+    token = client.post("/recipes/mine/share", headers=as_("alice")).json()["token"]
+    page = client.get(f"/r/{token}")  # no user header: the page needs no account
+    assert page.status_code == 200 and page.headers["cache-control"] == "no-store"
+    assert "tawa paratha" in page.text and "Open in Andaaz" in page.text and "package=app.andaaz" in page.text
+    assert "<li>" in page.text and "alice" not in page.text, "no owner details on the page"
+    assert client.get("/r/not-a-token").status_code == 404
+    client.delete("/recipes/mine/share", headers=as_("alice"))
+    gone = client.get(f"/r/{token}")
+    assert gone.status_code == 410 and "turned off" in gone.text
+
+
+def test_shared_page_for_a_recipe_still_being_written(api):
+    client = TestClient(api.app)
+    token = client.post("/recipes/mine/share", headers=as_("alice")).json()["token"]
+    record = json.loads((api.DATA / "mine" / "capture.json").read_text("utf-8"))
+    record["status"] = "processing"
+    (api.DATA / "mine" / "capture.json").write_text(json.dumps(record), "utf-8")
+    page = client.get(f"/r/{token}")
+    assert page.status_code == 200 and "Still being written" in page.text
+
+
+def test_accept_is_not_open_like_the_page():
+    from tools.auth import OPEN_PREFIXES
+
+    assert "/r/" in OPEN_PREFIXES and not "/shares/x/accept".startswith(OPEN_PREFIXES)

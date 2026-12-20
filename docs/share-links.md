@@ -151,3 +151,7 @@ Estimated 1.5–2 hours, excluding section 9.
   - **Turned-off tokens are kept** in `capture.json` as `revoked_tokens`, so an old link answers 410 ("turned off") instead of 404, also after a restart.
   - **`ANDAAZ_PUBLIC_BASE` falls back to the request's own base URL** when unset, so links work locally and on the server without config.
   - **Share on a recipe with no owner** (legacy) is refused (403), like every other owner action.
+- **Step 3 done:** `GET /r/{token}` page, 3 tests. Decisions:
+  - `/r/` added to `OPEN_PREFIXES` in `tools/auth.py`; a test checks that `/shares/{token}/accept` stays behind sign-in.
+  - The page shows photo, title, servings, ingredients (with "(optional)") and steps, all HTML-escaped; no owner name, email or id; no video. A recipe without a finished graph shows "Still being written" even if its status says ready.
+  - "Open in Andaaz" is an Android `intent://` link to the same `/r/<token>` path (`package=app.andaaz`), so tapping it opens the app once step 6 registers the link; without the app, Chrome offers the Play Store (no listing yet, so it fails gracefully).

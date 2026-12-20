@@ -28,7 +28,7 @@ from urllib.parse import urljoin, urlsplit
 
 import httpx
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
 from tools.auth import install as install_auth
@@ -728,6 +728,58 @@ def accept_share(token: str, request: Request) -> dict[str, Any]:
             record["shared_with"] = sorted({*(record.get("shared_with") or []), sub})
             _save(recipe_id, record)
     return _summary(recipe_id)
+
+
+_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Andaaz</title>
+<style>body{{font-family:system-ui,sans-serif;background:#F5ECDD;color:#2A1A0F;margin:0;padding:24px;max-width:640px}}
+h1{{font-size:30px;margin:12px 0 4px}}p.sub{{color:#6B5442;margin:0 0 16px}}img{{width:100%;border-radius:20px}}
+a.btn{{display:block;text-align:center;background:#D49A3A;color:#241509;font-weight:700;padding:16px;border-radius:999px;
+text-decoration:none;margin:18px 0}}li{{margin:6px 0}}h2{{font-size:20px;margin-top:22px}}</style></head>
+<body>{body}</body></html>"""
+
+
+def _page(title: str, body: str, status: int = 200) -> HTMLResponse:
+    page = _PAGE.format(title=html.escape(title), body=body)
+    return HTMLResponse(page, status_code=status, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/r/{token}")
+def shared_page(token: str, request: Request) -> HTMLResponse:
+    """The link someone was sent, readable without the app or an account. Shows no owner details."""
+    from andaaz_orchestrator.orchestrator import fmt_quantity
+
+    with _lock:
+        hit = _share_index().get(token)
+    if hit is None:
+        return _page("Not found", "<h1>Recipe not found</h1><p class=sub>This link doesn't lead to a recipe.</p>", 404)
+    if not hit[1]:
+        return _page("Link turned off", "<h1>This link was turned off</h1>"
+                     "<p class=sub>Ask the person who shared it for a new one.</p>", 410)
+    summary = _summary(hit[0])
+    graph = summary["graph"]
+    open_app = (f'<a class=btn href="intent://{request.url.netloc}/r/{html.escape(token)}'
+                f'#Intent;scheme={request.url.scheme};package=app.andaaz;end">Open in Andaaz</a>')
+    if summary["status"] != "ready" or graph is None:
+        return _page("Still being written", "<h1>Still being written</h1>"
+                     "<p class=sub>This recipe isn't ready yet. Check back soon.</p>" + open_app)
+    meta = graph["meta"]
+    esc = html.escape
+    photo = f'<img src="{esc(summary["final_photo"])}" alt="">' if summary.get("final_photo") else ""
+    items = "".join(
+        f"<li><b>{esc(fmt_quantity(_quantity(i)))}</b> {esc(i['name'])}{' (optional)' if i.get('optional') else ''}</li>"
+        for i in graph["ingredients"])
+    steps = "".join(f"<li>{esc(s['instruction'])}</li>" for s in graph["steps"])
+    body = (f"{photo}<h1>{esc(meta['title'])}</h1><p class=sub>For {meta['servings_base']:g} people · "
+            f"{len(graph['steps'])} steps · a family recipe on Andaaz</p>{open_app}"
+            f"<h2>Ingredients</h2><ul>{items}</ul><h2>Steps</h2><ol>{steps}</ol>")
+    return _page(meta["title"], body)
+
+
+def _quantity(ingredient: dict[str, Any]) -> Any:
+    from andaaz_common.models import Quantity
+
+    return Quantity.model_validate(ingredient["quantity"])
 
 
 @app.delete("/recipes/{recipe_id}/shared_with/{member}")

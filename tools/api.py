@@ -102,7 +102,8 @@ def _user(request: Request) -> str | None:
 def _can_view(record: dict[str, Any], sub: str | None) -> bool:
     # Recipes saved before owners were checked (no created_by) stay visible to everyone signed in.
     owner = record.get("created_by")
-    return sub is None or not owner or owner == sub or sub in (record.get("shared_with") or [])
+    # sample: true marks a starter recipe every account sees (read-only), so no one starts with an empty list.
+    return sub is None or not owner or owner == sub or bool(record.get("sample")) or sub in (record.get("shared_with") or [])
 
 
 def _viewable(request: Request, capture_id: str) -> dict[str, Any]:

@@ -65,6 +65,17 @@ def test_legacy_recipe_is_visible_but_not_changeable(api):
     assert client.post("/recipes/legacy/answers", headers=as_("alice"), json={"answers": []}).status_code == 403
 
 
+def test_sample_recipe_is_visible_to_everyone_but_only_owner_changes_it(api):
+    record = json.loads((api.DATA / "theirs" / "capture.json").read_text("utf-8"))
+    (api.DATA / "theirs" / "capture.json").write_text(json.dumps({**record, "sample": True}), "utf-8")
+    client = TestClient(api.app)
+    listed = {r["id"]: r["role"] for r in client.get("/recipes", headers=as_("carol")).json()}
+    assert listed == {"theirs": "shared", "legacy": "shared"}
+    assert client.get("/recipes/theirs", headers=as_("carol")).status_code == 200
+    assert client.post("/recipes/theirs/answers", headers=as_("carol"), json={"answers": []}).status_code == 403
+    assert client.post("/recipes/theirs/share", headers=as_("carol")).status_code == 403
+
+
 def test_sign_in_off_keeps_everything_open(api, monkeypatch):
     monkeypatch.setattr(api, "_user", lambda request: None)
     client = TestClient(api.app)

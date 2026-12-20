@@ -169,3 +169,28 @@ def test_no_bedrock_mode_runs_only_the_free_plan_witnesses(tmp_path, monkeypatch
     assert client.get(f"/recipes/{cid}").json()["status"] == "ready"
     assert seen["mock"] is False and seen["offline"] is True and seen["bedrock"] is None
     assert seen["enabled_witnesses"] == {"w0_captions", "w4_saaras", "w7_geometry", "w10_whisper", "w11_gpu_asr"}
+
+
+def test_capture_files_are_copied_to_s3(client, tmp_path, monkeypatch):
+    import tools.api
+    from andaaz_common.config import get_settings
+
+    sent = {}
+
+    class FakeStore:
+        def put_file(self, key, path):
+            sent[key] = path
+
+    monkeypatch.setattr(tools.api, "_storage", FakeStore())
+    monkeypatch.setattr(tools.api, "_mirrored", {})
+    import andaaz_common.config as config
+
+    s3_settings = get_settings().model_copy(update={"storage_backend": "s3"})
+    monkeypatch.setattr(config, "get_settings", lambda: s3_settings)
+    cid = client.post("/captures", json={"capture_id": "s3c"}).json()["capture_id"]
+    client.post(f"/captures/{cid}/final_photo", content=b"\xff\xd8jpeg")
+    tools.api._mirror(cid)
+    assert {"api/s3c/capture.json", "api/s3c/final.jpg"} <= set(sent)
+    sent.clear()
+    tools.api._mirror(cid)
+    assert sent == {}  # unchanged files are not sent again

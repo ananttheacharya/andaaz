@@ -13,6 +13,7 @@ dependencies = [
     "andaaz-eval",
     "typer>=0.15.0",
     "rich>=13.9.0",
+    "pyjwt[crypto]>=2.9.0",  # Cognito tokens on the API (tools/api.py)
 ]
 
 [project.scripts]

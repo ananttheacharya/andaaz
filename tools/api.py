@@ -28,6 +28,9 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from tools.auth import install as install_auth
+from tools.auth import verifier_from_env
+
 DATA = Path(os.environ.get("ANDAAZ_API_DIR", ".andaaz_cache/api")).resolve()
 MOCK = os.environ.get("ANDAAZ_API_MOCK", "1") != "0"
 NO_BEDROCK = not MOCK and os.environ.get("ANDAAZ_API_NO_BEDROCK", "0") == "1"
@@ -38,6 +41,23 @@ _lock = threading.Lock()
 _catalog: Any = None
 
 app = FastAPI(title="Andaaz mom API")
+AUTH = verifier_from_env()
+install_auth(app, AUTH)
+
+
+@app.get("/health")
+def health() -> dict[str, Any]:
+    return {"ok": True, "mock": MOCK, "no_bedrock": NO_BEDROCK, "auth": AUTH is not None}
+
+
+@app.get("/me")
+def me(request: Request) -> dict[str, Any]:
+    """Who is signed in (Cognito claims), or ``{"user": null}`` when sign-in is off."""
+    claims = request.state.user or {}
+    if not claims:
+        return {"user": None}
+    return {"user": {"sub": claims.get("sub"), "username": claims.get("cognito:username") or claims.get("username"),
+                     "email": claims.get("email")}}
 
 
 def _dir(capture_id: str) -> Path:
@@ -75,7 +95,7 @@ class NewCapture(BaseModel):
 
 
 @app.post("/captures")
-def create_capture(body: NewCapture) -> dict[str, str]:
+def create_capture(body: NewCapture, request: Request) -> dict[str, str]:
     if body.source_url is not None and urlsplit(body.source_url).scheme not in ("http", "https"):
         raise HTTPException(400, "source_url must be an http(s) link")
     capture_id = body.capture_id or uuid.uuid4().hex
@@ -86,6 +106,9 @@ def create_capture(body: NewCapture) -> dict[str, str]:
         if record.get("status") in ("processing", "ready"):
             return {"capture_id": capture_id}  # retried upload of a capture already started
         record.update(body.model_dump(exclude_none=True), capture_id=capture_id, status="uploading")
+        user = getattr(request.state, "user", None) or {}
+        if user.get("sub"):
+            record.setdefault("created_by", user["sub"])
         _save(capture_id, record)
     return {"capture_id": capture_id}
 
@@ -182,6 +205,40 @@ def _recipe_text(page: str) -> tuple[str | None, str]:
     return (html.unescape(title.group(1)).strip() if title else None), re.sub(r"\s+", " ", html.unescape(body))[:20_000]
 
 
+_mirrored: dict[str, tuple[int, int]] = {}
+_storage: Any = None
+
+
+def _mirror(capture_id: str) -> None:
+    """With ``ANDAAZ_STORAGE_BACKEND=s3``, copy the capture's files to ``api/<id>/`` in the media bucket.
+
+    The local folder stays the working copy (the server reads it); S3 is the durable store. Files are
+    re-sent only when their size or mtime changed. Failures are logged, never raised.
+    """
+    global _storage
+    from andaaz_common.config import get_settings
+
+    settings = get_settings()
+    if settings.storage_backend != "s3":
+        return
+    try:
+        if _storage is None:
+            from andaaz_common.storage import make_storage
+
+            _storage = make_storage(settings)
+        folder = _dir(capture_id)
+        for path in sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix not in (".part", ".tmp")):
+            stat = path.stat()
+            key = f"api/{capture_id}/{path.relative_to(folder).as_posix()}"
+            if _mirrored.get(key) != (stat.st_size, stat.st_mtime_ns):
+                _storage.put_file(key, path)
+                _mirrored[key] = (stat.st_size, stat.st_mtime_ns)
+    except Exception as err:
+        import logging
+
+        logging.getLogger(__name__).warning("S3 copy of %s failed: %s", capture_id, err)
+
+
 def _run(capture_id: str) -> None:
     global _catalog
     from andaaz_catalog import CatalogStore
@@ -213,6 +270,7 @@ def _run(capture_id: str) -> None:
         record.update(status="failed", error=repr(err))
     with _lock:
         _save(capture_id, record)
+    _mirror(capture_id)
 
 
 @app.post("/captures/{capture_id}/start")
@@ -322,6 +380,7 @@ def voice(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
     lines = v.recipe_lines(RecipeGraph.model_validate(graph))
     factory = (lambda: v.polly_client(settings.polly_region, settings.aws_profile)) if settings.enable_polly else None
     names = v.render(lines, _dir(recipe_id) / "voice", factory)
+    _mirror(recipe_id)
     return {
         "voice": v.VOICE,
         "lines": [

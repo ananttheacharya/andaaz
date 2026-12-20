@@ -26,4 +26,15 @@ interface AndaazRepository {
     suspend fun reportProblem(recipeId: String, transcript: String)
     /** Polly (Kajal) audio for the recipe's lines: "step:<id>" / "question:<id>" -> mp3 URL. Empty when voice is off or offline. */
     suspend fun voiceLines(id: String, servings: Int?): Map<String, String> = emptyMap()
+    /** The recipe's share link (owner only); null when offline or not allowed. docs/share-links.md */
+    suspend fun share(id: String): String? = null
+    /** Join a recipe someone shared, from the token in its /r/<token> link. */
+    suspend fun accept(token: String): AcceptResult = AcceptResult.Offline
+}
+
+sealed interface AcceptResult {
+    data class Opened(val recipeId: String) : AcceptResult
+    data object TurnedOff : AcceptResult // 410: the owner stopped sharing
+    data object NotFound : AcceptResult  // 404: no such link
+    data object Offline : AcceptResult   // network or server trouble: try again later
 }

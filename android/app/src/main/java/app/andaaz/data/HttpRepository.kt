@@ -89,6 +89,24 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
     // shortcut: no API for "something is wrong" yet; it needs an open question to patch.
     override suspend fun reportProblem(recipeId: String, transcript: String) = Unit
 
+    override suspend fun share(id: String): String? = try {
+        withContext(Dispatchers.IO) { JSONObject(call("POST", "/recipes/$id/share", "{}")).getString("url") }
+    } catch (e: IOException) {
+        Log.w(TAG, "share of $id failed", e)
+        null
+    }
+
+    override suspend fun accept(token: String): AcceptResult = try {
+        val id = withContext(Dispatchers.IO) { JSONObject(call("POST", "/shares/$token/accept", "{}")).getString("id") }
+        sync() // the recipe now belongs in this person's list
+        AcceptResult.Opened(id)
+    } catch (e: HttpStatusException) {
+        when (e.code) { 410 -> AcceptResult.TurnedOff; 404 -> AcceptResult.NotFound; else -> AcceptResult.Offline }
+    } catch (e: IOException) {
+        Log.w(TAG, "accept failed", e)
+        AcceptResult.Offline
+    }
+
     private suspend fun sync() = syncLock.withLock {
         pending.listFiles { f -> f.extension == "json" }?.forEach { upload(it) }
         try {
@@ -149,7 +167,7 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
                 conn.outputStream.use { out -> if (file != null) file.inputStream().use { it.copyTo(out) } else out.write(json!!.toByteArray()) }
             }
             if (conn.responseCode == 401) auth?.signOut() // back to the sign-in screen; pending uploads wait
-            if (conn.responseCode !in 200..299) throw IOException("$method $path -> HTTP ${conn.responseCode}")
+            if (conn.responseCode !in 200..299) throw HttpStatusException(conn.responseCode, "$method $path -> HTTP ${conn.responseCode}")
             return conn.inputStream.bufferedReader().use { it.readText() }
         } finally {
             conn.disconnect()
@@ -185,6 +203,7 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
             status = if (questions.isEmpty()) RecipeStatus.Ready else RecipeStatus.NeedsAnswers,
             openQuestions = questions,
             video = videoUrl,
+            role = optString("role", "owner"),
         )
     }
 
@@ -317,3 +336,6 @@ internal fun kitchenAmount(value: Double, unit: String): String {
     }
     return "${if (value < 10) "%.1f".format(java.util.Locale.ROOT, value).removeSuffix(".0") else Math.round(value)} $unit"
 }
+
+/** A non-2xx reply; [code] lets callers tell "turned off" (410) from "not found" (404). */
+class HttpStatusException(val code: Int, message: String) : IOException(message)

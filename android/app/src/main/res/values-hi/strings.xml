@@ -117,4 +117,9 @@
     <string name="moms_clip_failed">माँ का वीडियो नहीं चल पाया</string>
     <string name="replay">फिर से चलाएँ</string>
     <string name="close">बंद करें</string>
+    <string name="share_recipe">रेसिपी भेजें</string>
+    <string name="share_making">लिंक बन रहा है…</string>
+    <string name="share_failed">भेजने के लिए इंटरनेट चालू करें</string>
+    <string name="share_text">%1$s, Andaaz पर परिवार की रेसिपी: %2$s</string>
+    <string name="shared_by_family">परिवार ने भेजी</string>
 </resources>

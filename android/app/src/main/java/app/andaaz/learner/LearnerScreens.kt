@@ -22,6 +22,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.runtime.rememberCoroutineScope
+import android.content.Intent
+import android.widget.Toast
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
@@ -215,6 +220,7 @@ fun ClassicRecipeScreen(base: Recipe, repository: AndaazRepository, onCook: (Rec
                         Stat(stringResource(R.string.stat_steps), "${recipe.steps.size}", Modifier.weight(1f))
                         Stat(stringResource(R.string.stat_ingredients), "${recipe.ingredients.size}", Modifier.weight(1f))
                     }
+                    ShareRow(base, repository) // base: the list's copy carries the role; scaled copies don't
                     if (recipe.video != null) {
                         // Her own recording, kept beside the recipe: the whole video, or just her voice.
                         Eyebrow(stringResource(R.string.moms_recording), Modifier.padding(top = 20.dp, bottom = 8.dp), color = AndaazColors.Sub)
@@ -444,3 +450,33 @@ private fun SectionTitle(text: String) {
 /** "~20 s", "~4 min". */
 internal fun approx(seconds: Double): String =
     if (seconds < 60) "~${(Math.round(seconds / 5.0) * 5).coerceAtLeast(5)} s" else "~${Math.round(seconds / 60.0)} min"
+
+/** Owner: a Share button that sends the recipe's link. Someone it was shared with: a quiet label instead. */
+@Composable
+private fun ShareRow(recipe: Recipe, repository: AndaazRepository) {
+    if (recipe.role == "shared") {
+        Eyebrow(stringResource(R.string.shared_by_family), Modifier.padding(top = 16.dp), color = AndaazColors.Sub)
+        return
+    }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    val failed = stringResource(R.string.share_failed)
+    val title = recipe.titleNative ?: recipe.title
+    Pill(stringResource(if (busy) R.string.share_making else R.string.share_recipe), onClick = {
+        if (!busy) {
+            busy = true
+            scope.launch {
+                val url = repository.share(recipe.id)
+                busy = false
+                if (url == null) {
+                    Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
+                } else {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_text, title, url))
+                    context.startActivity(Intent.createChooser(send, null))
+                }
+            }
+        }
+    }, modifier = Modifier.padding(top = 16.dp).fillMaxWidth(), icon = Icons.Filled.Share, filled = false, height = 48.dp)
+}

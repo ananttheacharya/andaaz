@@ -412,7 +412,14 @@ def recipes(request: Request) -> list[dict[str, Any]]:
     sub = _user(request)
     folders = sorted((p for p in DATA.iterdir() if (p / "capture.json").exists()),
                      key=lambda p: p.stat().st_mtime, reverse=True)
-    return [_summary(p.name) for p in folders if _can_view(_record(p.name), sub)]
+    out = []
+    for p in folders:
+        record = _record(p.name)
+        if _can_view(record, sub):
+            # "shared": someone else's recipe you can cook but not change; the app hides owner-only actions.
+            role = "shared" if sub is not None and record.get("created_by") != sub else "owner"
+            out.append({**_summary(p.name), "role": role})
+    return out
 
 
 @app.get("/recipes/{recipe_id}")

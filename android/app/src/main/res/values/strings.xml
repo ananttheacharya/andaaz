@@ -203,4 +203,9 @@
     <string name="moms_clip_failed">Couldn\'t play mom\'s clip</string>
     <string name="replay">Replay</string>
     <string name="close">Close</string>
+    <string name="share_recipe">Share recipe</string>
+    <string name="share_making">Making the link…</string>
+    <string name="share_failed">Connect to the internet to share</string>
+    <string name="share_text">%1$s, a family recipe on Andaaz: %2$s</string>
+    <string name="shared_by_family">Shared by family</string>
 </resources>

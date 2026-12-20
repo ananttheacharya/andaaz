@@ -91,6 +91,9 @@ def test_accept_adds_you_once_and_owner_is_unchanged(api):
     client.post(f"/shares/{token}/accept", headers=as_("alice"))
     record = json.loads((api.DATA / "mine" / "capture.json").read_text("utf-8"))
     assert record["shared_with"] == ["carol"]
+    roles = {r["id"]: r["role"] for r in client.get("/recipes", headers=as_("carol")).json()}
+    assert roles["mine"] == "shared" and roles["legacy"] == "shared"
+    assert {r["id"]: r["role"] for r in client.get("/recipes", headers=as_("alice")).json()}["mine"] == "owner"
     assert "mine" in {r["id"] for r in client.get("/recipes", headers=as_("carol")).json()}
     assert client.get("/recipes/mine/voice", headers=as_("carol")).status_code != 404
     assert client.post("/recipes/mine/answers", headers=as_("carol"), json={"answers": []}).status_code == 403

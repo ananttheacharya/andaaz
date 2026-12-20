@@ -160,3 +160,8 @@ Estimated 1.5–2 hours, excluding section 9.
   - Password rule: at least 8 characters with a number (no upper, lower or symbol needed). The app's sign-up screen shows this rule.
   - App client `andaaz-android` has no secret and allows `USER_PASSWORD_AUTH`, so the app can call `SignUp`, `ConfirmSignUp` and `ResendConfirmationCode` directly, like `InitiateAuth` today.
   - `ANDAAZ_PUBLIC_BASE` is **not** added to the template: the server's own address (the request's Host, `http://<EIP>:8000`) is already what the link should be, and the env file is written only at first boot. Set it by hand only when CloudFront (section 9) is added.
+- **Step 5 done:** server `GET /recipes` items carry `role` (`owner` / `shared`; tested). App: `Recipe.role`, `AndaazRepository.share()` / `accept()` returning `AcceptResult` (Opened, TurnedOff 410, NotFound 404, Offline), `HttpStatusException(code)` so the app can tell those apart, and the **Share recipe** button. Decisions:
+  - The Share button sits on the **recipe view** (`ClassicRecipeScreen`, the one with Watch / Listen and servings), not on Mom's own screens: docs/mom-ux.md keeps Mom to recording and talking, and anyone in the family who owns the recipe reaches this view from "Cook a recipe instead".
+  - The role comes from the list's copy of the recipe: scaled copies (`/recipes/{id}?servings=`) don't carry it, so using them would wrongly show Share to a non-owner.
+  - **No "Stop sharing" button yet:** the API (`DELETE /recipes/{id}/share`) exists and is tested; the button is left for a follow-up to keep the recipe view uncluttered.
+  - Share text: "<dish>, a family recipe on Andaaz: <link>" (en + hi).

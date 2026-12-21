@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                         val signedIn by auth.signedIn.collectAsState()
-                        if (signedIn) AndaazApp(repository, intent, linkToken) else SignInScreen(auth)
+                        if (signedIn) AndaazApp(repository, intent, linkToken, auth) else SignInScreen(auth)
                     }
                 }
             }
@@ -120,7 +120,7 @@ private object Routes {
 
 /** One app, two sides: mom records, the learner cooks. The phone remembers its side; a share always means recording. */
 @Composable
-fun AndaazApp(repository: AndaazRepository, shared: Intent?, linkToken: MutableState<String?> = mutableStateOf(null)) {
+fun AndaazApp(repository: AndaazRepository, shared: Intent?, linkToken: MutableState<String?> = mutableStateOf(null), auth: Auth? = null) {
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
     var side by remember { mutableStateOf(if (shared?.action == Intent.ACTION_SEND) Prefs.RECORD else prefs.side) }
@@ -147,11 +147,19 @@ fun AndaazApp(repository: AndaazRepository, shared: Intent?, linkToken: MutableS
         }
     }
     var profile by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { app.andaaz.ui.screens.AccountPhoto.use(context, app.andaaz.data.claim(auth?.storedToken(), "sub")) }
+    if (profile && auth != null) {
+        app.andaaz.ui.screens.ProfileScreen(auth, onSignOut = {
+            profile = false; app.andaaz.ui.screens.AccountPhoto.file = null; repository.signOut()
+        }, onClose = { profile = false })
+        return
+    }
     when (side) {
         null -> WelcomeScreen(::pick)
         Prefs.COOK -> CookApp(repository, onSwitch = { pick(Prefs.RECORD) }, openRecipe = openRecipe, onOpened = { openRecipe = null }, onProfile = { profile = true })
         else -> MomApp(repository, shared, onSwitch = { pick(Prefs.COOK) }, onProfile = { profile = true })
     }
+    // Sign-in off (local development): the small dialog is enough.
     if (profile) app.andaaz.ui.components.ProfileDialog(repository.account(), repository.signedIn(), onSignOut = { profile = false; repository.signOut() }, onDismiss = { profile = false })
 }
 

@@ -149,4 +149,27 @@
     <string name="sign_out">साइन आउट</string>
     <string name="profile_close">बंद करें</string>
     <string name="no_steps_yet">इस रेसिपी में अभी कोई स्टेप नहीं है, इसलिए लाइव नहीं बन सकती।</string>
+    <string name="profile_screen_title">आपकी प्रोफ़ाइल</string>
+    <string name="profile_name">पूरा नाम</string>
+    <string name="profile_email_note">साइन-इन ईमेल। इसे यहाँ नहीं बदला जा सकता।</string>
+    <string name="profile_phone">फ़ोन (वैकल्पिक)</string>
+    <string name="profile_phone_hint">देश कोड के साथ, जैसे +91 98765 43210</string>
+    <string name="profile_save">बदलाव सहेजें</string>
+    <string name="profile_saved">सहेज लिया।</string>
+    <string name="profile_take_photo">फ़ोटो लें</string>
+    <string name="profile_choose_photo">गैलरी से</string>
+    <string name="profile_remove_photo">फ़ोटो हटाएँ</string>
+    <string name="profile_photo_note">आपकी फ़ोटो इसी फ़ोन पर रहती है।</string>
+    <string name="profile_password">पासवर्ड बदलें</string>
+    <string name="profile_current_password">मौजूदा पासवर्ड</string>
+    <string name="profile_new_password">नया पासवर्ड</string>
+    <string name="profile_password_changed">पासवर्ड बदल गया।</string>
+    <string name="profile_err_phone">यह फ़ोन नंबर सही नहीं लगता। + और देश कोड से शुरू करें।</string>
+    <string name="profile_err_current">मौजूदा पासवर्ड गलत है।</string>
+    <string name="profile_err_name">अपना नाम लिखें।</string>
+    <string name="forgot_link">पासवर्ड भूल गए?</string>
+    <string name="forgot_sub">अपना पासवर्ड नया करें।</string>
+    <string name="forgot_go">कोड भेजें</string>
+    <string name="reset_go">नया पासवर्ड सेट करें</string>
+    <string name="reset_title">%1$s पर भेजा गया कोड और नया पासवर्ड डालें।</string>
 </resources>

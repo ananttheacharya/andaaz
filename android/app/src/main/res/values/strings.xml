@@ -235,4 +235,27 @@
     <string name="sign_out">Sign out</string>
     <string name="profile_close">Close</string>
     <string name="no_steps_yet">This recipe has no steps yet, so it can\'t be cooked live.</string>
+    <string name="profile_screen_title">Your profile</string>
+    <string name="profile_name">Full name</string>
+    <string name="profile_email_note">Your sign-in email. It can\'t be changed here.</string>
+    <string name="profile_phone">Phone (optional)</string>
+    <string name="profile_phone_hint">With the country code, like +91 98765 43210</string>
+    <string name="profile_save">Save changes</string>
+    <string name="profile_saved">Saved.</string>
+    <string name="profile_take_photo">Take a photo</string>
+    <string name="profile_choose_photo">From gallery</string>
+    <string name="profile_remove_photo">Remove photo</string>
+    <string name="profile_photo_note">Your photo stays on this phone.</string>
+    <string name="profile_password">Change password</string>
+    <string name="profile_current_password">Current password</string>
+    <string name="profile_new_password">New password</string>
+    <string name="profile_password_changed">Password changed.</string>
+    <string name="profile_err_phone">That phone number doesn\'t look right. Start with + and the country code.</string>
+    <string name="profile_err_current">Your current password is wrong.</string>
+    <string name="profile_err_name">Enter your name.</string>
+    <string name="forgot_link">Forgot password?</string>
+    <string name="forgot_sub">Reset your password.</string>
+    <string name="forgot_go">Send code</string>
+    <string name="reset_go">Set new password</string>
+    <string name="reset_title">Enter the code we emailed to %1$s, then a new password.</string>
 </resources>

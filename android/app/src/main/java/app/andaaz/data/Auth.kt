@@ -45,9 +45,11 @@ class Auth(context: Context, private val clientId: String, private val region: S
     }
 
     /** Blocking. Create an account (any email); Cognito emails a 6-digit code. Null, "offline" or the Cognito error type. */
-    fun signUp(email: String, password: String): String? = attempt {
+    fun signUp(email: String, password: String, name: String = ""): String? = attempt {
+        val attrs = org.json.JSONArray().put(JSONObject().put("Name", "email").put("Value", email.trim()))
+        if (name.isNotBlank()) attrs.put(JSONObject().put("Name", "name").put("Value", name.trim()))
         cognito("SignUp", JSONObject().put("ClientId", clientId).put("Username", email.trim()).put("Password", password)
-            .put("UserAttributes", org.json.JSONArray().put(JSONObject().put("Name", "email").put("Value", email.trim()))))
+            .put("UserAttributes", attrs))
     }
 
     /** Blocking. Confirm the account with the emailed code, then sign in. */
@@ -86,6 +88,52 @@ class Auth(context: Context, private val clientId: String, private val region: S
 
     override fun storedToken(): String? = sp.getString(ID, null)
 
+    /** Blocking. A current access token (for the account's own Cognito calls), refreshed when needed. */
+    @Synchronized
+    private fun accessToken(force: Boolean = false): String? {
+        val token = sp.getString(ACCESS, null)
+        if (!force && token != null && System.currentTimeMillis() < sp.getLong(EXPIRES, 0) - 300_000) return token
+        val refresh = sp.getString(REFRESH, null) ?: return null
+        save(initiate("REFRESH_TOKEN_AUTH", JSONObject().put("REFRESH_TOKEN", refresh)))
+        return sp.getString(ACCESS, null)
+    }
+
+    /** Blocking. The account's name, email and phone from Cognito; null when offline or signed out. */
+    fun profile(): Profile? = try {
+        val user = cognito("GetUser", JSONObject().put("AccessToken", accessToken() ?: return null))
+        val attrs = user.getJSONArray("UserAttributes")
+        val map = (0 until attrs.length()).associate { attrs.getJSONObject(it).let { a -> a.getString("Name") to a.optString("Value") } }
+        Profile(map["name"].orEmpty(), map["email"].orEmpty(), map["phone_number"].orEmpty())
+    } catch (e: Exception) { // offline or a refused token: the screen shows what the stored token says
+        null
+    }
+
+    /** Blocking. Save the full name and phone (E.164, "" removes it). Null on success, else the error type or "offline". */
+    fun updateProfile(name: String, phone: String): String? = attempt {
+        val token = accessToken() ?: throw CognitoError("NotAuthorizedException")
+        val attrs = org.json.JSONArray().put(JSONObject().put("Name", "name").put("Value", name.trim()))
+        if (phone.isNotBlank()) attrs.put(JSONObject().put("Name", "phone_number").put("Value", phone))
+        cognito("UpdateUserAttributes", JSONObject().put("AccessToken", token).put("UserAttributes", attrs))
+        if (phone.isBlank()) cognito("DeleteUserAttributes", JSONObject().put("AccessToken", token)
+            .put("UserAttributeNames", org.json.JSONArray().put("phone_number")))
+        accessToken(force = true) // a fresh ID token carries the new name
+    }
+
+    /** Blocking. Change the password; null on success. */
+    fun changePassword(old: String, new: String): String? = attempt {
+        cognito("ChangePassword", JSONObject().put("AccessToken", accessToken() ?: throw CognitoError("NotAuthorizedException"))
+            .put("PreviousPassword", old).put("ProposedPassword", new))
+    }
+
+    /** Blocking. Email a code to reset a forgotten password. */
+    fun forgotPassword(email: String): String? =
+        attempt { cognito("ForgotPassword", JSONObject().put("ClientId", clientId).put("Username", email.trim())) }
+
+    /** Blocking. Set the new password with the emailed code, then sign in with it. */
+    fun resetPassword(email: String, code: String, password: String): String? =
+        attempt { cognito("ConfirmForgotPassword", JSONObject().put("ClientId", clientId).put("Username", email.trim())
+            .put("ConfirmationCode", code.trim()).put("Password", password)) } ?: signIn(email, password)
+
     /** Back to the sign-in screen (the button, a 401, or a refresh token that no longer works). */
     override fun signOut() {
         sp.edit().clear().apply()
@@ -98,6 +146,7 @@ class Auth(context: Context, private val clientId: String, private val region: S
         val r = result.optJSONObject("AuthenticationResult") ?: throw CognitoError(result.optString("ChallengeName", "challenge"))
         sp.edit()
             .putString(ID, r.getString("IdToken"))
+            .putString(ACCESS, r.optString("AccessToken").takeIf { it.isNotEmpty() })
             .putLong(EXPIRES, System.currentTimeMillis() + r.getLong("ExpiresIn") * 1000)
             // A refresh doesn't return a new refresh token: keep the old one.
             .apply { if (r.has("RefreshToken")) putString(REFRESH, r.getString("RefreshToken")) }
@@ -132,10 +181,14 @@ class Auth(context: Context, private val clientId: String, private val region: S
 
     private companion object {
         const val ID = "id_token"
+        const val ACCESS = "access_token"
         const val REFRESH = "refresh_token"
         const val EXPIRES = "expires_at"
     }
 }
+
+/** The account as Cognito holds it: what the profile screen edits. */
+data class Profile(val name: String, val email: String, val phone: String)
 
 /**
  * One claim ("email", "sub") of a Cognito ID token (a JWT), read without checking the signature. Only for

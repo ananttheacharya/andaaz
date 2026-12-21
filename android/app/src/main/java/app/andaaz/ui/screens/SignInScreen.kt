@@ -53,6 +53,7 @@ fun SignInScreen(auth: Auth) {
     var error by remember { mutableStateOf<String?>(null) }
     var mode by remember { mutableStateOf(Mode.SignIn) }
     var code by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current
     val wrong = stringResource(R.string.signin_wrong)
     val offline = stringResource(R.string.signin_offline)
@@ -61,20 +62,29 @@ fun SignInScreen(auth: Auth) {
         focusedBorderColor = AndaazColors.Accent, unfocusedBorderColor = AndaazColors.Sub,
         focusedLabelColor = AndaazColors.Accent, unfocusedLabelColor = AndaazColors.Sub, cursorColor = AndaazColors.Accent,
     )
+    fun ready() = email.isNotBlank() && when (mode) {
+        Mode.Forgot -> true
+        Mode.Code -> password.isNotBlank() && code.length == 6
+        Mode.Reset -> password.isNotBlank() && code.length == 6
+        else -> password.isNotBlank()
+    }
     fun submit() {
-        if (busy || email.isBlank() || password.isBlank() || (mode == Mode.Code && code.isBlank())) return
+        if (busy || !ready()) return
         busy = true; error = null
         scope.launch {
             val reason = withContext(Dispatchers.IO) {
                 when (mode) {
                     Mode.SignIn -> auth.signIn(email, password)
-                    Mode.SignUp -> auth.signUp(email, password)
+                    Mode.SignUp -> auth.signUp(email, password, name)
                     Mode.Code -> auth.confirm(email, code, password)
+                    Mode.Forgot -> auth.forgotPassword(email)
+                    Mode.Reset -> auth.resetPassword(email, code, password) // signs in with the new password
                 }
             }
             busy = false
             when {
                 reason == null && mode == Mode.SignUp -> mode = Mode.Code // signed in comes after the code
+                reason == null && mode == Mode.Forgot -> { mode = Mode.Reset; password = ""; code = "" }
                 reason == "UserNotConfirmedException" -> { // made an account earlier, never entered the code
                     mode = Mode.Code
                     withContext(Dispatchers.IO) { auth.resendCode(email) }
@@ -90,36 +100,51 @@ fun SignInScreen(auth: Auth) {
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Logo()
         HeroArt(Modifier.fillMaxWidth().height(180.dp))
-        val heading = when (mode) { Mode.SignIn -> R.string.signin_sub; Mode.SignUp -> R.string.signup_sub; Mode.Code -> R.string.code_sub }
+        val heading = when (mode) {
+            Mode.SignIn -> R.string.signin_sub; Mode.SignUp -> R.string.signup_sub; Mode.Code -> R.string.code_sub
+            Mode.Forgot, Mode.Reset -> R.string.forgot_sub
+        }
         Text(stringResource(heading), color = AndaazColors.Text,
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold))
         Spacer(Modifier.height(4.dp))
         OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
             label = { Text(stringResource(R.string.signin_email)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next))
-        if (mode == Mode.Code) {
-            Text(stringResource(R.string.code_title, email.trim()), color = AndaazColors.Sub, style = MaterialTheme.typography.bodyLarge)
+        if (mode == Mode.SignUp) OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
+            label = { Text(stringResource(R.string.profile_name)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next))
+        if (mode == Mode.Code || mode == Mode.Reset) {
+            Text(stringResource(if (mode == Mode.Reset) R.string.reset_title else R.string.code_title, email.trim()),
+                color = AndaazColors.Sub, style = MaterialTheme.typography.bodyLarge)
             OutlinedTextField(code, { code = it.filter(Char::isDigit).take(6) }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
                 label = { Text(stringResource(R.string.code_label)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { submit() }))
-        } else OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
-            label = { Text(stringResource(R.string.signin_password)) },
+        }
+        if (mode != Mode.Code && mode != Mode.Forgot) OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
+            label = { Text(stringResource(if (mode == Mode.Reset) R.string.profile_new_password else R.string.signin_password)) },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { submit() }))
-        if (mode == Mode.SignUp) Text(stringResource(R.string.signup_rule), color = AndaazColors.Sub, style = MaterialTheme.typography.bodyMedium)
+        if (mode == Mode.SignUp || mode == Mode.Reset) Text(stringResource(R.string.signup_rule), color = AndaazColors.Sub, style = MaterialTheme.typography.bodyMedium)
         error?.let { Text(it, color = AndaazColors.Rec, style = MaterialTheme.typography.bodyLarge) }
         Spacer(Modifier.height(4.dp))
-        val go = when (mode) { Mode.SignIn -> R.string.signin_go; Mode.SignUp -> R.string.signup_go; Mode.Code -> R.string.code_go }
-        BigButton(stringResource(go), ::submit,
-            enabled = !busy && email.isNotBlank() && password.isNotBlank() && (mode != Mode.Code || code.length == 6))
-        val other = when (mode) { Mode.SignIn -> R.string.signup_link; Mode.SignUp -> R.string.signin_link; Mode.Code -> R.string.code_resend }
+        val go = when (mode) {
+            Mode.SignIn -> R.string.signin_go; Mode.SignUp -> R.string.signup_go; Mode.Code -> R.string.code_go
+            Mode.Forgot -> R.string.forgot_go; Mode.Reset -> R.string.reset_go
+        }
+        BigButton(stringResource(go), ::submit, enabled = !busy && ready())
+        if (mode == Mode.SignIn) androidx.compose.material3.TextButton(onClick = { error = null; mode = Mode.Forgot }, enabled = !busy,
+            modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.forgot_link), color = AndaazColors.Sub) }
+        val other = when (mode) {
+            Mode.SignIn -> R.string.signup_link; Mode.SignUp -> R.string.signin_link; Mode.Code -> R.string.code_resend
+            Mode.Forgot, Mode.Reset -> R.string.signin_link
+        }
         androidx.compose.material3.TextButton(onClick = {
             error = null
             when (mode) {
                 Mode.SignIn -> mode = Mode.SignUp
-                Mode.SignUp -> mode = Mode.SignIn
+                Mode.SignUp, Mode.Forgot, Mode.Reset -> mode = Mode.SignIn
                 Mode.Code -> scope.launch {
                     val r = withContext(Dispatchers.IO) { auth.resendCode(email) }
                     error = if (r == null) context.getString(R.string.code_sent) else authError(r)?.let { context.getString(it) } ?: offline
@@ -129,7 +154,7 @@ fun SignInScreen(auth: Auth) {
     }
 }
 
-private enum class Mode { SignIn, SignUp, Code }
+private enum class Mode { SignIn, SignUp, Code, Forgot, Reset }
 
 /** A clear message for a Cognito error type during sign-in or sign-up; null = use the generic one. */
 fun authError(type: String): Int? = when (type) {

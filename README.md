@@ -49,7 +49,9 @@ The app talks to the team's server on AWS in Sydney, so it needs the internet. T
 
 **Mom's side.** Mom props the phone up and cooks as she always does, talking as she goes, or pastes a YouTube, Instagram or recipe-website link. She never sees ml or grams. When the recording is processed she gets at most three short questions about anything unclear ("Was that a small teaspoon or a big tablespoon?"), and answers by voice.
 
-**Sharing.** Recipes are private to the account that made them. The owner can share a recipe as a link (WhatsApp or any app); whoever opens it can create an account and cook the same recipe, but not change it.
+**Sharing.** Recipes are private to the account that made them. **Share recipe** opens a sheet with WhatsApp, Copy link and More apps (and Stop sharing); whoever opens the link can create an account and cook the same recipe, but not change it.
+
+<p align="center"><img src="docs/screens/readme/10-share-sheet.png" alt="The share sheet: WhatsApp, Copy link, More apps, Stop sharing" width="260"> <img src="docs/screens/readme/09-profile.png" alt="Your profile: photo, full name, phone, password, sign out" width="260"></p>
 
 **The learner's side.**
 - **The recipe:** the ingredient list with amounts in kitchen units, scaled to any number of people (spices scale more gently than flour), steps with times and heat, and Mom's own recording to **watch** or just **listen** to.

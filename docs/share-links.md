@@ -222,3 +222,12 @@ Also on this branch, Android only (not a server change): sign-out and account sw
 - **One corrupt `capture.json`** (`5edd488`): `GET /recipes` skips and logs it. The share index is built whole before it is kept, so it can't be left half-built.
 - **Checked live:** `/health` ok with `auth: true`, and `/recipes` and `/captures` without a token give 401. Parth's phone, signed in, loaded its list from the server after a cold start.
 - **Rollback:** previous package `deploy/andaaz-prev-20261221-p0fix.tgz`. Copy it to `deploy/andaaz.tgz` and run `andaaz-update`. Backups `app-20261221-p0fix.tgz` and `data-json-20261221-p0fix.tgz` in `/opt/andaaz/backup/`. No data format changed.
+
+### Second bug-fix deploy (21 Dec 2026, ~09:01 IST, code at `8381904`)
+
+- **"X ke baad Y" order** (`3577ff8`): Hindi "ke baad" and Marathi "nantar" keep the spoken order. Only English "X after Y" is reversed.
+- **Finalize keeps every answer** (`c2dd4b3`): an answer during a run makes it run again. An answer after finalize corrects `graph.rules.json`, and Nova rebuilds from it, so `again=true` keeps it too.
+- **Failed run** (`8418fd1`): rereads the record under the lock and sets only status and error, so shares and members added during the run stay.
+- Android only (not on the server): keep the screen on in Get Ready and live cooking, and no live mode for a recipe with no steps (`8381904`).
+- **Checked live:** `/health` ok with `auth: true`, `/recipes` without a token gives 401, an unknown share link gives 404, and the service log has no errors since the deploy. Full suite: 884 passed, 2 skipped.
+- **Rollback:** `deploy/andaaz-prev-20261221-p0b.tgz` to `deploy/andaaz.tgz`, then `andaaz-update`. Backups `app-20261221-p0b.tgz` and `data-json-20261221-p0b.tgz` in `/opt/andaaz/backup/`.

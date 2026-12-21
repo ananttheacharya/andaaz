@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import json
 import logging
 import math
@@ -39,6 +40,7 @@ GEMINI_API_VERSION = os.environ.get("ANDAAZ_GEMINI_API_VERSION", "v1beta")
 # "off" where Nova 2 Sonic can't be reached (it isn't offered in ap-southeast-2 and has no cross-region profile):
 # sessions go straight to Gemini instead of waiting for Nova to time out first.
 NOVA_SONIC_OFF = os.environ.get("ANDAAZ_NOVA_SONIC", "on") == "off"
+PREFER_WAIT_S = 1.5  # once one engine is up, how long a preferred one still connecting may take
 NOVA_RENEW_S = 7.5 * 60  # Nova Sonic closes a connection at 8 minutes; renew before that
 # A refused stream (no IAM access) makes the SDK hang instead of raising, so opening waits for the service's
 # initial response and gives up after this long.
@@ -593,21 +595,51 @@ class Companion:
         self.session: VoiceSession | None = None
         self.failures: list[str] = []
 
-    async def start(self) -> VoiceSession:
-        for name in self.order:
-            session = self.factories[name]()
-            voice = self.voice if name == self.order[0] else None
-            cfg = VoiceConfig(system_prompt=system_prompt(self.graph, self.step, self.lang, voice), lang=self.lang,
-                              voice=voice)
-            try:
-                await session.start(cfg)
-            except VoiceUnavailable as err:
-                self.failures.append(f"{name}: {err}")
-                log.warning("voice engine %s unavailable: %s", name, err)
-                continue
-            self.session = session
+    async def _try(self, name: str) -> VoiceSession | None:
+        session = self.factories[name]()
+        voice = self.voice if name == self.order[0] else None
+        cfg = VoiceConfig(system_prompt=system_prompt(self.graph, self.step, self.lang, voice), lang=self.lang, voice=voice)
+        try:
+            await session.start(cfg)
             return session
-        raise VoiceUnavailable("; ".join(self.failures) or "no voice engine")
+        except VoiceUnavailable as err:
+            self.failures.append(f"{name}: {err}")
+            log.warning("voice engine %s unavailable: %s", name, err)
+            return None
+
+    async def start(self) -> VoiceSession:
+        """Every engine at once (Nova 2 Sonic and Gemini Live): the first in ``order`` that opens wins. Once one is
+        up, a preferred engine still connecting gets PREFER_WAIT_S more, so a Nova that can't answer (8 s timeout)
+        never delays Gemini. None up: VoiceUnavailable, and the phone speaks on its own."""
+        tasks = {name: asyncio.ensure_future(self._try(name)) for name in self.order}
+        opened: dict[str, VoiceSession] = {}
+        pending = set(tasks.values())
+        deadline: float | None = None
+        loop = asyncio.get_running_loop()
+        while pending:
+            timeout = None if deadline is None else max(0.0, deadline - loop.time())
+            done, pending = await asyncio.wait(pending, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
+            if not done:
+                break  # grace over
+            for name, task in tasks.items():
+                if task in done and task.result() is not None:
+                    opened[name] = task.result()
+            best = next((n for n in self.order if n in opened), None)
+            if best is not None and all(tasks[n].done() for n in self.order[: self.order.index(best)]):
+                break  # nothing preferred is still trying
+            if opened and deadline is None:
+                deadline = loop.time() + PREFER_WAIT_S
+        for task in pending:
+            task.cancel()
+        best = next((n for n in self.order if n in opened), None)
+        for name, session in opened.items():
+            if name != best:
+                with contextlib.suppress(Exception):
+                    await session.close()
+        if best is None:
+            raise VoiceUnavailable("; ".join(self.failures) or "no voice engine")
+        self.session = opened[best]
+        return self.session
 
     async def move_to(self, step: int) -> None:
         """The phone changed step (button or on-device command): re-ground the engine."""

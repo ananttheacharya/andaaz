@@ -73,7 +73,7 @@ Everything runs in AWS **ap-southeast-2 (Sydney)**. The CloudFormation template 
                                                                         └─ Amazon Polly (Kajal): steps and questions read aloud
 ```
 
-\* The cloud voice companion (Nova 2 Sonic or Gemini Live) is not enabled in the Sydney deployment: Nova Sonic isn't offered there and no Gemini key is set. Live mode uses on-device speech instead, and the camera checks run on the phone either way.
+\* The voice companion runs on **Gemini Live** (native audio) from the server. Nova 2 Sonic, the first choice, isn't offered in Sydney and the organisers' AWS policy blocks every other region, so the server skips it. If Gemini can't be reached, live mode falls back to on-device speech. The camera checks run on the phone either way.
 
 Each **witness** reads the same video independently and leaves timestamped evidence. The orchestrator keeps what the witnesses agree on, measures what it can, and turns disagreements into questions for mom. Every model output is checked before it reaches the recipe. Nova's quotes must appear in mom's own words, her amounts always win, and the graph must validate against [`schemas/recipe_graph.schema.json`](schemas/recipe_graph.schema.json). If a check fails, the rule-built recipe stands.
 
@@ -150,7 +150,7 @@ Settings live in `.env` (copy [.env.example](.env.example)); keys never go in gi
 - Without cloud speech, only videos with spoken captions produce a recipe. Offline recipes tend to merge into one step, and a dish the catalog doesn't know is titled "Untitled recipe".
 - Live mode's "that's mom's colour" needs a looser threshold on real footage. The rim finder can lock onto a reflection in close overhead shots.
 - Voice commands still mishear a few phrases ("stop the timer" ends the session). The full list is in `eval/live/voice_commands.tsv`.
-- Nova 2 Sonic (the live voice engine) isn't offered in Sydney and no Gemini key is set on the server, so the cloud voice companion is off and live mode uses on-device speech. Gemini Live works in local runs with a key; it has not been verified on the deployed server.
+- Nova 2 Sonic isn't offered in Sydney, and the hackathon account can't use any other region, so the live voice companion runs on Gemini Live (free tier, so heavy use can hit its rate limit; live mode then falls back to on-device speech).
 - Share links are plain `http://` links, so on Android 12 and newer a tapped link opens the browser page first; tap **Open in Andaaz** there. Verified app links need HTTPS, which is not set up yet.
 - The APK is a debug-signed sideload build (not on the Play Store), so Android shows an "unknown app" warning when installing.
 

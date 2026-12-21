@@ -231,3 +231,11 @@ Also on this branch, Android only (not a server change): sign-out and account sw
 - Android only (not on the server): keep the screen on in Get Ready and live cooking, and no live mode for a recipe with no steps (`8381904`).
 - **Checked live:** `/health` ok with `auth: true`, `/recipes` without a token gives 401, an unknown share link gives 404, and the service log has no errors since the deploy. Full suite: 884 passed, 2 skipped.
 - **Rollback:** `deploy/andaaz-prev-20261221-p0b.tgz` to `deploy/andaaz.tgz`, then `andaaz-update`. Backups `app-20261221-p0b.tgz` and `data-json-20261221-p0b.tgz` in `/opt/andaaz/backup/`.
+
+### Finalize keeps live-mode checks, deployed (21 Dec 2026, ~09:29 IST, code at `9680f83`)
+
+Anant's Claude, with the `AnantClaude` key (SSM access added by Anant that morning).
+
+- **Fix** (`b169ebd`): a successful Nova finalize rebuilt the steps without `checks`, so the learner lost the fill line and the doneness check. Portions are now recompiled from the final amounts and shares, and mom's done colour carries over only when one new cook step matches one draft cook step by time (never by index, never for a written recipe). Two new tests in `test_orch_finalize.py`; full Python suite passes.
+- **Checked live:** `/health` ok with `auth: true`, `/recipes` without a token gives 401, the judge test account lists its recipe and both samples, a share page loads without sign-in, and the service log has no errors since the deploy. A re-run finalize (`?again=true`) on the judge account's Masala chai went from no checks on any step (`[0, 0, 0, 0]`) to portion checks (`[3, 2, 1, 0]`). In the v1.0.5 app, live mode starts and falls back to on-device speech.
+- **Rollback:** `deploy/andaaz-prev-20261221-finalize.tgz` to `deploy/andaaz.tgz`, then `andaaz-update`. Backups `app-20261221-finalize.tgz`, `data-json-20261221-finalize.tgz` and `andaaz.env-20261221-finalize` in `/opt/andaaz/backup/`. No data format changed.

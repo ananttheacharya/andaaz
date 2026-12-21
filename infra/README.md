@@ -18,13 +18,13 @@ alone does not reproduce production:** the parts marked *manual* below were set 
 | Region | `ap-southeast-2` (Sydney). An org SCP denies every other region for the team's keys. | account setting |
 | Android app | Kotlin + Jetpack Compose, CameraX + OpenCV on the phone, ARCore optional. Release [v1.0.5](https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.5). | GitHub release |
 | API | FastAPI (`tools/api.py`) on one EC2 `t3.micro` (`andaaz-api`, Elastic IP, 2 GB swap), plain HTTP on port 8000, systemd. `/health` = `{"ok":true,"mock":false,"no_bedrock":false,"nova_text_only":true,"auth":true}`. | template |
-| Code on the server | Package built from commit `8381904` of `claude/share-links-plan` (Parth's second bug-fix deploy, 21 Dec ~09:01 IST). **Not deployed yet:** `b169ebd` (finalize keeps live-mode checks), a server fix that needs the next deploy. Other later commits are app or docs only. | manual (S3 + `andaaz-update`) |
+| Code on the server | Package built from commit `b2d1d86` of `claude/share-links-plan` (deployed 21 Dec ~09:44 IST: finalize keeps live-mode checks, Gemini Live fixes). Rollback packages `deploy/andaaz-prev-20261221-{finalize,gemini,gemini2,gemini3}.tgz`, newest last; env-file backups `andaaz.env-20261221-{finalize,gemini,gemini3}` in `/opt/andaaz/backup/`. | manual (S3 + `andaaz-update`) |
 | Sign-in | Cognito user pool `andaaz-users` + app client `andaaz-android`: self sign-up on, email is the username, 6-digit email code, password 8+ characters with a number, no client secret, `USER_PASSWORD_AUTH` + SRP + refresh, user-existence errors hidden, MFA off, Cognito's own email (about 50 emails a day). No Google or other social sign-in. | template |
 | Storage | S3 bucket `andaaz-media-<account-id>-ap-southeast-2`: `deploy/` (code packages and the `andaaz-prev-*` rollback packages), `api/` (copy of each recipe's files), `captures/`, `cache/`, `demo-voice/`. Working copy on the instance's disk at `/opt/andaaz/data`. | **manual** (bucket must exist before deploy) |
 | Speech | Sarvam Saaras v3 (W4) through Sarvam's API; key in Secrets Manager `andaaz/sarvam-api-key`. Without the key, `andaaz-update` turns Sarvam off and only captions and on-device geometry run, so videos without spoken captions give thin recipes. Last checked on a real upload 20 Dec. | template parameter + manual key |
 | Recipe model | Amazon Nova 2 Lite on Bedrock, text only (`ANDAAZ_NOVA_TEXT_ONLY=1`): enrichment and the after-answers finalize. **Verified 21 Dec 08:51 IST:** a page import finished with finalize `applied`. | **manual** (model access, env overrides, IAM policy) |
 | Voice lines | Amazon Polly, voice Kajal, for step and question audio (`ANDAAZ_ENABLE_POLLY=1`). Last checked 20 Dec. | template |
-| Live voice companion | **Off.** Nova 2 Sonic isn't offered in Sydney and has no permission; `GEMINI_API_KEY` is not set. The server answers `voice_unavailable` and the app uses on-device speech (seen in the app log on 21 Dec). | — |
+| Live voice companion | **Gemini Live**, `gemini-2.5-flash-native-audio-preview-09-2025` on API version `v1alpha`, key in the server's env file (free tier). Nova 2 Sonic is skipped (`ANDAAZ_NOVA_SONIC=off`): it isn't offered in Sydney, has no cross-region profile, and the org SCP denies every other region. **Verified 21 Dec 09:45 IST** in the app: session up, speech streamed, still up after step changes. If Gemini fails, the app uses on-device speech. | manual (env file) |
 | Whisper on SageMaker | **Off** (`EnableWhisper=0`). An experiment, not part of the demo path; no endpoint is running for it. | optional |
 | Sharing | Private recipes, share links, the sign-in-free `/r/<token>` page. **Verified 21 Dec with two accounts:** owner shares, a second account accepts and sees it as shared, can't change it, turning the link off gives 410 while the member keeps the recipe. | code |
 
@@ -55,8 +55,8 @@ Create these **before** deploying (none are in the template):
 | Kind | Variables |
 |---|---|
 | Required (written by the template's user data) | `AWS_REGION`, `ANDAAZ_API_DIR`, `ANDAAZ_API_MOCK=0`, `ANDAAZ_STORAGE_BACKEND=s3`, `ANDAAZ_MEDIA_BUCKET`, `ANDAAZ_BUCKET_OWNER`, `ANDAAZ_COGNITO_POOL_ID` and `ANDAAZ_COGNITO_CLIENT_ID` (both or neither; one alone stops the server starting) |
-| **Live-only overrides, edited by hand, not in the template** | `ANDAAZ_API_NO_BEDROCK=0` (the template writes `1`), `ANDAAZ_NOVA_TEXT_ONLY=1`, `ANDAAZ_MODEL_NOVA_LITE`, `ANDAAZ_FAST_MODEL`, `ANDAAZ_MODEL_NOVA_PRO`, `ANDAAZ_REASONING_MODEL` |
-| Optional | `ANDAAZ_ENABLE_POLLY`, `ANDAAZ_POLLY_REGION`, `ANDAAZ_ENABLE_SAARAS` (recomputed by `andaaz-update` from whether the Sarvam secret exists), `ANDAAZ_SAARAS_BACKEND`, `ANDAAZ_ENABLE_WHISPER`, `ANDAAZ_SM_WHISPER_ENDPOINT`, `ANDAAZ_PUBLIC_BASE` (unset: share links use the server's own address), `GEMINI_API_KEY` (unset), `ANDAAZ_VOICE_ENGINE` |
+| **Live-only overrides, edited by hand, not in the template** | `ANDAAZ_API_NO_BEDROCK=0` (the template writes `1`), `ANDAAZ_NOVA_TEXT_ONLY=1`, `ANDAAZ_MODEL_NOVA_LITE`, `ANDAAZ_FAST_MODEL`, `ANDAAZ_MODEL_NOVA_PRO`, `ANDAAZ_REASONING_MODEL`; live voice (added 21 Dec): `GEMINI_API_KEY` (secret), `ANDAAZ_GEMINI_LIVE_MODEL`, `ANDAAZ_GEMINI_API_VERSION=v1alpha`, `ANDAAZ_NOVA_SONIC=off`, `ANDAAZ_VOICE_ENGINE=gemini` |
+| Optional | `ANDAAZ_ENABLE_POLLY`, `ANDAAZ_POLLY_REGION`, `ANDAAZ_ENABLE_SAARAS` (recomputed by `andaaz-update` from whether the Sarvam secret exists), `ANDAAZ_SAARAS_BACKEND`, `ANDAAZ_ENABLE_WHISPER`, `ANDAAZ_SM_WHISPER_ENDPOINT`, `ANDAAZ_PUBLIC_BASE` (unset: share links use the server's own address) |
 | Off in this deployment | `ANDAAZ_ENABLE_ASTRA`, `ANDAAZ_ENABLE_JEV`, `ANDAAZ_ENABLE_PEGASUS`, `ANDAAZ_ENABLE_MARENGO`, `ANDAAZ_ENABLE_TRANSCRIBE` (all `0`) |
 
 The live file was **not read** for this write-up (it holds configuration only an operator should see). The
@@ -85,8 +85,9 @@ override list comes from the team's deploy notes (AGENTS.md, 20 Dec) and matches
 
 - The contents of the hand-applied `AndaazNovaTextOnly` policy against the template's Bedrock statement.
 - Bedrock quota numbers for this account.
-- SSM for keys other than `AndaazOps`; the "Known gaps" below predate `AndaazOps` and are kept for history.
+- SSM beyond `AndaazOps` and the `AnantClaude` key (given SSM access on 21 Dec, used for the 09:29 deploy); the "Known gaps" below predate both and are kept for history.
 - Whether a stack update replaces the instance, and memory headroom on `t3.micro` under a long video.
+- Gemini Live's free-tier limits under several cooks at once.
 - Plain HTTP: tokens travel unencrypted between the app and the server. HTTPS (CloudFront) is the next fix.
 
 **Infra is frozen for the submission:** no stack or IAM changes after this pass. A further server deploy only

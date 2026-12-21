@@ -34,6 +34,11 @@ IN_RATE = 16_000
 OUT_RATE = 24_000
 NOVA_MODEL = os.environ.get("ANDAAZ_NOVA_SONIC_MODEL", "amazon.nova-2-sonic-v1:0")
 GEMINI_MODEL = os.environ.get("ANDAAZ_GEMINI_LIVE_MODEL", "gemini-live-1")
+# The native-audio Live models are served on v1alpha (v1beta answers 404 for them).
+GEMINI_API_VERSION = os.environ.get("ANDAAZ_GEMINI_API_VERSION", "v1beta")
+# "off" where Nova 2 Sonic can't be reached (it isn't offered in ap-southeast-2 and has no cross-region profile):
+# sessions go straight to Gemini instead of waiting for Nova to time out first.
+NOVA_SONIC_OFF = os.environ.get("ANDAAZ_NOVA_SONIC", "on") == "off"
 NOVA_RENEW_S = 7.5 * 60  # Nova Sonic closes a connection at 8 minutes; renew before that
 # A refused stream (no IAM access) makes the SDK hang instead of raising, so opening waits for the service's
 # initial response and gives up after this long.
@@ -423,7 +428,8 @@ class GeminiLiveSession(VoiceSession):
     def _config(self) -> Any:
         from google.genai import types
 
-        speech: dict[str, Any] = {"language_code": self.cfg.lang}
+        # Native-audio models pick the language from what they hear (and the prompt), and refuse language_code.
+        speech: dict[str, Any] = {} if "native-audio" in GEMINI_MODEL else {"language_code": self.cfg.lang}
         if self.cfg.voice:
             speech["voice_config"] = {"prebuilt_voice_config": {"voice_name": self.cfg.voice}}
         return types.LiveConnectConfig(
@@ -441,7 +447,7 @@ class GeminiLiveSession(VoiceSession):
         from google import genai
 
         try:
-            client = genai.Client(api_key=self.api_key, http_options={"api_version": "v1beta"})
+            client = genai.Client(api_key=self.api_key, http_options={"api_version": GEMINI_API_VERSION})
             self._cm = client.aio.live.connect(model=GEMINI_MODEL, config=self._config())
             self._session = await self._cm.__aenter__()
         except Exception as err:
@@ -458,6 +464,12 @@ class GeminiLiveSession(VoiceSession):
 
     async def update_context(self, system_prompt: str) -> None:
         self.cfg.system_prompt = system_prompt
+        if "native-audio" in GEMINI_MODEL:
+            # Native-audio models refuse context updates ("Unsupported message type"): pass the new step's
+            # context as a quiet turn instead (no reply asked for).
+            await self._session.send_client_content(turns={"role": "user", "parts": [
+                {"text": "Context update, no need to answer:\n" + system_prompt}]}, turn_complete=False)
+            return
         await self._session.send_context_update(system_instruction=system_prompt)
 
     async def send_tool_result(self, call_id: str, name: str, result: dict[str, Any]) -> None:
@@ -575,6 +587,8 @@ class Companion:
         order = [engine] + [e for e in ("nova", "gemini") if e != engine]
         if engine == "nova" and lang not in NOVA_LANGS:
             order = ["gemini", "nova"]  # e.g. ta-IN, kn-IN, mr-IN: Gemini covers them, Nova doesn't
+        if NOVA_SONIC_OFF:
+            order = [e for e in order if e != "nova"]
         self.order = [e for e in order if e in self.factories]
         self.session: VoiceSession | None = None
         self.failures: list[str] = []

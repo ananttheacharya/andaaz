@@ -16,7 +16,7 @@ Family far from home open the recipe, scale it to any number of people, watch or
 
 Recipes are private by default. Mom can share a recipe link; family can open it, create an account, and cook from the same recipe.
 
-Live cooking uses on-device camera checks and speech fallback; cloud Nova Sonic/Gemini voice is not enabled in the deployed Sydney setup.
+Live cooking talks back through Gemini Live (native audio) on the server, while the camera checks run on the phone. Nova 2 Sonic isn't available in the Sydney region this account is limited to; if the cloud voice can't be reached, the app falls back to on-device speech.
 
 How it's built (AWS Sydney, ap-southeast-2):
 • Android app: Kotlin and Jetpack Compose, CameraX + OpenCV on the device
@@ -24,7 +24,7 @@ How it's built (AWS Sydney, ap-southeast-2):
 • API: FastAPI (Python) on Amazon EC2, media in Amazon S3
 • Speech: Sarvam Saaras v3 for Hindi/English code-mixed speech
 • Recipe writing: Amazon Nova 2 Lite on Amazon Bedrock (text only, checked against Mom's own words)
-• Voice: Amazon Polly (Kajal) reads the steps and questions
+• Voice: Amazon Polly (Kajal) reads the steps and questions; Gemini Live is the live cooking companion
 Optional, not required for the deployed demo path: a SageMaker Whisper endpoint.
 
 Team:

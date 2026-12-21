@@ -158,3 +158,13 @@ def test_tools_clamp_and_prompt_is_grounded():
 def test_nova_refuses_the_forbidden_profile():
     with pytest.raises(VoiceUnavailable):
         NovaSonicSession(profile="lear-deploy")._client()
+
+
+def test_nova_sonic_off_goes_straight_to_gemini(monkeypatch):
+    import tools.live_voice as lv
+
+    monkeypatch.setattr(lv, "NOVA_SONIC_OFF", True)
+    companion = lv.Companion({"steps": []}, engine="nova", factories={"nova": object, "gemini": object})
+    assert companion.order == ["gemini"], "no 8 s wait on a Nova that can't answer in this region"
+    monkeypatch.setattr(lv, "NOVA_SONIC_OFF", False)
+    assert lv.Companion({"steps": []}, engine="nova", factories={"nova": object, "gemini": object}).order == ["nova", "gemini"]

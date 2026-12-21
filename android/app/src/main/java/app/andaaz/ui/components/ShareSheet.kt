@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -53,6 +54,7 @@ fun ShareRecipeButton(recipeId: String, title: String, repository: AndaazReposit
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var link by remember { mutableStateOf<String?>(null) }
+    var stopping by remember { mutableStateOf(false) } // "Stop sharing" sent: the old link must not go out meanwhile
     val failed = stringResource(R.string.share_failed)
     Pill(stringResource(if (busy) R.string.share_making else R.string.share_recipe), onClick = {
         if (!busy) {
@@ -67,8 +69,8 @@ fun ShareRecipeButton(recipeId: String, title: String, repository: AndaazReposit
 
     val url = link ?: return
     val text = context.getString(R.string.share_text, title, url)
-    ModalBottomSheet(onDismissRequest = { link = null }, containerColor = AndaazColors.Bg) {
-        Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 28.dp)) {
+    ModalBottomSheet(onDismissRequest = { if (!stopping) link = null }, containerColor = AndaazColors.Bg) {
+        Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 28.dp).alpha(if (stopping) 0.45f else 1f)) {
             Text(stringResource(R.string.share_sheet_title, title), color = AndaazColors.Text,
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold))
             Text(stringResource(R.string.share_sheet_note), color = AndaazColors.Sub, style = MaterialTheme.typography.bodyMedium,
@@ -77,27 +79,33 @@ fun ShareRecipeButton(recipeId: String, title: String, repository: AndaazReposit
                 modifier = Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(AndaazColors.Chip)
                     .padding(horizontal = 12.dp, vertical = 10.dp))
             Spacer(Modifier.height(16.dp))
-            Pill(stringResource(R.string.share_whatsapp), onClick = { sendOnWhatsApp(context, text); link = null },
+            Pill(stringResource(R.string.share_whatsapp), onClick = { if (!stopping) { sendOnWhatsApp(context, text); link = null } },
                 modifier = Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Filled.Send, container = WhatsAppGreen,
                 content = androidx.compose.ui.graphics.Color.White, height = 52.dp)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Pill(stringResource(R.string.share_copy), onClick = {
+                Pill(stringResource(R.string.share_copy), onClick = copy@{
+                    if (stopping) return@copy
                     val clip = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clip.setPrimaryClip(ClipData.newPlainText(title, url))
                     Toast.makeText(context, R.string.share_copied, Toast.LENGTH_SHORT).show()
                 }, modifier = Modifier.weight(1f), icon = Icons.Filled.ContentCopy, filled = false, height = 48.dp)
-                Pill(stringResource(R.string.share_more), onClick = {
+                Pill(stringResource(R.string.share_more), onClick = more@{
+                    if (stopping) return@more
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
                     link = null
                 }, modifier = Modifier.weight(1f), icon = Icons.Filled.Share, filled = false, height = 48.dp)
             }
             Spacer(Modifier.height(6.dp))
             TextAction(stringResource(R.string.share_stop), {
-                scope.launch {
-                    val off = repository.stopSharing(recipeId)
-                    Toast.makeText(context, if (off) R.string.share_stopped else R.string.share_failed, Toast.LENGTH_LONG).show()
-                    if (off) link = null
+                if (!stopping) {
+                    stopping = true
+                    scope.launch {
+                        val off = repository.stopSharing(recipeId)
+                        stopping = false // failure: everything works again; success: the sheet closes
+                        Toast.makeText(context, if (off) R.string.share_stopped else R.string.share_failed, Toast.LENGTH_LONG).show()
+                        if (off) link = null
+                    }
                 }
             }, Modifier.fillMaxWidth())
         }

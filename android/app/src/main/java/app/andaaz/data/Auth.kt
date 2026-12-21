@@ -78,10 +78,12 @@ class Auth(context: Context, private val clientId: String, private val region: S
         if (token != null && System.currentTimeMillis() < sp.getLong(EXPIRES, 0) - 300_000) return token
         val refresh = sp.getString(REFRESH, null) ?: return null
         return try {
-            save(initiate("REFRESH_TOKEN_AUTH", JSONObject().put("REFRESH_TOKEN", refresh)))
+            save(retryRefresh { initiate("REFRESH_TOKEN_AUTH", JSONObject().put("REFRESH_TOKEN", refresh)) })
             sp.getString(ID, null)
         } catch (e: CognitoError) {
-            signOut() // refresh token revoked or expired
+            // Only a refresh token Cognito says is invalid or revoked ends the session. Throttling and other
+            // hiccups keep it: the caller gets no token this time and tries again later.
+            if (terminalRefreshError(e.message)) signOut()
             null
         } // IOException: offline, let the caller retry later
     }
@@ -176,8 +178,6 @@ class Auth(context: Context, private val clientId: String, private val region: S
         }
     }
 
-    /** Cognito refused (wrong password, unknown user, NEW_PASSWORD_REQUIRED...). Message is the error type. */
-    private class CognitoError(type: String) : Exception(type)
 
     private companion object {
         const val ID = "id_token"
@@ -185,6 +185,29 @@ class Auth(context: Context, private val clientId: String, private val region: S
         const val REFRESH = "refresh_token"
         const val EXPIRES = "expires_at"
     }
+}
+
+/** Cognito refused (wrong password, unknown user, NEW_PASSWORD_REQUIRED...). Message is the error type. */
+internal class CognitoError(type: String) : Exception(type)
+
+/** Refresh errors that mean the refresh token itself is no good: sign out. Anything else (throttling) is temporary. */
+internal fun terminalRefreshError(type: String?): Boolean = type in setOf(
+    "NotAuthorizedException", "UserNotFoundException", "UserNotConfirmedException", "PasswordResetRequiredException",
+)
+
+/** Runs [refresh], retrying a temporary Cognito error up to [tries] times with a growing pause; rethrows the last one. */
+internal fun <T> retryRefresh(tries: Int = 3, pause: (Long) -> Unit = { Thread.sleep(it) }, refresh: () -> T): T {
+    var wait = 500L
+    repeat(tries - 1) {
+        try {
+            return refresh()
+        } catch (e: CognitoError) {
+            if (terminalRefreshError(e.message)) throw e
+            pause(wait)
+            wait *= 2
+        }
+    }
+    return refresh()
 }
 
 /** The account as Cognito holds it: what the profile screen edits. */

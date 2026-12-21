@@ -302,3 +302,22 @@ def test_self_consistency_flags_large_disagreements(catalog, settings):
     assert extraction["model_id"] == settings.model_nova_lite
     assert any(q.field_path == "/ingredients/1/quantity" for q in result.graph.open_questions)
     assert validate_recipe_graph(result.graph) == []
+
+
+@pytest.mark.parametrize("text,changed", [
+    ("sugar ke baad salt dalo", True),       # Hindi: X ke baad Y = X first
+    ("cheeni ke baad namak dalo", True),
+    ("namak ke baad cheeni dalo", False),    # already the spoken order
+    ("sugar nantar salt", True),             # Marathi: X nantar Y = X first
+    ("step 3 ke baad step 2", True),
+    ("step 2 ke baad step 3", False),
+    ("salt after sugar", True),              # English: X after Y = Y first
+    ("sugar after salt", False),
+    ("after sugar, add salt", True),         # English, "after" leading: X first
+])
+def test_spoken_order_is_kept(catalog, text, changed):
+    from andaaz_orchestrator.clarify import _apply_order
+
+    g = make_graph()
+    assert _apply_order(g, text, catalog, {}) is changed
+    assert [s.id for s in g.steps] == (["s1", "s3", "s2"] if changed else ["s1", "s2", "s3"])

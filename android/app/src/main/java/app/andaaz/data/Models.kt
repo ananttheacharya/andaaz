@@ -16,6 +16,7 @@ data class Recipe(
     val openQuestions: List<FollowUpQuestion> = emptyList(),
     val video: String? = null,        // mom's full recording; steps play their t range of it as "mom's clip"
     val stage: String? = null,        // while Processing: uploading | preparing | listening | writing | voicing (server may omit)
+    val role: String = "owner",       // "shared": someone else's recipe, shared by link; can cook, can't change or re-share
 )
 
 enum class RecipeStatus { Processing, NeedsAnswers, Ready }

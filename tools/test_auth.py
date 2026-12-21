@@ -83,3 +83,13 @@ def test_no_pool_means_open(tmp_path, monkeypatch) -> None:
 
     c = TestClient(importlib.reload(tools.api).app)
     assert c.get("/recipes").status_code == 200 and c.get("/me").json() == {"user": None}
+
+
+@pytest.mark.parametrize("pool,client_id", [("ap-southeast-2_abc", ""), ("", "client123")])
+def test_half_set_config_refuses_to_start(monkeypatch, pool, client_id) -> None:
+    from tools.auth import verifier_from_env
+
+    monkeypatch.setenv("ANDAAZ_COGNITO_POOL_ID", pool)
+    monkeypatch.setenv("ANDAAZ_COGNITO_CLIENT_ID", client_id)
+    with pytest.raises(RuntimeError, match="both"):
+        verifier_from_env()

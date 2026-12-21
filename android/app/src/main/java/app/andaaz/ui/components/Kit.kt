@@ -61,10 +61,10 @@ fun dishArt(title: String?): Int {
 @Composable
 fun DishPicture(photo: Any?, title: String?, modifier: Modifier = Modifier, corner: Dp = 18.dp, artScale: Float = 0.9f) {
     Box(modifier.clip(RoundedCornerShape(corner)).background(AndaazColors.Chip), contentAlignment = Alignment.Center) {
+        // The drawing shows while the photo loads (the server is in Sydney) and stays if it fails.
+        Image(painterResource(dishArt(title)), contentDescription = null, modifier = Modifier.fillMaxSize(artScale))
         if (photo != null) {
             AsyncImage(model = photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        } else {
-            Image(painterResource(dishArt(title)), contentDescription = null, modifier = Modifier.fillMaxSize(artScale))
         }
     }
 }

@@ -73,11 +73,18 @@ def test_finalize_waits_for_the_last_answer_then_runs_once(api, fake_nova, monke
     rules = json.loads((api.DATA / "r1" / "graph.rules.json").read_text("utf-8"))
     assert rules["meta"]["title"] != "Finalized", "the rule-built recipe is kept beside it"
 
-    # Answering again does not re-run it; asking explicitly does, from the rule-built recipe.
+    # A correction after finalize goes into the rule-built recipe and Nova rebuilds from it; so does asking again.
     client.post("/recipes/r1/answers", json={"answers": [{"question_id": "q_water", "text": "aadha cup"}]})
-    assert len(fake_nova) == 1
-    assert client.post("/recipes/r1/finalize", params={"again": True}).json()["status"] == "finalizing"
     assert len(fake_nova) == 2
+    rules = json.loads((api.DATA / "r1" / "graph.rules.json").read_text("utf-8"))
+    assert next(q for q in rules["open_questions"] if q["id"] == "q_water")["answer"] == "aadha cup"
+    item = client.get("/recipes/r1").json()["graph"]
+    assert item["meta"]["title"] == "Finalized"
+    assert next(q for q in item["open_questions"] if q["id"] == "q_water")["answer"] == "aadha cup"
+    assert client.post("/recipes/r1/finalize", params={"again": True}).json()["status"] == "finalizing"
+    assert len(fake_nova) == 3
+    item = client.get("/recipes/r1").json()["graph"]
+    assert next(q for q in item["open_questions"] if q["id"] == "q_water")["answer"] == "aadha cup", "again keeps it"
 
 
 def test_a_failed_finalize_leaves_the_recipe_alone(api, monkeypatch):
@@ -230,3 +237,32 @@ def test_recipe_yield_forms():
     assert api._recipe_yield(ld % '["Serves many", "6"]') == "6"
     assert api._recipe_yield(ld % "null") is None
     assert api._recipe_yield("<html>no data</html>") is None
+
+
+def test_an_answer_during_finalize_runs_it_again_with_that_answer(api, monkeypatch):
+    import andaaz_orchestrator.clarify as clarify
+    import andaaz_orchestrator.finalize as fin
+    from andaaz_common.models import WitnessProvenance
+
+    real = clarify.apply_answers
+    monkeypatch.setattr(clarify, "apply_answers", lambda g, a, **k: real(g, a, catalog=k["catalog"], offline=True))
+    monkeypatch.setattr("andaaz_common.bedrock.BedrockClient", lambda *a, **k: object())
+    client = TestClient(api.app)
+    seen = []
+
+    def fake(graph, segments, *, catalog, bedrock, written=False):
+        seen.append(next(q.answer for q in graph.open_questions if q.id == "q_ajwain"))
+        if len(seen) == 1:  # she corrects an answer while Nova is still writing the first version
+            client.post("/recipes/r1/answers", json={"answers": [{"question_id": "q_ajwain", "text": "ek chammach"}]})
+        out = graph.model_copy(deep=True)
+        out.meta.title = "Finalized"
+        out.provenance.witnesses = [*out.provenance.witnesses, WitnessProvenance(name=fin.PROVENANCE_NAME)]
+        return fin.FinalizeResult(out, "applied", model_id="fake")
+
+    monkeypatch.setattr(fin, "finalize_recipe", fake)
+    client.post("/recipes/r1/answers", json={"answers": [{"question_id": "q_ajwain", "text": "half a teaspoon"},
+                                                        {"question_id": "q_water", "text": "aadha cup"}]})
+    assert seen == ["half a teaspoon", "ek chammach"], "the first run went stale and ran again with her correction"
+    item = client.get("/recipes/r1").json()
+    assert item["finalize"]["status"] == "applied" and item["graph"]["meta"]["title"] == "Finalized"
+    assert next(q for q in item["graph"]["open_questions"] if q["id"] == "q_ajwain")["answer"] == "ek chammach"

@@ -17,6 +17,7 @@ import contextlib
 import html
 import ipaddress
 import json
+import logging
 import os
 import re
 import socket
@@ -28,11 +29,13 @@ from urllib.parse import urljoin, urlsplit
 
 import httpx
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
 from tools.auth import install as install_auth
 from tools.auth import verifier_from_env
+
+_log = logging.getLogger(__name__)
 
 DATA = Path(os.environ.get("ANDAAZ_API_DIR", ".andaaz_cache/api")).resolve()
 # mock: scripted witnesses (tests, UI work); offline: the real pipeline without cloud calls (captions,
@@ -92,6 +95,37 @@ def _save(capture_id: str, record: dict[str, Any]) -> None:
     tmp.replace(path)
 
 
+def _user(request: Request) -> str | None:
+    """The caller's Cognito ``sub``; None when sign-in is off (local dev), where every check passes."""
+    if AUTH is None:
+        return None
+    return (getattr(request.state, "user", None) or {}).get("sub")
+
+
+def _can_view(record: dict[str, Any], sub: str | None) -> bool:
+    # Recipes saved before owners were checked (no created_by) stay visible to everyone signed in.
+    owner = record.get("created_by")
+    # sample: true marks a starter recipe every account sees (read-only), so no one starts with an empty list.
+    return sub is None or not owner or owner == sub or bool(record.get("sample")) or sub in (record.get("shared_with") or [])
+
+
+def _viewable(request: Request, capture_id: str) -> dict[str, Any]:
+    record = _record(capture_id)
+    if not _can_view(record, _user(request)):
+        raise HTTPException(404, "no such capture")  # 404, not 403: don't confirm the id exists
+    return record
+
+
+def _owned(request: Request, capture_id: str) -> dict[str, Any]:
+    record = _record(capture_id)
+    sub = _user(request)
+    if sub is not None and record.get("created_by") != sub:
+        if not _can_view(record, sub):
+            raise HTTPException(404, "no such capture")
+        raise HTTPException(403, "only the person who made this recipe can do that")
+    return record
+
+
 def _servings(text: str | None) -> float | None:
     m = re.search(r"\d+", text or "")
     return float(m.group()) if m else None
@@ -115,12 +149,16 @@ def create_capture(body: NewCapture, request: Request) -> dict[str, str]:
     folder.mkdir(parents=True, exist_ok=True)
     with _lock:
         record = json.loads((folder / "capture.json").read_text("utf-8")) if (folder / "capture.json").exists() else {}
+        sub = _user(request)
+        # An id that exists is only ever its owner's to retry: nobody else may change or claim it (an ownerless
+        # legacy one included), and they get the same 404 whatever its status.
+        if record and sub is not None and record.get("created_by") != sub:
+            raise HTTPException(404, "no such capture")
         if record.get("status") in ("processing", "ready"):
             return {"capture_id": capture_id}  # retried upload of a capture already started
         record.update(body.model_dump(exclude_none=True), capture_id=capture_id, status="uploading")
-        user = getattr(request.state, "user", None) or {}
-        if user.get("sub"):
-            record.setdefault("created_by", user["sub"])
+        if sub:
+            record.setdefault("created_by", sub)
         _save(capture_id, record)
     return {"capture_id": capture_id}
 
@@ -138,7 +176,7 @@ async def _receive(request: Request, dest: Path) -> None:
 
 @app.post("/captures/{capture_id}/video")
 async def upload_video(capture_id: str, request: Request) -> dict[str, str]:
-    _record(capture_id)
+    _owned(request, capture_id)
     await _receive(request, _dir(capture_id) / "video.mp4")
     return {"status": "ok"}
 
@@ -150,7 +188,7 @@ MAX_PAGE_BYTES = 5_000_000
 async def upload_page(capture_id: str, request: Request) -> dict[str, str]:
     """The recipe page as the phone's browser showed it (HTML). Sites that refuse servers still
     open for a person on her phone; the server then reads the recipe from this copy, never fetching."""
-    _record(capture_id)
+    _owned(request, capture_id)
     dest = _dir(capture_id) / "page.html"
     await _receive(request, dest)
     if dest.stat().st_size > MAX_PAGE_BYTES:
@@ -161,7 +199,7 @@ async def upload_page(capture_id: str, request: Request) -> dict[str, str]:
 
 @app.post("/captures/{capture_id}/final_photo")
 async def upload_photo(capture_id: str, request: Request) -> dict[str, str]:
-    _record(capture_id)
+    _owned(request, capture_id)
     await _receive(request, _dir(capture_id) / "final.jpg")
     return {"status": "ok"}
 
@@ -169,20 +207,56 @@ async def upload_photo(capture_id: str, request: Request) -> dict[str, str]:
 _VIDEO_HOSTS = ("youtube.com", "youtu.be", "instagram.com", "facebook.com", "fb.watch", "vimeo.com", "dailymotion.com")
 
 
-def _is_video_link(url: str) -> bool:
+def _on_video_host(url: str) -> bool:
     host = (urlsplit(url).hostname or "").lower()
-    return any(host == h or host.endswith("." + h) for h in _VIDEO_HOSTS) or url.lower().split("?")[0].endswith(".mp4")
+    return any(host == h or host.endswith("." + h) for h in _VIDEO_HOSTS)
+
+
+def _is_video_link(url: str) -> bool:
+    return _on_video_host(url) or url.lower().split("?")[0].endswith(".mp4")
+
+
+def _check_public(url: str) -> None:
+    """Refuse a link the server must not fetch: not http(s), with a password, or to a private/loopback/link-local address."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise ValueError(f"not an http(s) link: {url}")
+    if parts.username or parts.password:
+        raise ValueError("refusing a link with a username or password")
+    for info in socket.getaddrinfo(parts.hostname, None):
+        ip = ipaddress.ip_address(info[4][0])
+        if not ip.is_global or (ip.version == 6 and ip.ipv4_mapped and not ip.ipv4_mapped.is_global):
+            raise ValueError(f"refusing non-public address for {parts.hostname}")
+
+
+def _fetch_video(url: str, dest: Path, limit: int = 500_000_000) -> None:
+    """Download a direct video link here, every redirect hop checked, instead of handing it to yt-dlp."""
+    for _ in range(5):
+        _check_public(url)
+        with httpx.stream("GET", url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (Andaaz recipe import)"}) as resp:
+            if resp.is_redirect:
+                url = urljoin(url, resp.headers["location"])
+                continue
+            resp.raise_for_status()
+            tmp, size = dest.with_suffix(".part"), 0
+            try:
+                with tmp.open("wb") as out:
+                    for chunk in resp.iter_bytes():
+                        size += len(chunk)
+                        if size > limit:
+                            raise ValueError("video too large")
+                        out.write(chunk)
+                tmp.replace(dest)
+            finally:
+                tmp.unlink(missing_ok=True)
+            return
+    raise ValueError("too many redirects")
 
 
 def _fetch_page(url: str) -> str:
     """GET a public web page; refuses private/loopback addresses so the server can't be pointed inward."""
     for _ in range(5):  # follow redirects by hand so every hop is checked
-        parts = urlsplit(url)
-        if parts.scheme not in ("http", "https") or not parts.hostname:
-            raise ValueError(f"not an http(s) link: {url}")
-        for info in socket.getaddrinfo(parts.hostname, None):
-            if not ipaddress.ip_address(info[4][0]).is_global:
-                raise ValueError(f"refusing non-public address for {parts.hostname}")
+        _check_public(url)
         resp = httpx.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (Andaaz recipe import)"})
         if resp.is_redirect:
             url = urljoin(url, resp.headers["location"])
@@ -307,11 +381,15 @@ def _run(capture_id: str) -> None:
 
             bedrock = BedrockClient()
         video, url = _dir(capture_id) / "video.mp4", record.get("source_url")
+        page = _dir(capture_id) / "page.html"
+        if not video.exists() and not page.exists() and url and _is_video_link(url):
+            _check_public(url)
+            if not _on_video_host(url):  # yt-dlp only gets the known video sites; any other .mp4 is fetched here
+                _fetch_video(url, video)
         source: Any = video if video.exists() else url
         # Text-only Bedrock still needs the no-video witness set: W3 Nova video, Pegasus (W1/W2) and
         # Marengo (W8) all cost a Bedrock call per use, which the per-minute quota can't afford.
         extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if (NO_BEDROCK or NOVA_TEXT_ONLY) else {}
-        page = _dir(capture_id) / "page.html"
         if not video.exists() and (page.exists() or not _is_video_link(url)):  # a recipe web page: build from its text
             page_html = page.read_text("utf-8", errors="replace") if page.exists() else _fetch_page(url)
             title, text = _recipe_text(page_html)
@@ -338,10 +416,11 @@ def _run(capture_id: str) -> None:
         if page_import:
             _finalize_if_due(capture_id)  # before "ready", so the first recipe she sees is Nova's
         mock_note = ["mock models (ANDAAZ_API_MOCK=1): this is sample data, not this video's recipe"] if MOCK else []
-        record = {**_record(capture_id), "status": "ready", "warnings": mock_note + result.warnings}
+        outcome: dict[str, Any] = {"status": "ready", "warnings": mock_note + result.warnings}
     except Exception as err:  # keep the upload; the capture can be re-run with POST /start
-        record.update(status="failed", error=repr(err))
-    with _lock:
+        outcome = {"status": "failed", "error": repr(err)}
+    with _lock:  # read it again: only the outcome is ours, anything else saved during the run stays
+        record = {**_record(capture_id), **outcome}
         _save(capture_id, record)
     _mirror(capture_id)
     if record.get("status") == "ready":
@@ -349,7 +428,8 @@ def _run(capture_id: str) -> None:
 
 
 @app.post("/captures/{capture_id}/start")
-def start(capture_id: str, tasks: BackgroundTasks) -> dict[str, str]:
+def start(capture_id: str, request: Request, tasks: BackgroundTasks) -> dict[str, str]:
+    _owned(request, capture_id)
     with _lock:
         record = _record(capture_id)
         folder = _dir(capture_id)
@@ -375,17 +455,39 @@ def _summary(capture_id: str) -> dict[str, Any]:
 
 
 @app.get("/recipes")
-def recipes() -> list[dict[str, Any]]:
+def recipes(request: Request) -> list[dict[str, Any]]:
     if not DATA.exists():
         return []
+    sub = _user(request)
     folders = sorted((p for p in DATA.iterdir() if (p / "capture.json").exists()),
                      key=lambda p: p.stat().st_mtime, reverse=True)
-    return [_summary(p.name) for p in folders]
+    out = []
+    for p in folders:
+        try:
+            record = _record(p.name)
+            if _can_view(record, sub):
+                # "shared": someone else's recipe you can cook but not change; the app hides owner-only actions.
+                role = "shared" if sub is not None and record.get("created_by") != sub else "owner"
+                out.append({**_summary(p.name), "role": role})
+        except Exception as err:  # one unreadable capture must not hide everyone's list
+            _log.warning("skipping unreadable capture %s: %r", p.name, err)
+    return out
 
 
 @app.get("/recipes/{recipe_id}")
-def recipe(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
+def recipe(recipe_id: str, request: Request, servings: float | None = None) -> dict[str, Any]:
     """Classic mode: ``?servings=N`` returns the graph scaled by the non-linear autoscaler."""
+    return _recipe_for(_user(request), recipe_id, servings)
+
+
+def _recipe_for(sub: str | None, recipe_id: str, servings: float | None = None) -> dict[str, Any]:
+    """The recipe as ``sub`` may see it (HTTP route and live voice alike); 404 when they can't."""
+    if not _can_view(_record(recipe_id), sub):
+        raise HTTPException(404, "no such capture")  # 404, not 403: don't confirm the id exists
+    return _recipe_view(recipe_id, servings)
+
+
+def _recipe_view(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
     global _catalog
     summary = _summary(recipe_id)
     if servings is None or summary["graph"] is None:
@@ -425,7 +527,8 @@ class Answers(BaseModel):
 
 
 @app.post("/recipes/{recipe_id}/answers")
-def answer(recipe_id: str, body: Answers, tasks: BackgroundTasks) -> dict[str, Any]:
+def answer(recipe_id: str, body: Answers, request: Request, tasks: BackgroundTasks) -> dict[str, Any]:
+    _owned(request, recipe_id)
     global _catalog
     from andaaz_catalog import CatalogStore
     from andaaz_common.models import RecipeGraph
@@ -447,20 +550,28 @@ def answer(recipe_id: str, body: Answers, tasks: BackgroundTasks) -> dict[str, A
         from andaaz_common.bedrock import BedrockClient
 
         bedrock = BedrockClient()
+    rules_path = _dir(recipe_id) / "graph.rules.json"
     with _lock:
-        graph = RecipeGraph.model_validate_json(graph_path.read_text("utf-8"))
+        # Once Nova has written the recipe, an answer corrects the rule-built one Nova rebuilds from (its question
+        # paths are the rules'), and she sees that until Nova's new version lands.
+        finalized = rules_path.exists()
+        graph = RecipeGraph.model_validate_json((rules_path if finalized else graph_path).read_text("utf-8"))
         # Rules first, always; Nova is only a fallback when the deterministic parse finds nothing
         # (apply_answers tries _apply_value/_apply_order before ever calling the model).
         result = apply_answers(graph, body.answers, catalog=_catalog, bedrock=bedrock,
                                offline=MODE != "live" or NO_BEDROCK)
-        graph_path.write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+        out = json.dumps(result.graph.to_json_dict(), ensure_ascii=False)
+        graph_path.write_text(out, "utf-8")
+        if finalized:
+            rules_path.write_text(out, "utf-8")
     # Her last answer is in: Nova rebuilds the recipe with everything (after this reply, so she never waits).
-    tasks.add_task(_finalize_if_due, recipe_id)
+    tasks.add_task(_finalize_if_due, recipe_id, finalized)
     return _summary(recipe_id)
 
 
 @app.post("/recipes/{recipe_id}/finalize")
-def finalize(recipe_id: str, tasks: BackgroundTasks, again: bool = False) -> dict[str, Any]:
+def finalize(recipe_id: str, request: Request, tasks: BackgroundTasks, again: bool = False) -> dict[str, Any]:
+    _owned(request, recipe_id)
     """Run the Nova finalize pass now (``again=true`` redoes it from the rule-built recipe)."""
     if not (_dir(recipe_id) / "graph.json").exists():
         raise HTTPException(409, "recipe not ready")
@@ -471,6 +582,7 @@ def finalize(recipe_id: str, tasks: BackgroundTasks, again: bool = False) -> dic
 
 
 _finalizing: set[str] = set()
+_rerun: dict[str, bool] = {}  # asked for while running: run again (with this ``again``) once it ends
 
 
 def _nova_on() -> bool:
@@ -494,7 +606,10 @@ def _finalize_if_due(recipe_id: str, again: bool = False) -> None:
     folder = _dir(recipe_id)
     graph_path, rules_path = folder / "graph.json", folder / "graph.rules.json"
     with _lock:
-        if recipe_id in _finalizing or not graph_path.exists():
+        if recipe_id in _finalizing:  # an answer landed mid-run: that run goes stale, so run again after it
+            _rerun[recipe_id] = _rerun.get(recipe_id, False) or again
+            return
+        if not graph_path.exists():
             return
         text = graph_path.read_text("utf-8")
         graph = RecipeGraph.model_validate_json(text)
@@ -543,7 +658,11 @@ def _finalize_if_due(recipe_id: str, again: bool = False) -> None:
             record["finalize"] = {"status": "failed", "reason": repr(err)[:300]}
             _save(recipe_id, record)
     finally:
-        _finalizing.discard(recipe_id)
+        with _lock:
+            _finalizing.discard(recipe_id)
+            rerun = _rerun.pop(recipe_id, None)
+        if rerun is not None:
+            _finalize_if_due(recipe_id, rerun)
 
 
 def _save_transcript(capture_id: str, segments: list[dict[str, Any]]) -> None:
@@ -608,15 +727,169 @@ def _rebuild_from_words(capture_id: str, words: str) -> None:
         _save(capture_id, record)
 
 
+# ───────────────────────────── sharing (docs/share-links.md) ─────────────────────────────
+
+_shares: dict[str, tuple[str, bool]] | None = None  # token -> (recipe id, still active)
+
+
+def _share_index() -> dict[str, tuple[str, bool]]:
+    """Token lookup, rebuilt from the capture.json files on first use; call with _lock held."""
+    global _shares
+    if _shares is None:
+        index: dict[str, tuple[str, bool]] = {}  # built whole before it is kept, so a failure can't leave half an index
+        for folder in DATA.iterdir() if DATA.exists() else []:
+            path = folder / "capture.json"
+            if not path.exists():
+                continue
+            try:
+                record = json.loads(path.read_text("utf-8"))
+                for token in record.get("revoked_tokens") or []:
+                    index[token] = (folder.name, False)
+                if (record.get("share") or {}).get("token"):
+                    index[record["share"]["token"]] = (folder.name, True)
+            except Exception as err:  # one unreadable capture must not take every link down
+                _log.warning("share index: skipping unreadable capture %s: %r", folder.name, err)
+        _shares = index
+    return _shares
+
+
+def _share_url(request: Request, token: str) -> str:
+    base = os.environ.get("ANDAAZ_PUBLIC_BASE") or str(request.base_url)
+    return f"{base.rstrip('/')}/r/{token}"
+
+
+def _resolve(token: str) -> str:
+    """Recipe id for an active token; 404 unknown, 410 turned off. Call with _lock held."""
+    hit = _share_index().get(token)
+    if hit is None:
+        raise HTTPException(404, "no such link")
+    if not hit[1]:
+        raise HTTPException(410, "this link was turned off")
+    return hit[0]
+
+
+@app.post("/recipes/{recipe_id}/share")
+def share(recipe_id: str, request: Request) -> dict[str, str]:
+    """The recipe's share link: made once, the same link on every later call (owner only)."""
+    import secrets
+    from datetime import UTC, datetime
+
+    with _lock:
+        record = _owned(request, recipe_id)
+        if record.get("status") != "ready":
+            raise HTTPException(409, "the recipe isn't ready yet")
+        if not (record.get("share") or {}).get("token"):
+            token = secrets.token_urlsafe(32)
+            record["share"] = {"token": token, "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+                               "created_by": _user(request)}
+            _save(recipe_id, record)
+            _share_index()[token] = (recipe_id, True)
+        token = record["share"]["token"]
+    return {"url": _share_url(request, token), "token": token}
+
+
+@app.delete("/recipes/{recipe_id}/share")
+def stop_sharing(recipe_id: str, request: Request) -> dict[str, str]:
+    """Turn the link off; people who already accepted keep the recipe (owner only, idempotent)."""
+    with _lock:
+        record = _owned(request, recipe_id)
+        token = (record.pop("share", None) or {}).get("token")
+        if token:
+            record["revoked_tokens"] = [*(record.get("revoked_tokens") or []), token]
+            _save(recipe_id, record)
+            _share_index()[token] = (recipe_id, False)
+    return {"status": "off"}
+
+
+@app.post("/shares/{token}/accept")
+def accept_share(token: str, request: Request) -> dict[str, Any]:
+    """Add the signed-in caller to the recipe's family; harmless to repeat. Not under /r/, which is open."""
+    sub = _user(request)
+    with _lock:
+        recipe_id = _resolve(token)
+        record = _record(recipe_id)
+        if sub and sub != record.get("created_by") and sub not in (record.get("shared_with") or []):
+            record["shared_with"] = sorted({*(record.get("shared_with") or []), sub})
+            _save(recipe_id, record)
+    return _summary(recipe_id)
+
+
+_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Andaaz</title>
+<style>body{{font-family:system-ui,sans-serif;background:#F5ECDD;color:#2A1A0F;margin:0;padding:24px;max-width:640px}}
+h1{{font-size:30px;margin:12px 0 4px}}p.sub{{color:#6B5442;margin:0 0 16px}}img{{width:100%;border-radius:20px}}
+a.btn{{display:block;text-align:center;background:#D49A3A;color:#241509;font-weight:700;padding:16px;border-radius:999px;
+text-decoration:none;margin:18px 0}}li{{margin:6px 0}}h2{{font-size:20px;margin-top:22px}}</style></head>
+<body>{body}</body></html>"""
+
+
+def _page(title: str, body: str, status: int = 200) -> HTMLResponse:
+    page = _PAGE.format(title=html.escape(title), body=body)
+    return HTMLResponse(page, status_code=status, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/r/{token}")
+def shared_page(token: str, request: Request) -> HTMLResponse:
+    """The link someone was sent, readable without the app or an account. Shows no owner details."""
+    from andaaz_orchestrator.orchestrator import fmt_quantity
+
+    with _lock:
+        hit = _share_index().get(token)
+    if hit is None:
+        return _page("Not found", "<h1>Recipe not found</h1><p class=sub>This link doesn't lead to a recipe.</p>", 404)
+    if not hit[1]:
+        return _page("Link turned off", "<h1>This link was turned off</h1>"
+                     "<p class=sub>Ask the person who shared it for a new one.</p>", 410)
+    summary = _summary(hit[0])
+    graph = summary["graph"]
+    open_app = (f'<a class=btn href="intent://{request.url.netloc}/r/{html.escape(token)}'
+                f'#Intent;scheme={request.url.scheme};package=app.andaaz;end">Open in Andaaz</a>')
+    if summary["status"] != "ready" or graph is None:
+        return _page("Still being written", "<h1>Still being written</h1>"
+                     "<p class=sub>This recipe isn't ready yet. Check back soon.</p>" + open_app)
+    meta = graph["meta"]
+    esc = html.escape
+    photo = f'<img src="{esc(summary["final_photo"])}" alt="">' if summary.get("final_photo") else ""
+    items = "".join(
+        f"<li><b>{esc(fmt_quantity(_quantity(i)))}</b> {esc(i['name'])}{' (optional)' if i.get('optional') else ''}</li>"
+        for i in graph["ingredients"])
+    steps = "".join(f"<li>{esc(s['instruction'])}</li>" for s in graph["steps"])
+    body = (f"{photo}<h1>{esc(meta['title'])}</h1><p class=sub>For {meta['servings_base']:g} people · "
+            f"{len(graph['steps'])} steps · a family recipe on Andaaz</p>{open_app}"
+            f"<h2>Ingredients</h2><ul>{items}</ul><h2>Steps</h2><ol>{steps}</ol>")
+    return _page(meta["title"], body)
+
+
+def _quantity(ingredient: dict[str, Any]) -> Any:
+    from andaaz_common.models import Quantity
+
+    return Quantity.model_validate(ingredient["quantity"])
+
+
+@app.delete("/recipes/{recipe_id}/shared_with/{member}")
+def remove_member(recipe_id: str, member: str, request: Request) -> dict[str, str]:
+    """The owner removes someone, or a member removes themselves."""
+    sub = _user(request)
+    with _lock:
+        record = _viewable(request, recipe_id)
+        if sub is not None and sub != record.get("created_by") and sub != member:
+            raise HTTPException(403, "only the person who made this recipe can do that")
+        if member in (record.get("shared_with") or []):
+            record["shared_with"] = [m for m in record["shared_with"] if m != member]
+            _save(recipe_id, record)
+    return {"status": "removed"}
+
+
 @app.get("/recipes/{recipe_id}/voice")
-def voice(recipe_id: str, servings: float | None = None) -> dict[str, Any]:
+def voice(recipe_id: str, request: Request, servings: float | None = None) -> dict[str, Any]:
     """Each step line and open question as Polly Kajal audio. ``audio_url`` is null when voice is off
     (ANDAAZ_ENABLE_POLLY) or Polly fails, so the app can speak that line on-device instead."""
     from andaaz_common import voice as v
     from andaaz_common.config import get_settings
     from andaaz_common.models import RecipeGraph
 
-    graph = recipe(recipe_id, servings)["graph"]
+    _viewable(request, recipe_id)
+    graph = _recipe_view(recipe_id, servings)["graph"]
     if graph is None:
         raise HTTPException(409, "recipe not ready")
     settings = get_settings()
@@ -679,6 +952,20 @@ async def live_voice(ws: WebSocket) -> None:
 
     await ws.accept()
     try:
+        # The HTTP sign-in middleware doesn't see WebSockets: check the Cognito token here, before anything else.
+        sub = None
+        if AUTH is not None:
+            header = ws.headers.get("authorization", "")
+            try:
+                if not header.lower().startswith("bearer "):
+                    raise ValueError("no token")
+                sub = (await asyncio.to_thread(AUTH.verify, header[7:].strip())).get("sub")
+                if not sub:
+                    raise ValueError("token has no sub")
+            except Exception:  # missing, expired, wrong pool, bad signature
+                await ws.send_json({"type": "error", "code": "unauthorized", "message": "sign in first"})
+                await ws.close(code=1008)
+                return
         start = await ws.receive_json()
         if start.get("type") != "start" or not isinstance(start.get("recipe_id"), str):
             await ws.send_json({"type": "error", "code": "bad_start", "message": "first message must be start"})
@@ -686,9 +973,9 @@ async def live_voice(ws: WebSocket) -> None:
             return
         try:
             servings = start.get("servings")
-            body = await asyncio.to_thread(recipe, start["recipe_id"], float(servings) if servings else None)
-        except HTTPException as err:
-            await ws.send_json({"type": "error", "code": "no_recipe", "message": str(err.detail)})
+            body = await asyncio.to_thread(_recipe_for, sub, start["recipe_id"], float(servings) if servings else None)
+        except HTTPException:
+            await ws.send_json({"type": "error", "code": "no_recipe", "message": "no such recipe"})
             await ws.close(code=1008)
             return
         if not body.get("graph"):

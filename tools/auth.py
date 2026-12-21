@@ -16,7 +16,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 # Health checks, and media the app plays by URL (names are unguessable content hashes).
-OPEN_PREFIXES = ("/health", "/assets/")
+OPEN_PREFIXES = ("/health", "/assets/", "/r/")  # /r/<token>: the shared-recipe page, read-only
 
 
 class CognitoVerifier:
@@ -38,6 +38,8 @@ class CognitoVerifier:
 
 def verifier_from_env() -> CognitoVerifier | None:
     pool, client = os.environ.get("ANDAAZ_COGNITO_POOL_ID", ""), os.environ.get("ANDAAZ_COGNITO_CLIENT_ID", "")
+    if bool(pool) != bool(client):  # half set is a mistake: never fall back to no sign-in
+        raise RuntimeError("set both ANDAAZ_COGNITO_POOL_ID and ANDAAZ_COGNITO_CLIENT_ID, or neither")
     return CognitoVerifier(pool, client) if pool and client else None
 
 

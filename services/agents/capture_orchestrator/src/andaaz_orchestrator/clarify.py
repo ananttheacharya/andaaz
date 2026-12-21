@@ -394,9 +394,9 @@ def _apply_order(g: RecipeGraph, text: str, catalog: CatalogStore, record: dict[
     if len(named) < 2:
         return False
     tokens = tokenize_text(text)
-    # "X ke baad Y" / "X after Y" names the later step first.
-    if any(t in ("baad", "after", "nantar") for t in tokens) and not any(t in ("pehle", "before", "first", "pahle")
-                                                                       for t in tokens):
+    # Only English "X after Y" names the later step first. "X ke baad Y" (Hindi), "X nantar Y" (Marathi) and a
+    # leading "after X, Y" already say X first, so the spoken order stands.
+    if "after" in tokens[1:] and not any(t in ("pehle", "before", "first", "pahle") for t in tokens):
         named = list(reversed(named))
     slots = sorted(named)
     order = list(range(len(g.steps)))

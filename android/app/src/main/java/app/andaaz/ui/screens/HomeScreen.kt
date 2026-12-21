@@ -83,10 +83,12 @@ fun HomeScreen(
     onPasteLink: () -> Unit,
     onOpen: (Recipe) -> Unit,
     onSwitch: () -> Unit,
+    onProfile: () -> Unit = {},
 ) {
     // As the design canvas's "Maa · home": a big record button, two ways to bring a video, her recipes below.
     Column(Modifier.fillMaxSize().background(AndaazColors.Bg).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp)) {
-        Column(Modifier.padding(horizontal = 4.dp)) {
+        Row(verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(
                 buildAnnotatedString {
                     append(stringResource(R.string.home_title_a))
@@ -96,6 +98,8 @@ fun HomeScreen(
                 color = AndaazColors.Text,
             )
             Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Sub)
+        }
+        app.andaaz.ui.components.ProfileButton(onProfile)
         }
         Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             RecordButton(stringResource(R.string.home_record), onRecord)

@@ -23,7 +23,27 @@ interface AndaazRepository {
     suspend fun scaled(id: String, servings: Int): Recipe?
     suspend fun submitCapture(draft: CaptureDraft)
     suspend fun answer(recipeId: String, questionId: String, transcript: String?, optionId: String?)
-    suspend fun reportProblem(recipeId: String, transcript: String)
     /** Polly (Kajal) audio for the recipe's lines: "step:<id>" / "question:<id>" -> mp3 URL. Empty when voice is off or offline. */
     suspend fun voiceLines(id: String, servings: Int?): Map<String, String> = emptyMap()
+    /** The recipe's share link (owner only); null when offline or not allowed. docs/share-links.md */
+    suspend fun share(id: String): String? = null
+    /** Turn the recipe's link off (owner only); people who already opened it keep the recipe. False when offline. */
+    suspend fun stopSharing(id: String): Boolean = false
+
+    /** Blocking. The signed-in user's Cognito ID token (refreshed when needed); null when sign-in is off. */
+    fun idToken(): String? = null
+    /** The signed-in account's email, for the profile; null when there is no sign-in. */
+    fun account(): String? = null
+    /** True when there is a signed-in account to sign out of. */
+    fun signedIn(): Boolean = false
+    fun signOut() {}
+    /** Join a recipe someone shared, from the token in its /r/<token> link. */
+    suspend fun accept(token: String): AcceptResult = AcceptResult.Offline
+}
+
+sealed interface AcceptResult {
+    data class Opened(val recipeId: String) : AcceptResult
+    data object TurnedOff : AcceptResult // 410: the owner stopped sharing
+    data object NotFound : AcceptResult  // 404: no such link
+    data object Offline : AcceptResult   // network or server trouble: try again later
 }

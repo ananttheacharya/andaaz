@@ -38,6 +38,7 @@ from andaaz_common.models import (
     validate_recipe_graph,
 )
 
+from .checks_compiler import compile_step_checks
 from .clarify import quantity_from_parsed
 from .lexicon import slugify, unique_key
 from .orchestrator import fmt_quantity, input_amount, short_name
@@ -464,6 +465,11 @@ def apply_final(
             phrase = f"{name} ({amount})" if amount in ("to taste", "some") else f"{amount} {name}"
             first.instruction = f"{first.instruction.rstrip('.')}. {'Optionally add' if ing.optional else 'Add'} {phrase}."
 
+    # Live-mode checks: portions recompiled from the final amounts and shares, a doneness colour carried only
+    # from the draft step this one clearly is (see _doneness_carry). Without this the fill line and the
+    # "looks like mom's colour" check were lost on every successful finalize.
+    steps = compile_step_checks(steps, ingredients, catalog, color_samples=_doneness_carry(graph, steps))
+
     out = graph.model_copy(deep=True)
     out.ingredients = ingredients
     out.steps = steps
@@ -541,6 +547,47 @@ def _render(text: str, fractions: dict[str, float], by_id: dict[str, Ingredient]
     text = _PLACEHOLDER.sub(sub, re.sub(r"\s+", " ", text).strip())
     text = text.replace("{", "").replace("}", "")
     return text[:1].upper() + text[1:] if text else ""
+
+
+def _doneness_colour(step: Step) -> list[float] | None:
+    if step.done_when is not None and step.done_when.color_ref_lab and len(step.done_when.color_ref_lab) == 3:
+        return list(step.done_when.color_ref_lab)
+    for check in step.checks or []:
+        lab = (check.target or {}).get("color_ref_lab") if check.kind == "doneness" else None
+        if lab and len(lab) == 3:
+            return [float(v) for v in lab]
+    return None
+
+
+def _doneness_carry(before: RecipeGraph, steps: list[Step]) -> dict[str, list[float]]:
+    """Mom's measured "done" colour for new cook steps that are, one to one, a draft cook step that had one.
+
+    Matched by time in her video, never by index (Nova reorders and merges steps): the new step's best overlap
+    must be at least half of it, the draft step must be no one else's best match, and both must be cook steps.
+    A written recipe (no times) or a merged or split step gets no colour rather than a wrong one.
+    """
+    best: dict[str, Step] = {}
+    for new in steps:
+        if new.kind != "cook" or new.t is None or new.t.start is None or new.t.end is None or new.t.end <= new.t.start:
+            continue
+        top, top_overlap = None, 0.0
+        for old in before.steps:
+            if old.t is None or old.t.start is None or old.t.end is None:
+                continue
+            overlap = min(new.t.end, old.t.end) - max(new.t.start, old.t.start)
+            if overlap > top_overlap:
+                top, top_overlap = old, overlap
+        if top is not None and top_overlap >= 0.5 * (new.t.end - new.t.start):
+            best[new.id] = top
+    claimed: dict[str, int] = {}
+    for old in best.values():
+        claimed[old.id] = claimed.get(old.id, 0) + 1
+    out: dict[str, list[float]] = {}
+    for new_id, old in best.items():
+        lab = _doneness_colour(old)
+        if old.kind == "cook" and claimed[old.id] == 1 and lab is not None:
+            out[new_id] = lab
+    return out
 
 
 def _reference(graph: RecipeGraph, start: float | None, end: float | None) -> Any:

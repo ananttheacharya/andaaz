@@ -150,3 +150,10 @@ In order of payoff for the demo:
 - The learner's camera never leaves the phone.
 - Uploaded videos are also kept on mom's phone so questions and clips play locally (shortcut: never pruned).
 - Cost so far is well inside the credits; the $100 monthly spend limit pauses the project if reached. Delete the stack and the helper roles (`AndaazCloudFormationDeploy`, `AndaazOps`, `AndaazSageMakerExecutionRole`) after the hackathon.
+
+## 9. Sharing and privacy (21 Dec 2026, branch `claude/share-links-plan`, live on the server)
+
+- Recipes become private to the person who made them; others see one only after opening its share link and signing in ([share-links.md](share-links.md)).
+- The public `/r/<token>` page shows the written recipe only: no owner details, no video, no Mom's clips.
+- No AI changes: Nova finalize, Polly and the speech pipeline work the same for shared recipes; people it's shared with can't answer Mom's questions or re-run finalize.
+- Two sample recipes (Black tea, Authentic German Potato Salad) are visible to every account so a new sign-up isn't empty; they're read-only to everyone but Parth.

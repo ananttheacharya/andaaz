@@ -34,9 +34,61 @@ class Unavailable(MockSession):
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(api, "VOICE_FACTORIES", {"nova": Unavailable, "gemini": MockSession, "mock": MockSession})
-    monkeypatch.setattr(api, "recipe", lambda rid, servings=None: {"graph": GRAPH} if rid == "chai" else
-                        (_ for _ in ()).throw(api.HTTPException(404, "no such capture")))
+    # Recipes as stored: chai is alice's and shared with bob; secret is carol's own. Sign-in off unless a test sets AUTH.
+    records = {"chai": {"created_by": "alice", "shared_with": ["bob"]}, "secret": {"created_by": "carol"}}
+
+    def record(rid):
+        if rid not in records:
+            raise api.HTTPException(404, "no such capture")
+        return records[rid]
+
+    monkeypatch.setattr(api, "_record", record)
+    monkeypatch.setattr(api, "_recipe_view", lambda rid, servings=None: {"graph": GRAPH})
+    monkeypatch.setattr(api, "AUTH", None)
     return TestClient(api.app)
+
+
+class FakeVerifier:
+    """Stands in for Cognito: "token-<sub>" is valid for that sub, anything else is refused."""
+
+    def verify(self, token: str) -> dict:
+        if not token.startswith("token-"):
+            raise ValueError("bad signature")
+        return {"sub": token[len("token-"):]}
+
+
+def _start(client, recipe_id: str, token: str | None = None) -> dict:
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    with client.websocket_connect("/live/voice", headers=headers) as ws:
+        ws.send_json({"type": "start", "recipe_id": recipe_id})
+        return ws.receive_json()
+
+
+def test_sign_in_is_checked_before_the_companion_starts(client, monkeypatch):
+    monkeypatch.setattr(api, "AUTH", FakeVerifier())
+    started = []
+    monkeypatch.setattr(api, "VOICE_FACTORIES", {"nova": Unavailable, "gemini": MockSession,
+                                                 "mock": lambda *a, **k: started.append(1) or MockSession(*a, **k)})
+    with client.websocket_connect("/live/voice") as ws:  # no token
+        assert ws.receive_json() == {"type": "error", "code": "unauthorized", "message": "sign in first"}
+    with client.websocket_connect("/live/voice", headers={"Authorization": "Bearer forged"}) as ws:
+        assert ws.receive_json()["code"] == "unauthorized"
+    assert started == []
+    assert _start(client, "chai", "token-alice")["type"] == "ready"  # owner
+    assert _start(client, "chai", "token-bob")["type"] == "ready"  # shared with bob
+    # someone else's private recipe and a missing one look the same: no hint the id exists
+    assert _start(client, "secret", "token-alice") == {"type": "error", "code": "no_recipe", "message": "no such recipe"}
+    assert _start(client, "nope", "token-alice") == {"type": "error", "code": "no_recipe", "message": "no such recipe"}
+
+
+def test_http_recipe_route_and_voice_share_one_check(monkeypatch):
+    monkeypatch.setattr(api, "_record", lambda rid: {"created_by": "carol"})
+    monkeypatch.setattr(api, "_recipe_view", lambda rid, servings=None: {"graph": GRAPH, "servings": servings})
+    assert api._recipe_for("carol", "x", 4.0)["servings"] == 4.0
+    assert api._recipe_for(None, "x")["graph"] == GRAPH  # sign-in off: open, as in local dev
+    with pytest.raises(api.HTTPException) as err:
+        api._recipe_for("alice", "x")
+    assert err.value.status_code == 404
 
 
 def _loud(seconds: float) -> bytes:

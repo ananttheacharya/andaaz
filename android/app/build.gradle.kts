@@ -1,3 +1,5 @@
+import java.net.URI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -11,13 +13,20 @@ android {
         applicationId = "app.andaaz"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 6 // v1.0.0 and v1.0.1 shipped as 1, v1.0.2 as 3, v1.0.3 as 4, v1.0.4 as 5
+        versionName = "1.0.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Emulator default reaches the PC's localhost; for a phone: -Pandaaz.api=http://<pc-lan-ip>:8000
         // OpenCV ships native code per ABI: phones (arm64) and the emulator (x86_64) only, to keep the APK small.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
-        buildConfigField("String", "API_BASE_URL", "\"${project.findProperty("andaaz.api") ?: "http://10.0.2.2:8000"}\"")
+        val api = (project.findProperty("andaaz.api") ?: "http://10.0.2.2:8000").toString()
+        buildConfigField("String", "API_BASE_URL", "\"$api\"")
+        // Shared-recipe links (http://<server>/r/<token>, docs/share-links.md) open the app.
+        URI(api).let { u ->
+            manifestPlaceholders["apiScheme"] = u.scheme
+            manifestPlaceholders["apiHost"] = u.host
+            manifestPlaceholders["apiPort"] = (if (u.port > 0) u.port else if (u.scheme == "https") 443 else 80).toString()
+        }
         // Laptop AI bowl worker (tools/bowl_ai.py), reached over USB: adb reverse tcp:8001 tcp:8001
         // Cognito app client from the andaaz stack's UserPoolClientId output; empty = API without sign-in.
         buildConfigField("String", "COGNITO_CLIENT_ID", "\"${project.findProperty("andaaz.cognitoClient") ?: ""}\"")

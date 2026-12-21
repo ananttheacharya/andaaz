@@ -8,7 +8,7 @@ server to pick it up.
 ## Current deployed state (21 Dec 2026)
 
 Checked on 21 Dec 2026 around 08:30–09:00 IST with read-only AWS calls, the live `/health` endpoint, two test
-accounts and the v1.0.2 app on an emulator. Identifiers are placeholders on purpose (public repo). **The template
+accounts and the v1.0.3 app on an emulator. Identifiers are placeholders on purpose (public repo). **The template
 alone does not reproduce production:** the parts marked *manual* below were set up by hand and must exist first.
 
 ### What is live
@@ -16,9 +16,9 @@ alone does not reproduce production:** the parts marked *manual* below were set 
 | Piece | Live today | How it got there |
 |---|---|---|
 | Region | `ap-southeast-2` (Sydney). An org SCP denies every other region for the team's keys. | account setting |
-| Android app | Kotlin + Jetpack Compose, CameraX + OpenCV on the phone, ARCore optional. Release [v1.0.2](https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.2). | GitHub release |
+| Android app | Kotlin + Jetpack Compose, CameraX + OpenCV on the phone, ARCore optional. Release [v1.0.3](https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.3). | GitHub release |
 | API | FastAPI (`tools/api.py`) on one EC2 `t3.micro` (`andaaz-api`, Elastic IP, 2 GB swap), plain HTTP on port 8000, systemd. `/health` = `{"ok":true,"mock":false,"no_bedrock":false,"nova_text_only":true,"auth":true}`. | template |
-| Code on the server | Package built from commit `5edd488` of `claude/share-links-plan` (deployed 21 Dec ~08:40 IST). Later commits on the branch (`3577ff8` answer order, the v1.0.2 app commits) are **not** on the server. | manual (S3 + `andaaz-update`) |
+| Code on the server | Package built from commit `5edd488` of `claude/share-links-plan` (deployed 21 Dec ~08:40 IST). Later commits on the branch (`3577ff8` answer order, the v1.0.3 app commits) are **not** on the server. | manual (S3 + `andaaz-update`) |
 | Sign-in | Cognito user pool `andaaz-users` + app client `andaaz-android`: self sign-up on, email is the username, 6-digit email code, password 8+ characters with a number, no client secret, `USER_PASSWORD_AUTH` + SRP + refresh, user-existence errors hidden, MFA off, Cognito's own email (about 50 emails a day). No Google or other social sign-in. | template |
 | Storage | S3 bucket `andaaz-media-<account-id>-ap-southeast-2`: `deploy/` (code packages and the `andaaz-prev-*` rollback packages), `api/` (copy of each recipe's files), `captures/`, `cache/`, `demo-voice/`. Working copy on the instance's disk at `/opt/andaaz/data`. | **manual** (bucket must exist before deploy) |
 | Speech | Sarvam Saaras v3 (W4) through Sarvam's API; key in Secrets Manager `andaaz/sarvam-api-key`. Without the key, `andaaz-update` turns Sarvam off and only captions and on-device geometry run, so videos without spoken captions give thin recipes. Last checked on a real upload 20 Dec. | template parameter + manual key |

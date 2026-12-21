@@ -8,7 +8,7 @@ whichever demo is uploaded. Add chapters only once the final video is up (timest
 Andaaz: mom never measures. Andaaz turns her cooking video into a recipe you can scale, follow and cook live.
 
 ▶ GitHub: https://github.com/ananttheacharya/andaaz
-▶ Try it (Android APK, v1.0.2): https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.2
+▶ Try it (Android APK, v1.0.3): https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.3
 
 Mom props up her phone and cooks the way she always does, talking in Hindi, Hinglish or English, or she pastes a YouTube, Instagram or recipe-website link. Andaaz writes the recipe: ingredients with real amounts, steps with times and heat, and the colour the food should reach. If something is unclear, it asks her up to three short questions, which she answers by voice.
 

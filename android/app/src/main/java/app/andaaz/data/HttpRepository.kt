@@ -23,19 +23,24 @@ import java.net.URL
  * REST client for tools/api.py. A finished capture is first written to [pending] on the phone and
  * only removed once the server has it, so a recording survives no network or an app restart.
  */
-class HttpRepository(private val base: String, filesDir: File, private val auth: Auth? = null) : AndaazRepository {
+class HttpRepository(private val base: String, filesDir: File, private val auth: Session? = null, poll: Boolean = true) : AndaazRepository {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val pending = File(filesDir, "pending").apply { mkdirs() }
     // shortcut: uploaded videos are kept forever so questions and clips play from the phone; prune them if storage matters.
     private val videos = File(filesDir, "videos").apply { mkdirs() }
     private val syncLock = Mutex()
-    private val state = MutableStateFlow(placeholders())
+    private val state = MutableStateFlow<List<Recipe>>(emptyList()) // the first sync fills it, off the main thread
     override val recipes: StateFlow<List<Recipe>> = state.asStateFlow()
 
     init {
+        // However the account ends, the next one must not see its recipes or queued captures.
+        auth?.onSignOut = { synchronized(this) { state.value = emptyList() } }
         // shortcut: polls every 5 s while the app is open; switch to a push notification later.
-        scope.launch { while (true) { sync(); delay(5_000) } }
+        if (poll) scope.launch { while (true) { sync(); delay(5_000) } }
     }
+
+    /** The account this phone's queue and list belong to: "" with sign-in off, null when signed out. */
+    private fun who(): String? = if (auth?.enabled != true) "" else claim(auth.storedToken(), "sub")
 
     override fun recipe(id: String) = state.value.firstOrNull { it.id == id }
 
@@ -59,8 +64,11 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
                 JSONObject().put("question_id", it.questionId).put("prompt_t_ms", it.startMs)
                     .put("prompt_end_t_ms", it.endMs).put("ignored", it.ignored)
             }))
-        withContext(Dispatchers.IO) { File(pending, "${job.getString("capture_id")}.json").writeText(job.toString()) }
-        state.value = placeholders() + state.value.filterNot { isPending(it.id) }
+            .put("owner", who()) // only this account ever sees or uploads it
+        withContext(Dispatchers.IO) {
+            File(pending, "${job.getString("capture_id")}.json").writeText(job.toString())
+            who()?.let { sub -> publish(sub) { placeholders(sub) + state.value.filterNot { isPending(it.id) } } }
+        }
         scope.launch { sync() }
     }
 
@@ -90,11 +98,9 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
     override suspend fun reportProblem(recipeId: String, transcript: String) = Unit
 
     override fun idToken(): String? = auth?.idToken()
-    override fun account(): String? = auth?.email()
-    override fun signOut() {
-        state.value = placeholders() // the next account must not see this one's recipes
-        auth?.signOut()
-    }
+    override fun account(): String? = claim(auth?.storedToken(), "email")
+    override fun signedIn(): Boolean = auth?.enabled == true && auth.storedToken() != null
+    override fun signOut() { auth?.signOut() } // onSignOut empties the list
 
     override suspend fun share(id: String): String? = try {
         withContext(Dispatchers.IO) { JSONObject(call("POST", "/recipes/$id/share", "{}")).getString("url") }
@@ -114,29 +120,47 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
         AcceptResult.Offline
     }
 
-    private suspend fun sync() = syncLock.withLock {
-        pending.listFiles { f -> f.extension == "json" }?.forEach { upload(it) }
+    internal suspend fun sync() = syncLock.withLock {
+        val sub = who() ?: return@withLock // signed out: nothing to send, nothing to show
+        jobs(sub).forEach { (file, job) -> upload(file, job, sub) }
         try {
-            val server = JSONArray(call("GET", "/recipes")).objects().map { it.toRecipe() }
-            state.value = placeholders().filterNot { p -> server.any { it.id == p.id } } + server
+            val server = JSONArray(call("GET", "/recipes", owner = sub)).objects().map { it.toRecipe() }
+            publish(sub) { placeholders(sub).filterNot { p -> server.any { it.id == p.id } } + server }
         } catch (e: IOException) {
             Log.w(TAG, "server unreachable", e)
-            state.value = placeholders() + state.value.filterNot { isPending(it.id) }
+            publish(sub) { placeholders(sub) + state.value.filterNot { isPending(it.id) } }
         }
     }
 
-    private fun upload(jobFile: File) {
-        val job = JSONObject(jobFile.readText())
+    /** Show a sync's result only if its account is still the one signed in: one started before a sign-out must not bring it back. */
+    private fun publish(sub: String, list: () -> List<Recipe>) = synchronized(this) { if (who() == sub) state.value = list() }
+
+    /**
+     * This account's queued captures. Another account's (and, with sign-in on, an old one with no owner) stay on
+     * the phone untouched until their account signs in. A file that will not parse is skipped, never fatal.
+     */
+    private fun jobs(sub: String): List<Pair<File, JSONObject>> =
+        (pending.listFiles { f -> f.extension == "json" } ?: emptyArray()).mapNotNull { f ->
+            try {
+                JSONObject(f.readText()).takeIf { it.optString("owner", "") == sub && it.has("capture_id") }?.let { f to it }
+            } catch (e: Exception) {
+                Log.w(TAG, "skipping unreadable ${f.name}", e)
+                null
+            }
+        }
+
+    private fun upload(jobFile: File, job: JSONObject, sub: String) {
         val id = job.getString("capture_id")
         val video = job.str("video")?.let(::File)
         val photo = job.str("photo")?.let(::File)
         val page = job.str("page")?.let(::File)
         try {
-            call("POST", "/captures", JSONObject(job.toString()).apply { remove("video"); remove("photo"); remove("page") }.toString())
-            if (video != null && video.exists()) call("POST", "/captures/$id/video", file = video)
-            if (page != null && page.exists()) call("POST", "/captures/$id/page", file = page)
-            if (photo != null && photo.exists()) call("POST", "/captures/$id/final_photo", file = photo)
-            call("POST", "/captures/$id/start", "{}")
+            val meta = JSONObject(job.toString()).apply { remove("video"); remove("photo"); remove("page"); remove("owner") }
+            call("POST", "/captures", meta.toString(), owner = sub)
+            if (video != null && video.exists()) call("POST", "/captures/$id/video", file = video, owner = sub)
+            if (page != null && page.exists()) call("POST", "/captures/$id/page", file = page, owner = sub)
+            if (photo != null && photo.exists()) call("POST", "/captures/$id/final_photo", file = photo, owner = sub)
+            call("POST", "/captures/$id/start", "{}", owner = sub)
             jobFile.delete()
             video?.takeIf { it.exists() }?.let { v ->
                 val kept = File(videos, "$id.mp4")
@@ -151,8 +175,7 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
 
     private fun isPending(id: String) = File(pending, "$id.json").exists()
 
-    private fun placeholders() = (pending.listFiles { f -> f.extension == "json" } ?: emptyArray()).map {
-        val job = JSONObject(it.readText())
+    private fun placeholders(sub: String) = jobs(sub).map { (_, job) ->
         Recipe(
             id = job.getString("capture_id"), title = job.str("dish_hint") ?: "New recipe", titleNative = null,
             servings = null, finalPhoto = job.str("photo")?.let { p -> File(p).toURI().toString() },
@@ -160,20 +183,23 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
         )
     }
 
-    private fun call(method: String, path: String, json: String? = null, file: File? = null): String {
+    /** [owner]: the account this call is for; it fails rather than go out with another account's token. */
+    private fun call(method: String, path: String, json: String? = null, file: File? = null, owner: String? = null): String {
+        val token = auth?.idToken()
+        if (owner != null && auth?.enabled == true && claim(token, "sub") != owner) throw IOException("not signed in as this account")
         val conn = URL(base + path).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
             conn.connectTimeout = 10_000
             conn.readTimeout = 60_000
-            auth?.idToken()?.let { conn.setRequestProperty("Authorization", "Bearer $it") }
+            token?.let { conn.setRequestProperty("Authorization", "Bearer $it") }
             if (json != null || file != null) {
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", if (file != null) "application/octet-stream" else "application/json")
                 if (file != null) conn.setFixedLengthStreamingMode(file.length())
                 conn.outputStream.use { out -> if (file != null) file.inputStream().use { it.copyTo(out) } else out.write(json!!.toByteArray()) }
             }
-            if (conn.responseCode == 401) auth?.signOut() // back to the sign-in screen; pending uploads wait
+            if (conn.responseCode == 401) auth?.signOut() // back to the sign-in screen (onSignOut empties the list); pending uploads wait
             if (conn.responseCode !in 200..299) throw HttpStatusException(conn.responseCode, "$method $path -> HTTP ${conn.responseCode}")
             return conn.inputStream.bufferedReader().use { it.readText() }
         } finally {

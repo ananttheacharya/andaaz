@@ -13,11 +13,24 @@ import java.net.URL
  * Cognito sign-in without the Amplify SDK: InitiateAuth over HTTPS, tokens kept in private prefs.
  * [clientId] empty means the API has no sign-in (local development) and every call goes out bare.
  */
-class Auth(context: Context, private val clientId: String, private val region: String = "ap-southeast-2") {
+/** What [HttpRepository] needs from sign-in: [Auth] in the app, a fake in tests. */
+interface Session {
+    val enabled: Boolean
+    /** Blocking; may refresh over the network. */
+    fun idToken(): String?
+    /** The stored ID token as is, no network; null when signed out. */
+    fun storedToken(): String?
+    fun signOut()
+    /** Runs inside [signOut], whoever calls it (the button, a 401, a dead refresh token). */
+    var onSignOut: () -> Unit
+}
+
+class Auth(context: Context, private val clientId: String, private val region: String = "ap-southeast-2") : Session {
     private val sp = context.getSharedPreferences("andaaz_auth", Context.MODE_PRIVATE)
     private val signed = MutableStateFlow(!enabled || sp.getString(REFRESH, null) != null)
 
-    val enabled: Boolean get() = clientId.isNotBlank()
+    override val enabled: Boolean get() = clientId.isNotBlank()
+    override var onSignOut: () -> Unit = {}
     /** False when the user must see the sign-in screen. */
     val signedIn: StateFlow<Boolean> = signed.asStateFlow()
 
@@ -57,7 +70,7 @@ class Auth(context: Context, private val clientId: String, private val region: S
 
     /** Blocking. A current ID token, refreshed when it is within 5 minutes of expiry; null when signed out. */
     @Synchronized
-    fun idToken(): String? {
+    override fun idToken(): String? {
         if (!enabled) return null
         val token = sp.getString(ID, null)
         if (token != null && System.currentTimeMillis() < sp.getLong(EXPIRES, 0) - 300_000) return token
@@ -71,13 +84,13 @@ class Auth(context: Context, private val clientId: String, private val region: S
         } // IOException: offline, let the caller retry later
     }
 
-    /** The server said 401: the token is no good, ask for sign-in again. */
-    /** The signed-in email, read from the stored ID token; null when signed out. */
-    fun email(): String? = emailOf(sp.getString(ID, null))
+    override fun storedToken(): String? = sp.getString(ID, null)
 
-    fun signOut() {
+    /** Back to the sign-in screen (the button, a 401, or a refresh token that no longer works). */
+    override fun signOut() {
         sp.edit().clear().apply()
         signed.value = !enabled
+        onSignOut()
     }
 
     private fun save(result: JSONObject) {
@@ -124,10 +137,14 @@ class Auth(context: Context, private val clientId: String, private val region: S
     }
 }
 
-/** The "email" claim of a Cognito ID token (a JWT), without checking it: it is only shown, never trusted. */
-internal fun emailOf(idToken: String?): String? = try {
-    val payload = String(java.util.Base64.getUrlDecoder().decode(idToken!!.split('.')[1]))
-    Regex("\"email\"\\s*:\\s*\"([^\"]+)\"").find(payload)?.groupValues?.get(1)
-} catch (e: RuntimeException) {
+/**
+ * One claim ("email", "sub") of a Cognito ID token (a JWT), read without checking the signature. Only for
+ * showing the email and for keeping each account's queued captures apart on this phone; the server trusts
+ * nothing here, it verifies the token itself.
+ */
+internal fun claim(idToken: String?, name: String): String? = try {
+    val payload = String(java.util.Base64.getUrlDecoder().decode(idToken!!.split('.')[1]), Charsets.UTF_8)
+    JSONObject(payload).optString(name).takeIf { it.isNotEmpty() }
+} catch (e: Exception) { // no token, not a JWT, or not JSON
     null
 }

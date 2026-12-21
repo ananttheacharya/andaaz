@@ -152,7 +152,7 @@ fun AndaazApp(repository: AndaazRepository, shared: Intent?, linkToken: MutableS
         Prefs.COOK -> CookApp(repository, onSwitch = { pick(Prefs.RECORD) }, openRecipe = openRecipe, onOpened = { openRecipe = null }, onProfile = { profile = true })
         else -> MomApp(repository, shared, onSwitch = { pick(Prefs.COOK) }, onProfile = { profile = true })
     }
-    if (profile) app.andaaz.ui.components.ProfileDialog(repository.account(), onSignOut = { profile = false; repository.signOut() }, onDismiss = { profile = false })
+    if (profile) app.andaaz.ui.components.ProfileDialog(repository.account(), repository.signedIn(), onSignOut = { profile = false; repository.signOut() }, onDismiss = { profile = false })
 }
 
 /** Mom's side: Home → Heads-up → Record → Finish (dish, servings, photo) → Saved; later Questions → Recipe card. */

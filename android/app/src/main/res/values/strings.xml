@@ -229,6 +229,7 @@
     <string name="profile_title">Profile</string>
     <string name="profile_signed_in_as">Signed in as</string>
     <string name="profile_no_account">Not signed in</string>
+    <string name="profile_signed_in">Signed in</string>
     <string name="sign_out">Sign out</string>
     <string name="profile_close">Close</string>
 </resources>

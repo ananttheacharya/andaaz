@@ -143,6 +143,7 @@
     <string name="profile_title">प्रोफ़ाइल</string>
     <string name="profile_signed_in_as">इस खाते से जुड़े हैं</string>
     <string name="profile_no_account">साइन इन नहीं है</string>
+    <string name="profile_signed_in">साइन इन हैं</string>
     <string name="sign_out">साइन आउट</string>
     <string name="profile_close">बंद करें</string>
 </resources>

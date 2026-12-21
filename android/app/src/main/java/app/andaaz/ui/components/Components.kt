@@ -311,7 +311,7 @@ fun ProfileButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 /** Who is signed in, and the way out. */
 @Composable
-fun ProfileDialog(email: String?, onSignOut: () -> Unit, onDismiss: () -> Unit) {
+fun ProfileDialog(email: String?, signedIn: Boolean, onSignOut: () -> Unit, onDismiss: () -> Unit) {
     val str = @Composable { id: Int -> androidx.compose.ui.res.stringResource(id) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
@@ -320,11 +320,13 @@ fun ProfileDialog(email: String?, onSignOut: () -> Unit, onDismiss: () -> Unit) 
         title = { Text(str(app.andaaz.R.string.profile_title), color = AndaazColors.Text) },
         text = {
             Column {
-                Text(str(app.andaaz.R.string.profile_signed_in_as), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
-                Text(email ?: str(app.andaaz.R.string.profile_no_account), style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text)
+                // The email is only shown: a token without one still signs out.
+                if (email != null) Text(str(app.andaaz.R.string.profile_signed_in_as), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+                Text(email ?: str(if (signedIn) app.andaaz.R.string.profile_signed_in else app.andaaz.R.string.profile_no_account),
+                    style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text)
             }
         },
-        confirmButton = { if (email != null) BigButton(str(app.andaaz.R.string.sign_out), onSignOut) },
+        confirmButton = { if (signedIn) BigButton(str(app.andaaz.R.string.sign_out), onSignOut) },
         dismissButton = { TextAction(str(app.andaaz.R.string.profile_close), onDismiss) },
     )
 }

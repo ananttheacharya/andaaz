@@ -172,4 +172,12 @@
     <string name="forgot_go">कोड भेजें</string>
     <string name="reset_go">नया पासवर्ड सेट करें</string>
     <string name="reset_title">%1$s पर भेजा गया कोड और नया पासवर्ड डालें।</string>
+    <string name="share_sheet_title">%1$s भेजें</string>
+    <string name="share_sheet_note">इस लिंक से कोई भी रेसिपी खोल सकता है, Andaaz खाता बनाकर इसे बना सकता है। वे इसे बदल नहीं सकते।</string>
+    <string name="share_whatsapp">WhatsApp</string>
+    <string name="share_copy">लिंक कॉपी करें</string>
+    <string name="share_more">और ऐप</string>
+    <string name="share_copied">लिंक कॉपी हो गया</string>
+    <string name="share_stop">यह लिंक बंद करें</string>
+    <string name="share_stopped">लिंक बंद हो गया। जिन्होंने पहले खोला, उनके पास रेसिपी रहेगी।</string>
 </resources>

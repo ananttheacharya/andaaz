@@ -101,6 +101,14 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
     override fun signedIn(): Boolean = auth?.enabled == true && auth.storedToken() != null
     override fun signOut() { auth?.signOut() } // onSignOut empties the list
 
+    override suspend fun stopSharing(id: String): Boolean = try {
+        withContext(Dispatchers.IO) { call("DELETE", "/recipes/$id/share") }
+        true
+    } catch (e: IOException) {
+        Log.w(TAG, "stop sharing $id failed", e)
+        false
+    }
+
     override suspend fun share(id: String): String? = try {
         withContext(Dispatchers.IO) { JSONObject(call("POST", "/recipes/$id/share", "{}")).getString("url") }
     } catch (e: IOException) {

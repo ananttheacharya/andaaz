@@ -47,7 +47,7 @@ import app.andaaz.voice.VoiceInput
 
 /** Read-only recipe in mom's own words. No ml or grams: those are for the learner. */
 @Composable
-fun RecipeCardScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput) {
+fun RecipeCardScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, repository: app.andaaz.data.AndaazRepository? = null) {
     // No "Something wrong?" here: the server has nowhere to keep a spoken correction yet, so the app doesn't ask
     // for one it would lose. Bring it back with a route that stores it (and an error when that fails).
     var reading by remember { mutableStateOf(false) }
@@ -103,6 +103,10 @@ fun RecipeCardScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput) {
                 }
             }
             HorizontalDivider(color = AndaazColors.Line)
+        }
+        if (repository != null && recipe.role == "owner") item {
+            // Send it to family: a link they can open, sign up with, and cook from.
+            app.andaaz.ui.components.ShareRecipeButton(recipe.id, recipe.titleNative ?: recipe.title, repository, Modifier.padding(top = 20.dp))
         }
     }
 }

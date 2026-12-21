@@ -461,25 +461,5 @@ private fun ShareRow(recipe: Recipe, repository: AndaazRepository) {
         Eyebrow(stringResource(R.string.shared_by_family), Modifier.padding(top = 16.dp), color = AndaazColors.Sub)
         return
     }
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf(false) }
-    val failed = stringResource(R.string.share_failed)
-    val title = recipe.titleNative ?: recipe.title
-    Pill(stringResource(if (busy) R.string.share_making else R.string.share_recipe), onClick = {
-        if (!busy) {
-            busy = true
-            scope.launch {
-                val url = repository.share(recipe.id)
-                busy = false
-                if (url == null) {
-                    Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
-                } else {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_text, title, url))
-                    context.startActivity(Intent.createChooser(send, null))
-                }
-            }
-        }
-    }, modifier = Modifier.padding(top = 16.dp).fillMaxWidth(), icon = Icons.Filled.Share, filled = false, height = 48.dp)
+    app.andaaz.ui.components.ShareRecipeButton(recipe.id, recipe.titleNative ?: recipe.title, repository, Modifier.padding(top = 16.dp))
 }

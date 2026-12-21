@@ -39,7 +39,7 @@ Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, 17–20 Dec 2026).
 ## Try it
 
 1. On an Android phone (8.0 or newer, 64-bit) open **[andaaz-v1.0.2.apk](https://github.com/ananttheacharya/andaaz/releases/download/v1.0.2/andaaz-v1.0.2.apk)** (about 108 MB) and install it. Android asks once to allow installs from your browser; the [release notes](https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.2) have the exact taps and the checksum.
-2. Tap **New here? Create an account**, enter your email and a password (8+ characters with a number), then the 6-digit code from your email. Judges can also use the account given in the submission form.
+2. Tap **New here? Create an account**, enter your email and a password (8+ characters with a number), then the 6-digit code from your email.
 3. Pick **I miss ghar ka khana**. Every account starts with two sample recipes, Black tea and German potato salad. Open one, change the servings, and tap **Cook live**.
 
 The app talks to the team's server on AWS in Sydney, so it needs the internet. The camera is required; the microphone is used for voice commands and recording.

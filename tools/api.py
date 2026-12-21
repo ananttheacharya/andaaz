@@ -416,10 +416,11 @@ def _run(capture_id: str) -> None:
         if page_import:
             _finalize_if_due(capture_id)  # before "ready", so the first recipe she sees is Nova's
         mock_note = ["mock models (ANDAAZ_API_MOCK=1): this is sample data, not this video's recipe"] if MOCK else []
-        record = {**_record(capture_id), "status": "ready", "warnings": mock_note + result.warnings}
+        outcome: dict[str, Any] = {"status": "ready", "warnings": mock_note + result.warnings}
     except Exception as err:  # keep the upload; the capture can be re-run with POST /start
-        record.update(status="failed", error=repr(err))
-    with _lock:
+        outcome = {"status": "failed", "error": repr(err)}
+    with _lock:  # read it again: only the outcome is ours, anything else saved during the run stays
+        record = {**_record(capture_id), **outcome}
         _save(capture_id, record)
     _mirror(capture_id)
     if record.get("status") == "ready":

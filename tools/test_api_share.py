@@ -239,3 +239,24 @@ def test_one_corrupt_record_breaks_nothing_else(api, junk):
     r = client.get("/recipes", headers=as_("alice"))
     assert r.status_code == 200 and {x["id"] for x in r.json()} == {"mine", "legacy"}
     assert client.post("/shares/tok-theirs/accept", headers=as_("alice")).status_code == 200
+
+
+def test_a_failed_run_keeps_what_changed_while_it_ran(api, monkeypatch):
+    import andaaz_orchestrator.pipeline as pipeline
+
+    record = json.loads((api.DATA / "mine" / "capture.json").read_text("utf-8"))
+    (api.DATA / "mine" / "capture.json").write_text(json.dumps({**record, "status": "processing", "source_url": "x"}))
+
+    def boom(source, **kw):  # someone was added while the pipeline ran, then it failed
+        r = api._record("mine")
+        api._save("mine", {**r, "shared_with": ["bob"], "share": {"token": "t1"}})
+        raise RuntimeError("model down")
+
+    monkeypatch.setattr(pipeline, "run_capture_pipeline", boom)
+    monkeypatch.setattr(api, "_is_video_link", lambda url: True)
+    monkeypatch.setattr(api, "_check_public", lambda url: None)
+    monkeypatch.setattr(api, "_on_video_host", lambda url: True)
+    api._run("mine")
+    after = api._record("mine")
+    assert after["status"] == "failed" and "model down" in after["error"]
+    assert after["shared_with"] == ["bob"] and after["share"] == {"token": "t1"} and after["created_by"] == "alice"

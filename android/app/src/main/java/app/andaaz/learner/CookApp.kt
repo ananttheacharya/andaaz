@@ -74,5 +74,12 @@ fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit, openRecipe: Stri
 @Composable
 private fun KeepScreenOn() {
     val view = androidx.compose.ui.platform.LocalView.current
-    DisposableEffect(view) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
+    // Get Ready and live share one window, and the next screen starts before the last one ends: count the holders.
+    DisposableEffect(view) {
+        screenOnHolders++
+        view.keepScreenOn = true
+        onDispose { if (--screenOnHolders == 0) view.keepScreenOn = false }
+    }
 }
+
+private var screenOnHolders = 0 // main thread only

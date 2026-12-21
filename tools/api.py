@@ -17,6 +17,7 @@ import contextlib
 import html
 import ipaddress
 import json
+import logging
 import os
 import re
 import socket
@@ -33,6 +34,8 @@ from pydantic import BaseModel
 
 from tools.auth import install as install_auth
 from tools.auth import verifier_from_env
+
+_log = logging.getLogger(__name__)
 
 DATA = Path(os.environ.get("ANDAAZ_API_DIR", ".andaaz_cache/api")).resolve()
 # mock: scripted witnesses (tests, UI work); offline: the real pipeline without cloud calls (captions,
@@ -459,11 +462,14 @@ def recipes(request: Request) -> list[dict[str, Any]]:
                      key=lambda p: p.stat().st_mtime, reverse=True)
     out = []
     for p in folders:
-        record = _record(p.name)
-        if _can_view(record, sub):
-            # "shared": someone else's recipe you can cook but not change; the app hides owner-only actions.
-            role = "shared" if sub is not None and record.get("created_by") != sub else "owner"
-            out.append({**_summary(p.name), "role": role})
+        try:
+            record = _record(p.name)
+            if _can_view(record, sub):
+                # "shared": someone else's recipe you can cook but not change; the app hides owner-only actions.
+                role = "shared" if sub is not None and record.get("created_by") != sub else "owner"
+                out.append({**_summary(p.name), "role": role})
+        except Exception as err:  # one unreadable capture must not hide everyone's list
+            _log.warning("skipping unreadable capture %s: %r", p.name, err)
     return out
 
 
@@ -714,16 +720,20 @@ def _share_index() -> dict[str, tuple[str, bool]]:
     """Token lookup, rebuilt from the capture.json files on first use; call with _lock held."""
     global _shares
     if _shares is None:
-        _shares = {}
+        index: dict[str, tuple[str, bool]] = {}  # built whole before it is kept, so a failure can't leave half an index
         for folder in DATA.iterdir() if DATA.exists() else []:
             path = folder / "capture.json"
             if not path.exists():
                 continue
-            record = json.loads(path.read_text("utf-8"))
-            for token in record.get("revoked_tokens") or []:
-                _shares[token] = (folder.name, False)
-            if (record.get("share") or {}).get("token"):
-                _shares[record["share"]["token"]] = (folder.name, True)
+            try:
+                record = json.loads(path.read_text("utf-8"))
+                for token in record.get("revoked_tokens") or []:
+                    index[token] = (folder.name, False)
+                if (record.get("share") or {}).get("token"):
+                    index[record["share"]["token"]] = (folder.name, True)
+            except Exception as err:  # one unreadable capture must not take every link down
+                _log.warning("share index: skipping unreadable capture %s: %r", folder.name, err)
+        _shares = index
     return _shares
 
 

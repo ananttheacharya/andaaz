@@ -224,3 +224,18 @@ def test_owner_can_retry_their_own_capture(api):
     assert record["status"] == "uploading" and record["dish_hint"] == "chai" and record["created_by"] == "alice"
     assert client.post("/captures", headers=as_("bob"), json={"capture_id": "fresh"}).status_code == 200
     assert json.loads((api.DATA / "fresh" / "capture.json").read_text("utf-8"))["created_by"] == "bob"
+
+
+@pytest.mark.parametrize("junk", ["{not json", "[]", "\xff\xfe"])
+def test_one_corrupt_record_breaks_nothing_else(api, junk):
+    record = json.loads((api.DATA / "theirs" / "capture.json").read_text("utf-8"))
+    record["share"] = {"token": "tok-theirs"}
+    (api.DATA / "theirs" / "capture.json").write_text(json.dumps(record), "utf-8")
+    for name in ("aaa-broken", "zzz-broken"):  # before and after the good ones, whatever the folder order
+        (api.DATA / name).mkdir()
+        (api.DATA / name / "capture.json").write_bytes(junk.encode("latin-1"))
+    api._shares = None
+    client = TestClient(api.app)
+    r = client.get("/recipes", headers=as_("alice"))
+    assert r.status_code == 200 and {x["id"] for x in r.json()} == {"mine", "legacy"}
+    assert client.post("/shares/tok-theirs/accept", headers=as_("alice")).status_code == 200

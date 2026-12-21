@@ -173,6 +173,8 @@
     <string name="voice_on_device">Voice: on this phone</string>
     <string name="voice_off">AI voice off</string>
     <string name="signin_sub">Sign in to keep your family\'s recipes.</string>
+    <string name="signup_sub">Create your account. We\'ll email you a code to confirm it.</string>
+    <string name="code_sub">Check your email.</string>
     <string name="signin_email">Email</string>
     <string name="signin_password">Password</string>
     <string name="signin_go">Sign in</string>

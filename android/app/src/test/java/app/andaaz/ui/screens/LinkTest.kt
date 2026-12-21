@@ -24,7 +24,7 @@ class LinkTest {
 }
 
 class ShareTokenTest {
-    private val api = "http://13.210.59.68:8000"
+    private val api = "http://203.0.113.10:8000"
     private val token = "abcDEF123_-abcDEF123_-abcDEF123_-abcDEF12"
 
     @org.junit.Test
@@ -33,7 +33,7 @@ class ShareTokenTest {
         assertEquals(token, app.andaaz.shareTokenOf("$api/r/$token/", api))
         assertEquals(token, app.andaaz.shareTokenOf("$api/r/$token?utm=wa", api))
         assertEquals(null, app.andaaz.shareTokenOf("http://evil.example:8000/r/$token", api))
-        assertEquals(null, app.andaaz.shareTokenOf("http://13.210.59.68:9000/r/$token", api))
+        assertEquals(null, app.andaaz.shareTokenOf("http://203.0.113.10:9000/r/$token", api))
         assertEquals(null, app.andaaz.shareTokenOf("$api/r/short", api))
         assertEquals(null, app.andaaz.shareTokenOf("$api/recipes/$token", api))
         assertEquals(null, app.andaaz.shareTokenOf(null, api))

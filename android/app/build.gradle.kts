@@ -13,8 +13,8 @@ android {
         applicationId = "app.andaaz"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3 // v1.0.0 and v1.0.1 shipped as 1
+        versionName = "1.0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Emulator default reaches the PC's localhost; for a phone: -Pandaaz.api=http://<pc-lan-ip>:8000
         // OpenCV ships native code per ABI: phones (arm64) and the emulator (x86_64) only, to keep the APK small.

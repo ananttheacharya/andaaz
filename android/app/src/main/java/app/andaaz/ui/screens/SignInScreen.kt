@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import app.andaaz.ui.components.HeroArt
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,12 +84,14 @@ fun SignInScreen(auth: Auth) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(AndaazColors.Bg).imePadding().padding(horizontal = 24.dp, vertical = 24.dp),
+    // Scrolls, so "Create an account" stays reachable on short screens and with the keyboard up.
+    Column(Modifier.fillMaxSize().background(AndaazColors.Bg).imePadding().verticalScroll(rememberScrollState())
+        .padding(horizontal = 24.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Logo()
-        HeroArt(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 260.dp))
-        Spacer(Modifier.weight(1f))
-        Text(stringResource(R.string.signin_sub), color = AndaazColors.Text,
+        HeroArt(Modifier.fillMaxWidth().height(180.dp))
+        val heading = when (mode) { Mode.SignIn -> R.string.signin_sub; Mode.SignUp -> R.string.signup_sub; Mode.Code -> R.string.code_sub }
+        Text(stringResource(heading), color = AndaazColors.Text,
             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold))
         Spacer(Modifier.height(4.dp))
         OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
@@ -106,7 +110,7 @@ fun SignInScreen(auth: Auth) {
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { submit() }))
         if (mode == Mode.SignUp) Text(stringResource(R.string.signup_rule), color = AndaazColors.Sub, style = MaterialTheme.typography.bodyMedium)
         error?.let { Text(it, color = AndaazColors.Rec, style = MaterialTheme.typography.bodyLarge) }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(4.dp))
         val go = when (mode) { Mode.SignIn -> R.string.signin_go; Mode.SignUp -> R.string.signup_go; Mode.Code -> R.string.code_go }
         BigButton(stringResource(go), ::submit,
             enabled = !busy && email.isNotBlank() && password.isNotBlank() && (mode != Mode.Code || code.length == 6))

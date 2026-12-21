@@ -87,6 +87,8 @@
     <string name="voice_on_device">आवाज़: इसी फ़ोन पर</string>
     <string name="voice_off">AI आवाज़ बंद</string>
     <string name="signin_sub">परिवार की रेसिपी रखने के लिए साइन इन करें।</string>
+    <string name="signup_sub">अपना खाता बनाएँ। पक्का करने के लिए हम ईमेल पर कोड भेजेंगे।</string>
+    <string name="code_sub">अपना ईमेल देखें।</string>
     <string name="signin_email">ईमेल</string>
     <string name="signin_password">पासवर्ड</string>
     <string name="signin_go">साइन इन करें</string>

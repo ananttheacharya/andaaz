@@ -23,7 +23,6 @@ interface AndaazRepository {
     suspend fun scaled(id: String, servings: Int): Recipe?
     suspend fun submitCapture(draft: CaptureDraft)
     suspend fun answer(recipeId: String, questionId: String, transcript: String?, optionId: String?)
-    suspend fun reportProblem(recipeId: String, transcript: String)
     /** Polly (Kajal) audio for the recipe's lines: "step:<id>" / "question:<id>" -> mp3 URL. Empty when voice is off or offline. */
     suspend fun voiceLines(id: String, servings: Int?): Map<String, String> = emptyMap()
     /** The recipe's share link (owner only); null when offline or not allowed. docs/share-links.md */

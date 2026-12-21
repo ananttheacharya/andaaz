@@ -277,7 +277,7 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit, 
             val id = entry.arguments?.getString("id").orEmpty()
             val recipe = recipes.firstOrNull { it.id == id }
             if (recipe != null) {
-                RecipeCardScreen(recipe, speaker, voice, onReportProblem = { scope.launch { repository.reportProblem(id, it) } })
+                RecipeCardScreen(recipe, speaker, voice)
             }
         } }
     }

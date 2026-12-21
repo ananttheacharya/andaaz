@@ -41,32 +41,18 @@ import app.andaaz.R
 import app.andaaz.data.Recipe
 import app.andaaz.ui.components.BigButton
 import app.andaaz.ui.components.FramePicture
-import app.andaaz.ui.components.HoldToTalk
-import app.andaaz.ui.components.QuietButton
 import app.andaaz.ui.theme.AndaazColors
 import app.andaaz.voice.Speaker
 import app.andaaz.voice.VoiceInput
 
 /** Read-only recipe in mom's own words. No ml or grams: those are for the learner. */
 @Composable
-fun RecipeCardScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onReportProblem: (String) -> Unit) {
+fun RecipeCardScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput) {
+    // No "Something wrong?" here: the server has nowhere to keep a spoken correction yet, so the app doesn't ask
+    // for one it would lose. Bring it back with a route that stores it (and an error when that fails).
     var reading by remember { mutableStateOf(false) }
-    var reporting by remember { mutableStateOf(false) }
     val ingredientsLabel = stringResource(R.string.ingredients)
     val stepsLabel = stringResource(R.string.steps)
-
-    if (reporting) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.weight(1f))
-            Text(stringResource(R.string.tell_what_is_wrong), style = MaterialTheme.typography.displaySmall,
-                color = AndaazColors.Text, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(36.dp))
-            HoldToTalk(voice, onResult = { heard -> if (!heard.isNullOrBlank()) { onReportProblem(heard); reporting = false } })
-            Spacer(Modifier.weight(1f))
-            TextAction(stringResource(R.string.skip), onClick = { reporting = false })
-        }
-        return
-    }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 22.dp, vertical = 16.dp)) {
         item {
@@ -117,10 +103,6 @@ fun RecipeCardScreen(recipe: Recipe, speaker: Speaker, voice: VoiceInput, onRepo
                 }
             }
             HorizontalDivider(color = AndaazColors.Line)
-        }
-        item {
-            Spacer(Modifier.height(20.dp))
-            QuietButton(stringResource(R.string.something_wrong), onClick = { speaker.stop(); reporting = true }, Modifier.fillMaxWidth())
         }
     }
 }

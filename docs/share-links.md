@@ -156,7 +156,7 @@ Estimated 1.5–2 hours, excluding section 9.
   - The page shows photo, title, servings, ingredients (with "(optional)") and steps, all HTML-escaped; no owner name, email or id; no video. A recipe without a finished graph shows "Still being written" even if its status says ready.
   - "Open in Andaaz" is an Android `intent://` link to the same `/r/<token>` path (`package=app.andaaz`), so tapping it opens the app once step 6 registers the link; without the app, Chrome offers the Play Store (no listing yet, so it fails gracefully).
 - **Step 4 done, no AWS change needed** (checked read-only on 21 Dec 2026):
-  - Live pool `ap-southeast-2_uBxVBomnK` and `infra/andaaz-stack.yaml` already have `AllowAdminCreateUserOnly: false` (self sign-up on), `AutoVerifiedAttributes: [email]` (6-digit code by email), `EmailSendingAccount: COGNITO_DEFAULT` (~50 emails/day), email as username.
+  - Live pool `<user-pool-id>` and `infra/andaaz-stack.yaml` already have `AllowAdminCreateUserOnly: false` (self sign-up on), `AutoVerifiedAttributes: [email]` (6-digit code by email), `EmailSendingAccount: COGNITO_DEFAULT` (~50 emails/day), email as username.
   - Password rule: at least 8 characters with a number (no upper, lower or symbol needed). The app's sign-up screen shows this rule.
   - App client `andaaz-android` has no secret and allows `USER_PASSWORD_AUTH`, so the app can call `SignUp`, `ConfirmSignUp` and `ResendConfirmationCode` directly, like `InitiateAuth` today.
   - `ANDAAZ_PUBLIC_BASE` is **not** added to the template: the server's own address (the request's Host, `http://<EIP>:8000`) is already what the link should be, and the env file is written only at first boot. Set it by hand only when CloudFront (section 9) is added.
@@ -178,7 +178,7 @@ Estimated 1.5–2 hours, excluding section 9.
   - **Not tested, on purpose:** the two-account end-to-end run on the real server. It needs this branch deployed to EC2 and a second email inbox for the sign-up code, and tonight's rules were no redeploy and no AWS changes. Run section 10's manual checklist after deploying.
   - **No PR opened** (keep it off main until that run passes). To ship: open a PR from `claude/share-links-plan`, deploy with `andaaz-update`, install the app, then run the checklist.
   - **Heads-up when deployed:** existing accounts (Anant, Madhav) stop seeing Parth's recipes unless he shares them.
-- **Step 4 revisited (21 Dec 2026, after Parth allowed live AWS changes "properly justified", with a way back to the old settings):** re-read the live pool `ap-southeast-2_uBxVBomnK` and app client (read-only `DescribeUserPool`, `DescribeUserPoolClient`). Sign-up already works as the app needs, so **no live change was made** and nothing needs rolling back:
+- **Step 4 revisited (21 Dec 2026, after Parth allowed live AWS changes "properly justified", with a way back to the old settings):** re-read the live pool `<user-pool-id>` and app client (read-only `DescribeUserPool`, `DescribeUserPoolClient`). Sign-up already works as the app needs, so **no live change was made** and nothing needs rolling back:
   - `AllowAdminCreateUserOnly: false`: anyone can create an account.
   - `AutoVerifiedAttributes: [email]` and `UsernameAttributes: [email]`: Cognito emails the 6-digit code the app asks for.
   - Password rule: at least 8 characters with a number (matches the app's hint and `err_password`).
@@ -200,7 +200,7 @@ Parth asked to deploy now (with a backup and a way back), and to give every acco
 - **Known limit:** on Android 12+, tapping a plain `http://` link opens the browser page, not the app (app links are only opened directly when verified, which needs HTTPS and `assetlinks.json`). The page's **Open in Andaaz** button opens the app. Fix later with the CloudFront/HTTPS domain (section 9).
 
 **Rollback** (old code ignores `share`, `shared_with`, `sample`, so the data can stay):
-1. `aws s3 cp s3://andaaz-media-926663363479-ap-southeast-2/deploy/andaaz-prev-20261221-share.tgz s3://andaaz-media-926663363479-ap-southeast-2/deploy/andaaz.tgz`
+1. `aws s3 cp s3://<media-bucket>/deploy/andaaz-prev-20261221-share.tgz s3://<media-bucket>/deploy/andaaz.tgz`
 2. Over SSM (AndaazOps): `/usr/local/bin/andaaz-update`, then `curl localhost:8000/health`.
 3. Only if recipe JSON must go back too: `tar -xzf /opt/andaaz/backup/data-json-20261221-share.tgz -C /opt/andaaz/data && chown -R andaaz:andaaz /opt/andaaz/data` (this also drops any shares made since).
 

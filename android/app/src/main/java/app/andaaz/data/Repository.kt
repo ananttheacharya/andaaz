@@ -28,6 +28,9 @@ interface AndaazRepository {
     suspend fun voiceLines(id: String, servings: Int?): Map<String, String> = emptyMap()
     /** The recipe's share link (owner only); null when offline or not allowed. docs/share-links.md */
     suspend fun share(id: String): String? = null
+
+    /** Blocking. The signed-in user's Cognito ID token (refreshed when needed); null when sign-in is off. */
+    fun idToken(): String? = null
     /** Join a recipe someone shared, from the token in its /r/<token> link. */
     suspend fun accept(token: String): AcceptResult = AcceptResult.Offline
 }

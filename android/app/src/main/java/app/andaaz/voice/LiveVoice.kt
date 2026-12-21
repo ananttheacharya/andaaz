@@ -39,6 +39,7 @@ class LiveVoice(
     private val context: Context,
     private val baseUrl: String,
     private val listener: Listener,
+    private val idToken: () -> String? = { null }, // blocking; called on OkHttp's thread, never logged
 ) {
     interface Listener {
         fun onReady(engine: String) {}
@@ -52,7 +53,11 @@ class LiveVoice(
 
     @Volatile var ready = false; private set
     private val main = Handler(Looper.getMainLooper())
-    private val http = OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).build()
+    private val http = OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS)
+        .addInterceptor { chain -> // the server checks this on the WebSocket handshake
+            val token = idToken()
+            chain.proceed(if (token == null) chain.request() else chain.request().newBuilder().header("Authorization", "Bearer $token").build())
+        }.build()
     private var ws: WebSocket? = null
     private var record: AudioRecord? = null
     private var track: AudioTrack? = null

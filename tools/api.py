@@ -426,7 +426,13 @@ def recipes(request: Request) -> list[dict[str, Any]]:
 @app.get("/recipes/{recipe_id}")
 def recipe(recipe_id: str, request: Request, servings: float | None = None) -> dict[str, Any]:
     """Classic mode: ``?servings=N`` returns the graph scaled by the non-linear autoscaler."""
-    _viewable(request, recipe_id)
+    return _recipe_for(_user(request), recipe_id, servings)
+
+
+def _recipe_for(sub: str | None, recipe_id: str, servings: float | None = None) -> dict[str, Any]:
+    """The recipe as ``sub`` may see it (HTTP route and live voice alike); 404 when they can't."""
+    if not _can_view(_record(recipe_id), sub):
+        raise HTTPException(404, "no such capture")  # 404, not 403: don't confirm the id exists
     return _recipe_view(recipe_id, servings)
 
 
@@ -876,6 +882,20 @@ async def live_voice(ws: WebSocket) -> None:
 
     await ws.accept()
     try:
+        # The HTTP sign-in middleware doesn't see WebSockets: check the Cognito token here, before anything else.
+        sub = None
+        if AUTH is not None:
+            header = ws.headers.get("authorization", "")
+            try:
+                if not header.lower().startswith("bearer "):
+                    raise ValueError("no token")
+                sub = (await asyncio.to_thread(AUTH.verify, header[7:].strip())).get("sub")
+                if not sub:
+                    raise ValueError("token has no sub")
+            except Exception:  # missing, expired, wrong pool, bad signature
+                await ws.send_json({"type": "error", "code": "unauthorized", "message": "sign in first"})
+                await ws.close(code=1008)
+                return
         start = await ws.receive_json()
         if start.get("type") != "start" or not isinstance(start.get("recipe_id"), str):
             await ws.send_json({"type": "error", "code": "bad_start", "message": "first message must be start"})
@@ -883,9 +903,9 @@ async def live_voice(ws: WebSocket) -> None:
             return
         try:
             servings = start.get("servings")
-            body = await asyncio.to_thread(recipe, start["recipe_id"], float(servings) if servings else None)
-        except HTTPException as err:
-            await ws.send_json({"type": "error", "code": "no_recipe", "message": str(err.detail)})
+            body = await asyncio.to_thread(_recipe_for, sub, start["recipe_id"], float(servings) if servings else None)
+        except HTTPException:
+            await ws.send_json({"type": "error", "code": "no_recipe", "message": "no such recipe"})
             await ws.close(code=1008)
             return
         if not body.get("graph"):

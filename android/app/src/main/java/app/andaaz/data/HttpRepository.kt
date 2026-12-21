@@ -89,6 +89,8 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
     // shortcut: no API for "something is wrong" yet; it needs an open question to patch.
     override suspend fun reportProblem(recipeId: String, transcript: String) = Unit
 
+    override fun idToken(): String? = auth?.idToken()
+
     override suspend fun share(id: String): String? = try {
         withContext(Dispatchers.IO) { JSONObject(call("POST", "/recipes/$id/share", "{}")).getString("url") }
     } catch (e: IOException) {

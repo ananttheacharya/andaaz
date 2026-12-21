@@ -132,6 +132,7 @@ import kotlin.coroutines.resume
 fun LiveCookScreen(
     recipe: Recipe, speaker: Speaker, voice: VoiceInput,
     stepVoice: suspend () -> Map<String, String> = { emptyMap() },
+    idToken: () -> String? = { null },
     onFinished: (cookedMs: Long) -> Unit,
 ) {
     DarkWhileShown()
@@ -167,7 +168,7 @@ fun LiveCookScreen(
 
     DisposableEffect(voiceEngine) {
         companionReady = false; companionEngine = null
-        val lv = if (voiceEngine == Prefs.OFF) null else LiveVoice(context, BuildConfig.API_BASE_URL, object : LiveVoice.Listener {
+        val lv = if (voiceEngine == Prefs.OFF) null else LiveVoice(context, BuildConfig.API_BASE_URL, idToken = idToken, listener = object : LiveVoice.Listener {
             override fun onReady(engine: String) { companionReady = true; companionEngine = engine; voice.cancel(); speaker.stop() }
             override fun onUnavailable(reason: String) { companionReady = false; companionEngine = null; heard = "" }
             override fun onTranscript(role: String, text: String) { if (role == "user") heard = text }

@@ -49,6 +49,8 @@ class LiveVoice(
         fun onStep(index: Int) {}
         fun onTimer(seconds: Int, label: String) {}
         fun onShowMom() {}
+        /** The companion went quiet with this line unsaid: say it on the phone instead. */
+        fun onUnspoken(text: String) {}
     }
 
     @Volatile var ready = false; private set
@@ -66,6 +68,8 @@ class LiveVoice(
     @Volatile private var running = false
     @Volatile private var gaveUp = false
     @Volatile private var lastAudioMs = 0L
+    @Volatile private var misses = 0             // narrated lines in a row that got no speech back
+    @Volatile private var unsaid: String? = null // the newest line still waiting for speech
     private val playback = LinkedBlockingQueue<ByteArray>() // the socket thread never blocks on the speaker
     private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
@@ -83,6 +87,8 @@ class LiveVoice(
 
             override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
                 lastAudioMs = System.currentTimeMillis()
+                misses = 0; unsaid = null
+                CloudVoiceGate.success()
                 playback.offer(bytes.toByteArray())
                 main.post { listener.onSpeaking(true) }
             }
@@ -90,7 +96,8 @@ class LiveVoice(
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) =
                 giveUp("voice server unreachable: ${t.message}")
 
-            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { if (!ready) giveUp("closed: $reason") }
+            // Closed by the server mid-session (engine ended) counts too: fall back instead of talking to no one.
+            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { if (!stopping) giveUp("closed: $reason") }
         })
     }
 
@@ -114,7 +121,14 @@ class LiveVoice(
 
     /** Say [text] through the companion's voice (step announcements, nudges), so there is one voice, not two. */
     fun narrate(text: String) {
-        if (ready) ws?.send(JSONObject().put("type", "narrate").put("text", text).toString())
+        if (!ready) return
+        val sentAt = System.currentTimeMillis()
+        unsaid = text
+        ws?.send(JSONObject().put("type", "narrate").put("text", text).toString())
+        // No speech back for this line: after MAX_MISSES lines in a row, the phone's own voice takes over.
+        main.postDelayed({
+            if (ready && lastAudioMs < sentAt && ++misses >= MAX_MISSES) giveUp("no speech for $misses lines")
+        }, MISS_AFTER_MS)
     }
 
     @SuppressLint("MissingPermission") // live mode asks for RECORD_AUDIO before it opens
@@ -170,12 +184,21 @@ class LiveVoice(
         if (gaveUp) return
         gaveUp = true
         Log.w(TAG, "voice companion off: $reason")
+        CloudVoiceGate.failure()
         val wasReady = ready
+        val line = unsaid
         stop()
-        main.post { listener.onSpeaking(false); listener.onUnavailable(if (wasReady) "lost: $reason" else reason) }
+        main.post {
+            listener.onSpeaking(false)
+            listener.onUnavailable(if (wasReady) "lost: $reason" else reason)
+            line?.let(listener::onUnspoken)
+        }
     }
 
+    @Volatile private var stopping = false
+
     fun stop() {
+        stopping = true
         ready = false
         running = false
         playback.clear()
@@ -191,8 +214,31 @@ class LiveVoice(
 
     companion object {
         private const val TAG = "LiveVoice"
+        private const val MAX_MISSES = 3
+        private const val MISS_AFTER_MS = 8_000L
         const val IN_RATE = 16_000
         const val OUT_RATE = 24_000
         private const val FRAME_BYTES = IN_RATE / 10 * 2 // 100 ms of 16-bit mono
     }
+}
+
+/**
+ * Whether to try the cloud voice at all. After [MAX_FAILED] sessions in a row fail (engine down, rate-limited,
+ * server unreachable), live mode stays on the phone's own voice for [COOL_OFF_MS], then tries again.
+ */
+internal object CloudVoiceGate {
+    const val MAX_FAILED = 3
+    const val COOL_OFF_MS = 10 * 60_000L
+    @Volatile private var failed = 0
+    @Volatile private var offUntil = 0L
+
+    fun allowed(now: Long = System.currentTimeMillis()): Boolean = now >= offUntil
+
+    fun failure(now: Long = System.currentTimeMillis()) {
+        if (++failed >= MAX_FAILED) { offUntil = now + COOL_OFF_MS; failed = 0 }
+    }
+
+    fun success() { failed = 0 }
+
+    internal fun reset() { failed = 0; offUntil = 0L }
 }

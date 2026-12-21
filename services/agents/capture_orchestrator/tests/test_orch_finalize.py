@@ -308,3 +308,46 @@ def test_replacing_wrong_draft_guesses_is_allowed(answered, segments, catalog, s
             item["id"] = item["id"] + "_seeds"
     result, _ = run(answered, segments, catalog, settings, reply)
     assert result.status == "applied", result.reason
+
+
+# ───────────────────────────── live-mode checks survive finalize ─────────────────────────────
+
+# The draft's cook step s3 (104-216 s in her video) has mom's measured done colour (W7).
+DRAFT_DONE = [62.99, 2.1, -6.12]
+
+
+def _checks(step, kind):
+    return [c for c in step.checks or [] if c.kind == kind]
+
+
+def test_finalize_keeps_portion_and_doneness_checks(answered, segments, catalog, settings):
+    before_water = {i.id: i for i in answered.ingredients}["water"].quantity
+    result, _ = run(answered, segments, catalog, settings, good_reply())
+    assert result.status == "applied", result.reason
+    g = result.graph
+    assert validate_recipe_graph(g) == []
+    by_title = {s.title: s for s in g.steps}
+    # Portions come from the final amounts and shares, not the draft's: water is mom's answered half cup.
+    water = {i.id: i for i in g.ingredients}["water"].quantity
+    assert water.ml == 120 and water.ml != before_water.ml, "the amount changed in finalize"
+    knead = _checks(by_title["Knead"], "portion")
+    assert [c.target.get("ingredient") for c in knead] == ["water"]
+    assert knead[0].target.get("ml") == pytest.approx(120)
+    # The roast (143-195 s) is, one to one, the draft's cook step over those seconds: mom's colour carries over.
+    done = _checks(by_title["Roast"], "doneness")
+    assert len(done) == 1 and done[0].target["color_ref_lab"] == DRAFT_DONE
+    # No other step invents one (the draft's s4 colour belongs to no new cook step).
+    assert [s.title for s in g.steps if _checks(s, "doneness")] == ["Roast"]
+
+
+def test_a_split_cook_step_gets_no_stale_colour(answered, segments, catalog, settings):
+    reply = good_reply()
+    roast = reply["steps"][4]
+    first, second = dict(roast), dict(roast)
+    first.update(title="Roast side one", end_s=168.0)
+    second.update(title="Roast side two", start_s=168.0, uses=[])
+    reply["steps"][4:5] = [first, second]
+    result, _ = run(answered, segments, catalog, settings, reply)
+    assert result.status == "applied", result.reason
+    assert not any(_checks(s, "doneness") for s in result.graph.steps), "two new steps claim one draft step"
+    assert any(_checks(s, "portion") for s in result.graph.steps), "portions are still compiled"

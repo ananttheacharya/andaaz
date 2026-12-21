@@ -146,12 +146,16 @@ def create_capture(body: NewCapture, request: Request) -> dict[str, str]:
     folder.mkdir(parents=True, exist_ok=True)
     with _lock:
         record = json.loads((folder / "capture.json").read_text("utf-8")) if (folder / "capture.json").exists() else {}
+        sub = _user(request)
+        # An id that exists is only ever its owner's to retry: nobody else may change or claim it (an ownerless
+        # legacy one included), and they get the same 404 whatever its status.
+        if record and sub is not None and record.get("created_by") != sub:
+            raise HTTPException(404, "no such capture")
         if record.get("status") in ("processing", "ready"):
             return {"capture_id": capture_id}  # retried upload of a capture already started
         record.update(body.model_dump(exclude_none=True), capture_id=capture_id, status="uploading")
-        user = getattr(request.state, "user", None) or {}
-        if user.get("sub"):
-            record.setdefault("created_by", user["sub"])
+        if sub:
+            record.setdefault("created_by", sub)
         _save(capture_id, record)
     return {"capture_id": capture_id}
 

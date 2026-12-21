@@ -201,3 +201,26 @@ def test_accept_is_not_open_like_the_page():
     from tools.auth import OPEN_PREFIXES
 
     assert "/r/" in OPEN_PREFIXES and not "/shares/x/accept".startswith(OPEN_PREFIXES)
+
+
+@pytest.mark.parametrize("status", ["uploading", "failed", "ready"])
+@pytest.mark.parametrize("cid", ["theirs", "legacy"])
+def test_post_captures_cannot_take_over_someone_elses_id(api, cid, status):
+    path = api.DATA / cid / "capture.json"
+    path.write_text(json.dumps({**json.loads(path.read_text("utf-8")), "status": status}), "utf-8")
+    before = path.read_text("utf-8")
+    client = TestClient(api.app)
+    r = client.post("/captures", headers=as_("alice"), json={"capture_id": cid, "dish_hint": "hijack"})
+    assert r.status_code == 404 and r.json() == {"detail": "no such capture"}, "same answer whatever the status"
+    assert path.read_text("utf-8") == before
+
+
+def test_owner_can_retry_their_own_capture(api):
+    path = api.DATA / "mine" / "capture.json"
+    path.write_text(json.dumps({**json.loads(path.read_text("utf-8")), "status": "failed"}), "utf-8")
+    client = TestClient(api.app)
+    assert client.post("/captures", headers=as_("alice"), json={"capture_id": "mine", "dish_hint": "chai"}).status_code == 200
+    record = json.loads(path.read_text("utf-8"))
+    assert record["status"] == "uploading" and record["dish_hint"] == "chai" and record["created_by"] == "alice"
+    assert client.post("/captures", headers=as_("bob"), json={"capture_id": "fresh"}).status_code == 200
+    assert json.loads((api.DATA / "fresh" / "capture.json").read_text("utf-8"))["created_by"] == "bob"

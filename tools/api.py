@@ -200,20 +200,56 @@ async def upload_photo(capture_id: str, request: Request) -> dict[str, str]:
 _VIDEO_HOSTS = ("youtube.com", "youtu.be", "instagram.com", "facebook.com", "fb.watch", "vimeo.com", "dailymotion.com")
 
 
-def _is_video_link(url: str) -> bool:
+def _on_video_host(url: str) -> bool:
     host = (urlsplit(url).hostname or "").lower()
-    return any(host == h or host.endswith("." + h) for h in _VIDEO_HOSTS) or url.lower().split("?")[0].endswith(".mp4")
+    return any(host == h or host.endswith("." + h) for h in _VIDEO_HOSTS)
+
+
+def _is_video_link(url: str) -> bool:
+    return _on_video_host(url) or url.lower().split("?")[0].endswith(".mp4")
+
+
+def _check_public(url: str) -> None:
+    """Refuse a link the server must not fetch: not http(s), with a password, or to a private/loopback/link-local address."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise ValueError(f"not an http(s) link: {url}")
+    if parts.username or parts.password:
+        raise ValueError("refusing a link with a username or password")
+    for info in socket.getaddrinfo(parts.hostname, None):
+        ip = ipaddress.ip_address(info[4][0])
+        if not ip.is_global or (ip.version == 6 and ip.ipv4_mapped and not ip.ipv4_mapped.is_global):
+            raise ValueError(f"refusing non-public address for {parts.hostname}")
+
+
+def _fetch_video(url: str, dest: Path, limit: int = 500_000_000) -> None:
+    """Download a direct video link here, every redirect hop checked, instead of handing it to yt-dlp."""
+    for _ in range(5):
+        _check_public(url)
+        with httpx.stream("GET", url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (Andaaz recipe import)"}) as resp:
+            if resp.is_redirect:
+                url = urljoin(url, resp.headers["location"])
+                continue
+            resp.raise_for_status()
+            tmp, size = dest.with_suffix(".part"), 0
+            try:
+                with tmp.open("wb") as out:
+                    for chunk in resp.iter_bytes():
+                        size += len(chunk)
+                        if size > limit:
+                            raise ValueError("video too large")
+                        out.write(chunk)
+                tmp.replace(dest)
+            finally:
+                tmp.unlink(missing_ok=True)
+            return
+    raise ValueError("too many redirects")
 
 
 def _fetch_page(url: str) -> str:
     """GET a public web page; refuses private/loopback addresses so the server can't be pointed inward."""
     for _ in range(5):  # follow redirects by hand so every hop is checked
-        parts = urlsplit(url)
-        if parts.scheme not in ("http", "https") or not parts.hostname:
-            raise ValueError(f"not an http(s) link: {url}")
-        for info in socket.getaddrinfo(parts.hostname, None):
-            if not ipaddress.ip_address(info[4][0]).is_global:
-                raise ValueError(f"refusing non-public address for {parts.hostname}")
+        _check_public(url)
         resp = httpx.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (Andaaz recipe import)"})
         if resp.is_redirect:
             url = urljoin(url, resp.headers["location"])
@@ -338,11 +374,15 @@ def _run(capture_id: str) -> None:
 
             bedrock = BedrockClient()
         video, url = _dir(capture_id) / "video.mp4", record.get("source_url")
+        page = _dir(capture_id) / "page.html"
+        if not video.exists() and not page.exists() and url and _is_video_link(url):
+            _check_public(url)
+            if not _on_video_host(url):  # yt-dlp only gets the known video sites; any other .mp4 is fetched here
+                _fetch_video(url, video)
         source: Any = video if video.exists() else url
         # Text-only Bedrock still needs the no-video witness set: W3 Nova video, Pegasus (W1/W2) and
         # Marengo (W8) all cost a Bedrock call per use, which the per-minute quota can't afford.
         extra: dict[str, Any] = {"enabled_witnesses": NO_BEDROCK_WITNESSES} if (NO_BEDROCK or NOVA_TEXT_ONLY) else {}
-        page = _dir(capture_id) / "page.html"
         if not video.exists() and (page.exists() or not _is_video_link(url)):  # a recipe web page: build from its text
             page_html = page.read_text("utf-8", errors="replace") if page.exists() else _fetch_page(url)
             title, text = _recipe_text(page_html)

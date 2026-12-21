@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/ananttheacharya/andaaz/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ananttheacharya/andaaz?label=release&color=D49A3A&style=for-the-badge"></a>
-  <a href="https://github.com/ananttheacharya/andaaz/releases/download/v1.0.3/andaaz-v1.0.3.apk"><img alt="Download the APK" src="https://img.shields.io/badge/Download-APK-2A1A0F?style=for-the-badge&logo=android&logoColor=white"></a>
+  <a href="https://github.com/ananttheacharya/andaaz/releases/download/v1.0.4/andaaz-v1.0.4.apk"><img alt="Download the APK" src="https://img.shields.io/badge/Download-APK-2A1A0F?style=for-the-badge&logo=android&logoColor=white"></a>
   <a href="https://github.com/ananttheacharya/andaaz/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ananttheacharya/andaaz/total?color=A8641E&style=for-the-badge"></a>
 </p>
 
@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/ananttheacharya/andaaz/releases/download/v1.0.3/andaaz-v1.0.3.apk">Download the Android app (v1.0.3)</a></b>
-  &nbsp;·&nbsp; <a href="https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.3">Release notes and install steps</a>
+  <b><a href="https://github.com/ananttheacharya/andaaz/releases/download/v1.0.4/andaaz-v1.0.4.apk">Download the Android app (v1.0.4)</a></b>
+  &nbsp;·&nbsp; <a href="https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.4">Release notes and install steps</a>
   &nbsp;·&nbsp; <a href="infra/README.md#current-deployed-state-21-dec-2026">What is deployed</a>
   &nbsp;·&nbsp; <a href="#team">Team</a>
 </p>
@@ -33,14 +33,15 @@ Andaaz turns a phone video of mom cooking and talking (Hindi, Hinglish, English 
 Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, 17–20 Dec 2026).
 
 <p align="center">
-  <img src="docs/screens/readme/strip.png" alt="Welcome, family kitchen, a recipe, and live cooking with the camera" width="100%">
+  <img src="docs/screens/readme/strip.png" alt="Welcome, family kitchen, a recipe, live cooking with the camera, and the profile" width="100%">
 </p>
 
 ## Try it
 
-1. On an Android phone (8.0 or newer, 64-bit) open **[andaaz-v1.0.3.apk](https://github.com/ananttheacharya/andaaz/releases/download/v1.0.3/andaaz-v1.0.3.apk)** (about 108 MB) and install it. Android asks once to allow installs from your browser; the [release notes](https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.3) have the exact taps and the checksum.
-2. Tap **New here? Create an account**, enter your email and a password (8+ characters with a number), then the 6-digit code from your email.
+1. On an Android phone (8.0 or newer, 64-bit) open **[andaaz-v1.0.4.apk](https://github.com/ananttheacharya/andaaz/releases/download/v1.0.4/andaaz-v1.0.4.apk)** (about 108 MB) and install it. Android asks once to allow installs from your browser; the [release notes](https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.4) have the exact taps and the checksum.
+2. Tap **New here? Create an account**, enter your name, email and a password (8+ characters with a number), then the 6-digit code from your email. Forgot it later? **Forgot password?** emails a code to set a new one.
 3. Pick **I miss ghar ka khana**. Every account starts with two sample recipes, Black tea and German potato salad. Open one, change the servings, and tap **Cook live**.
+4. Tap your picture at the top right for **your profile**: take a photo (front camera) or pick one from the gallery, and edit your full name and phone. You can also change your password or sign out there.
 
 The app talks to the team's server on AWS in Sydney, so it needs the internet. The camera is required; the microphone is used for voice commands and recording.
 

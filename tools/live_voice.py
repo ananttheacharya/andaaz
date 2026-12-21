@@ -428,7 +428,8 @@ class GeminiLiveSession(VoiceSession):
     def _config(self) -> Any:
         from google.genai import types
 
-        speech: dict[str, Any] = {"language_code": self.cfg.lang}
+        # Native-audio models pick the language from what they hear (and the prompt), and refuse language_code.
+        speech: dict[str, Any] = {} if "native-audio" in GEMINI_MODEL else {"language_code": self.cfg.lang}
         if self.cfg.voice:
             speech["voice_config"] = {"prebuilt_voice_config": {"voice_name": self.cfg.voice}}
         return types.LiveConnectConfig(

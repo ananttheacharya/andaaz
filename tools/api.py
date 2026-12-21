@@ -67,16 +67,17 @@ def health() -> dict[str, Any]:
 
 @app.get("/me")
 def me(request: Request) -> dict[str, Any]:
-    """Who is signed in (Cognito claims), or ``{"user": null}`` when sign-in is off."""
-    claims = request.state.user or {}
-    if not claims:
+    """Who is signed in, with their profile (name, phone, photo), or ``{"user": null}`` when sign-in is off."""
+    if _user(request) is None:
         return {"user": None}
-    return {"user": {"sub": claims.get("sub"), "username": claims.get("cognito:username") or claims.get("username"),
-                     "email": claims.get("email")}}
+    with _lock:
+        view = _me_view(_me_record(request))
+    claims = _claims(request)
+    return {"user": {**view, "username": claims.get("cognito:username") or claims.get("username") or view["email"]}}
 
 
 def _dir(capture_id: str) -> Path:
-    if not _ID.match(capture_id):
+    if not _ID.match(capture_id) or capture_id.startswith("_"):  # "_people" and other server folders aren't captures
         raise HTTPException(400, "bad id")
     return DATA / capture_id
 
@@ -163,12 +164,29 @@ def create_capture(body: NewCapture, request: Request) -> dict[str, str]:
     return {"capture_id": capture_id}
 
 
-async def _receive(request: Request, dest: Path) -> None:
+MAX_VIDEO_BYTES = 1_000_000_000  # about 40 minutes of phone video; one account can't fill the disk
+MAX_PHOTO_BYTES = 20_000_000
+MAX_PAGE_BYTES = 5_000_000
+
+
+async def _receive(request: Request, dest: Path, limit: int) -> None:
+    """Stream the body to ``dest``; 413 as soon as it passes ``limit`` bytes (nothing is kept)."""
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > limit:
+        raise HTTPException(413, "upload too large")
     tmp = dest.with_suffix(".part")
-    with tmp.open("wb") as out:
-        async for chunk in request.stream():
-            out.write(chunk)
-    if tmp.stat().st_size == 0:
+    size = 0
+    try:
+        with tmp.open("wb") as out:
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > limit:
+                    raise HTTPException(413, "upload too large")
+                out.write(chunk)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    if size == 0:
         tmp.unlink()
         raise HTTPException(400, "empty upload")
     tmp.replace(dest)
@@ -177,11 +195,8 @@ async def _receive(request: Request, dest: Path) -> None:
 @app.post("/captures/{capture_id}/video")
 async def upload_video(capture_id: str, request: Request) -> dict[str, str]:
     _owned(request, capture_id)
-    await _receive(request, _dir(capture_id) / "video.mp4")
+    await _receive(request, _dir(capture_id) / "video.mp4", MAX_VIDEO_BYTES)
     return {"status": "ok"}
-
-
-MAX_PAGE_BYTES = 5_000_000
 
 
 @app.post("/captures/{capture_id}/page")
@@ -189,18 +204,14 @@ async def upload_page(capture_id: str, request: Request) -> dict[str, str]:
     """The recipe page as the phone's browser showed it (HTML). Sites that refuse servers still
     open for a person on her phone; the server then reads the recipe from this copy, never fetching."""
     _owned(request, capture_id)
-    dest = _dir(capture_id) / "page.html"
-    await _receive(request, dest)
-    if dest.stat().st_size > MAX_PAGE_BYTES:
-        dest.unlink()
-        raise HTTPException(413, "page too large")
+    await _receive(request, _dir(capture_id) / "page.html", MAX_PAGE_BYTES)
     return {"status": "ok"}
 
 
 @app.post("/captures/{capture_id}/final_photo")
 async def upload_photo(capture_id: str, request: Request) -> dict[str, str]:
     _owned(request, capture_id)
-    await _receive(request, _dir(capture_id) / "final.jpg")
+    await _receive(request, _dir(capture_id) / "final.jpg", MAX_PHOTO_BYTES)
     return {"status": "ok"}
 
 
@@ -467,7 +478,13 @@ def recipes(request: Request) -> list[dict[str, Any]]:
             if _can_view(record, sub):
                 # "shared": someone else's recipe you can cook but not change; the app hides owner-only actions.
                 role = "shared" if sub is not None and record.get("created_by") != sub else "owner"
-                out.append({**_summary(p.name), "role": role})
+                item = {**_summary(p.name), "role": role, "sample": bool(record.get("sample"))}
+                if role == "shared" and record.get("created_by"):
+                    owner = _person(record["created_by"])
+                    item["owner"] = _public(owner) if owner else None
+                else:
+                    item["shared_count"] = len(record.get("shared_with") or [])
+                out.append(item)
         except Exception as err:  # one unreadable capture must not hide everyone's list
             _log.warning("skipping unreadable capture %s: %r", p.name, err)
     return out
@@ -799,7 +816,7 @@ def accept_share(token: str, request: Request) -> dict[str, Any]:
 
 
 _PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Andaaz</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Andaaz</title>{head}
 <style>body{{font-family:system-ui,sans-serif;background:#F5ECDD;color:#2A1A0F;margin:0;padding:24px;max-width:640px}}
 h1{{font-size:30px;margin:12px 0 4px}}p.sub{{color:#6B5442;margin:0 0 16px}}img{{width:100%;border-radius:20px}}
 a.btn{{display:block;text-align:center;background:#D49A3A;color:#241509;font-weight:700;padding:16px;border-radius:999px;
@@ -807,8 +824,8 @@ text-decoration:none;margin:18px 0}}li{{margin:6px 0}}h2{{font-size:20px;margin-
 <body>{body}</body></html>"""
 
 
-def _page(title: str, body: str, status: int = 200) -> HTMLResponse:
-    page = _PAGE.format(title=html.escape(title), body=body)
+def _page(title: str, body: str, status: int = 200, head: str = "") -> HTMLResponse:
+    page = _PAGE.format(title=html.escape(title), body=body, head=head)
     return HTMLResponse(page, status_code=status, headers={"Cache-Control": "no-store"})
 
 
@@ -841,7 +858,15 @@ def shared_page(token: str, request: Request) -> HTMLResponse:
     body = (f"{photo}<h1>{esc(meta['title'])}</h1><p class=sub>For {meta['servings_base']:g} people · "
             f"{len(graph['steps'])} steps · a family recipe on Andaaz</p>{open_app}"
             f"<h2>Ingredients</h2><ul>{items}</ul><h2>Steps</h2><ol>{steps}</ol>")
-    return _page(meta["title"], body)
+    # Link previews (WhatsApp, Telegram, iMessage): the dish name, a line and the photo.
+    base = (os.environ.get("ANDAAZ_PUBLIC_BASE") or str(request.base_url)).rstrip("/")
+    head = (f'<meta property="og:type" content="article"><meta property="og:site_name" content="Andaaz">'
+            f'<meta property="og:title" content="{esc(meta["title"])}">'
+            f'<meta property="og:description" content="A family recipe on Andaaz: {len(graph["ingredients"])} '
+            f'ingredients, {len(graph["steps"])} steps.">')
+    if summary.get("final_photo"):
+        head += f'<meta property="og:image" content="{esc(base + summary["final_photo"])}">'
+    return _page(meta["title"], body, head=head)
 
 
 def _quantity(ingredient: dict[str, Any]) -> Any:
@@ -862,6 +887,272 @@ def remove_member(recipe_id: str, member: str, request: Request) -> dict[str, st
             record["shared_with"] = [m for m in record["shared_with"] if m != member]
             _save(recipe_id, record)
     return {"status": "removed"}
+
+
+# ───────────────────────────── people: profiles, contacts, sharing with a person ─────────────────────────────
+# One small JSON per account in DATA/_people/<sub>.json; the photo is DATA/_people/avatars/<random>.jpg, served
+# without sign-in like recipe assets (the name is a fresh 256-bit token on every upload, so it can't be guessed).
+# The app finds family among the phone's contacts by sending SHA-256 hashes of their emails and phone numbers
+# (contact_hash), never the contacts themselves; the server keeps no copy of what it was sent.
+
+PEOPLE = DATA / "_people"
+MAX_AVATAR_BYTES = 4_000_000
+MAX_MATCH_HASHES = 5000
+_HASH = re.compile(r"^[0-9a-f]{64}$")
+_AVATAR = re.compile(r"^[A-Za-z0-9_-]{40,64}\.jpg$")
+
+
+def contact_hash(kind: str, value: str) -> str | None:
+    """``kind`` is "email" or "phone". Phones compare on their last 10 digits, so +91 98…, 098… and 98… match."""
+    import hashlib
+
+    if kind == "email":
+        norm = value.strip().lower()
+        if "@" not in norm:
+            return None
+    else:
+        digits = re.sub(r"\D", "", value)
+        if len(digits) < 7:
+            return None
+        norm = digits[-10:]
+    return hashlib.sha256(f"andaaz:{kind}:{norm}".encode()).hexdigest()
+
+
+def _claims(request: Request) -> dict[str, Any]:
+    return getattr(request.state, "user", None) or {}
+
+
+def _person_path(sub: str) -> Path:
+    if not _ID.match(sub) or sub.startswith("_"):
+        raise HTTPException(400, "bad id")
+    return PEOPLE / f"{sub}.json"
+
+
+def _person(sub: str) -> dict[str, Any] | None:
+    path = _person_path(sub)
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text("utf-8"))
+    except Exception as err:  # a broken profile is treated as missing, never fatal
+        _log.warning("unreadable profile %s: %r", sub, err)
+        return None
+
+
+def _save_person(person: dict[str, Any]) -> None:
+    path = _person_path(person["sub"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(person, ensure_ascii=False), "utf-8")
+    tmp.replace(path)
+
+
+def _photo_url(person: dict[str, Any] | None) -> str | None:
+    return f"/avatars/{person['photo']}" if person and person.get("photo") else None
+
+
+def _public(person: dict[str, Any]) -> dict[str, Any]:
+    """What other people may see of someone: never their email or phone."""
+    return {"id": person["sub"], "name": person.get("name") or "", "photo_url": _photo_url(person)}
+
+
+def _signed_in(request: Request) -> str:
+    sub = _user(request)
+    if sub is None:
+        raise HTTPException(400, "sign-in is off on this server")
+    return sub
+
+
+def _me_record(request: Request) -> dict[str, Any]:
+    """The caller's profile, made on first use from their (Cognito-verified) token; call with _lock held."""
+    sub = _signed_in(request)
+    claims = _claims(request)
+    person = _person(sub) or {"sub": sub, "discoverable": True}
+    email = claims.get("email")
+    verified = str(claims.get("email_verified", "true")).lower() == "true"
+    changed = False
+    if email and verified and person.get("email") != email:
+        person.update(email=email, email_hash=contact_hash("email", email))
+        changed = True
+    if not person.get("name"):
+        name = (claims.get("name") or (email or "").split("@")[0]).strip()[:60]
+        if name:
+            person["name"] = name
+            changed = True
+    if changed or not _person_path(sub).exists():
+        _save_person(person)
+    return person
+
+
+def _me_view(person: dict[str, Any]) -> dict[str, Any]:
+    return {"sub": person["sub"], "username": person.get("email"), "email": person.get("email"),
+            "name": person.get("name") or "", "phone": person.get("phone") or "",
+            "photo_url": _photo_url(person), "discoverable": person.get("discoverable", True)}
+
+
+class MeUpdate(BaseModel):
+    name: str | None = None
+    phone: str | None = None  # "" removes it
+    discoverable: bool | None = None
+
+
+@app.put("/me")
+def update_me(body: MeUpdate, request: Request) -> dict[str, Any]:
+    with _lock:
+        person = _me_record(request)
+        if body.name is not None:
+            name = " ".join(body.name.split())[:60]
+            if not name:
+                raise HTTPException(422, "name can't be empty")
+            person["name"] = name
+        if body.phone is not None:
+            digits = re.sub(r"\D", "", body.phone)
+            if body.phone.strip() and not 7 <= len(digits) <= 15:
+                raise HTTPException(422, "that doesn't look like a phone number")
+            person["phone"] = ("+" if body.phone.strip().startswith("+") else "") + digits if digits else ""
+            person["phone_hash"] = contact_hash("phone", digits) if digits else None
+        if body.discoverable is not None:
+            person["discoverable"] = body.discoverable
+        _save_person(person)
+    return {"user": _me_view(person)}
+
+
+def _image_kind(head: bytes) -> bool:
+    return head.startswith(b"\xff\xd8\xff") or head.startswith(b"\x89PNG") or (head[:4] == b"RIFF" and head[8:12] == b"WEBP")
+
+
+@app.put("/me/photo")
+async def put_photo(request: Request) -> dict[str, Any]:
+    import secrets
+
+    sub = _signed_in(request)
+    folder = PEOPLE / "avatars"
+    folder.mkdir(parents=True, exist_ok=True)
+    name = f"{secrets.token_urlsafe(32)}.jpg"
+    dest = folder / name
+    await _receive(request, dest, MAX_AVATAR_BYTES)
+    with dest.open("rb") as f:
+        if not _image_kind(f.read(12)):
+            dest.unlink()
+            raise HTTPException(415, "send a JPEG, PNG or WebP picture")
+    with _lock:
+        person = _me_record(request)
+        old = person.get("photo")
+        person["photo"] = name
+        _save_person(person)
+    if old and _AVATAR.match(old):
+        (folder / old).unlink(missing_ok=True)
+    _log.info("profile photo updated for %s", sub)
+    return {"user": _me_view(person)}
+
+
+@app.delete("/me/photo")
+def delete_photo(request: Request) -> dict[str, Any]:
+    with _lock:
+        person = _me_record(request)
+        old = person.pop("photo", None)
+        _save_person(person)
+    if old and _AVATAR.match(old):
+        (PEOPLE / "avatars" / old).unlink(missing_ok=True)
+    return {"user": _me_view(person)}
+
+
+@app.get("/avatars/{name}")
+def avatar(name: str) -> FileResponse:
+    path = PEOPLE / "avatars" / name
+    if not _AVATAR.match(name) or not path.exists():
+        raise HTTPException(404, "no such picture")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.delete("/me")
+def delete_me(request: Request) -> dict[str, Any]:
+    """Account deletion (the app deletes the Cognito user right after): the profile, its photo, every recipe
+    this account made (starter samples excepted), and its place in everyone else's shared recipes."""
+    import shutil
+
+    sub = _signed_in(request)
+    removed = 0
+    with _lock:
+        person = _person(sub)
+        for folder in DATA.iterdir() if DATA.exists() else []:
+            if folder.name.startswith("_") or not (folder / "capture.json").exists():
+                continue
+            try:
+                record = json.loads((folder / "capture.json").read_text("utf-8"))
+            except Exception:
+                continue
+            if record.get("created_by") == sub and not record.get("sample"):
+                for token in [*(record.get("revoked_tokens") or []), (record.get("share") or {}).get("token")]:
+                    if token:
+                        _share_index().pop(token, None)
+                shutil.rmtree(folder, ignore_errors=True)
+                removed += 1
+            elif sub in (record.get("shared_with") or []):
+                record["shared_with"] = [m for m in record["shared_with"] if m != sub]
+                _save(folder.name, record)
+        if person and person.get("photo") and _AVATAR.match(person["photo"]):
+            (PEOPLE / "avatars" / person["photo"]).unlink(missing_ok=True)
+        _person_path(sub).unlink(missing_ok=True)
+    _log.info("account %s deleted with %d recipes", sub, removed)
+    return {"status": "deleted", "recipes_removed": removed}
+
+
+class Match(BaseModel):
+    hashes: list[str]
+
+
+@app.post("/people/match")
+def match_people(body: Match, request: Request) -> dict[str, Any]:
+    """Which of these contact hashes (contact_hash) belong to people on Andaaz who let others find them."""
+    sub = _signed_in(request)
+    if len(body.hashes) > MAX_MATCH_HASHES:
+        raise HTTPException(413, f"at most {MAX_MATCH_HASHES} contacts at a time")
+    wanted = {h for h in body.hashes if _HASH.match(h)}
+    found = []
+    for path in sorted(PEOPLE.glob("*.json")) if PEOPLE.exists() and wanted else []:
+        person = _person(path.stem)
+        if not person or person["sub"] == sub or not person.get("discoverable", True):
+            continue
+        hits = sorted(wanted & {person.get("email_hash"), person.get("phone_hash")})
+        if hits:
+            found.append({**_public(person), "matched": hits})
+    return {"people": found}
+
+
+def _people_of(record: dict[str, Any]) -> list[dict[str, Any]]:
+    out = []
+    for member in record.get("shared_with") or []:
+        person = _person(member)
+        out.append(_public(person) if person else {"id": member, "name": "", "photo_url": None})
+    return out
+
+
+@app.get("/recipes/{recipe_id}/people")
+def recipe_people(recipe_id: str, request: Request) -> dict[str, Any]:
+    """Who the recipe is shared with (owner only), for the share sheet."""
+    record = _owned(request, recipe_id)
+    return {"people": _people_of(record), "link_on": bool((record.get("share") or {}).get("token"))}
+
+
+class SharePeople(BaseModel):
+    people: list[str]
+
+
+@app.post("/recipes/{recipe_id}/shared_with")
+def share_with_people(recipe_id: str, body: SharePeople, request: Request) -> dict[str, Any]:
+    """Share straight to people on Andaaz (picked from the phone's contacts): it shows in their list."""
+    with _lock:
+        record = _owned(request, recipe_id)
+        if record.get("status") != "ready":
+            raise HTTPException(409, "the recipe isn't ready yet")
+        owner = record.get("created_by")
+        known = {p for p in body.people[:200] if p != owner and _ID.match(p) and _person(p)}
+        if not known and body.people:
+            raise HTTPException(404, "no such person")
+        record["shared_with"] = sorted({*(record.get("shared_with") or []), *known})
+        _save(recipe_id, record)
+    return {"people": _people_of(record)}
 
 
 @app.get("/recipes/{recipe_id}/voice")

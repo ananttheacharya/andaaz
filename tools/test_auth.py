@@ -51,7 +51,8 @@ def test_health_and_assets_are_open_the_rest_needs_a_token(client) -> None:
 
 def test_valid_access_token_signs_in(client, keys) -> None:
     headers = {"Authorization": f"Bearer {_token(keys[0])}"}
-    assert client.get("/me", headers=headers).json() == {"user": {"sub": "u-1", "username": "mom", "email": None}}
+    user = client.get("/me", headers=headers).json()["user"]
+    assert (user["sub"], user["username"], user["email"]) == ("u-1", "mom", None)
     assert client.get("/recipes", headers=headers).status_code == 200
     client.post("/captures", json={"capture_id": "c9"}, headers=headers)
     import tools.api

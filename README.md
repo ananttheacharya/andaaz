@@ -1,4 +1,30 @@
-# Andaaz
+<p align="center">
+  <img src="docs/screens/readme/banner.png" alt="Andaaz: mom never measures. Her cooking video becomes a recipe you can scale, follow and cook live." width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/ananttheacharya/andaaz/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ananttheacharya/andaaz?label=release&color=D49A3A&style=for-the-badge"></a>
+  <a href="https://github.com/ananttheacharya/andaaz/releases/download/v1.0.2/andaaz-v1.0.2.apk"><img alt="Download the APK" src="https://img.shields.io/badge/Download-APK-2A1A0F?style=for-the-badge&logo=android&logoColor=white"></a>
+  <a href="https://github.com/ananttheacharya/andaaz/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ananttheacharya/andaaz/total?color=A8641E&style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white">
+  <img alt="Kotlin and Jetpack Compose" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white">
+  <img alt="AWS Sydney" src="https://img.shields.io/badge/AWS-ap--southeast--2-FF9900?logo=amazonwebservices&logoColor=white">
+  <img alt="Amazon Nova 2 Lite on Bedrock" src="https://img.shields.io/badge/Bedrock-Nova%202%20Lite-232F3E">
+  <img alt="Sarvam Saaras" src="https://img.shields.io/badge/Speech-Sarvam%20Saaras%20v3-E07A2E">
+  <img alt="OpenCV on device" src="https://img.shields.io/badge/On%20device-CameraX%20%2B%20OpenCV-5C3EE8?logo=opencv&logoColor=white">
+  <img alt="Bharat Builds Winter Hacks" src="https://img.shields.io/badge/Bharat%20Builds-Winter%20Hacks%202026-D49A3A">
+</p>
+
+<p align="center">
+  <b><a href="https://github.com/ananttheacharya/andaaz/releases/download/v1.0.2/andaaz-v1.0.2.apk">Download the Android app (v1.0.2)</a></b>
+  &nbsp;·&nbsp; <a href="https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.2">Release notes and install steps</a>
+  &nbsp;·&nbsp; <a href="infra/README.md#current-deployed-state-21-dec-2026">What is deployed</a>
+  &nbsp;·&nbsp; <a href="#team">Team</a>
+</p>
 
 > *"Namak? Bas andaaz se."* Mom never measures. Andaaz learns her recipes anyway.
 
@@ -6,9 +32,23 @@ Andaaz turns a phone video of mom cooking and talking (Hindi, Hinglish, English 
 
 Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, 17–20 Dec 2026).
 
+<p align="center">
+  <img src="docs/screens/readme/strip.png" alt="Welcome, family kitchen, a recipe, and live cooking with the camera" width="100%">
+</p>
+
+## Try it
+
+1. On an Android phone (8.0 or newer, 64-bit) open **[andaaz-v1.0.2.apk](https://github.com/ananttheacharya/andaaz/releases/download/v1.0.2/andaaz-v1.0.2.apk)** (about 108 MB) and install it. Android asks once to allow installs from your browser; the [release notes](https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.2) have the exact taps and the checksum.
+2. Tap **New here? Create an account**, enter your email and a password (8+ characters with a number), then the 6-digit code from your email. Judges can also use the account given in the submission form.
+3. Pick **I miss ghar ka khana**. Every account starts with two sample recipes, Black tea and German potato salad. Open one, change the servings, and tap **Cook live**.
+
+The app talks to the team's server on AWS in Sydney, so it needs the internet. The camera is required; the microphone is used for voice commands and recording.
+
 ## What it does
 
 **Mom's side.** Mom props the phone up and cooks as she always does, talking as she goes, or pastes a YouTube, Instagram or recipe-website link. She never sees ml or grams. When the recording is processed she gets at most three short questions about anything unclear ("Was that a small teaspoon or a big tablespoon?"), and answers by voice.
+
+**Sharing.** Recipes are private to the account that made them. The owner can share a recipe as a link (WhatsApp or any app); whoever opens it can create an account and cook the same recipe, but not change it.
 
 **The learner's side.**
 - **The recipe:** the ingredient list with amounts in kitchen units, scaled to any number of people (spices scale more gently than flour), steps with times and heat, and Mom's own recording to **watch** or just **listen** to.
@@ -16,19 +56,21 @@ Built for **Bharat Builds: Winter Hacks** (WeMakeDevs × AWS, 17–20 Dec 2026).
 
 ## Architecture (as deployed)
 
-Everything runs in AWS **ap-southeast-2 (Sydney)**, from one CloudFormation stack ([infra/](infra/README.md)).
+Everything runs in AWS **ap-southeast-2 (Sydney)**. The CloudFormation template in [infra/](infra/README.md) creates the server, sign-in and roles, but a few parts were set up by hand (Bedrock model access, one IAM policy, the S3 bucket, the Sarvam key). [infra/README.md, "Current deployed state"](infra/README.md#current-deployed-state-21-dec-2026) lists what is live today, what the template creates and what must exist first.
 
 ```
  Android app (Kotlin, Compose) ──Cognito sign-in──► API on EC2 (FastAPI, tools/api.py) ──► S3 (videos, witness results)
    │ CameraX + OpenCV 4.12: fill line, doneness colour, framing         │
    │ ARCore (optional): measures the learner's bowl                     ├─ W0  YouTube captions
    │ on-device speech: voice commands                                   ├─ W4  Sarvam Saaras v3: speech, Hindi/English code-mix
-   └─ /live/voice WebSocket: voice companion                            ├─ W7  OpenCV metrology: spoon, cup and bowl sizes, fill, pan colour
+   └─ /live/voice WebSocket: voice companion*                           ├─ W7  OpenCV metrology: spoon, cup and bowl sizes, fill, pan colour
                                                                         ├─ Orchestrator: fuses the witnesses into a Recipe Graph
                                                                         │    (rules first, then Amazon Nova 2 Lite on Bedrock, text only)
                                                                         ├─ Nova finalize: after mom's answers, one checked rewrite
                                                                         └─ Amazon Polly (Kajal): steps and questions read aloud
 ```
+
+\* The cloud voice companion (Nova 2 Sonic or Gemini Live) is not enabled in the Sydney deployment: Nova Sonic isn't offered there and no Gemini key is set. Live mode uses on-device speech instead, and the camera checks run on the phone either way.
 
 Each **witness** reads the same video independently and leaves timestamped evidence. The orchestrator keeps what the witnesses agree on, measures what it can, and turns disagreements into questions for mom. Every model output is checked before it reaches the recipe. Nova's quotes must appear in mom's own words, her amounts always win, and the graph must validate against [`schemas/recipe_graph.schema.json`](schemas/recipe_graph.schema.json). If a check fails, the rule-built recipe stands.
 
@@ -105,7 +147,9 @@ Settings live in `.env` (copy [.env.example](.env.example)); keys never go in gi
 - Without cloud speech, only videos with spoken captions produce a recipe. Offline recipes tend to merge into one step, and a dish the catalog doesn't know is titled "Untitled recipe".
 - Live mode's "that's mom's colour" needs a looser threshold on real footage. The rim finder can lock onto a reflection in close overhead shots.
 - Voice commands still mishear a few phrases ("stop the timer" ends the session). The full list is in `eval/live/voice_commands.tsv`.
-- Nova 2 Sonic (the live voice engine) isn't offered in Sydney, so the companion falls back to on-device speech. Gemini Live works with a key.
+- Nova 2 Sonic (the live voice engine) isn't offered in Sydney and no Gemini key is set on the server, so the cloud voice companion is off and live mode uses on-device speech. Gemini Live works in local runs with a key; it has not been verified on the deployed server.
+- Share links are plain `http://` links, so on Android 12 and newer a tapped link opens the browser page first; tap **Open in Andaaz** there. Verified app links need HTTPS, which is not set up yet.
+- The APK is a debug-signed sideload build (not on the Play Store), so Android shows an "unknown app" warning when installing.
 
 ## Team
 

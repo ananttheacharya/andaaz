@@ -351,3 +351,17 @@ def test_a_split_cook_step_gets_no_stale_colour(answered, segments, catalog, set
     assert result.status == "applied", result.reason
     assert not any(_checks(s, "doneness") for s in result.graph.steps), "two new steps claim one draft step"
     assert any(_checks(s, "portion") for s in result.graph.steps), "portions are still compiled"
+
+
+def test_a_merged_cook_step_gets_no_colour_but_an_unchanged_one_keeps_its_own():
+    from andaaz_common.models import DoneWhen, Step, TimeRange
+    from andaaz_orchestrator.finalize import _doneness_carry
+
+    def cook(sid, start, end, lab=None):
+        return Step(id=sid, index=0, kind="cook", title=sid, instruction=sid, t=TimeRange(start=start, end=end),
+                    done_when=DoneWhen(visual=["done"], color_ref_lab=lab) if lab else None)
+
+    draft = RecipeGraph.model_validate_json((DATA / "paratha_rules_graph.json").read_text("utf-8"))
+    draft.steps = [cook("saute", 0, 20, [60.0, 5.0, 20.0]), cook("brown", 20, 35, [45.0, 15.0, 30.0])]
+    assert _doneness_carry(draft, [cook("merged", 0, 35)]) == {}, "sauté + browning merged: neither colour applies"
+    assert _doneness_carry(draft, [cook("saute_again", 0, 20)]) == {"saute_again": [60.0, 5.0, 20.0]}

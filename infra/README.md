@@ -18,7 +18,7 @@ alone does not reproduce production:** the parts marked *manual* below were set 
 | Region | `ap-southeast-2` (Sydney). An org SCP denies every other region for the team's keys. | account setting |
 | Android app | Kotlin + Jetpack Compose, CameraX + OpenCV on the phone, ARCore optional. Release [v1.0.5](https://github.com/ananttheacharya/andaaz/releases/tag/v1.0.5). | GitHub release |
 | API | FastAPI (`tools/api.py`) on one EC2 `t3.micro` (`andaaz-api`, Elastic IP, 2 GB swap), plain HTTP on port 8000, systemd. `/health` = `{"ok":true,"mock":false,"no_bedrock":false,"nova_text_only":true,"auth":true}`. | template |
-| Code on the server | Package built from commit `8381904` of `claude/share-links-plan` (Parth's second bug-fix deploy, 21 Dec ~09:01 IST). **Not deployed yet:** `b169ebd` (finalize keeps live-mode checks), a server fix that needs the next deploy. Other later commits are app or docs only. | manual (S3 + `andaaz-update`) |
+| Code on the server | Package built from commit `9680f83` of `claude/share-links-plan` (deployed 21 Dec ~09:29 IST: finalize keeps live-mode checks, on top of Parth's `8381904`). Rollback package `deploy/andaaz-prev-20261221-finalize.tgz`. | manual (S3 + `andaaz-update`) |
 | Sign-in | Cognito user pool `andaaz-users` + app client `andaaz-android`: self sign-up on, email is the username, 6-digit email code, password 8+ characters with a number, no client secret, `USER_PASSWORD_AUTH` + SRP + refresh, user-existence errors hidden, MFA off, Cognito's own email (about 50 emails a day). No Google or other social sign-in. | template |
 | Storage | S3 bucket `andaaz-media-<account-id>-ap-southeast-2`: `deploy/` (code packages and the `andaaz-prev-*` rollback packages), `api/` (copy of each recipe's files), `captures/`, `cache/`, `demo-voice/`. Working copy on the instance's disk at `/opt/andaaz/data`. | **manual** (bucket must exist before deploy) |
 | Speech | Sarvam Saaras v3 (W4) through Sarvam's API; key in Secrets Manager `andaaz/sarvam-api-key`. Without the key, `andaaz-update` turns Sarvam off and only captions and on-device geometry run, so videos without spoken captions give thin recipes. Last checked on a real upload 20 Dec. | template parameter + manual key |
@@ -85,7 +85,7 @@ override list comes from the team's deploy notes (AGENTS.md, 20 Dec) and matches
 
 - The contents of the hand-applied `AndaazNovaTextOnly` policy against the template's Bedrock statement.
 - Bedrock quota numbers for this account.
-- SSM for keys other than `AndaazOps`; the "Known gaps" below predate `AndaazOps` and are kept for history.
+- SSM beyond `AndaazOps` and the `AnantClaude` key (given SSM access on 21 Dec, used for the 09:29 deploy); the "Known gaps" below predate both and are kept for history.
 - Whether a stack update replaces the instance, and memory headroom on `t3.micro` under a long video.
 - Plain HTTP: tokens travel unencrypted between the app and the server. HTTPS (CloudFront) is the next fix.
 

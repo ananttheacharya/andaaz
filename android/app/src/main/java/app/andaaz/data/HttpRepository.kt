@@ -90,6 +90,11 @@ class HttpRepository(private val base: String, filesDir: File, private val auth:
     override suspend fun reportProblem(recipeId: String, transcript: String) = Unit
 
     override fun idToken(): String? = auth?.idToken()
+    override fun account(): String? = auth?.email()
+    override fun signOut() {
+        state.value = placeholders() // the next account must not see this one's recipes
+        auth?.signOut()
+    }
 
     override suspend fun share(id: String): String? = try {
         withContext(Dispatchers.IO) { JSONObject(call("POST", "/recipes/$id/share", "{}")).getString("url") }

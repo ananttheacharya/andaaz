@@ -23,7 +23,7 @@ import app.andaaz.voice.rememberVoiceInput
 
 /** The learner's side: family recipes → classic recipe → get ready → live → done (docs/learner-ux.md §2). */
 @Composable
-fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit, openRecipe: String? = null, onOpened: () -> Unit = {}) {
+fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit, openRecipe: String? = null, onOpened: () -> Unit = {}, onProfile: () -> Unit = {}) {
     val nav = rememberNavController()
     // A shared link was just accepted: show that recipe (it is already in the list: accept() synced).
     LaunchedEffect(openRecipe) { if (openRecipe != null) { nav.navigate("recipe/$openRecipe"); onOpened() } }
@@ -36,7 +36,7 @@ fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit, openRecipe: Stri
 
     NavHost(nav, startDestination = "list") {
         composable("list") {
-            FamilyRecipesScreen(recipes.filter { it.status != RecipeStatus.Processing }, onOpen = { nav.navigate("recipe/${it.id}") }, onSwitch = onSwitch)
+            FamilyRecipesScreen(recipes.filter { it.status != RecipeStatus.Processing }, onOpen = { nav.navigate("recipe/${it.id}") }, onSwitch = onSwitch, onProfile = onProfile)
         }
         composable("recipe/{id}") { entry -> BackBar(onBack = { nav.popBackStack() }) {
             val recipe = recipes.firstOrNull { it.id == entry.arguments?.getString("id") } ?: return@BackBar

@@ -31,6 +31,9 @@ interface AndaazRepository {
 
     /** Blocking. The signed-in user's Cognito ID token (refreshed when needed); null when sign-in is off. */
     fun idToken(): String? = null
+    /** The signed-in account's email, for the profile; null when there is no sign-in. */
+    fun account(): String? = null
+    fun signOut() {}
     /** Join a recipe someone shared, from the token in its /r/<token> link. */
     suspend fun accept(token: String): AcceptResult = AcceptResult.Offline
 }

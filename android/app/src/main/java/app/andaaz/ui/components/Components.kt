@@ -1,6 +1,7 @@
 package app.andaaz.ui.components
 
 import android.Manifest
+import androidx.compose.material.icons.filled.AccountCircle
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -296,4 +297,34 @@ fun PermissionGate(message: String = stringResource(R.string.permission_needed),
             BigButton(stringResource(R.string.allow), onClick = { launcher.launch(perms) })
         }
     }
+}
+
+/** The round profile button at the top right of both home screens. */
+@Composable
+fun ProfileButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.material3.IconButton(onClick = onClick, modifier = modifier.size(48.dp)) {
+        Icon(androidx.compose.material.icons.Icons.Filled.AccountCircle,
+            contentDescription = androidx.compose.ui.res.stringResource(app.andaaz.R.string.profile_title),
+            tint = AndaazColors.Text, modifier = Modifier.size(34.dp))
+    }
+}
+
+/** Who is signed in, and the way out. */
+@Composable
+fun ProfileDialog(email: String?, onSignOut: () -> Unit, onDismiss: () -> Unit) {
+    val str = @Composable { id: Int -> androidx.compose.ui.res.stringResource(id) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AndaazColors.Bg,
+        icon = { Icon(androidx.compose.material.icons.Icons.Filled.AccountCircle, contentDescription = null, tint = AndaazColors.Accent, modifier = Modifier.size(56.dp)) },
+        title = { Text(str(app.andaaz.R.string.profile_title), color = AndaazColors.Text) },
+        text = {
+            Column {
+                Text(str(app.andaaz.R.string.profile_signed_in_as), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
+                Text(email ?: str(app.andaaz.R.string.profile_no_account), style = MaterialTheme.typography.titleMedium, color = AndaazColors.Text)
+            }
+        },
+        confirmButton = { if (email != null) BigButton(str(app.andaaz.R.string.sign_out), onSignOut) },
+        dismissButton = { TextAction(str(app.andaaz.R.string.profile_close), onDismiss) },
+    )
 }

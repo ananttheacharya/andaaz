@@ -72,6 +72,9 @@ class Auth(context: Context, private val clientId: String, private val region: S
     }
 
     /** The server said 401: the token is no good, ask for sign-in again. */
+    /** The signed-in email, read from the stored ID token; null when signed out. */
+    fun email(): String? = emailOf(sp.getString(ID, null))
+
     fun signOut() {
         sp.edit().clear().apply()
         signed.value = !enabled
@@ -119,4 +122,12 @@ class Auth(context: Context, private val clientId: String, private val region: S
         const val REFRESH = "refresh_token"
         const val EXPIRES = "expires_at"
     }
+}
+
+/** The "email" claim of a Cognito ID token (a JWT), without checking it: it is only shown, never trusted. */
+internal fun emailOf(idToken: String?): String? = try {
+    val payload = String(java.util.Base64.getUrlDecoder().decode(idToken!!.split('.')[1]))
+    Regex("\"email\"\\s*:\\s*\"([^\"]+)\"").find(payload)?.groupValues?.get(1)
+} catch (e: RuntimeException) {
+    null
 }

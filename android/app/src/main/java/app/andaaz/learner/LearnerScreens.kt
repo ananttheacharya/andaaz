@@ -103,10 +103,11 @@ import app.andaaz.voice.Speaker
 import kotlinx.coroutines.delay
 
 @Composable
-fun FamilyRecipesScreen(recipes: List<Recipe>, onOpen: (Recipe) -> Unit, onSwitch: () -> Unit) {
+fun FamilyRecipesScreen(recipes: List<Recipe>, onOpen: (Recipe) -> Unit, onSwitch: () -> Unit, onProfile: () -> Unit = {}) {
     val featured = recipes.firstOrNull()
     Column(Modifier.fillMaxSize().background(AndaazColors.Bg).verticalScroll(rememberScrollState()).padding(vertical = 20.dp)) {
-        Column(Modifier.padding(horizontal = 24.dp)) {
+        Row(Modifier.padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.learner_sub), style = MaterialTheme.typography.bodyMedium, color = AndaazColors.Sub)
             Text(
                 buildAnnotatedString {
@@ -116,6 +117,8 @@ fun FamilyRecipesScreen(recipes: List<Recipe>, onOpen: (Recipe) -> Unit, onSwitc
                 color = AndaazColors.Text,
                 style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp),
             )
+        }
+        app.andaaz.ui.components.ProfileButton(onProfile)
         }
         if (featured == null) {
             Text(stringResource(R.string.learner_empty), style = MaterialTheme.typography.bodyLarge, color = AndaazColors.Sub,

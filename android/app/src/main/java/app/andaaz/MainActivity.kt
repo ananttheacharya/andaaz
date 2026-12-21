@@ -146,16 +146,18 @@ fun AndaazApp(repository: AndaazRepository, shared: Intent?, linkToken: MutableS
             break
         }
     }
+    var profile by remember { mutableStateOf(false) }
     when (side) {
         null -> WelcomeScreen(::pick)
-        Prefs.COOK -> CookApp(repository, onSwitch = { pick(Prefs.RECORD) }, openRecipe = openRecipe, onOpened = { openRecipe = null })
-        else -> MomApp(repository, shared, onSwitch = { pick(Prefs.COOK) })
+        Prefs.COOK -> CookApp(repository, onSwitch = { pick(Prefs.RECORD) }, openRecipe = openRecipe, onOpened = { openRecipe = null }, onProfile = { profile = true })
+        else -> MomApp(repository, shared, onSwitch = { pick(Prefs.COOK) }, onProfile = { profile = true })
     }
+    if (profile) app.andaaz.ui.components.ProfileDialog(repository.account(), onSignOut = { profile = false; repository.signOut() }, onDismiss = { profile = false })
 }
 
 /** Mom's side: Home → Heads-up → Record → Finish (dish, servings, photo) → Saved; later Questions → Recipe card. */
 @Composable
-fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) {
+fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit, onProfile: () -> Unit = {}) {
     val nav = rememberNavController()
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
@@ -198,6 +200,7 @@ fun MomApp(repository: AndaazRepository, shared: Intent?, onSwitch: () -> Unit) 
                     nav.navigate(if (r.status == RecipeStatus.NeedsAnswers) Routes.questions(r.id) else Routes.recipe(r.id))
                 },
                 onSwitch = onSwitch,
+                onProfile = onProfile,
             )
         }
         composable(Routes.HEADS_UP) { BackBar(onBack = { nav.popBackStack() }) {

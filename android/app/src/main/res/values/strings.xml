@@ -226,4 +226,9 @@
     <string name="err_code_expired">That code expired. Send a new one.</string>
     <string name="err_email">Enter a valid email address.</string>
     <string name="err_limit">Too many tries. Wait a few minutes.</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_signed_in_as">Signed in as</string>
+    <string name="profile_no_account">Not signed in</string>
+    <string name="sign_out">Sign out</string>
+    <string name="profile_close">Close</string>
 </resources>

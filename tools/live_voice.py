@@ -34,6 +34,11 @@ IN_RATE = 16_000
 OUT_RATE = 24_000
 NOVA_MODEL = os.environ.get("ANDAAZ_NOVA_SONIC_MODEL", "amazon.nova-2-sonic-v1:0")
 GEMINI_MODEL = os.environ.get("ANDAAZ_GEMINI_LIVE_MODEL", "gemini-live-1")
+# The native-audio Live models are served on v1alpha (v1beta answers 404 for them).
+GEMINI_API_VERSION = os.environ.get("ANDAAZ_GEMINI_API_VERSION", "v1beta")
+# "off" where Nova 2 Sonic can't be reached (it isn't offered in ap-southeast-2 and has no cross-region profile):
+# sessions go straight to Gemini instead of waiting for Nova to time out first.
+NOVA_SONIC_OFF = os.environ.get("ANDAAZ_NOVA_SONIC", "on") == "off"
 NOVA_RENEW_S = 7.5 * 60  # Nova Sonic closes a connection at 8 minutes; renew before that
 # A refused stream (no IAM access) makes the SDK hang instead of raising, so opening waits for the service's
 # initial response and gives up after this long.
@@ -441,7 +446,7 @@ class GeminiLiveSession(VoiceSession):
         from google import genai
 
         try:
-            client = genai.Client(api_key=self.api_key, http_options={"api_version": "v1beta"})
+            client = genai.Client(api_key=self.api_key, http_options={"api_version": GEMINI_API_VERSION})
             self._cm = client.aio.live.connect(model=GEMINI_MODEL, config=self._config())
             self._session = await self._cm.__aenter__()
         except Exception as err:
@@ -575,6 +580,8 @@ class Companion:
         order = [engine] + [e for e in ("nova", "gemini") if e != engine]
         if engine == "nova" and lang not in NOVA_LANGS:
             order = ["gemini", "nova"]  # e.g. ta-IN, kn-IN, mr-IN: Gemini covers them, Nova doesn't
+        if NOVA_SONIC_OFF:
+            order = [e for e in order if e != "nova"]
         self.order = [e for e in order if e in self.factories]
         self.session: VoiceSession | None = None
         self.failures: list[str] = []

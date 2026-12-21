@@ -211,3 +211,14 @@ Parth asked to deploy now (with a backup and a way back), and to give every acco
 - **Tests:** `tools/test_live_voice.py` checks no token, a forged token, the owner, a shared user, someone else's recipe, a missing recipe and sign-in off. The old `api.recipe` monkeypatch is gone. Full suite: all pass except the Windows-only symlink test. Android build and unit tests pass.
 - **Checked live:** no token and a forged token both get `unauthorized` and close 1008. On Parth's phone, signed in, live mode on Black tea got past the check and the recipe lookup. The server then answered `voice_unavailable`: Nova Sonic has no access (`bedrock:InvokeModelWithBidirectionalStream` on `amazon.nova-2-sonic-v1:0`) and `GEMINI_API_KEY` isn't set. That was already the case before this fix. The app fell back to on-device speech as designed.
 - **Rollback:** previous package at `deploy/andaaz-prev-20261221-voicefix.tgz`. Copy it to `deploy/andaaz.tgz` and run `andaaz-update`. Code and data backups are `app-20261221-voicefix.tgz` and `data-json-20261221-voicefix.tgz` in `/opt/andaaz/backup/`.
+
+### Server bug fixes deployed (21 Dec 2026, ~08:40 IST, commit `5edd488`)
+
+Also on this branch, Android only (not a server change): sign-out and account switching (`646c4a6`).
+
+- **Half-set sign-in config** (`4e4b245`): only one of `ANDAAZ_COGNITO_POOL_ID` / `ANDAAZ_COGNITO_CLIENT_ID` set used to start with no sign-in at all. Now startup fails. The live `/etc/andaaz.env` has both.
+- **`.mp4` links reaching inward** (`6eb17f8`): every source link is checked (http(s), no credentials, public addresses only, IPv4-mapped included). A direct `.mp4` is downloaded by the server hop by hop with a 500 MB cap. yt-dlp only gets the known video sites. Known limit: DNS can change between the check and the fetch (the page import has the same gap).
+- **Capture takeover** (`5ceda89`): `POST /captures` on an existing id with another owner, or no owner, gets the same 404 whatever its status, and the record is unchanged. The owner's own retry still works.
+- **One corrupt `capture.json`** (`5edd488`): `GET /recipes` skips and logs it. The share index is built whole before it is kept, so it can't be left half-built.
+- **Checked live:** `/health` ok with `auth: true`, and `/recipes` and `/captures` without a token give 401. Parth's phone, signed in, loaded its list from the server after a cold start.
+- **Rollback:** previous package `deploy/andaaz-prev-20261221-p0fix.tgz`. Copy it to `deploy/andaaz.tgz` and run `andaaz-update`. Backups `app-20261221-p0fix.tgz` and `data-json-20261221-p0fix.tgz` in `/opt/andaaz/backup/`. No data format changed.

@@ -549,15 +549,22 @@ def answer(recipe_id: str, body: Answers, request: Request, tasks: BackgroundTas
         from andaaz_common.bedrock import BedrockClient
 
         bedrock = BedrockClient()
+    rules_path = _dir(recipe_id) / "graph.rules.json"
     with _lock:
-        graph = RecipeGraph.model_validate_json(graph_path.read_text("utf-8"))
+        # Once Nova has written the recipe, an answer corrects the rule-built one Nova rebuilds from (its question
+        # paths are the rules'), and she sees that until Nova's new version lands.
+        finalized = rules_path.exists()
+        graph = RecipeGraph.model_validate_json((rules_path if finalized else graph_path).read_text("utf-8"))
         # Rules first, always; Nova is only a fallback when the deterministic parse finds nothing
         # (apply_answers tries _apply_value/_apply_order before ever calling the model).
         result = apply_answers(graph, body.answers, catalog=_catalog, bedrock=bedrock,
                                offline=MODE != "live" or NO_BEDROCK)
-        graph_path.write_text(json.dumps(result.graph.to_json_dict(), ensure_ascii=False), "utf-8")
+        out = json.dumps(result.graph.to_json_dict(), ensure_ascii=False)
+        graph_path.write_text(out, "utf-8")
+        if finalized:
+            rules_path.write_text(out, "utf-8")
     # Her last answer is in: Nova rebuilds the recipe with everything (after this reply, so she never waits).
-    tasks.add_task(_finalize_if_due, recipe_id)
+    tasks.add_task(_finalize_if_due, recipe_id, finalized)
     return _summary(recipe_id)
 
 
@@ -574,6 +581,7 @@ def finalize(recipe_id: str, request: Request, tasks: BackgroundTasks, again: bo
 
 
 _finalizing: set[str] = set()
+_rerun: dict[str, bool] = {}  # asked for while running: run again (with this ``again``) once it ends
 
 
 def _nova_on() -> bool:
@@ -597,7 +605,10 @@ def _finalize_if_due(recipe_id: str, again: bool = False) -> None:
     folder = _dir(recipe_id)
     graph_path, rules_path = folder / "graph.json", folder / "graph.rules.json"
     with _lock:
-        if recipe_id in _finalizing or not graph_path.exists():
+        if recipe_id in _finalizing:  # an answer landed mid-run: that run goes stale, so run again after it
+            _rerun[recipe_id] = _rerun.get(recipe_id, False) or again
+            return
+        if not graph_path.exists():
             return
         text = graph_path.read_text("utf-8")
         graph = RecipeGraph.model_validate_json(text)
@@ -646,7 +657,11 @@ def _finalize_if_due(recipe_id: str, again: bool = False) -> None:
             record["finalize"] = {"status": "failed", "reason": repr(err)[:300]}
             _save(recipe_id, record)
     finally:
-        _finalizing.discard(recipe_id)
+        with _lock:
+            _finalizing.discard(recipe_id)
+            rerun = _rerun.pop(recipe_id, None)
+        if rerun is not None:
+            _finalize_if_due(recipe_id, rerun)
 
 
 def _save_transcript(capture_id: str, segments: list[dict[str, Any]]) -> None:

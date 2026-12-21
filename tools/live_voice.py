@@ -464,6 +464,12 @@ class GeminiLiveSession(VoiceSession):
 
     async def update_context(self, system_prompt: str) -> None:
         self.cfg.system_prompt = system_prompt
+        if "native-audio" in GEMINI_MODEL:
+            # Native-audio models refuse context updates ("Unsupported message type"): pass the new step's
+            # context as a quiet turn instead (no reply asked for).
+            await self._session.send_client_content(turns={"role": "user", "parts": [
+                {"text": "Context update, no need to answer:\n" + system_prompt}]}, turn_complete=False)
+            return
         await self._session.send_context_update(system_instruction=system_prompt)
 
     async def send_tool_result(self, call_id: str, name: str, result: dict[str, Any]) -> None:

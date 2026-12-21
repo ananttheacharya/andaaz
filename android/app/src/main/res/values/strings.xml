@@ -234,4 +234,5 @@
     <string name="profile_signed_in">Signed in</string>
     <string name="sign_out">Sign out</string>
     <string name="profile_close">Close</string>
+    <string name="no_steps_yet">This recipe has no steps yet, so it can\'t be cooked live.</string>
 </resources>

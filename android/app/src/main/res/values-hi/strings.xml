@@ -148,4 +148,5 @@
     <string name="profile_signed_in">साइन इन हैं</string>
     <string name="sign_out">साइन आउट</string>
     <string name="profile_close">बंद करें</string>
+    <string name="no_steps_yet">इस रेसिपी में अभी कोई स्टेप नहीं है, इसलिए लाइव नहीं बन सकती।</string>
 </resources>

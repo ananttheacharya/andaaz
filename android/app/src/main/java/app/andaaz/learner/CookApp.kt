@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.andaaz.R
+import androidx.compose.runtime.DisposableEffect
 import app.andaaz.data.AndaazRepository
 import app.andaaz.data.Recipe
 import app.andaaz.data.RecipeStatus
@@ -40,16 +41,23 @@ fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit, openRecipe: Stri
         }
         composable("recipe/{id}") { entry -> BackBar(onBack = { nav.popBackStack() }) {
             val recipe = recipes.firstOrNull { it.id == entry.arguments?.getString("id") } ?: return@BackBar
-            ClassicRecipeScreen(recipe, repository, onCook = { cooking = it; nav.navigate("ready") })
+            val context = androidx.compose.ui.platform.LocalContext.current
+            ClassicRecipeScreen(recipe, repository, onCook = {
+                // Live mode walks the steps: with none yet there is nothing to cook along to.
+                if (it.steps.isEmpty()) android.widget.Toast.makeText(context, R.string.no_steps_yet, android.widget.Toast.LENGTH_LONG).show()
+                else { cooking = it; nav.navigate("ready") }
+            })
         } }
         composable("ready") { BackBar(onBack = { nav.popBackStack() }) {
             val r = cooking ?: return@BackBar
+            KeepScreenOn()
             PermissionGate(stringResource(R.string.permission_learner)) {
                 GetReadyScreen(r, speaker, onStart = { nav.navigate("live") })
             }
         } }
         composable("live") {
             val r = cooking ?: return@composable
+            KeepScreenOn()
             LiveCookScreen(r, speaker, voice, stepVoice = { repository.voiceLines(r.id, r.servings) }, idToken = repository::idToken, onFinished = { ms ->
                 cookedMs = ms
                 nav.navigate("done") { popUpTo("recipe/{id}") }
@@ -60,4 +68,11 @@ fun CookApp(repository: AndaazRepository, onSwitch: () -> Unit, openRecipe: Stri
             DoneScreen(r, cookedMs, onBack = { nav.popBackStack("list", inclusive = false) })
         } }
     }
+}
+
+/** Hands are in the dough: the screen must not sleep while she gets ready or cooks along. */
+@Composable
+private fun KeepScreenOn() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(view) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
 }

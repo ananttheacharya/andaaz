@@ -570,13 +570,17 @@ def _doneness_carry(before: RecipeGraph, steps: list[Step]) -> dict[str, list[fl
     for new in steps:
         if new.kind != "cook" or new.t is None or new.t.start is None or new.t.end is None or new.t.end <= new.t.start:
             continue
-        top, top_overlap = None, 0.0
+        top, top_overlap, cooks = None, 0.0, 0
         for old in before.steps:
             if old.t is None or old.t.start is None or old.t.end is None:
                 continue
             overlap = min(new.t.end, old.t.end) - max(new.t.start, old.t.start)
+            if old.kind == "cook" and overlap >= 0.25 * (new.t.end - new.t.start):
+                cooks += 1
             if overlap > top_overlap:
                 top, top_overlap = old, overlap
+        if cooks > 1:
+            continue  # a merged step (sauté + browning): neither draft colour is its target
         if top is not None and top_overlap >= 0.5 * (new.t.end - new.t.start):
             best[new.id] = top
     claimed: dict[str, int] = {}

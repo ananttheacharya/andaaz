@@ -168,13 +168,15 @@ fun LiveCookScreen(
 
     DisposableEffect(voiceEngine) {
         companionReady = false; companionEngine = null
-        val lv = if (voiceEngine == Prefs.OFF) null else LiveVoice(context, BuildConfig.API_BASE_URL, idToken = idToken, listener = object : LiveVoice.Listener {
+        // After a run of failed sessions the phone's own voice is used for a while (CloudVoiceGate).
+        val lv = if (voiceEngine == Prefs.OFF || !app.andaaz.voice.CloudVoiceGate.allowed()) null else LiveVoice(context, BuildConfig.API_BASE_URL, idToken = idToken, listener = object : LiveVoice.Listener {
             override fun onReady(engine: String) { companionReady = true; companionEngine = engine; voice.cancel(); speaker.stop() }
             override fun onUnavailable(reason: String) { companionReady = false; companionEngine = null; heard = "" }
             override fun onTranscript(role: String, text: String) { if (role == "user") heard = text }
             override fun onStep(index: Int) { live.jumpTo(index, now(), announce = false) }
             override fun onTimer(seconds: Int, label: String) { timerEndMs = now() + seconds * 1000L; timerLabel = label }
             override fun onShowMom() { showMom = true }
+            override fun onUnspoken(text: String) { sayLocally(text) }
         })
         lv?.start(recipe.id, recipe.servings, live.index, voiceLang(), voiceEngine)
         companion = lv
